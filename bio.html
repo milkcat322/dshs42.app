@@ -104,6 +104,13 @@ html.embed #mmView{padding:4px 0 16px}
 html.embed #ccView{padding:4px 0 16px}
 #ccView .cc-tools{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
 #ccView #ccQ{flex:1 1 220px;font:inherit;font-size:15px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#ccView .cc-seg{display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--card);border:1px solid var(--line);flex:0 0 auto}
+#ccView .cc-seg button{font:inherit;font-size:14.5px;font-weight:700;min-height:36px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
+#ccView .cc-seg button.on{background:var(--ink);color:var(--card)}
+#ccView .cc-seg button small{font-weight:600;opacity:.65;margin-left:4px}
+#ccOutline[data-f="mech"] .cc-row:not([data-mech]),#ccOutline[data-f="exp"] .cc-row:not([data-exp]){display:none}
+#ccOutline[data-f="mech"] .cc-sec:not([data-mech]),#ccOutline[data-f="exp"] .cc-sec:not([data-exp]){display:none}
+#ccOutline .cc-exp{font-size:8.4pt;font-weight:800;color:#fff;background:#2a9d8f;border-radius:99px;padding:1px 8px;white-space:nowrap;vertical-align:1px}
 #ccRes{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 12px;max-height:320px;overflow:auto}
 #ccRes div{padding:9px 12px;cursor:pointer;border-bottom:1px solid var(--line);font-size:14.5px}
 #ccRes div:hover{background:rgba(255,213,79,.2)}
@@ -420,7 +427,7 @@ p.mmhint{color:var(--sub);font-size:14px;margin:0 0 10px}
 <main id="tree"></main>
 <section id="ccView" hidden>
 <p class="mmhint">Ch 17 · 18 핵심 개념을 PPT 순서대로 모았어요. 개념 줄을 누르면 자세한 설명 · 외울 것 · 그림 · 표 · 자주 틀리는 것이 팝업으로 떠요. 밑줄 친 용어는 올리면(폰은 누르면) 뜻이 나와요.</p>
-<div class="cc-tools"><input id="ccQ" type="search" placeholder="문항 · 개념 검색 (예: SRP)" autocomplete="off"></div>
+<div class="cc-tools"><div class="cc-seg" id="ccSeg" role="tablist"><button data-f="all" class="on">전체</button><button data-f="mech">▶ 기작</button><button data-f="exp">🧪 실험</button></div><input id="ccQ" type="search" placeholder="문항 · 개념 검색 (예: SRP)" autocomplete="off"></div>
 <div id="ccRes" hidden></div>
 <div class="orig" id="ccOutline"></div>
 <div class="orig cc-src" hidden>
@@ -1629,6 +1636,8 @@ if (window.BioBook) {
     SON.forEach((k, j) => { if (home[k] === undefined) home[k] = j ? home[SON[j - 1]] : 0; });
     const name = (k) => BioBook.title(k).replace(/^손[0-9]+ · /, '');
     // 개념마다: 번호 · 제목 · 핵심 정리(문항의 '핵심 정리' 칸) · 대표 그림 (원본 '기작 한눈에' 표처럼). 누르면 팝업으로 자세히
+    // 실험 문항: 실험 · 연구로 결론을 끌어낸 개념 (가로드 근거 · 비들·테이텀 · arginine 돌연변이체 · 코돈표 인공 mRNA · bicoid 돌연변이 어미)
+    const EXP = [1, 2, 3, 4, 10, 68].map((n) => '손' + n);
     const tpl = document.createElement('template');
     const row = (k, n) => {
       tpl.innerHTML = BioBook.item(k).c;
@@ -1637,14 +1646,26 @@ if (window.BioBook) {
       const notStep = imgs.find((x) => !x.closest('.c-steps'));
       const steps = imgs.filter((x) => x.closest('.c-steps'));
       const pic = notStep || steps[steps.length - 1];
-      return '<div class="cc-row" data-c="' + k + '" role="button" tabindex="0"><div class="cc-main"><div class="cc-t">' + name(k) + (BioBook.mechs(k).length ? ' <span class="cc-mech">▶ 기작</span>' : '') + ' <span class="cc-more">자세히 ▸</span></div>' +
+      const mech = BioBook.mechs(k).length > 0, exp = EXP.includes(k);
+      return '<div class="cc-row" data-c="' + k + '"' + (mech ? ' data-mech' : '') + (exp ? ' data-exp' : '') + ' role="button" tabindex="0"><div class="cc-main"><div class="cc-t">' + name(k) + (mech ? ' <span class="cc-mech">▶ 기작</span>' : '') + (exp ? ' <span class="cc-exp">🧪 실험</span>' : '') + ' <span class="cc-more">자세히 ▸</span></div>' +
         (ans ? '<div class="cc-s">' + ans.innerHTML + '</div>' : '') + '</div>' + (pic ? '<div class="cc-pic"><img src="' + pic.getAttribute('src') + '" loading="lazy" alt=""></div>' : '') + '</div>';
     };
     outl.innerHTML = secs.map((s, i) => {
       const h = s.h.cloneNode(true); h.removeAttribute('data-c'); h.querySelectorAll('[data-c]').forEach((x) => x.removeAttribute('data-c'));
       const mine = Object.keys(home).filter((k) => home[k] === i).sort((a, b) => SON.indexOf(a) - SON.indexOf(b));
-      return h.outerHTML + (mine.length ? '<div class="cc-rows">' + mine.map((k) => row(k, SON.indexOf(k) + 1)).join('') + '</div>' : '');
+      const fl = (mine.some((k) => BioBook.mechs(k).length) ? ' data-mech' : '') + (mine.some((k) => EXP.includes(k)) ? ' data-exp' : '');
+      return '<div class="cc-sec"' + fl + '>' + h.outerHTML + (mine.length ? '<div class="cc-rows">' + mine.map((k) => row(k, SON.indexOf(k) + 1)).join('') + '</div>' : '') + '</div>';
     }).join('');
+    // 전체 · 기작 · 실험 (기본 전체)
+    const seg = document.getElementById('ccSeg');
+    const cnt = { all: outl.querySelectorAll('.cc-row').length, mech: outl.querySelectorAll('.cc-row[data-mech]').length, exp: outl.querySelectorAll('.cc-row[data-exp]').length };
+    seg.querySelectorAll('button').forEach((b) => { b.insertAdjacentHTML('beforeend', '<small>' + cnt[b.dataset.f] + '</small>'); });
+    seg.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      seg.querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+      if (b.dataset.f === 'all') delete outl.dataset.f; else outl.dataset.f = b.dataset.f;
+    });
+
     outl.addEventListener('keydown', (e) => { const r = e.target.closest('.cc-row'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); BioBook.open(r.dataset.c, SON); } });
   }
   BioBook.wrap(cc);
