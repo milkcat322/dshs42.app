@@ -11,11 +11,14 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 const KST = 9 * 60 * 60 * 1000;
+const PUSH_OFF = true;
 
 Deno.serve(async (req) => {
   if (!isServiceRole(req)) return new Response("service_role 키로만 부를 수 있어요", { status: 403 });
   const { id } = await req.json().catch(() => ({}));
   if (typeof id !== "string") return new Response("id 가 필요해요", { status: 400 });
+  // 2026-11-27: 관리자 사이트에서 기능 제안을 뺐으므로 "개발 제안" 푸시도 보내지 않습니다 (보고서 저장은 그대로). 다시 켜려면 이 줄을 지웁니다.
+  if (PUSH_OFF) return new Response(JSON.stringify({ sent: 0, off: true }), { headers: { "content-type": "application/json" } });
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     { auth: { persistSession: false } });
