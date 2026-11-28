@@ -404,7 +404,7 @@ p.mmhint{color:var(--sub);font-size:14px;margin:0 0 10px}
 <header>
 <h1>유전자 발현 · 조절 핵심 기작 <span class="en">손희창T</span></h1>
 <p class="lead">구조를 펼쳐 기작을 고르면 캠벨 그림 모양의 분자들이 시간 순서대로 이어서 움직입니다. 펼치면 애니메이션이 자동 재생되고, 슬라이더로 원하는 순간을 되감거나 숫자를 눌러 단계로 이동할 수 있습니다.</p>
-<div class="chs" role="group" aria-label="단원"><button data-ch="17">Ch 17 유전자 발현</button><button data-ch="18">Ch 18 유전자 발현 조절</button><button data-ch="all">📖 전체 개념</button><button data-ch="mm">🗺 마인드맵</button></div>
+<div class="chs" role="group" aria-label="단원"><button data-ch="mech">▶ 핵심 기작</button><button data-ch="all">📖 전체 개념</button><button data-ch="mm">🗺 마인드맵</button></div>
 <div class="tools"><a class="home" id="bioHome" href="./" hidden>← dshs42.app</a><span class="seg" role="group" aria-label="보는 방식"><button data-view="step">과정별</button><button data-view="org">원핵 / 진핵</button></span><button id="openAll">모두 펼치기</button><button id="closeAll">모두 접기</button></div>
 </header>
 <script>
@@ -1504,17 +1504,17 @@ function drawTree(view){
  const isMM=curCh==='mm'||curCh==='all';tree.hidden=isMM;mmView.hidden=curCh!=='mm';ccView.hidden=curCh!=='all';
  document.querySelectorAll('.tools .seg,#openAll,#closeAll').forEach(e=>e.style.display=isMM?'none':'');
  if(isMM){document.querySelectorAll('.chs [data-ch]').forEach(b=>{b.classList.toggle('on',b.dataset.ch===curCh);b.setAttribute('aria-pressed',b.dataset.ch===curCh);});return;}
- const list=curCh==='18'?TREE18:view==='org'?TREE_ORG:TREE,rows=[list.slice(0,-1),list.slice(-1)];
- tree.innerHTML=`<details class="lv1" open style="--c:#16181c"><summary>${curCh==='18'?'Ch 18 유전자 발현 조절 <span class="en">Control of gene expression</span>':'Ch 17 유전자 발현 <span class="en">Expression of genes</span>'}</summary>${rows.map(r=>`<div class="cols n${r.length}">${r.map(n=>node(n,1)).join('')}</div>`).join('')}</details>`;
+ // 핵심 기작 탭 = Ch 17 + Ch 18 을 한 화면에 (보는 방식 '과정별 · 원핵/진핵'은 Ch 17 에만 적용)
+ const ch=(list,title,rows=[list.slice(0,-1),list.slice(-1)])=>`<details class="lv1" open style="--c:#16181c"><summary>${title}</summary>${rows.map(r=>`<div class="cols n${r.length}">${r.map(n=>node(n,1)).join('')}</div>`).join('')}</details>`;
+ tree.innerHTML=ch(view==='org'?TREE_ORG:TREE,'Ch 17 유전자 발현 <span class="en">Expression of genes</span>')+ch(TREE18,'Ch 18 유전자 발현 조절 <span class="en">Control of gene expression</span>');
  tree.querySelectorAll('details.leaf').forEach(d=>{const h=d.querySelector('.vh');h._leaf=d;d.addEventListener('toggle',()=>{
   if(d.open){if(!h._v)makeViewer(h,d.dataset.m);else h._v.play();active=h;}else if(h._v)h._v.pause();
   fitCols(d.closest('.cols'));});});
 document.querySelectorAll('.seg [data-view]').forEach(b=>{b.classList.toggle('on',b.dataset.view===view);b.setAttribute('aria-pressed',b.dataset.view===view);});
- document.querySelector('.seg').hidden=curCh!=='17';
  document.querySelectorAll('.chs [data-ch]').forEach(b=>{b.classList.toggle('on',b.dataset.ch===curCh);b.setAttribute('aria-pressed',b.dataset.ch===curCh);});
 }
 let curView='step';try{if(localStorage.getItem(VIEW_KEY)==='org')curView='org';}catch(e){}
-let curCh='17';try{const v=localStorage.getItem('bio-ch');if(v==='18'||v==='mm'||v==='all')curCh=v;}catch(e){}
+let curCh='mech';try{const v=localStorage.getItem('bio-ch');if(v==='mm'||v==='all')curCh=v;}catch(e){}   // 예전 값 17 · 18 은 핵심 기작으로
 document.querySelectorAll('.chs [data-ch]').forEach(b=>b.onclick=()=>{if(b.dataset.ch===curCh)return;curCh=b.dataset.ch;try{localStorage.setItem('bio-ch',curCh);}catch(e){}drawTree(curView);});
 document.querySelectorAll('.seg [data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view===curView)return;curView=b.dataset.view;try{localStorage.setItem(VIEW_KEY,curView);}catch(e){}drawTree(curView);});
 wide.addEventListener('change',()=>tree.querySelectorAll('.cols').forEach(fitCols));
