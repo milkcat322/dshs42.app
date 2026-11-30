@@ -176,7 +176,7 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
 const TRACK_TAG = '<!-- 공부 페이지 사용 기록 (learnuse.sql) -->\n<script src="learn-track.js" defer></script>';
 const partsNav = (n) => `<nav class="parts" id="parts" aria-label="일반물리학Ⅱ 파트">
 ${PARTS.map((p) => `  <a data-file="${p.file}"${p.n === n ? ' class="on" aria-current="page"' : ''}>${p.who} <small>${p.title}</small></a>`).join('\n')}
-  <a class="side" href="./">← dshs42.app</a>
+  <a class="side" href="./">← dshs+</a>
 </nav>
 <script>
 // href 를 HTML 에 직접 쓰면 Netlify 가 'phys2.html' → '/phys2' 로 바꿔 서비스 워커가 못 알아봄

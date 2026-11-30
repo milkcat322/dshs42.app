@@ -58,15 +58,15 @@ function copyApp(dir, id, cachePrefix) {
   html = html.replace(/<head>/i, `<head>\n<script>window.PLUS_APP = ${id};</script><script src="../plus-roster.js?v=${stamp}"></script><script src="../plus.js?v=${stamp}"></script>`);
   if (!html.includes("window.PLUS_APP")) throw new Error(`${id}/index.html 에 <head> 가 없어요`);
   writeFileSync(p("index.html"), html);
-  // 사이트 이름: 화면에 보이는 dshs42.app · dshs43.app 은 늘 dshsplus 로 (제목 · 머리글 · 폰 로고 · 알림 제목 · 설치 안내 그림).
+  // 사이트 이름: 화면에 보이는 dshs42.app · dshs43.app 은 늘 dshs+ 로 (제목 · 머리글 · 폰 로고 · 알림 제목 · 설치 안내 그림).
   //   로그인 이메일 도메인(dshs.study) · 저장 이름 · 캐시 이름(dshs-study- · dshs43-)은 건드리지 않습니다.
   const host = new URL(PLUS.site).host;
   const brand = (s) => s
     .replace(/https:\/\/dshs4[23](\.netlify)?\.app/g, PLUS.site)
     .replace(/\bdshs4[23]\.netlify\.app\b/g, host)
-    .replace(/\bdshs4[23]\.app\b/g, "dshsplus")
-    .replace(/<b>dshs4[23]<\/b>/g, "<b>dshsplus</b>")
-    .replace(/>dshs4[23]<\/text>/g, ">dshsplus</text>")
+    .replace(/\bdshs4[23]\.app\b/g, "dshs+")
+    .replace(/<b>dshs4[23]<\/b>/g, "<b>dshs+</b>")
+    .replace(/>dshs4[23]<\/text>/g, ">dshs+</text>")
     .replace(/대전과학고 (42|43)기<\/title>/, "대전과학고</title>");
   const brandFiles = ["index.html", "sw.js", ...readdirSync(dst).filter((f) => f.endsWith(".js")), ...(existsSync(p("js")) ? readdirSync(p("js")).map((f) => `js/${f}`) : [])];
   for (const f of new Set(brandFiles)) {
@@ -77,7 +77,7 @@ function copyApp(dir, id, cachePrefix) {
   // 위쪽 로고(머리글 h1 · 폰에서 위에 붙는 .nav-logo): 앱 아이콘처럼 "D+" (+ 는 작게 D 오른쪽 가운데). 색 · 글꼴은 앱 것 그대로
   const LOGO = `D<span style="font-size:.62em;vertical-align:.18em;margin-left:.04em">+</span>`;
   let idx = readFileSync(p("index.html"), "utf8");
-  idx = idx.replace(/(<h1[^>]*>)dshsplus(<\/h1>)/, `$1${LOGO}$2`).replace(/(<span class="nav-logo"[^>]*>)dshsplus(<\/span>)/, `$1${LOGO}$2`);
+  idx = idx.replace(/(<h1[^>]*>)dshs\+(<\/h1>)/, `$1${LOGO}$2`).replace(/(<span class="nav-logo"[^>]*>)dshs\+(<\/span>)/, `$1${LOGO}$2`);
   if ((idx.match(/vertical-align:\.18em/g) || []).length !== 2) throw new Error(`${id}/index.html 의 로고를 바꾸지 못했어요`);
   writeFileSync(p("index.html"), idx);
   // config.js: 이 앱 주소 · 관리자 사이트 주소
@@ -88,8 +88,8 @@ function copyApp(dir, id, cachePrefix) {
   // manifest: 홈 화면 이름
   const man = JSON.parse(readFileSync(p("manifest.webmanifest"), "utf8"));
   man.id = `dshsplus-${id}`;
-  man.name = "dshsplus";
-  man.short_name = "dshsplus";
+  man.name = "dshs+";
+  man.short_name = "dshs+";
   man.background_color = "#ffffff";   // 앱을 열 때 잠깐 보이는 화면도 아이콘처럼 흰 바탕
   writeFileSync(p("manifest.webmanifest"), JSON.stringify(man, null, 2) + "\n");
   // sw.js: 묶을 때마다 새 캐시 이름(그래서 plus.js 가 바뀌어도 기기에 감) · 같은 주소의 다른 앱 캐시는 지우지 않음

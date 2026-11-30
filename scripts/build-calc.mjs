@@ -233,7 +233,7 @@ const TRACK_TAG = '<!-- 공부 페이지 사용 기록 (learnuse.sql) -->\n<scri
 const partsNav = (n) => `<nav class="parts" id="parts" aria-label="미적분학Ⅱ 파트">
 ${PARTS.map((p) => `  <a data-file="${p.file}" data-part="${p.n}"${p.n === n ? ' class="on" aria-current="page"' : ''}>${p.who} <small>${p.title}</small></a>`).join('\n')}
   <a class="side" id="partOut" target="_blank" rel="noopener" hidden>↗ 새 창에서 크게 보기</a>
-  <a class="side" id="partHome" href="./" hidden>← dshs42.app</a>
+  <a class="side" id="partHome" href="./" hidden>← dshs+</a>
 </nav>
 <script>
 (function () {
