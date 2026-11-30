@@ -915,6 +915,8 @@
   /* 달력 빈칸을 누르면 그 날짜 칸이 살짝 작아진 채로 입력칸이 뜹니다 */
   .fc .fc-daygrid-day-frame { transition: transform 0.18s ease, background 0.18s ease; border-radius: 12px; }
   .fc .fc-daygrid-day.qa-pressed .fc-daygrid-day-frame { transform: scale(0.93); background: color-mix(in srgb, var(--accent1) 12%, transparent); }
+  .fc-host .fc-daygrid-day-number { transition: transform 0.18s ease; transform-origin: left top; }
+  .fc-host .fc-daygrid-day.qa-pressed .fc-daygrid-day-number { transform: scale(0.8); }   /* 날짜 글씨도 함께 작아짐 */
   .fc .fc-bg-event.fcx-ghost { background: color-mix(in srgb, var(--accent1) 28%, transparent); opacity: 1; border-radius: 8px; }
   .fc .fc-bg-event.fcx-ghost > * { visibility: hidden; }   /* 마감은 그 시각이라 '23:00 – 00:00' 같은 글씨는 숨김 */
   .qa-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
