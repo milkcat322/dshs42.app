@@ -860,7 +860,7 @@ async function maybeOnboard() {
   } else if (iosPushLater) {
     steps.push(`<b>알림 켜기</b>
       <div class="ev-hint">아이폰은 홈 화면에 추가한 앱에서만 알림을 켤 수 있어요</div>
-      <div class="onb-text">홈 화면에 생긴 <b>dshs42</b> 아이콘으로 열고 <b>dshs.app 계정으로 시작하기</b>를 한 번 더 누르면, 여기서 알림을 켤 수 있어요</div>`);
+      <div class="onb-text">홈 화면에 생긴 <b>dshs+</b> 아이콘으로 열고 <b>dshs.app 계정으로 시작하기</b>를 한 번 더 누르면, 여기서 알림을 켤 수 있어요</div>`);
   }
   openSheet("앱처럼 쓰기", `
     <div class="asg-body">로그인했어요! 두 가지만 해 두면 더 편하게 쓸 수 있어요.</div>
@@ -957,7 +957,7 @@ function iosGuideHtml() {
     <text class="ig-dim" x="22" y="27">취소</text><text class="ig-t" x="120" y="27" text-anchor="middle">홈 화면에 추가</text>
     <text class="ig-hit" x="216" y="27" text-anchor="end">추가</text><rect class="ig-ring" x="186" y="12" width="38" height="22" rx="11"/>
     <rect class="ig-icon" x="22" y="44" width="30" height="30" rx="8"/><text class="ig-icon-t" x="37" y="64" text-anchor="middle">42</text>
-    <text class="ig-t" x="62" y="56">dshs42</text><text class="ig-dim" x="62" y="71">https://dshs42.app</text>`;
+    <text class="ig-t" x="62" y="56">dshs+</text><text class="ig-dim" x="62" y="71">https://dshs42.app</text>`;
   return `<div class="ig">
     ${fig(s1, "Safari 아래쪽의 <b>공유</b> 버튼을 눌러요. 안 보이면 주소창 옆 <b>⋯</b> 를 먼저 눌러요", 1)}
     ${fig(s2, "목록을 아래로 내려 <b>홈 화면에 추가</b>를 눌러요", 2)}
