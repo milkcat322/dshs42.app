@@ -1151,7 +1151,9 @@
     .cal-nav { width: 34px; height: 34px; }
     .cal-title { margin-left: auto; font-size: 15px; }
     .cal-right { gap: 8px; }
-    .cal-right .seg { order: -1; display: flex; width: 100%; }
+    .cal-right { flex-wrap: nowrap; }
+    .cal-right .seg { order: -1; display: flex; width: auto; flex: 1; min-width: 0; }
+    .cal-right #btnEv { flex-shrink: 0; white-space: nowrap; }
     .seg-btn { flex: 1; padding: 8px 0; }
     .kind-legend { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .kind-legend::-webkit-scrollbar { display: none; }

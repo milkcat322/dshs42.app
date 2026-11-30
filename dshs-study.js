@@ -2207,7 +2207,7 @@ function deadlineStripHtml() {
 }
 
 // 할 일 칸: 달력에 놓을 수 없는(날짜 없는) 할 일과 오늘 할 일 · 기한 지난 할 일. 날짜 있는 할 일은 달력에 있습니다
-const TQ_MAX = 6;
+const TQ_MAX = 3;   // 달력이 너무 아래로 밀리지 않게 몇 개만. 나머지는 'n개 더 보기'
 function quickTodos() {
   const now = new Date();
   return allTodos().filter((t) => !t.done && (!t.due_on || isTodayTodo(t) || todoDueAt(t.due_on, t.due_time) < now))
@@ -2231,7 +2231,7 @@ function todoBoxHtml() {
       <button class="dl-go" id="tqAll">모두 보기 ›</button></div>
     ${list.slice(0, TQ_MAX).map(rowHtml).join("")}
     ${list.length > TQ_MAX ? `<button class="tq-more" id="tqMore">${list.length - TQ_MAX}개 더 보기</button>` : ""}
-    <div class="tq-add"><input class="study-input" id="tqTitle" maxlength="200" placeholder="+ 할 일 적고 Enter (날짜는 달력 빈칸을 눌러요)" enterkeyhint="done"></div>
+    <div class="tq-add"><input class="study-input" id="tqTitle" maxlength="200" placeholder="+ 할 일 적고 Enter" enterkeyhint="done"></div>
   </div>`;
 }
 function paintCalTop() {
@@ -2277,8 +2277,9 @@ async function addTodo(row) {
 function openQuickTodo(arg) {
   closeDuePop();
   if (!cache.todos) return openEventForm(null, { start: arg.date, end: new Date(+arg.date + HOUR), allDay: false });
-  const at = new Date(arg.date);
   const timed = !arg.allDay && arg.view.type !== "dayGridMonth";
+  const at = new Date(arg.date);
+  if (timed) at.setMinutes(0, 0, 0);   // 한 칸이 1시간이라 누른 칸의 정각으로 (20:30 이 아니라 20:00)
   const due_on = dayKey(at), due_time = timed ? hm(at) : null;
   const pop = document.createElement("div");
   pop.className = "due-pop qa-pop";
