@@ -16,7 +16,10 @@ let fc = null;          // FullCalendar 인스턴스 (달력 탭일 때만)
 let fcDate = null;      // 달력을 다시 그릴 때 돌아갈 날짜
 
 const VIEWS = [["3day", "3일"], ["week", "주"], ["month", "월"], ["list", "목록"]];
+// 일정 탭을 열 때 처음 보여 줄 보기 (설정 창에서 고름). 없으면 마지막에 본 보기
+const calDefault = () => { try { const v = localStorage.getItem("dshs-cal-default"); return VIEWS.some(([k]) => k === v) ? v : null; } catch { return null; } };
 let tab = (() => {      // feed 화면의 탭. 마지막에 고른 보기를 기억합니다
+  if (calDefault()) return calDefault();
   try { const v = localStorage.getItem("dshs-cal-view"); if (VIEWS.some(([k]) => k === v)) return v; } catch {}
   return window.innerWidth < 640 ? "3day" : "week";
 })();
@@ -1398,7 +1401,10 @@ function openStudy(p) {
   if (me?.is_admin) return openAdminMoved();
   if (p === "do") p = "notice";   // 예전 '할 것' 탭
   closeDuePop();   // 달력 빈칸 입력칸 · 기한 메뉴가 떠 있으면 닫습니다
+  const fromElse = $("studyView").style.display !== "block" || (page !== "cal" && page !== "todo");
   page = PAGE_VIEW[p] ? p : "cal";
+  // 다른 탭에서 일정 탭으로 올 때: 처음 보기를 정해 두었으면 그 보기로, 오늘부터
+  if (page === "cal" && fromElse && calDefault()) { tab = calDefault(); fcDate = null; }
   view = PAGE_VIEW[page];
   destroyCal();
   $("result").classList.remove("show");
@@ -2281,6 +2287,9 @@ function openQuickTodo(arg) {
   const at = new Date(arg.date);
   if (timed) at.setMinutes(0, 0, 0);   // 한 칸이 1시간이라 누른 칸의 정각으로 (20:30 이 아니라 20:00)
   const due_on = dayKey(at), due_time = timed ? hm(at) : null;
+  // 누른 자리를 표시합니다: 날짜 칸은 살짝 작아진 채로, 시간 칸은 그 1시간에 흐린 칸을 깝니다 (입력칸을 닫으면 돌아감)
+  if (timed) fc?.addEvent({ id: "qa:ghost", start: at, end: new Date(+at + HOUR), display: "background", classNames: ["fcx-ghost"] });
+  else arg.dayEl?.classList.add("qa-pressed");
   const pop = document.createElement("div");
   pop.className = "due-pop qa-pop";
   pop.innerHTML = `<div class="qa-when">${todoDue(due_on, due_time).short}${timed ? " 마감" : " · 하루 종일"}</div>
@@ -3278,6 +3287,9 @@ function openAcadDetail(e) {
 function calSettingsHtml() {
   const g = myGrade();
   return `
+    <div class="set-row"><span><b>일정 탭 처음 보기</b><span class="ev-hint">일정 탭을 열면 이 보기로 오늘부터 보여요</span></span>
+      <select class="study-input set-select" id="setCalDefault">${[["", "마지막에 본 보기"], ...VIEWS].map(([k, label]) =>
+        `<option value="${k}"${(calDefault() || "") === k ? " selected" : ""}>${label}</option>`).join("")}</select></div>
     <label class="set-row"><span><b>학교 일정 보이기</b><span class="ev-hint">학교 홈페이지 학사일정(NEIS)을 하루 한 번 받아 와요.${g ? ` ${g}학년 일정만 보여요.` : ""}</span></span>
       <input type="checkbox" id="setSchool"${showSchool ? " checked" : ""}></label>
     <div class="set-sub" id="acadOpts">${ACAD_CATS.map(([k, label, hint]) =>
@@ -3287,6 +3299,11 @@ function calSettingsHtml() {
       <input type="checkbox" id="setTT"${showTT ? " checked" : ""}></label>` : ""}`;
 }
 function bindCalSettings() {
+  $("setCalDefault").onchange = () => {
+    const v = $("setCalDefault").value;
+    try { v ? localStorage.setItem("dshs-cal-default", v) : localStorage.removeItem("dshs-cal-default"); } catch {}
+    toast(v ? `일정 탭을 열면 '${VIEWS.find(([k]) => k === v)[1]}' 보기로 보여요` : "일정 탭을 열면 마지막에 본 보기로 보여요");
+  };
   $("setSchool").onchange = () => {
     showSchool = $("setSchool").checked;
     try { localStorage.setItem("dshs-cal-school", showSchool ? "on" : "off"); } catch {}
@@ -4236,6 +4253,8 @@ function openGroupForm(g) {
 // 기한 고르기: 버튼 아래에 뜨는 작은 메뉴 (오늘 · 내일 · 이번 주말 · 다음 주 · 날짜 고르기)
 function closeDuePop() {
   document.querySelector(".due-pop")?.remove();
+  document.querySelectorAll(".qa-pressed").forEach((el) => el.classList.remove("qa-pressed"));
+  fc?.getEventById("qa:ghost")?.remove();
   document.removeEventListener("pointerdown", duePopOutside, true);
   document.removeEventListener("keydown", duePopKey);
 }
@@ -4437,6 +4456,7 @@ function openTodoForm(t) {
     <input class="study-input" id="tfTitle" maxlength="200" value="${esc(t.title)}">
     <label class="study-label">기한 (없어도 돼요 · 정하면 달력에도 떠요)</label>
     <div class="ev-when"><input class="study-input" type="date" id="tfDue" value="${t.due_on || ""}"><input class="study-input" type="time" id="tfTime" step="300" value="${todoHm(t.due_time)}" aria-label="마감 시각 (선택)"></div>
+    <div class="tf-clear"><button type="button" class="study-btn small" id="tfNoTime">시각 지우기</button><button type="button" class="study-btn small" id="tfNoDue">기한 없애기</button></div>
     <div class="study-foot fr-note">시각은 선택이에요. 비워 두면 그날 하루 종일, 정하면 30분 전에 알림이 와요 (함께하는 친구도).</div>
     ${cache.todoGroups?.length ? `<label class="study-label">그룹</label>
     <select class="study-input" id="tfGroup">
@@ -4455,6 +4475,15 @@ function openTodoForm(t) {
     <button class="study-submit" id="tfSave">저장</button>
     <button class="study-submit ghost danger" id="tfDel">삭제</button>`);
   const picker = cache.todoMembers ? mountTodoFriends(t) : null;
+  // 아이폰 날짜 · 시각 칸에는 지우기 버튼이 없어서 따로 둡니다
+  const syncClear = () => {
+    $("tfNoDue").hidden = !$("tfDue").value;
+    $("tfNoTime").hidden = !$("tfTime").value;
+  };
+  $("tfDue").oninput = $("tfDue").onchange = $("tfTime").oninput = $("tfTime").onchange = syncClear;
+  $("tfNoTime").onclick = () => { $("tfTime").value = ""; syncClear(); };
+  $("tfNoDue").onclick = () => { $("tfDue").value = ""; $("tfTime").value = ""; syncClear(); };
+  syncClear();
   $("tfSave").onclick = async () => {
     const patch = { title: $("tfTitle").value.trim(), due_on: $("tfDue").value || null };
     patch.due_time = patch.due_on && $("tfTime").value ? $("tfTime").value : null;   // 날짜 없이 시각만은 저장하지 않습니다

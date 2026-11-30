@@ -273,6 +273,7 @@
   .set-row b { display: block; font-size: 14.5px; color: var(--text); }
   .set-row .ev-hint { display: block; margin-top: 2px; }
   .set-row input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--accent1); }
+  .set-row select.set-select { width: auto; min-width: 136px; height: auto; flex-shrink: 0; padding: 7px 10px; font-size: 13.5px; }
   /* 수행평가 탭: 전체 수행평가 (한 줄에 하나) */
   .asg-all-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .asg-all-head .study-section { margin-bottom: 0; }
@@ -909,6 +910,13 @@
   .qa-pop { width: min(280px, calc(100vw - 16px)); padding: 10px; }
   .qa-when { font-size: 12px; color: var(--text-muted); margin: 0 2px 7px; font-family: 'IBM Plex Mono', 'Noto Sans KR', monospace; }
   .qa-pop .study-input { width: 100%; font-size: 16px; }
+  .tf-clear { display: flex; gap: 6px; justify-content: flex-end; margin-top: 6px; }
+  .tf-clear [hidden] { display: none; }
+  /* 달력 빈칸을 누르면 그 날짜 칸이 살짝 작아진 채로 입력칸이 뜹니다 */
+  .fc .fc-daygrid-day-frame { transition: transform 0.18s ease, background 0.18s ease; border-radius: 12px; }
+  .fc .fc-daygrid-day.qa-pressed .fc-daygrid-day-frame { transform: scale(0.93); background: color-mix(in srgb, var(--accent1) 12%, transparent); }
+  .fc .fc-bg-event.fcx-ghost { background: color-mix(in srgb, var(--accent1) 28%, transparent); opacity: 1; border-radius: 8px; }
+  .fc .fc-bg-event.fcx-ghost > * { visibility: hidden; }   /* 마감은 그 시각이라 '23:00 – 00:00' 같은 글씨는 숨김 */
   .qa-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
   .due-cal { position: relative; border-top: 1px solid var(--border); border-radius: 0 0 9px 9px; margin-top: 4px; padding-top: 11px; }
   .due-cal input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
