@@ -5078,3 +5078,25 @@ sw.js
 - `sw.js`
 - `updates.js`
 - `index.html`
+
+## 2026-11-30 16:35–16:36 · dshsplus와 dshs42.app의 관계 설명 및 접속 링크 안내
+
+`session 38ec8d25` · 개발 sxcrxta · 요청 2회
+
+### 목표
+- dshsplus와 dshs42.app의 관계 파악
+- dshsplus 접속 링크 확인
+
+### 한 일
+- dshsplus는 자체 코드 없이 dshs42.app(`/42/`)과 dshs43.app(`/43/`)을 한 주소에 묶어 배포한 사이트이며, DB · Edge Function은 Supabase 하나를 같이 쓴다고 설명
+- 전용 코드 위치(`plus/plus.js`), 배포 방법(`node scripts/deploy-plus.mjs`, 메인은 `--main`), 함께 고쳐야 할 부분을 안내
+- 링크 안내: 메인 https://dshsplus.netlify.app, beta https://dshsplus-beta.netlify.app
+- 관리자 사이트는 저장소(milkcat322/dshsplus-admin)만 안내하고, Netlify 주소는 가진 기록에 없어 전달하지 않음
+
+### 남은 일
+- [ ] 세션 시작 때 실패한 자동 `git pull`("여러 브랜치로 리베이스할 수 없습니다") 원인 확인
+
+### 배운 점
+- dshs42.app 수정분은 `deploy-plus.mjs`를 다시 돌려야 dshsplus의 `/42/`에 반영됨
+- 시간표 모양을 바꾸면 `plus/plus.js`의 `UI_CSS`도 같이 고쳐야 함
+- `admin/`을 고치면 42 · 43 · plus 관리자 사이트 세 곳 모두 다시 올려야 함
