@@ -1918,6 +1918,7 @@ function switchTab(next) {
   if (next !== "list" && !wasList && fc) {
     // 보던 범위에 오늘이 있으면 오늘부터, 아니면 그 범위의 첫날부터
     const t = new Date(), v = fc.view;
+    if (next !== "month") setCalHeight(calBase);   // 월 보기의 auto 높이인 채로 바꾸면 처음 스크롤(8시)이 먹지 않습니다
     fc.changeView(FC_VIEW[next], t >= v.activeStart && t < v.activeEnd ? t : v.currentStart);
     $("studyBody").querySelectorAll("[data-seg]").forEach((b) => b.classList.toggle("on", b.dataset.seg === next));
     return;
@@ -1944,7 +1945,28 @@ function loadFC() {
   return fcReady;
 }
 
+// 달력 높이: 하루 종일 항목을 '+n개'로 접지 않고 모두 보여 주므로, 많아지면 달력도 그만큼 길어집니다.
+// 월 보기는 내용만큼(주마다 따로 늘어남, 빈 주의 높이는 --cal-row), 3일 · 주 보기는 종일 칸이
+// ALLDAY_H 를 넘은 만큼 달력을 늘려 시간 칸이 눌리지 않게 합니다.
+const ALLDAY_H = 90;
+let calBase = 720, calRO = null;
+function watchCalHeight() {
+  calRO?.disconnect();
+  if (!fc) return;
+  if (fc.view.type === "dayGridMonth") return setCalHeight("auto");
+  const body = fc.el.querySelector(".fc-timegrid .fc-daygrid-body");
+  if (!body) return;
+  calRO = new ResizeObserver(() => {
+    if (fc && body.isConnected) setCalHeight(Math.round(calBase + Math.max(0, body.offsetHeight - ALLDAY_H)));
+  });
+  calRO.observe(body);
+}
+function setCalHeight(h) {
+  if (fc.getOption("height") !== h) fc.setOption("height", h);
+}
+
 function destroyCal() {
+  calRO?.disconnect();
   if (fc) { fcDate = fc.getDate(); fc.destroy(); fc = null; }
 }
 
@@ -1955,13 +1977,16 @@ async function mountCal() {
   if (!host || tab === "list") return;   // 불러오는 사이 다른 화면으로 넘어감
   host.innerHTML = "";
   const narrow = window.innerWidth < 640;
+  calBase = narrow ? Math.max(480, window.innerHeight * 0.72) : 720;
+  host.style.setProperty("--cal-row", `${Math.floor((calBase - 36) / 6)}px`);
   fc = new FullCalendar.Calendar(host, {
     initialView: FC_VIEW[tab],
     initialDate: fcDate || undefined,
     views: { threeDays: { type: "timeGrid", duration: { days: 3 } } },
     locale: "ko",
     headerToolbar: false,
-    height: narrow ? Math.max(480, window.innerHeight * 0.72) : 720,
+    height: tab === "month" ? "auto" : calBase,   // 그린 뒤에는 watchCalHeight 가 맞춥니다
+    stickyHeaderDates: false,
     nowIndicator: true,
     allDaySlot: true,
     allDayText: "종일",
@@ -1970,7 +1995,7 @@ async function mountCal() {
     scrollTime: "08:00:00",
     lazyFetching: false,   // 보기를 바꿀 때마다 새로 그립니다. 월 보기에서 받은 일정에는 시간표가 없습니다
     expandRows: true,
-    dayMaxEvents: 3,
+    dayMaxEvents: false,   // 모두 보여 줍니다
     eventDisplay: "block",
     selectable: true,
     selectMirror: true,
@@ -1985,7 +2010,7 @@ async function mountCal() {
     dayCellContent: (arg) => arg.view.type === "dayGridMonth" ? String(arg.date.getDate()) : "",
     events: (info, ok) => ok([...ttEvents(info.start, info.end), ...acadEvents(info.start, info.end), ...examEvents(), ...fcEvents()]),
     eventContent: fcContent,
-    datesSet: (arg) => { fcDate = arg.view.currentStart; const t = $("calTitle"); if (t) t.textContent = arg.view.title; },
+    datesSet: (arg) => { fcDate = arg.view.currentStart; const t = $("calTitle"); if (t) t.textContent = arg.view.title; setTimeout(watchCalHeight); },
     // 빈칸을 누르면 그 자리에서 할 일을 적습니다 (시간 칸 = 그 시각 마감, 종일 · 월 칸 = 그날). 끌어서 고르면 일정 만들기
     dateClick: (arg) => openQuickTodo(arg),
     select: (arg) => {
