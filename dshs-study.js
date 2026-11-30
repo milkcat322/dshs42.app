@@ -662,15 +662,13 @@ function renderNav() {
   const open = $("studyView").style.display === "block";
   // 학생 계정은 맨 왼쪽에 "시간표" (내 시간표 · 검색). 관리자 계정은 관리자 사이트로 안내하는 버튼 하나만
   const tabs = me?.is_admin ? [["moved", "관리자 사이트로"]] : me?.student_id ? [["mytt", "시간표"], ...PAGES] : PAGES;
-  const on = (k) => (k === "mytt" ? !open && showingMyTimetable() : open && (k === "do" ? isDo(page) : page === k));
+  const on = (k) => (k === "mytt" ? !open && showingMyTimetable() : open && tabOf(page) === k);
   nav.innerHTML = me
     ? tabs.map(([k, label]) => {
-      const n = k === "do" && !me.is_admin ? asgSoonCount() : 0;
+      const n = k === "notice" && !me.is_admin ? asgSoonCount() : 0;
       return `<button class="study-btn${on(k) ? " primary" : ""}" data-page="${k}">${label}${n ? `<span class="tab-count">${n}</span>` : ""}</button>`;
     }).join("")
     : "";
-  const seg = document.querySelector("#studyView .do-seg");   // '할 것' 안쪽 숫자도 함께 갱신
-  if (seg && me && isDo(page)) { seg.outerHTML = doSegHtml(); bindDoSeg(); }
   // 설정(알림 · 학교 일정 · 계정)은 업데이트 옆에 늘 보입니다 (로그인 전에는 관리자 로그인을 여는 곳)
   const set = $("btnSettings");
   set.style.display = "";
@@ -1388,26 +1386,19 @@ function showErr(msg) { const e = $("authErr"); e.textContent = msg; e.classList
 
 // ---------- 탭: 내 일정 · 수행평가 공지 · 할 일 ----------
 // 기말고사는 탭이 아니라 내 일정 안에 있습니다 (examEvents · examBanner). 예전 주소 ?view=exam 은 내 일정으로 열립니다
-// 수행평가 · 할 일은 위쪽 탭 하나('할 것', do)로 묶고 그 안에서 고릅니다 (doSegHtml). 화면(page) 이름 · 주소(?view=notice|todo)는 그대로입니다
-const PAGES = [["cal", "내 일정"], ["do", "할 것"], ["meal", "급식"], ["learn", "공부"]];
-const DO_PAGES = [["notice", "수행평가"], ["todo", "할 일"]];
-const bindDoSeg = () => document.querySelectorAll("#studyView [data-do]").forEach((b) => b.onclick = () => { if (b.dataset.do !== page) openStudy(b.dataset.do); });
-const DO_KEY = "dshs-do-tab";   // '할 것' 탭에서 마지막으로 본 쪽 (이 기기)
-const isDo = (p) => DO_PAGES.some(([k]) => k === p);
-function lastDo() { try { const v = localStorage.getItem(DO_KEY); return isDo(v) ? v : "notice"; } catch { return "notice"; } }
-function doSegHtml() {
-  const n = asgSoonCount();
-  return `<div class="seg do-seg">${DO_PAGES.map(([k, label]) =>
-    `<button class="seg-btn${page === k ? " on" : ""}" data-do="${k}">${label}${k === "notice" && n ? `<span class="tab-count">${n}</span>` : ""}</button>`).join("")}</div>`;
-}
+// 위쪽 탭: 일정(내 일정 달력 + 할 일) · 수행평가. 수행평가는 달력에 그리지 않고 일정 탭 맨 위 '마감' 줄(deadlineStripHtml)에만 둡니다.
+// 할 일 전체 목록(그룹 · 함께하기 · 완료)은 일정 탭의 할 일 칸 '모두 보기'로 여는 안쪽 화면(page = todo)입니다.
+// 예전 '할 것' 탭(do)과 주소(?view=notice|todo)도 그대로 열립니다.
+const PAGES = [["cal", "일정"], ["notice", "수행평가"], ["meal", "급식"], ["learn", "공부"]];
+const tabOf = (p) => (p === "todo" ? "cal" : p);
 const PAGE_VIEW = { cal: "feed", notice: "notice", todo: "todo", meal: "meal", learn: "learn" };
 
 // 내 일정: 수행평가(내 분반 공지 + 내가 올린 것)와 개인 일정을 한 달력에 모두 보여줍니다
 function openStudy(p) {
   if (me?.is_admin) return openAdminMoved();
-  if (p === "do") p = lastDo();
+  if (p === "do") p = "notice";   // 예전 '할 것' 탭
+  closeDuePop();   // 달력 빈칸 입력칸 · 기한 메뉴가 떠 있으면 닫습니다
   page = PAGE_VIEW[p] ? p : "cal";
-  if (isDo(page)) { try { localStorage.setItem(DO_KEY, page); } catch {} }
   view = PAGE_VIEW[page];
   destroyCal();
   $("result").classList.remove("show");
@@ -1726,7 +1717,7 @@ async function renderMeal(key) {
 function renderStudy() {
   const subjects = me.student_id ? `${asgClasses().length}과목` : `전체 ${asgSubjects().length}과목`;
   const [title, sub] = {
-    cal: ["내 일정", `수행평가 ${subjects} + 개인 일정`],
+    cal: ["일정", "빈칸을 누르면 바로 할 일을 적어요"],
     notice: ["수행평가", `내 분반 수행평가 ${subjects}`],
     todo: ["할 일", "체크하면서 하나씩 끝내요"],
   }[page];
@@ -1736,21 +1727,18 @@ function renderStudy() {
         <h2>${title}</h2>
         <div class="study-sub">${sub}</div>
       </div>
-      <button class="study-btn" onclick="closeStudyView()">✕ 닫기</button>
+      ${page === "todo" ? `<button class="study-btn" id="btnBackCal">‹ 일정</button>`
+        : `<button class="study-btn" onclick="closeStudyView()">✕ 닫기</button>`}
     </div>
-    ${isDo(page) ? doSegHtml() : ""}
-    ${page === "cal" ? `<div class="study-row">
-      <button class="study-btn primary" id="btnEv">+ 일정 추가</button>
-    </div>
-    ${examBanner()}
+    ${page === "cal" ? `${examBanner()}
+    <div id="calTop"></div>
     <div id="dshsHint"></div>` : ""}
     ${page === "notice" ? `<div class="study-row">
       <button class="study-btn primary" id="btnNew">+ 수행평가 추가</button>
     </div>` : ""}
     <div id="studyBody"><div class="study-empty">불러오는 중…</div></div>`;
-  if ($("btnEv")) $("btnEv").onclick = () => openEventForm(null);
+  if ($("btnBackCal")) $("btnBackCal").onclick = () => openStudy("cal");
   if ($("examBar")) $("examBar").onclick = openExam;
-  bindDoSeg();
   paintDshs();
   if ($("btnNew")) $("btnNew").onclick = () => openNewForm();   // 클릭 이벤트가 "고칠 공지" 로 넘어가지 않게
 }
@@ -1866,6 +1854,7 @@ function renderList(mode) {
   const body = $("studyBody");
   view = mode;
   loadAcademic();
+  paintCalTop();   // 맨 위 마감 줄 · 할 일 칸은 달력과 따로 늘 새로 그립니다
   // 달력이 이미 떠 있으면 다시 그리지 않고 일정만 새로 받습니다 (보던 날짜·스크롤 유지)
   if (tab !== "list" && fc && body.contains(fc.el)) {
     fc.refetchEvents();
@@ -1883,10 +1872,12 @@ function renderList(mode) {
       <div class="cal-right">
         <div class="seg">${VIEWS.map(([k, label]) =>
           `<button class="seg-btn${tab === k ? " on" : ""}" data-seg="${k}">${label}</button>`).join("")}</div>
+        <button class="study-btn small" id="btnEv">+ 일정</button>
       </div>
     </div>${legendHtml()}` +
-    (tab === "list" ? listHtml([...agenda(), ...acadAgenda(), ...examAgenda()].sort(byAgenda)) : `<div class="fc-host" id="calHost"><div class="study-empty">달력 불러오는 중…</div></div>`);
+    (tab === "list" ? listHtml([...calAgenda(), ...acadAgenda(), ...examAgenda()].sort(byAgenda)) : `<div class="fc-host" id="calHost"><div class="study-empty">달력 불러오는 중…</div></div>`);
   body.querySelectorAll("[data-seg]").forEach((b) => b.onclick = () => switchTab(b.dataset.seg));
+  $("btnEv").onclick = () => openEventForm(null);
   body.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => fc && fc[b.dataset.nav]());
   bindRows(body);
   if (tab !== "list") mountCal();
@@ -1989,15 +1980,8 @@ async function mountCal() {
     events: (info, ok) => ok([...ttEvents(info.start, info.end), ...acadEvents(info.start, info.end), ...examEvents(), ...fcEvents()]),
     eventContent: fcContent,
     datesSet: (arg) => { fcDate = arg.view.currentStart; const t = $("calTitle"); if (t) t.textContent = arg.view.title; },
-    dateClick: (arg) => {
-      let start = arg.date;
-      if (arg.view.type === "dayGridMonth") {   // 월 보기에서 날짜를 누르면 다음 정각 1시간짜리
-        start = new Date(arg.date);
-        start.setHours(Math.min(new Date().getHours() + 1, 23));
-        return openEventForm(null, { start, end: new Date(+start + HOUR), allDay: false });
-      }
-      openEventForm(null, { start, end: arg.allDay ? start : new Date(+start + HOUR), allDay: arg.allDay });
-    },
+    // 빈칸을 누르면 그 자리에서 할 일을 적습니다 (시간 칸 = 그 시각 마감, 종일 · 월 칸 = 그날). 끌어서 고르면 일정 만들기
+    dateClick: (arg) => openQuickTodo(arg),
     select: (arg) => {
       fc.unselect();
       openEventForm(null, { start: arg.start, end: arg.allDay ? new Date(+arg.end - 1) : arg.end, allDay: arg.allDay });
@@ -2014,9 +1998,9 @@ async function mountCal() {
   loadAcademic();
 }
 
-// agenda() 항목 → FullCalendar 일정. 수행평가는 마감일의 종일 칸에 둡니다.
+// calAgenda() 항목 → FullCalendar 일정. 수행평가는 달력에 그리지 않고 맨 위 마감 줄에만 둡니다.
 function fcEvents() {
-  return agenda().map((it) => {
+  return calAgenda().map((it) => {
     const base = {
       id: `${it.kind}:${it.id}`, title: it.title,
       classNames: [`c-${it.color}`, it.kind === "asg" ? "fcx-asg" : "", it.status && it.status !== "approved" ? "fcx-pend" : "", it.done ? "is-done" : ""],
@@ -2198,6 +2182,142 @@ function agenda() {
   return [...sch, ...asgs, ...todos, ...evs, ...dshsAgenda()].sort(byAgenda);
 }
 const byAgenda = (x, y) => (y.allDay - x.allDay) || (x.at - y.at);
+// 일정 탭의 달력 · 목록: 수행평가는 빼고(맨 위 마감 줄에만) 나머지를 그립니다
+const calAgenda = () => agenda().filter((it) => it.kind !== "asg");
+
+// ---------- 일정 탭 맨 위: 마감 줄 + 할 일 칸 ----------
+// 마감 줄: 완료하지 않은 다가오는 수행평가를 마감 순으로 (내가 올린 승인 전 공지 포함). 누르면 자세히
+const DL_MAX = 12;
+function deadlineStripHtml() {
+  const now = Date.now();
+  const list = noticeItems().filter((a) => a.due_at && !cache.done.has(a.id) && dueMs(a) >= now);
+  const chips = list.slice(0, DL_MAX).map((a) => {
+    const d = dueInfo(a.due_at), at = new Date(a.due_at);
+    return `<button class="dl-chip" data-dl="${a.id}" title="${esc(a.title)}">
+      <span class="due-badge ${d.tone}">${d.label}</span>
+      <span class="dl-tx"><b>${esc(a.title)}</b><small>${esc(a.subject)} · ${md(at)}(${"일월화수목금토"[at.getDay()]}) ${hm(at)}</small></span>
+    </button>`;
+  }).join("");
+  const more = list.length > DL_MAX ? `<button class="dl-chip dl-more" data-dlall>+${list.length - DL_MAX}개 더</button>` : "";
+  return `<div class="dl-strip">
+    <div class="dl-head"><span class="dl-name">마감</span><span class="dl-count">${list.length}개</span>
+      <button class="dl-go" data-dlall>수행평가 ›</button></div>
+    ${list.length ? `<div class="dl-row">${chips}${more}</div>` : `<div class="dl-empty">다가오는 수행평가 마감이 없어요</div>`}
+  </div>`;
+}
+
+// 할 일 칸: 달력에 놓을 수 없는(날짜 없는) 할 일과 오늘 할 일 · 기한 지난 할 일. 날짜 있는 할 일은 달력에 있습니다
+const TQ_MAX = 6;
+function quickTodos() {
+  const now = new Date();
+  return allTodos().filter((t) => !t.done && (!t.due_on || isTodayTodo(t) || todoDueAt(t.due_on, t.due_time) < now))
+    .sort((a, b) => (!!b.due_on - !!a.due_on) || (a.due_on || "").localeCompare(b.due_on || "") || a.created_at.localeCompare(b.created_at));
+}
+function todoBoxHtml() {
+  if (!cache.todos) return "";
+  const list = quickTodos();
+  const open = allTodos().filter((t) => !t.done).length;
+  const rowHtml = (t) => {
+    const due = t.due_on ? todoDue(t.due_on, t.due_time) : null;
+    const tag = due && due.tone === "over" ? `<span class="tq-tag over">${due.short} 지남</span>`
+      : isTodayTodo(t) ? `<span class="tq-tag">오늘</span>` : "";
+    return `<div class="tq-row${isTogether(t) ? " c-blue" : " c-mint"}">
+      <button class="ev-check" data-tqchk="${t.id}" aria-label="완료 표시"></button>
+      <button class="tq-title" data-tqopen="${t.id}">${esc(t.title)}</button>${tag}
+    </div>`;
+  };
+  return `<div class="tq-box">
+    <div class="dl-head"><span class="dl-name">할 일</span><span class="dl-count">남은 ${open}개</span>
+      <button class="dl-go" id="tqAll">모두 보기 ›</button></div>
+    ${list.slice(0, TQ_MAX).map(rowHtml).join("")}
+    ${list.length > TQ_MAX ? `<button class="tq-more" id="tqMore">${list.length - TQ_MAX}개 더 보기</button>` : ""}
+    <div class="tq-add"><input class="study-input" id="tqTitle" maxlength="200" placeholder="+ 할 일 적고 Enter (날짜는 달력 빈칸을 눌러요)" enterkeyhint="done"></div>
+  </div>`;
+}
+function paintCalTop() {
+  const box = $("calTop");
+  if (!box || page !== "cal") return;
+  const typing = document.activeElement?.id === "tqTitle" ? $("tqTitle").value : null;   // 적던 글은 다시 그려도 남깁니다
+  box.innerHTML = deadlineStripHtml() + todoBoxHtml();
+  box.querySelectorAll("[data-dl]").forEach((b) => b.onclick = () => { const a = findAsg(b.dataset.dl); if (a) openAsgDetail(a); });
+  box.querySelectorAll("[data-dlall]").forEach((b) => b.onclick = () => openStudy("notice"));
+  box.querySelectorAll("[data-tqchk]").forEach((b) => b.onclick = () => toggleTodo(b.dataset.tqchk));
+  box.querySelectorAll("[data-tqopen]").forEach((b) => b.onclick = () => openItem("todo", b.dataset.tqopen));
+  if ($("tqAll")) $("tqAll").onclick = () => openStudy("todo");
+  if ($("tqMore")) $("tqMore").onclick = () => openStudy("todo");
+  const inp = $("tqTitle");
+  if (!inp) return;
+  if (typing !== null) { inp.value = typing; inp.focus(); }
+  inp.onkeydown = async (e) => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    const title = inp.value.trim();
+    if (!title) return;
+    inp.disabled = true;
+    const ok = await addTodo({ title });
+    inp.disabled = false;
+    if (!ok) return;
+    inp.value = "";
+    paintCalTop();
+    $("tqTitle")?.focus();
+  };
+}
+
+// 할 일 하나 넣기 (일정 탭의 할 일 칸 · 달력 빈칸). 넣으면 달력 · 할 일 칸을 새로 그립니다
+async function addTodo(row) {
+  const { data, error } = await sb.from("todos").insert(row).select().single();
+  if (error) { toast("추가하지 못했어요", true); return false; }
+  cache.todos.push(data);
+  logFeature("todo");
+  saveSnap();
+  fc?.refetchEvents();
+  return data;
+}
+
+// 달력 빈칸을 누르면 그 자리에 뜨는 작은 입력칸. Enter = 할 일, '일정으로' = 적은 제목으로 일정 만들기 창
+function openQuickTodo(arg) {
+  closeDuePop();
+  if (!cache.todos) return openEventForm(null, { start: arg.date, end: new Date(+arg.date + HOUR), allDay: false });
+  const at = new Date(arg.date);
+  const timed = !arg.allDay && arg.view.type !== "dayGridMonth";
+  const due_on = dayKey(at), due_time = timed ? hm(at) : null;
+  const pop = document.createElement("div");
+  pop.className = "due-pop qa-pop";
+  pop.innerHTML = `<div class="qa-when">${todoDue(due_on, due_time).short}${timed ? " 마감" : " · 하루 종일"}</div>
+    <input class="study-input" id="qaTitle" maxlength="200" placeholder="할 일을 적고 Enter" enterkeyhint="done">
+    <div class="qa-btns"><button class="study-btn small" id="qaEv">일정으로</button><button class="study-btn small primary" id="qaAdd">할 일 추가</button></div>`;
+  document.body.appendChild(pop);
+  const x = arg.jsEvent?.clientX ?? innerWidth / 2, y = arg.jsEvent?.clientY ?? innerHeight / 3;
+  const w = pop.offsetWidth, h = pop.offsetHeight;
+  const left = Math.min(Math.max(8, x - w / 2), innerWidth - w - 8);
+  const top = y + 12 + h > innerHeight && y - 12 - h > 0 ? y - 12 - h : y + 12;
+  pop.style.left = `${left + scrollX}px`;
+  pop.style.top = `${top + scrollY}px`;
+  const inp = $("qaTitle");
+  inp.focus();
+  const add = async () => {
+    const title = inp.value.trim();
+    if (!title) return inp.focus();
+    $("qaAdd").disabled = true;
+    const ok = await addTodo({ title, due_on, due_time });
+    if (!ok) { $("qaAdd").disabled = false; return; }
+    closeDuePop();
+    paintCalTop();
+    toast(`${todoDue(due_on, due_time).short} 할 일에 넣었어요`);
+  };
+  $("qaAdd").onclick = add;
+  inp.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) add(); };
+  $("qaEv").onclick = () => {
+    const title = inp.value.trim();
+    closeDuePop();
+    const start = timed ? at : new Date(at.getFullYear(), at.getMonth(), at.getDate(), Math.min(new Date().getHours() + 1, 23));
+    openEventForm(null, timed || arg.view.type === "dayGridMonth" ? { start, end: new Date(+start + HOUR), allDay: false } : { start: at, end: at, allDay: true });
+    if (title && $("eTitle")) $("eTitle").value = title;
+  };
+  setTimeout(() => {
+    document.addEventListener("pointerdown", duePopOutside, true);
+    document.addEventListener("keydown", duePopKey);
+  });
+}
 
 function timeLabel(it) {
   const multi = it.end && dayKey(it.end) !== dayKey(it.at);
@@ -2211,7 +2331,7 @@ function timeLabel(it) {
 // 일정 종류 이름. 모든 일정은 같은 모양이고 색으로만 구분합니다 (범례 · 목록의 회색 글씨)
 const KIND_LABEL = { asg: "수행평가", todo: "할 일", todoTogether: "함께하는 할 일", ev: "내 일정", sch: "학교 일정", acad: "학교 일정", exam: "기말고사", dshs: "dshs.app 신청" };
 function legendHtml() {
-  const kinds = [["asg", "c-asg"], ["todo", "c-mint"], ["todoTogether", "c-blue"], ["ev", "c-violet"], ["sch", "c-school"], ["dshs", "c-dshs"]];
+  const kinds = [["todo", "c-mint"], ["todoTogether", "c-blue"], ["ev", "c-violet"], ["sch", "c-school"], ["dshs", "c-dshs"]];
   return `<div class="kind-legend">${kinds.map(([k, c]) => `<span class="kl ${c}"><i></i>${KIND_LABEL[k]}</span>`).join("")}</div>`;
 }
 
@@ -4159,7 +4279,7 @@ function openDuePop(btn, t) {
     const { error } = await sb.from("todos").update(patch).eq("id", t.id);
     if (error) return toast("저장하지 못했어요", true);
     Object.assign(t, patch);
-    renderTodo();
+    rerender();
     toast(due_on ? `${todoDue(due_on, t.due_time).short}까지로 정했어요` : "기한을 없앴어요");
   };
   pop.querySelectorAll("[data-key]").forEach((b) => b.onclick = () => set(b.dataset.key));
