@@ -47,6 +47,7 @@
 - **2026-11-24** 미적분학Ⅱ 팽창률 설명을 바로잡고 "선생님 강조" 메모 상자를 도입, 기말고사 시간표의 인공지능 기반 정보과학 탐구를 2교시로 수정 <!-- session b09adfaa -->
 - **2026-11-25** 공부 탭에서 영어 과목과 자료구조·알고리즘 노션 칸을 정리하고, 합친 11/25 업데이트 소식을 접속 시 팝업으로 알리게 해 메인(v234)까지 배포 <!-- session d1fbcaf7 -->
 - **2026-11-30** 내 시간표 수업 칸 창에서 그 시간 공강인 학생도 보게 하고, 명단 창 학번 정렬 수정과 미적분학Ⅱ 선생님을 기말 담당만 남겨 메인 웹(v255)까지 배포 <!-- session 73abf27d -->
+- **2026-11-30** 화면에 보이는 사이트 이름을 dshs42 · dshs43 대신 dshs+ 로 통일 <!-- session cdb06486 -->
 <!-- 개발 흐름 끝 -->
 
 ## 쓰는 법
@@ -5100,3 +5101,37 @@ sw.js
 - dshs42.app 수정분은 `deploy-plus.mjs`를 다시 돌려야 dshsplus의 `/42/`에 반영됨
 - 시간표 모양을 바꾸면 `plus/plus.js`의 `UI_CSS`도 같이 고쳐야 함
 - `admin/`을 고치면 42 · 43 · plus 관리자 사이트 세 곳 모두 다시 올려야 함
+
+## 2026-11-30 22:36–22:38 · 사이트 이름을 dshs+ 로 변경
+
+`session cdb06486` · 개발 sxcrxta · 요청 1회
+
+### 목표
+- 사이트 어디에서든 dshs42, dshs43 대신 dshs+ 로 나오게 수정
+
+### 한 일
+- 제목, 머리글, 폰 로고, 홈 화면 이름, 알림 제목, 공부 페이지 돌아가기의 사이트 이름을 dshs+ 로 변경
+- dshsplus 묶기(`build-plus.mjs` 의 `brand`)에서 바꿔 넣는 이름도 dshsplus 에서 dshs+ 로 변경
+- 업데이트 소식에 이름 변경 항목을 추가하고 CLAUDE.md 설명을 갱신
+- 변경분을 커밋 (d14e503)
+
+### 바뀐 파일
+- `CLAUDE.md`
+- `bio.html`
+- `bio2.html`
+- `calc.html`
+- `calc2.html`
+- `dshs-study.js`
+- `index.html`
+- `manifest.webmanifest`
+- `phys.html`
+- `phys2.html`
+- `plus/index.html`
+- `scripts/build-calc.mjs`
+- `scripts/build-phys.mjs`
+- `scripts/build-plus.mjs`
+- `sw.js`
+- `updates.js`
+
+<!-- flow: - **2026-11-30** 화면에 보이는 사이트 이름을 dshs42 · dshs43 대신 dshs+ 로 통일 -->
+<!-- news: 학생 사이트 이름이 dshs+ 로 바뀌었어 | 로고, 홈 화면 이름, 알림 제목도 dshs+ 로 나와 -->
