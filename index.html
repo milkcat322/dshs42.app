@@ -914,13 +914,15 @@
   .tf-clear [hidden] { display: none; }
   /* 달력 빈칸을 누르면 그 날짜 칸이 살짝 작아진 채로 입력칸이 뜹니다 */
   .fc .fc-daygrid-day-frame { transition: transform 0.18s ease, background 0.18s ease; border-radius: 12px; }
-  .fc .fc-daygrid-day.qa-pressed .fc-daygrid-day-frame { transform: scale(0.93); background: color-mix(in srgb, var(--accent1) 12%, transparent); }
   .fc-host .fc-daygrid-day-number { transition: transform 0.18s ease; transform-origin: left top; }
-  .fc-host .fc-daygrid-day.qa-pressed .fc-daygrid-day-number { transform: scale(0.8); }   /* 날짜 글씨도 함께 작아짐 */
-  /* 마우스가 있는 기기: 월 보기 칸에 커서를 올리면 미리 작아짐 (칸 안의 일정 위에서는 그대로) */
+  /* 월 보기 날짜 칸: 마우스가 있으면 커서를 올린 칸이, 터치 화면이면 누른 칸이 (입력칸이 떠 있는 동안) 날짜 글씨와 함께 작아짐 */
   @media (hover: hover) {
-    .fc .fc-dayGridMonth-view .fc-daygrid-day:hover:not(:has(.fc-event:hover)) .fc-daygrid-day-frame { transform: scale(0.93); background: color-mix(in srgb, var(--accent1) 8%, transparent); cursor: pointer; }
-    .fc-host .fc-dayGridMonth-view .fc-daygrid-day:hover:not(:has(.fc-event:hover)) .fc-daygrid-day-number { transform: scale(0.8); }
+    .fc .fc-dayGridMonth-view .fc-daygrid-day:hover .fc-daygrid-day-frame { transform: scale(0.93); background: color-mix(in srgb, var(--accent1) 10%, transparent); cursor: pointer; }
+    .fc-host .fc-dayGridMonth-view .fc-daygrid-day:hover .fc-daygrid-day-number { transform: scale(0.8); }
+  }
+  @media (hover: none) {
+    .fc .fc-daygrid-day.qa-pressed .fc-daygrid-day-frame { transform: scale(0.93); background: color-mix(in srgb, var(--accent1) 12%, transparent); }
+    .fc-host .fc-daygrid-day.qa-pressed .fc-daygrid-day-number { transform: scale(0.8); }
   }
   .fc .fc-bg-event.fcx-ghost { background: color-mix(in srgb, var(--accent1) 28%, transparent); opacity: 1; border-radius: 8px; }
   .fc .fc-bg-event.fcx-ghost > * { visibility: hidden; }   /* 마감은 그 시각이라 '23:00 – 00:00' 같은 글씨는 숨김 */
