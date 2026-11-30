@@ -1011,9 +1011,10 @@
   .cdp-info-row { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--text-dim); margin-bottom: 5px; }
   .cdp-classmates-title { font-size: 0.8rem; color: var(--text-dim); margin: 10px 0 6px; display: flex; align-items: center; gap: 6px; }
   .cdp-seg { display: flex; gap: 6px; margin: 10px 0 6px; }
-  .cdp-seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--border); background: none; color: var(--text-dim); font: inherit; font-size: 0.78rem; cursor: pointer; }
+  .cdp-seg button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 4px; white-space: nowrap;border-radius: 8px; border: 1px solid var(--border); background: none; color: var(--text-dim); font: inherit; font-size: 0.78rem; cursor: pointer; }
   .cdp-seg button.on { background: var(--card); color: var(--text); border-color: var(--accent1); }
   .cdp-seg button[data-k="free"].on { border-color: var(--accent3); }
+  .cdp-seg .cdp-count { padding: 1px 5px; }
   .cdp-count { background: rgba(124,111,224,0.15); color: var(--accent1); padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; }
   .cdp-classmates { display: flex; flex-direction: column; gap: 3px; max-height: 200px; overflow-y: auto; }
   .cdp-student { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 7px; cursor: pointer; transition: background 0.15s; }
