@@ -917,6 +917,11 @@
   .fc .fc-daygrid-day.qa-pressed .fc-daygrid-day-frame { transform: scale(0.93); background: color-mix(in srgb, var(--accent1) 12%, transparent); }
   .fc-host .fc-daygrid-day-number { transition: transform 0.18s ease; transform-origin: left top; }
   .fc-host .fc-daygrid-day.qa-pressed .fc-daygrid-day-number { transform: scale(0.8); }   /* 날짜 글씨도 함께 작아짐 */
+  /* 마우스가 있는 기기: 월 보기 칸에 커서를 올리면 미리 작아짐 (칸 안의 일정 위에서는 그대로) */
+  @media (hover: hover) {
+    .fc .fc-dayGridMonth-view .fc-daygrid-day:hover:not(:has(.fc-event:hover)) .fc-daygrid-day-frame { transform: scale(0.93); background: color-mix(in srgb, var(--accent1) 8%, transparent); cursor: pointer; }
+    .fc-host .fc-dayGridMonth-view .fc-daygrid-day:hover:not(:has(.fc-event:hover)) .fc-daygrid-day-number { transform: scale(0.8); }
+  }
   .fc .fc-bg-event.fcx-ghost { background: color-mix(in srgb, var(--accent1) 28%, transparent); opacity: 1; border-radius: 8px; }
   .fc .fc-bg-event.fcx-ghost > * { visibility: hidden; }   /* 마감은 그 시각이라 '23:00 – 00:00' 같은 글씨는 숨김 */
   .qa-btns { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
