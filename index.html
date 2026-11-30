@@ -1010,6 +1010,10 @@
   .cdp-close:hover { color: var(--text); }
   .cdp-info-row { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--text-dim); margin-bottom: 5px; }
   .cdp-classmates-title { font-size: 0.8rem; color: var(--text-dim); margin: 10px 0 6px; display: flex; align-items: center; gap: 6px; }
+  .cdp-seg { display: flex; gap: 6px; margin: 10px 0 6px; }
+  .cdp-seg button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 5px 6px; border-radius: 8px; border: 1px solid var(--border); background: none; color: var(--text-dim); font: inherit; font-size: 0.78rem; cursor: pointer; }
+  .cdp-seg button.on { background: var(--card); color: var(--text); border-color: var(--accent1); }
+  .cdp-seg button[data-k="free"].on { border-color: var(--accent3); }
   .cdp-count { background: rgba(124,111,224,0.15); color: var(--accent1); padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; }
   .cdp-classmates { display: flex; flex-direction: column; gap: 3px; max-height: 200px; overflow-y: auto; }
   .cdp-student { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 7px; cursor: pointer; transition: background 0.15s; }
@@ -1701,7 +1705,7 @@ function buildTimetableRows(name) {
           tds += `<td><div class="class-cell common-cell"><div class="subj-name">${shortName(c.subject)}</div><div class="ban-name">전체</div></div></td>`;
         } else {
           const cc = 'color-' + getSubjectColor(c.subject);
-          tds += `<td><div class="class-cell ${cc}" onclick="showClassDetail('${name}','${c.subject.replace(/'/g,"\\'")}','${c.ban}',event)"><div class="subj-name">${shortName(c.subject)}</div><div class="ban-name">${c.ban}</div></div></td>`;
+          tds += `<td><div class="class-cell ${cc}" onclick="showClassDetail('${name}','${c.subject.replace(/'/g,"\\'")}','${c.ban}',event,'${day}',${p})"><div class="subj-name">${shortName(c.subject)}</div><div class="ban-name">${c.ban}</div></div></td>`;
         }
       } else if (club && day === CLUB_SLOT.day && CLUB_SLOT.periods.includes(p)) {
         const mine = (MY_CLUBS[student.id] || [])[/학술/.test(club.name) ? 0 : 1];
@@ -1815,7 +1819,7 @@ function renderResult(name, student) {
     <div class="tab-panel active" id="panel-timetable">
       ${maxPeriod < 9 ? `<div class="late-bar">
         <button class="late-toggle${showLatePeriods ? ' on' : ''}" id="lateToggle" onclick="toggleLatePeriods()">${showLatePeriods ? '✓ 8·9교시 표시 중' : '8·9교시 보기'}</button>
-        <span class="late-hint">공강 칸을 누르면 같이 공강인 사람이 나와요</span>
+        <span class="late-hint">칸을 누르면 같은 반 · 그 시간 공강인 사람이 나와요</span>
       </div>` : ''}
       <div class="timetable-wrap">
         <table class="timetable">
@@ -2471,7 +2475,17 @@ const TEACHER_SUBJECTS = (() => {
 })();
 const allTeachers = Object.keys(TEACHER_SUBJECTS).sort();
 
-function showClassDetail(myName, subject, ban, event) {
+// 그 요일 · 교시에 수업이 없는 학생 (공강 칸 · 수업 칸 창이 함께 씀)
+function freeAt(myName, day, period) {
+  return Object.entries(SCHOOL_DATA).filter(([n,d]) => n !== myName && !d.schedule.some(s => s.day === day && s.period === period)).map(([n,d]) => ({name:n,id:d.id})).sort((a,b)=>a.id-b.id);
+}
+function cdpListHtml(list) {
+  if (!list.length) return '<div style="color:var(--text-dim);font-size:0.8rem;padding:4px">없음</div>';
+  return list.map(c=>`<div class="cdp-student" onclick="selectName('${c.name}');document.getElementById('cdp').remove()"><span class="cdp-sname">${c.name}</span><span class="cdp-sid">${c.id}</span><span class="st-loc" data-st="${c.id}"></span></div>`).join('');
+}
+
+// 수업 칸 창. 내 시간표 칸에서 열면(day · period 있음) '같은 반 | 이 시간 공강' 두 칸으로 오간다.
+function showClassDetail(myName, subject, ban, event, day, period) {
   event.stopPropagation();
   const existing = document.getElementById('cdp');
   if (existing) existing.remove();
@@ -2479,11 +2493,26 @@ function showClassDetail(myName, subject, ban, event) {
   const info = CLASSROOM_DATA[subject] || {teacher:'',room:''};
   let roomText = info.room;
   if (info.roomByBan && info.roomByBan[ban]) roomText = info.roomByBan[ban];
+  const withFree = !!(myName && day && period);
+  const freemates = withFree ? freeAt(myName, day, period) : [];
+  const head = withFree
+    ? `<div class="cdp-seg"><button class="on" data-k="mates">같은 반 <span class="cdp-count">${classmates.length}명</span></button><button data-k="free">이 시간 공강 <span class="cdp-count" style="color:var(--accent3)">${freemates.length}명</span></button></div>`
+    : `<div class="cdp-classmates-title">${myName ? '같은 반' : '수강생'} <span class="cdp-count">${classmates.length}명</span></div>`;
   const popup = document.createElement('div');
   popup.id = 'cdp';
   popup.className = 'class-detail-popup';
-  popup.innerHTML = `<div class="cdp-header"><div><div class="cdp-subject">${subject}</div><div class="cdp-ban">${ban}</div></div><button class="cdp-close" onclick="document.getElementById('cdp').remove()">✕</button></div>${roomText?`<div class="cdp-info-row"><span>📍</span><span>${roomText}</span></div>`:''}${info.teacher?`<div class="cdp-info-row"><span>👩‍🏫</span><span>${info.teacher}</span></div>`:''}<div class="cdp-classmates-title">${myName ? '같은 반' : '수강생'} <span class="cdp-count">${classmates.length}명</span></div><div class="cdp-classmates">${classmates.map(c=>`<div class="cdp-student" onclick="selectName('${c.name}');document.getElementById('cdp').remove()"><span class="cdp-sname">${c.name}</span><span class="cdp-sid">${c.id}</span><span class="st-loc" data-st="${c.id}"></span></div>`).join('')}${classmates.length===0?'<div style="color:var(--text-dim);font-size:0.8rem;padding:4px">없음</div>':''}</div>`;
+  popup.innerHTML = `<div class="cdp-header"><div><div class="cdp-subject">${subject}</div><div class="cdp-ban">${ban}${withFree ? ` · ${day} ${period}교시` : ''}</div></div><button class="cdp-close" onclick="document.getElementById('cdp').remove()">✕</button></div>${roomText?`<div class="cdp-info-row"><span>📍</span><span>${roomText}</span></div>`:''}${info.teacher?`<div class="cdp-info-row"><span>👩‍🏫</span><span>${info.teacher}</span></div>`:''}${head}<div class="cdp-classmates">${cdpListHtml(classmates)}</div>`;
   document.body.appendChild(popup);
+  if (withFree) {
+    const box = popup.querySelector('.cdp-classmates');
+    popup.querySelectorAll('.cdp-seg button').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      popup.querySelectorAll('.cdp-seg button').forEach(x => x.classList.toggle('on', x === b));
+      box.innerHTML = cdpListHtml(b.dataset.k === 'free' ? freemates : classmates);
+      box.scrollTop = 0;
+      if (window.paintStatus) window.paintStatus(popup);
+    });
+  }
   if (window.paintStatus) window.paintStatus(popup);   // 이름 옆 내 위치 (dshs-study.js)
   positionPopup(popup, event);
 }
@@ -2493,11 +2522,11 @@ function showFreeDetail(myName, day, period, event) {
   const existing = document.getElementById('cdp');
   if (existing) existing.remove();
   const dayLabel = {'월':'월요일','화':'화요일','수':'수요일','목':'목요일','금':'금요일'};
-  const freemates = Object.entries(SCHOOL_DATA).filter(([n,d]) => n !== myName && !d.schedule.some(s => s.day === day && s.period === period)).map(([n,d]) => ({name:n,id:d.id})).sort((a,b)=>a.id-b.id);
+  const freemates = freeAt(myName, day, period);
   const popup = document.createElement('div');
   popup.id = 'cdp';
   popup.className = 'class-detail-popup';
-  popup.innerHTML = `<div class="cdp-header"><div><div class="cdp-subject" style="color:var(--accent3)">🕊 공강</div><div class="cdp-ban">${dayLabel[day]} ${period}교시</div></div><button class="cdp-close" onclick="document.getElementById('cdp').remove()">✕</button></div><div class="cdp-classmates-title">같이 공강인 사람 <span class="cdp-count" style="color:var(--accent3)">${freemates.length}명</span></div><div class="cdp-classmates">${freemates.length===0?'<div style="color:var(--text-dim);font-size:0.8rem;padding:4px">없음</div>':freemates.map(c=>`<div class="cdp-student" onclick="selectName('${c.name}');document.getElementById('cdp').remove()"><span class="cdp-sname">${c.name}</span><span class="cdp-sid">${c.id}</span><span class="st-loc" data-st="${c.id}"></span></div>`).join('')}</div>`;
+  popup.innerHTML = `<div class="cdp-header"><div><div class="cdp-subject" style="color:var(--accent3)">🕊 공강</div><div class="cdp-ban">${dayLabel[day]} ${period}교시</div></div><button class="cdp-close" onclick="document.getElementById('cdp').remove()">✕</button></div><div class="cdp-classmates-title">같이 공강인 사람 <span class="cdp-count" style="color:var(--accent3)">${freemates.length}명</span></div><div class="cdp-classmates">${cdpListHtml(freemates)}</div>`;
   document.body.appendChild(popup);
   if (window.paintStatus) window.paintStatus(popup);   // 이름 옆 내 위치 (dshs-study.js)
   positionPopup(popup, event);
