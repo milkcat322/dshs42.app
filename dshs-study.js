@@ -3295,7 +3295,7 @@ function calSettingsHtml() {
     <div class="set-sub" id="acadOpts">${ACAD_CATS.map(([k, label, hint]) =>
       `<label class="set-row"><span><b>${label}</b><span class="ev-hint">${hint}</span></span>
         <input type="checkbox" data-acad="${k}"${acadOn.has(k) ? " checked" : ""}${showSchool ? "" : " disabled"}></label>`).join("")}</div>
-    ${me.student_id ? `<label class="set-row"><span><b>학교 시간표 보이기</b><span class="ev-hint">내 일정 달력의 3일 · 주 보기에 내 수업을 깔아 줘요</span></span>
+    ${me.student_id ? `<label class="set-row"><span><b>학교 시간표 보이기</b><span class="ev-hint">일정 달력의 3일 · 주 보기에 내 수업을 깔아 줘요</span></span>
       <input type="checkbox" id="setTT"${showTT ? " checked" : ""}></label>` : ""}`;
 }
 function bindCalSettings() {
@@ -3506,7 +3506,7 @@ function openSettings() {
     openSheet("설정", `
       ${themeHtml()}
       ${homeGuideHtml()}
-      <div class="asg-body" style="margin-top:14px">dshs.app 계정으로 시작하면 알림 · 내 일정 달력 설정과 계정을 여기서 관리할 수 있어요. 따로 가입할 필요 없어요.</div>
+      <div class="asg-body" style="margin-top:14px">dshs.app 계정으로 시작하면 알림 · 일정 달력 설정과 계정을 여기서 관리할 수 있어요. 따로 가입할 필요 없어요.</div>
       <button class="study-submit dshs-login" id="doDshsLogin">dshs.app 계정으로 시작하기</button>
       <div class="study-err" id="authErr"></div>
       ${adminLinkHtml()}`);
@@ -3522,7 +3522,7 @@ function openSettings() {
     ${homeGuideHtml()}
     ${seatSettingHtml()}
     ${themeHtml()}
-    <div class="set-sec">내 일정 달력</div>
+    <div class="set-sec">일정 달력</div>
     ${calSettingsHtml()}
     <div class="set-sec">계정</div>
     <div class="ev-title">${esc(me.name)}</div>
@@ -3610,7 +3610,7 @@ function dshsLinkHtml() {
     ? `<div class="asg-body">dshs.app ${dshs.name ? `${esc(dshs.name)} 계정과 ` : ""}연결돼 있어요. 진행 중인 내 신청 ${dshsItems().length}건이 달력에 보여요.</div>
        <div class="study-foot">내 일정을 보는 동안 1분마다 새로 받아 와요. 연결을 해제하면 이 사이트에 저장된 dshs.app 로그인 정보가 지워져요.</div>
        <button class="study-btn wide" id="dshsUnlink">dshs.app 연결 해제</button>`
-    : `<div class="asg-body">dshs.app 계정을 연결하면 내가 낸 신청이 내 일정 달력에 자동으로 보여요.</div>
+    : `<div class="asg-body">dshs.app 계정을 연결하면 내가 낸 신청이 일정 달력에 자동으로 보여요.</div>
        <div class="study-foot">dshs.app 로그인 화면에서 로그인하고 동의하면 돼요. 비밀번호는 이 사이트에 전달되지 않아요.<br>
          신청 내역은 보기만 할 수 있고, 신청 · 변경은 dshs.app 에서 해요.</div>
        <button class="study-submit" id="doDshs">dshs.app으로 로그인해서 연결</button>`;
