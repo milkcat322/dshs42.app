@@ -5378,3 +5378,48 @@ sw.js
 
 <!-- flow: - **2026-12-01** 일정 달력에서 하루 종일 항목을 '+n개'로 접지 않고 모두 보여 주도록 바꿔 beta · dshsplus(v263)까지 배포 -->
 <!-- news: 일정 달력에서 하루 종일 항목이 '+n개'로 접히지 않고 모두 보여요. | dshsplus 사이트에도 같은 달력 변경이 올라갔어요. -->
+## 2026-11-30 22:49 · dshs+ 로고 시안 53개를 캔버스에 작업
+
+### 목표
+- dshs+ 로고 만들기. 이후 학교 로고(남색 원형 도장, 세 궤도 원자, 가운데 '高' 탑)와 결합한 디자인 안 확장
+
+### 한 일
+- 캔버스에 시안 A~Q 총 53개 작성: https://claude.ai/artifact/B5fEdnfkWJoSNhQSVp5oVT (공유는 Share 메뉴에서 해야 팀원 진주빈 등도 볼 수 있음)
+- A~E: 블록 플러스, D+ 모노그램, 42+43, 그라데이션 배지, 시간표+배지 (사이트 색 `#7c6fe0`·`#e06f9e`, Noto Sans KR 900)
+- F~I: 과학고 느낌, 일정·시간, 글자·모양, 모양 실험
+- J~Q: 학교 로고 결합 변주 (세 궤도, 高 탑·도장, 남색, D, 기하·미니멀, 처음 시안 혼합, 엠블럼·쓰임새)
+- 저장소 파일은 수정하지 않음
+
+### 결정과 이유
+- 이름 첫 글자는 대문자 D (`Dshs+`): 민지 지시. 캔버스의 워드마크·H1·H2·I4 수정
+- 로고 적용은 main에서 따로 작업: 현재 폴더는 `feature/do-list` 브랜치
+- `index.html`·`sw.js`의 커밋 안 된 변경은 올리지 않음: 이번 세션이 만든 것이 아니며 다른 세션 작업으로 보임
+- J3·K2·K3는 학교 공식 사이트처럼 보일 수 있어 고르면 학교 확인 권장 (사이트는 '학생 비공식 사이트' 문구 사용)
+- Claude 추천(민지 선택 아직 없음): A, C, F1, I3, J1, J4, K1, L2, N3(글자 로고), O4, P4. O4는 24px에서도 'D+'가 읽힘
+
+### 남은 일
+- [ ] 민지가 후보 3~5개 고르기 → 다듬어 홈 화면·알림·브라우저 탭 크기로 비교
+- [ ] 사이트 화면 글자(제목·`.nav-logo`)를 `Dshs+`로 바꿀지 확인
+- [ ] 확정 후 `icon-*.png`·마스커블·`apple-touch-icon`·`favicon-32` 새로 만들기, `.nav-logo` 옆에 아이콘 추가, `sw.js`의 `CACHE` 버전 올리기
+- [ ] 글꼴로 그린 글자(H1, H2, I4, J2, K3, L4, N3, 워드마크 등)를 고르면 실제 아이콘용 도형으로 변환
+
+### 바뀐 파일
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/canvas.json`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/Main.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/B-monogram.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/C-two-cohorts.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/D-badge.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/E-timetable-badge.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/F-science.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/G-time.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/H-letters.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/I-shapes.dc.html`
+- `/Users/banminji/.claude/projects/-Users-banminji-Desktop-dshs-study/memory/brand-capital-d.md`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/J-orbits.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/K-tower.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/L-orbit-play.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/M-navy-seal.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/N-d-school.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/O-geometry.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/P-mix.dc.html`
+- `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/Q-emblem.dc.html`
