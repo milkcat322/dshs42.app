@@ -907,6 +907,16 @@
   .tq-more { background: none; border: none; color: var(--text-dim); font-family: inherit; font-size: 12px; cursor: pointer; padding: 4px 0 0 30px; }
   .tq-add { margin-top: 6px; }
   .tq-add .study-input { width: 100%; padding: 9px 12px; font-size: 14px; }
+  /* 일정 탭 맨 아래 메모: 보이지 않는 같은 글(::after)이 칸을 밀어, 쓰는 만큼 아래로 늘어납니다 */
+  .memo-box { margin-top: 12px; padding: 10px 12px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
+  .memo-box:focus-within { border-color: var(--accent1); }
+  .memo-state { margin-left: auto; font-size: 11.5px; color: var(--text-muted); }
+  .memo-state.bad { color: #fb923c; }
+  .memo-grow { display: grid; }
+  .memo-grow::after { content: attr(data-text) " "; visibility: hidden; pointer-events: none; }
+  .memo-grow > textarea, .memo-grow::after { grid-area: 1 / 1; box-sizing: border-box; width: 100%; min-width: 0; min-height: 220px; margin: 0; padding: 4px 0; border: none; font: 400 16px/1.7 'Noto Sans KR', sans-serif; letter-spacing: normal; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+  .memo-grow > textarea { resize: none; overflow: hidden; background: none; color: var(--text); outline: none; border-radius: 0; }
+  .memo-grow > textarea::placeholder { color: var(--text-muted); }
   .qa-pop { width: min(280px, calc(100vw - 16px)); padding: 10px; }
   .qa-when { font-size: 12px; color: var(--text-muted); margin: 0 2px 7px; font-family: 'IBM Plex Mono', 'Noto Sans KR', monospace; }
   .qa-pop .study-input { width: 100%; font-size: 16px; }

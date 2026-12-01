@@ -7,6 +7,10 @@
 -- 권한을 새로 짜지 않습니다: api_me() 가 열쇠 주인을 찾아 그 학생으로 로그인한 것처럼(auth.uid()) 맞춘 뒤,
 -- authenticated 역할로 도는 api_me_read() 가 표를 읽으므로 학생 화면과 똑같은 RLS 를 그대로 탑니다.
 -- (열쇠로는 그 학생이 사이트에서 볼 수 있는 것만, 읽기만 됩니다. 쓰는 함수는 없습니다.)
+--
+-- 메모(memos, memo.sql)는 '메모도 읽는다'는 안내를 보고 만든 열쇠(memo_ok)로만 나갑니다.
+-- 그 전에 만든 열쇠는 '수행평가 · 일정 · 할 일'만 허락받은 것이라 메모가 null 입니다 (열쇠를 새로 만들면 읽힘).
+-- memo.sql 다음에 실행합니다. 여러 번 실행해도 안전하고, 이미 만든 열쇠는 그대로 쓸 수 있습니다.
 
 create table if not exists public.api_keys (
   id           uuid primary key default gen_random_uuid(),
@@ -16,12 +20,15 @@ create table if not exists public.api_keys (
   created_at   timestamptz not null default now(),
   last_used_at timestamptz
 );
+alter table public.api_keys add column if not exists memo_ok boolean not null default false;   -- 메모도 읽게 허락한 열쇠
 create index if not exists api_keys_user_idx on public.api_keys (user_id);
 alter table public.api_keys enable row level security;
 revoke all on public.api_keys from anon, authenticated;   -- 정책 없음: 아래 함수로만 다룹니다
 
 -- 열쇠 만들기 (계정마다 5개까지). 원문은 다시 볼 수 없습니다.
-create or replace function public.create_api_key(p_label text default null)
+-- p_memo: 메모도 읽는다고 안내하는 화면만 true 를 보냅니다 (예전 화면은 보내지 않아 false).
+drop function if exists public.create_api_key(text);   -- 칸이 늘기 전 함수 (남으면 어느 쪽을 부를지 정하지 못함)
+create or replace function public.create_api_key(p_label text default null, p_memo boolean default false)
 returns text language plpgsql security definer set search_path = public as $$
 declare
   uid uuid := auth.uid();
@@ -32,12 +39,12 @@ begin
     raise exception '열쇠는 5개까지 만들 수 있어요. revoke_api_keys() 로 지운 뒤 다시 만드세요';
   end if;
   k := 'dshs_' || replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
-  insert into api_keys (user_id, key_hash, label)
-  values (uid, encode(sha256(convert_to(k, 'utf8')), 'hex'), left(p_label, 40));
+  insert into api_keys (user_id, key_hash, label, memo_ok)
+  values (uid, encode(sha256(convert_to(k, 'utf8')), 'hex'), left(p_label, 40), coalesce(p_memo, false));
   return k;
 end $$;
-revoke all on function public.create_api_key(text) from public, anon;
-grant execute on function public.create_api_key(text) to authenticated;
+revoke all on function public.create_api_key(text, boolean) from public, anon;
+grant execute on function public.create_api_key(text, boolean) to authenticated;
 
 -- 내 열쇠 모두 없애기 (지운 개수)
 create or replace function public.revoke_api_keys()
@@ -104,6 +111,9 @@ returns jsonb language sql stable security definer set search_path = public as $
                 'id', t.id, 'title', t.title, 'due_on', t.due_on, 'due_time', t.due_time, 'done', t.done, 'done_at', t.done_at,
                 'today_on', t.today_on, 'group_id', t.group_id, 'created_at', t.created_at) order by t.created_at), '[]'::jsonb)
               from todos t where t.user_id = auth.uid()),
+    -- 일정 탭 아래 자유 메모: 메모도 허락한 열쇠일 때만 (아니면 null). 값은 api_me() 가 맞춰 둡니다
+    'memo', case when current_setting('dshs.api_memo', true) = 'on'
+                 then coalesce((select m.body from memos m where m.user_id = auth.uid()), '') end,
     -- 친구가 나에게 공유한 할 일 (승인된 것만)
     'shared_todos', (select coalesce(jsonb_agg(to_jsonb(s) order by s.added_at), '[]'::jsonb) from my_shared_todos() s),
     -- 내 할 일에 넣은 친구 (학번 · 승인 상태 · 그 친구의 완료)
@@ -165,6 +175,7 @@ begin
   -- 이 요청 동안만 열쇠 주인으로 (auth.uid() 가 읽는 값)
   perform set_config('request.jwt.claim.sub', rec.user_id::text, true);
   perform set_config('request.jwt.claims', json_build_object('sub', rec.user_id, 'role', 'authenticated')::text, true);
+  perform set_config('dshs.api_memo', case when rec.memo_ok then 'on' else 'off' end, true);
   return api_me_read();
 end $$;
 revoke all on function public.api_me(text) from public;

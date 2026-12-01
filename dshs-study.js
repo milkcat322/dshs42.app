@@ -9,7 +9,7 @@ const EMAIL_DOMAIN = "dshs.study";
 let sb = null;
 let me = null;          // { id, username, student_id, name, is_admin }
 let myClasses = [];     // 로컬 시간표 데이터에서 가져온 내 수강 분반 [{ subject, ban }]
-let cache = { items: [], pending: [], mine: [], events: [], done: new Set(), people: new Map(), todos: null, todoGroups: null, school: [] };
+let cache = { items: [], pending: [], mine: [], events: [], done: new Set(), people: new Map(), todos: null, todoGroups: null, school: [], memo: null };
 let page = "cal";       // 열린 탭: cal(내 일정) | notice(수행평가) | todo(할 일)
 let view = "feed";      // studyBody 에 떠 있는 화면: feed | notice | form | todo
 let fc = null;          // FullCalendar 인스턴스 (달력 탭일 때만)
@@ -303,7 +303,7 @@ function maybeConnect() {
   const back = (frag) => { location.href = `${app.back}#${frag}&state=${encodeURIComponent(p.state)}`; };
   openMyTimetable();
   openSheet(`🔗 ${esc(app.name)} 연결`, `
-    <div class="asg-body">${esc(app.subj)} 내 수행평가 · 일정 · 할 일을 읽도록 허락할까요?<br>읽기만 되고 고칠 수는 없어요.</div>
+    <div class="asg-body">${esc(app.subj)} 내 수행평가 · 일정 · 할 일 · 메모를 읽도록 허락할까요?<br>읽기만 되고 고칠 수는 없어요.</div>
     <div class="study-foot" style="text-align:left">허락하면 ${esc(app.name)} 전용 열쇠가 하나 만들어져요 (열쇠는 5개까지).<br>그만 쓰려면 설정 → '내 정보 가져오기' → '내 열쇠 모두 없애기'를 누르세요.</div>
     <div class="study-err" id="authErr"></div>
     <button class="study-submit" id="cnOk">허락하고 ${esc(app.to)} 돌아가기</button>
@@ -315,7 +315,7 @@ function maybeConnect() {
     let data, error;
     try {
       if (!sb) await sbWait;   // 지난 화면에서 바로 누르면 서버 연결이 아직 준비되지 않았을 수 있습니다
-      ({ data, error } = await sb.rpc("create_api_key", { p_label: app.name }));
+      ({ data, error } = await newApiKey(app.name));
     } catch (e) { error = e; }
     if (error || !data) {
       ok.disabled = false; ok.textContent = label;
@@ -1299,6 +1299,7 @@ function showingMyTimetable() {
 const openHome = () => (me.is_admin ? openAdminMoved() : me.student_id ? openMyTimetable() : openStudy());
 
 async function logout() {
+  await Promise.race([saveMemo(), new Promise((ok) => setTimeout(ok, 3000))]);   // 적던 메모를 먼저 저장
   await forgetPush();   // 이 기기로 다음 사람의 알림이 오지 않도록, 로그아웃하기 전에 서버 등록만 지웁니다
   await sb.auth.signOut({ scope: "local" });   // 이 기기만 (기본값 global 은 그 학생의 다른 기기 · 다른 기수 사이트 로그인까지 모두 끊음)
   silentState({ off: true });   // 직접 로그아웃했으면 조용한 로그인으로 다시 들어가지 않게
@@ -1742,7 +1743,9 @@ function renderStudy() {
     ${page === "notice" ? `<div class="study-row">
       <button class="study-btn primary" id="btnNew">+ 수행평가 추가</button>
     </div>` : ""}
-    <div id="studyBody"><div class="study-empty">불러오는 중…</div></div>`;
+    <div id="studyBody"><div class="study-empty">불러오는 중…</div></div>
+    ${page === "cal" ? `<div id="calMemo"></div>` : ""}`;
+  paintMemo();
   if ($("btnBackCal")) $("btnBackCal").onclick = () => openStudy("cal");
   if ($("examBar")) $("examBar").onclick = openExam;
   paintDshs();
@@ -1756,6 +1759,7 @@ async function loadAssignments({ quiet = false } = {}) {
   if (!sb) await sbWait;   // 지난 화면에서 탭을 먼저 누른 경우
   if (!me || me.is_admin) return;   // 관리자 계정은 관리자 사이트에서 씁니다
   if (quiet && haveData && Date.now() - dataAt < 30000) return;
+  loadMemo();   // 일정 탭 아래 메모도 따로 받습니다
   loadDshs();   // dshs.app 신청 내역은 따로 받아서, 오면 달력에 더합니다
   const [asg, personal, evs, done, people, todos, school, invites, tgroups, tmembers, tshared] = await Promise.all([
     sb.from("assignments").select("*").order("due_at", { ascending: true }),
@@ -2303,6 +2307,148 @@ async function addTodo(row) {
   fc?.refetchEvents();
   return data;
 }
+
+// ---------- 자유 메모 (일정 탭 맨 아래, memo.sql) ----------
+// 계정마다 한 장. 형식 없이 쓰고, 멈추면 저절로 저장합니다. 달력을 다시 그려도 적던 글 · 커서가 그대로이도록 #studyBody 밖에 둡니다.
+// - cache.memo = 서버에 있는 글 { uid, body, rev }. 표가 없거나 아직 못 받았으면 null → 메모 칸을 숨깁니다.
+// - memoDraft = 아직 저장하지 못한 글 { id, body, rev(고치기 시작한 판) }. 저장될 때까지 이 기기에도 남깁니다 (dshs-memo-<계정>).
+// - 고치기 시작한 판일 때만 저장합니다. 그사이 다른 기기에서 저장했으면 지우지 않고 두 글을 모두 남깁니다.
+const MEMO_SPLIT = "\n\n──── 다른 기기에서 쓴 메모 ────\n";
+const memoId = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+let memoDraft = null, memoUid = null, memoBusy = null, memoTimer = 0, memoTyping = false;
+const myMemo = () => (me && cache.memo?.uid === me.id ? cache.memo : null);
+
+function memoOpenDraft() {
+  if (memoUid === me.id) return;
+  memoUid = me.id; memoDraft = null;
+  if (DEMO) return;
+  try {
+    const d = JSON.parse(localStorage.getItem(`dshs-memo-${me.id}`) || "null");
+    if (typeof d?.body === "string") memoDraft = { id: memoId(), body: d.body, rev: d.rev || 0 };   // id 는 새로 (다른 창과 겹치지 않게)
+  } catch {}
+}
+function memoKeepDraft() {
+  if (DEMO) return;
+  try {
+    if (memoDraft) localStorage.setItem(`dshs-memo-${memoUid}`, JSON.stringify({ body: memoDraft.body, rev: memoDraft.rev }));
+    else localStorage.removeItem(`dshs-memo-${memoUid}`);
+  } catch {}
+}
+function memoSay(text, bad = false) {
+  const el = $("memoState");
+  if (el) { el.textContent = text; el.classList.toggle("bad", bad); }
+}
+
+async function loadMemo() {
+  if (!sb || !me || me.is_admin) return;
+  const uid = me.id;
+  if (cache.memo && cache.memo.uid !== uid) cache.memo = null;
+  const { data, error } = await sb.from("memos").select("body, rev").maybeSingle();
+  if (me?.id !== uid) return;
+  if (!error) {   // 못 받았으면 받아 둔 메모를 그대로 씁니다. 저장 전에 보낸 요청의 늦은 응답(옛 판)은 버립니다
+    const next = { uid, body: data?.body || "", rev: data?.rev || 0 };
+    if (!myMemo() || next.rev >= cache.memo.rev) { cache.memo = next; saveSnap(); }
+  }
+  if (!myMemo()) return paintMemo();
+  memoOpenDraft();
+  paintMemo();
+  if (memoDraft) saveMemo();
+}
+
+function paintMemo() {
+  const box = $("calMemo");
+  if (!box || page !== "cal") return;
+  const memo = myMemo();
+  if (!memo) { box.innerHTML = ""; return; }
+  memoOpenDraft();
+  let ta = $("memoText");
+  if (!ta) {
+    box.innerHTML = `<div class="memo-box">
+      <div class="dl-head"><label class="dl-name" for="memoText">메모</label><span class="memo-state" id="memoState" role="status"></span></div>
+      <div class="memo-grow"><textarea id="memoText" spellcheck="false" maxlength="400000" placeholder="아무거나 자유롭게 적어 두세요. 나만 볼 수 있어요"></textarea></div>
+    </div>`;
+    ta = $("memoText");
+    memoTyping = false;
+    ta.addEventListener("compositionstart", () => { memoTyping = true; });
+    ta.addEventListener("compositionend", () => { memoTyping = false; });
+    ta.oninput = () => {
+      memoDraft ||= { id: memoId(), rev: +ta.dataset.rev };
+      memoDraft.body = ta.value;
+      ta.parentNode.dataset.text = ta.value;
+      memoKeepDraft();
+      memoSay("저장 중…");
+      clearTimeout(memoTimer);
+      memoTimer = setTimeout(saveMemo, 800);
+    };
+    ta.onfocus = () => { if (!memoDraft) loadMemo(); };   // 다른 기기에서 쓴 글을 먼저 받아 둡니다
+    ta.onblur = () => { memoTyping = false; saveMemo(); };
+  }
+  const text = memoDraft ? memoDraft.body : memo.body;
+  if (ta.value !== text) {
+    if (memoTyping) return;   // 한글을 조합하는 중에 글을 바꾸면 글자가 깨집니다
+    const from = ta.selectionStart, to = ta.selectionEnd;
+    ta.value = text;
+    if (document.activeElement === ta) ta.setSelectionRange(from, to);
+  }
+  ta.dataset.rev = memo.rev;
+  ta.parentNode.dataset.text = text;   // 칸 높이는 이 글에 맞춰 늘어납니다 (index.html 의 .memo-grow)
+}
+
+// 한 번에 하나씩 저장합니다. 저장하는 동안 더 적은 글은 이어서 저장하고, 실패하면 10초 뒤 다시 합니다
+function saveMemo() {
+  clearTimeout(memoTimer);
+  if (memoBusy) return memoBusy;
+  if (!sb || !me || memoUid !== me.id || !memoDraft) return Promise.resolve();
+  memoBusy = pushMemo(me.id).catch(() => false).then((ok) => {
+    memoBusy = null;
+    if (ok) return memoSay("저장됨");
+    if (!me || memoUid !== me.id || !memoDraft) return;
+    if (!memoTyping) memoSay("아직 저장하지 못했어요 · 이 기기에 남겨 뒀어요", true);
+    clearTimeout(memoTimer);
+    memoTimer = setTimeout(saveMemo, memoTyping ? 1000 : 10000);
+  });
+  return memoBusy;
+}
+async function pushMemo(uid) {
+  const mine = () => me?.id === uid && memoUid === uid;
+  for (let n = 0; n < 5 && mine() && memoDraft; n++) {
+    const d = memoDraft, body = d.body, rev = d.rev + 1;
+    const row = { body, rev, saved_by: d.id };
+    const { data, error } = d.rev
+      ? await sb.from("memos").update(row).eq("user_id", uid).eq("rev", d.rev).select("rev").maybeSingle()
+      : await sb.from("memos").insert({ user_id: uid, ...row }).select("rev").maybeSingle();
+    if (!mine()) return false;
+    if (error && error.code !== "23505") {   // 23505: 다른 기기에서 먼저 만듦 → 아래에서 합칩니다
+      if (isNetErr(error)) netTrouble();
+      return false;
+    }
+    if (data) {
+      cache.memo = { uid, body, rev };
+      d.rev = rev;
+      if (d.body === body) memoDraft = null;
+    } else {
+      const now = await sb.from("memos").select("body, rev, saved_by").eq("user_id", uid).maybeSingle();
+      if (!mine() || now.error) return false;
+      const other = now.data;
+      if (other && other.saved_by !== d.id && other.body.trim() && other.body !== d.body) {
+        if (memoTyping) return false;   // 한글 조합이 끝난 뒤 합칩니다
+        d.body = d.body.trim() ? d.body + MEMO_SPLIT + other.body : other.body;
+        toast("다른 기기에서 쓴 메모를 아래에 함께 남겼어요");
+      }
+      d.rev = other?.rev || 0;
+      cache.memo = { uid, body: other?.body || "", rev: d.rev };
+    }
+    memoKeepDraft();
+    saveSnap();
+    paintMemo();
+  }
+  return mine() && !memoDraft;
+}
+// 앱을 내리면 바로 저장하고, 다시 열면 다른 기기에서 쓴 글을 받습니다
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || memoDraft) saveMemo();
+  else if ($("memoText")) loadMemo();
+});
 
 // 달력 빈칸을 누르면 그 자리에 뜨는 작은 입력칸. Enter = 할 일, '일정으로' = 적은 제목으로 일정 만들기 창
 function openQuickTodo(arg) {
@@ -3580,19 +3726,25 @@ function apiKeyHtml() {
   if (DEMO) return "";
   return `<details class="api-key" style="margin:14px 0">
     <summary class="ev-hint" style="cursor:pointer">내 정보 가져오기 (개발하는 친구용)</summary>
-    <div class="study-foot" style="text-align:left">열쇠를 만들어 내가 만든 프로그램에 넣으면 내 수행평가 · 일정 · 할 일을 읽어 갈 수 있어요. 읽기만 되고 고칠 수는 없어요.<br>
+    <div class="study-foot" style="text-align:left">열쇠를 만들어 내가 만든 프로그램에 넣으면 내 수행평가 · 일정 · 할 일 · 메모를 읽어 갈 수 있어요. 읽기만 되고 고칠 수는 없어요.<br>
+      예전에 만든 열쇠로는 메모를 읽을 수 없어요. 메모도 읽으려면 열쇠를 새로 만드세요.<br>
       열쇠를 가진 사람은 내 정보를 볼 수 있으니 다른 사람에게 주지 마세요.</div>
     <div id="apiKeyOut"></div>
     <button class="study-btn wide" id="apiKeyNew">열쇠 만들기</button>
     <button class="study-btn wide no" id="apiKeyDrop" style="margin-top:6px">내 열쇠 모두 없애기</button>
   </details>`;
 }
+// 메모도 읽는다고 안내한 화면에서만 부릅니다 (p_memo). 새 myapi.sql 을 실행하기 전이면 예전 방식으로 만듭니다 (메모는 못 읽음)
+async function newApiKey(label = null) {
+  const r = await sb.rpc("create_api_key", { p_label: label, p_memo: true });
+  return r.error?.code === "PGRST202" ? sb.rpc("create_api_key", { p_label: label }) : r;
+}
 function bindApiKey() {
   const mk = $("apiKeyNew"), drop = $("apiKeyDrop");
   if (!mk) return;
   mk.onclick = async () => {
     mk.disabled = true;
-    const { data, error } = await sb.rpc("create_api_key");
+    const { data, error } = await newApiKey();
     mk.disabled = false;
     if (error || !data) return toast(error?.message?.includes("5개") ? "열쇠는 5개까지예요. 모두 없앤 뒤 다시 만들어 주세요" : "열쇠를 만들지 못했어요", true);
     const url = `${window.DSHS_CONFIG.SUPABASE_URL}/rest/v1/rpc/api_me`;
