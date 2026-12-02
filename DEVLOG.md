@@ -5442,3 +5442,28 @@ sw.js
 - `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/O-geometry.dc.html`
 - `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/P-mix.dc.html`
 - `/private/tmp/claude-501/-Users-banminji-Desktop-dshs-study/aa095663-0191-493b-85b3-b6b998c89b88/scratchpad/logo/project/Q-emblem.dc.html`
+
+## 2026-12-02 20:16–20:20 · 미적분학Ⅱ 문세현T 팽창률 흐름 그림 순서 바로잡기
+
+`session 1bf373ca` · 개발 sxcrxta · 요청 1회
+
+### 목표
+- 문세현T 팽창률 그림에서 1, 2 번호 순서가 어색하다는 제보를 반영해 1→2→3 순서대로 읽히게 하기
+
+### 한 일
+- 팽창률 흐름 그림에서 B를 위로 올려 가운데 1(B) 양옆에 2가 놓이도록 자리 바꾸기
+- 브라우저로 모양을 확인한 뒤 원본 필기 파일에도 같은 수정을 적용
+- 서비스워커 캐시를 v265로 올리고 업데이트 소식(updates.js)에 반영
+- 커밋 `4e37359` 후 check-push 진행
+
+### 결정과 이유
+- 번호만 바꾸지 않고 '자리 바꾸기'로 진행: 그림 배치 자체가 읽는 순서를 따르게 하려는 선택
+
+### 남은 일
+- [ ] 휴대폰 화면에서 바뀐 그림 배치 확인
+
+### 바뀐 파일
+- `calc.html`
+- `sw.js`
+- `updates.js`
+<!-- news: 미적분학Ⅱ 문세현T 팽창률 그림이 1→2→3 순서로 읽혀요 -->
