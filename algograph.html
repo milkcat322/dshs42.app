@@ -924,7 +924,7 @@ for (int i=1; i<=n; i++) { //@w5
         ans = d[i]; //@w5
     }
 }
-printf("%d\\n",ans); //@w5`;
+cout << ans << '\\n'; //@w5`;
   const p = makePlayer($('#p-topo'), '작업 (프린트 예제 입력)', (f) => {
     const n = {}; for (const x of f.out) n[x] = 'done'; for (const x of f.q) n[x] = 'seen'; if (f.cur) n[f.cur] = 'cur';
     return { code: WORK_CODE, G, fr: { n, e: f.st, sub: Object.fromEntries(ids.map((i) => [i, `${W[i][0]}시간`])) }, msg: f.msg,
@@ -989,7 +989,7 @@ for (int k=0; k<n-1; k++) {
         }
     }
 }
-printf("%d\\n",dist[end]); //@d5`;
+cout << dist[end] << '\\n'; //@d5`;
   const p = makePlayer($('#p-dij'), '다익스트라 (최소비용 구하기 예제, 1 → 5)', (f) => {
     const n = {}; for (const i in f.chk) n[i] = 'done'; if (f.x) n[f.x] = 'cur';
     return { code: DIJ_CODE, G, fr: { n, e: f.st, sub: Object.fromEntries(ids.map((i) => [i, f.dist[i] === Infinity ? INF : f.dist[i]])) }, msg: f.msg,
@@ -1049,11 +1049,11 @@ for (int i=1; i<=n; i++) { //@b1
     }
 }
 if (negative_cycle) { //@b4
-    printf("-1\\n"); //@b4
+    cout << "-1\\n"; //@b4
 } else {
     for (int i=2; i<=n; i++) { //@b5
         if (dist[i] == inf) dist[i] = -1; //@b5
-        printf("%d\\n",dist[i]); //@b5
+        cout << dist[i] << '\\n'; //@b5
     }
 }`;
   let cur = 0;

@@ -132,23 +132,24 @@ int main(){
     id: "tree-level", cat: "트리", level: 1, src: P, title: "완전이진트리 레벨별 출력",
     desc: "완전이진트리를 배열 T[1..n] 에 넣었을 때 같은 깊이(레벨)의 노드를 한 줄씩 출력한다. 레벨 k 의 첫 번호는 1, 2, 4, 8 … 이고 그 레벨의 마지막 번호는 2*k-1.\n입력: n, 다음 줄에 n개의 수 / 출력: 레벨마다 한 줄 (수 뒤에 공백)",
     tests: [{ in: "7\n1 2 3 4 5 6 7\n" }, { in: "10\n9 4 7 1 3 6 2 8 5 10\n" }],
-    code: `#include <cstdio>
+    code: `#include <iostream>
+using namespace std;
 int n, T[1<<10];
 
 int main( )
 {
-  scanf("%d", &n);
+  cin >> n;
   for(int i=1; i<=n; i++)
-      scanf("%d", &T[i]);
+      cin >> T[i];
 
 @@@begin
 Loop over the first index of each level: \`k = 1, 2, 4, 8, ...\` while \`k <= n\`
-For each level print \`T[i]\` for \`i = k ... 2*k-1\` (but not past \`n\`) with \`printf("%d ", T[i])\`, then a newline
+For each level print \`T[i]\` for \`i = k ... 2*k-1\` (but not past \`n\`) with \`cout << T[i] << ' '\`, then a newline
 @@@code
   for(int k=1; k<=n; k*=2){
       for(int i=k; i<=n&&i<=2*k-1; i++)
-          printf("%d ", T[i]);
-      printf("\\n");
+          cout << T[i] << ' ';
+      cout << '\\n';
   }
 @@@end
 }
@@ -401,7 +402,7 @@ int main() {
     id: "topo-line", cat: "위상정렬", level: 2, src: P, title: "줄 세우기 (위상정렬)",
     desc: "x 가 y 앞에 서야 한다는 비교 m개로 학생 n명을 줄 세운다. ind[y] = y 앞에 와야 하는 사람 수(진입 차수). 진입 차수가 0인 사람을 큐에 넣고, 꺼낼 때마다 출력하고 그 뒤 사람들의 진입 차수를 줄인다.\n입력: n m, 다음 m줄에 x y / 출력: 줄 선 순서 (수 뒤에 공백)",
     tests: [{ in: "3 2\n1 3\n2 3\n" }, { in: "4 2\n4 2\n3 1\n" }, { in: "6 6\n1 2\n1 3\n2 4\n3 4\n4 5\n6 5\n" }],
-    code: `#include <cstdio>
+    code: `#include <iostream>
 #include <vector>
 #include <queue>
 using namespace std;
@@ -409,10 +410,10 @@ vector<int> a[32001];
 int ind[32001];
 int main() {
     int n,m;
-    scanf("%d %d",&n,&m);
+    cin >> n >> m;
     for (int i=0; i<m; i++) {
         int x,y;
-        scanf("%d %d",&x,&y);
+        cin >> x >> y;
 @@@begin
 Store the edge \`x → y\` in the adjacency list and increase the in-degree of \`y\`
 @@@code
@@ -423,7 +424,7 @@ Store the edge \`x → y\` in the adjacency list and increase the in-degree of \
     queue<int> q;
 @@@begin
 Push every vertex \`1..n\` whose in-degree is 0 into \`q\`
-Repeat \`n\` times: take \`x\` from the front, print it (\`printf("%d ",x)\`), decrease the in-degree of every \`y\` in \`a[x]\` and push \`y\` when it becomes 0
+Repeat \`n\` times: take \`x\` from the front, print it (\`cout << x << ' '\`), decrease the in-degree of every \`y\` in \`a[x]\` and push \`y\` when it becomes 0
 @@@code
     for (int i=1; i<=n; i++) {
         if (ind[i] == 0) {
@@ -433,7 +434,7 @@ Repeat \`n\` times: take \`x\` from the front, print it (\`printf("%d ",x)\`), d
     for (int k=0; k<n; k++) {
         int x = q.front();
         q.pop();
-        printf("%d ",x);
+        cout << x << ' ';
         for (int i=0; i<a[x].size(); i++) {
             int y = a[x][i];
             ind[y] -= 1;
@@ -443,7 +444,7 @@ Repeat \`n\` times: take \`x\` from the front, print it (\`printf("%d ",x)\`), d
         }
     }
 @@@end
-    printf("\\n");
+    cout << '\\n';
     return 0;
 }
 `,
@@ -452,7 +453,7 @@ Repeat \`n\` times: take \`x\` from the front, print it (\`printf("%d ",x)\`), d
     id: "topo-pq", cat: "위상정렬", level: 2, src: P, title: "문제집 (위상정렬 + 우선순위 큐)",
     desc: "줄 세우기와 같지만, 풀 수 있는 문제가 여러 개면 번호가 작은 것부터 푼다. priority_queue 는 큰 값이 먼저 나오므로 -번호를 넣는다.\n입력: n m, 다음 m줄에 x y (x 를 y 보다 먼저) / 출력: 푸는 순서 (수 뒤에 공백)",
     tests: [{ in: "4 2\n4 2\n3 1\n" }, { in: "6 5\n6 1\n5 1\n4 2\n3 2\n2 1\n" }],
-    code: `#include <cstdio>
+    code: `#include <iostream>
 #include <vector>
 #include <queue>
 using namespace std;
@@ -460,10 +461,10 @@ vector<int> a[32001];
 int ind[32001];
 int main() {
     int n,m;
-    scanf("%d %d",&n,&m);
+    cin >> n >> m;
     for (int i=0; i<m; i++) {
         int x,y;
-        scanf("%d %d",&x,&y);
+        cin >> x >> y;
         a[x].push_back(y);
         ind[y] += 1;
     }
@@ -480,7 +481,7 @@ Push every vertex with in-degree 0; then repeat \`n\` times: take \`x = -q.top()
     for (int k=0; k<n; k++) {
         int x = -q.top();
         q.pop();
-        printf("%d ",x);
+        cout << x << ' ';
         for (int i=0; i<a[x].size(); i++) {
             int y = a[x][i];
             ind[y] -= 1;
@@ -490,7 +491,7 @@ Push every vertex with in-degree 0; then repeat \`n\` times: take \`x = -q.top()
         }
     }
 @@@end
-    printf("\\n");
+    cout << '\\n';
     return 0;
 }
 `,
@@ -502,7 +503,7 @@ Push every vertex with in-degree 0; then repeat \`n\` times: take \`x = -q.top()
       { in: "7\n5 0\n1 1 1\n3 1 2\n6 1 1\n1 2 2 4\n8 2 2 4\n4 3 3 5 6\n" },
       { in: "5\n3 0\n2 0\n4 1 1\n1 2 1 2\n5 2 3 4\n" },
     ],
-    code: `#include <cstdio>
+    code: `#include <iostream>
 #include <vector>
 #include <queue>
 using namespace std;
@@ -512,17 +513,17 @@ int work[10001];
 int d[10001];
 int main() {
     int n;
-    scanf("%d",&n);
+    cin >> n;
     for (int i=1; i<=n; i++) {
-        scanf("%d",&work[i]);
+        cin >> work[i];
         int cnt;
-        scanf("%d",&cnt);
+        cin >> cnt;
 @@@begin
 Read the \`cnt\` earlier tasks \`x\`; for each one store the edge \`x → i\` and increase the in-degree of \`i\`
 @@@code
         for (int j=0; j<cnt; j++) {
             int x;
-            scanf("%d",&x);
+            cin >> x;
             a[x].push_back(i);
             ind[i] += 1;
         }
@@ -555,7 +556,7 @@ Repeat \`n\` times: take \`x\`; for each next task \`y\` decrease its in-degree,
     }
 @@@end
 @@@begin
-The answer is the largest \`d[i]\`; print it with \`printf("%d\\n",ans)\`
+The answer is the largest \`d[i]\`; print it with \`cout << ans << '\\n'\`
 @@@code
     int ans = 0;
     for (int i=1; i<=n; i++) {
@@ -563,7 +564,7 @@ The answer is the largest \`d[i]\`; print it with \`printf("%d\\n",ans)\`
             ans = d[i];
         }
     }
-    printf("%d\\n",ans);
+    cout << ans << '\\n';
 @@@end
     return 0;
 }
@@ -578,7 +579,7 @@ The answer is the largest \`d[i]\`; print it with \`printf("%d\\n",ans)\`
       { in: "5\n8\n1 2 2\n1 3 3\n1 4 1\n1 5 10\n2 4 2\n3 4 1\n3 5 1\n4 5 3\n1 5\n" },
       { in: "4\n5\n1 2 7\n1 3 2\n3 2 3\n2 4 1\n3 4 9\n1 4\n" },
     ],
-    code: `#include <cstdio>
+    code: `#include <iostream>
 #include <vector>
 using namespace std;
 struct Edge {
@@ -593,16 +594,16 @@ bool check[1001];
 int inf = 1000000000;
 int main() {
     int n;
-    scanf("%d",&n);
+    cin >> n;
     int m;
-    scanf("%d",&m);
+    cin >> m;
     for (int i=0; i<m; i++) {
         int x,y,z;
-        scanf("%d %d %d",&x,&y,&z);
+        cin >> x >> y >> z;
         a[x].push_back(Edge(y,z));
     }
     int start, end;
-    scanf("%d %d",&start,&end);
+    cin >> start >> end;
 @@@begin
 Set every \`dist[i]\` to \`inf\` and \`dist[start]\` to 0
 @@@code
@@ -635,7 +636,7 @@ For every edge \`x → y\` with cost \`a[x][i].cost\`, lower \`dist[y]\` if goin
         }
     }
 @@@end
-    printf("%d\\n",dist[end]);
+    cout << dist[end] << '\\n';
     return 0;
 }
 `,
@@ -647,7 +648,7 @@ For every edge \`x → y\` with cost \`a[x][i].cost\`, lower \`dist[y]\` if goin
       { in: "5\n8\n1 2 2\n1 3 3\n1 4 1\n1 5 10\n2 4 2\n3 4 1\n3 5 1\n4 5 3\n1 5\n" },
       { in: "4\n5\n1 2 7\n1 3 2\n3 2 3\n2 4 1\n3 4 9\n1 4\n" },
     ],
-    code: `#include <cstdio>
+    code: `#include <iostream>
 #include <stack>
 #include <vector>
 using namespace std;
@@ -664,16 +665,16 @@ int from[1001];
 int inf = 1000000000;
 int main() {
     int n;
-    scanf("%d",&n);
+    cin >> n;
     int m;
-    scanf("%d",&m);
+    cin >> m;
     for (int i=0; i<m; i++) {
         int x,y,z;
-        scanf("%d %d %d",&x,&y,&z);
+        cin >> x >> y >> z;
         a[x].push_back(Edge(y,z));
     }
     int start, end;
-    scanf("%d %d",&start,&end);
+    cin >> start >> end;
     for (int i=1; i<=n; i++) {
         dist[i] = inf;
     }
@@ -701,10 +702,10 @@ If going through \`x\` is cheaper, lower \`dist[y]\` and remember that \`y\` was
 @@@end
         }
     }
-    printf("%d\\n",dist[end]);
+    cout << dist[end] << '\\n';
 @@@begin
 Walk back from \`end\` following \`from\` until \`-1\`, pushing each vertex into \`stack<int> st\`
-Print the number of vertices (\`st.size()\`) on one line, then pop and print them with \`printf("%d ", ...)\`, then a newline
+Print the number of vertices (\`st.size()\`) on one line, then pop and print them with \`cout << ... << ' '\`, then a newline
 @@@code
     stack<int> st;
     int x = end;
@@ -712,12 +713,12 @@ Print the number of vertices (\`st.size()\`) on one line, then pop and print the
         st.push(x);
         x = from[x];
     }
-    printf("%d\\n",st.size());
+    cout << st.size() << '\\n';
     while (!st.empty()) {
-        printf("%d ",st.top());
+        cout << st.top() << ' ';
         st.pop();
     }
-    printf("\\n");
+    cout << '\\n';
 @@@end
     return 0;
 }
@@ -731,7 +732,7 @@ Print the number of vertices (\`st.size()\`) on one line, then pop and print the
       { in: "3 4\n1 2 4\n1 3 3\n2 3 -4\n3 1 -2\n" },
       { in: "3 2\n1 2 4\n1 2 3\n" },
     ],
-    code: `#include <cstdio>
+    code: `#include <iostream>
 #include <vector>
 using namespace std;
 struct Edge {
@@ -744,10 +745,10 @@ int inf = 100000000;
 int main() {
     int t;
     int n,m;
-    scanf("%d %d",&n,&m);
+    cin >> n >> m;
     vector<Edge> a(m);
     for (int i=0; i<m; i++) {
-        scanf("%d %d %d",&a[i].from, &a[i].to, &a[i].cost);
+        cin >> a[i].from >> a[i].to >> a[i].cost;
     }
     for (int i=1; i<=n; i++) {
         dist[i] = inf;
@@ -777,11 +778,11 @@ If there is a negative cycle print \`-1\`
 Otherwise print \`dist[2..n]\` one per line, printing \`-1\` for an unreachable vertex (\`dist == inf\`)
 @@@code
     if (negative_cycle) {
-        printf("-1\\n");
+        cout << "-1\\n";
     } else {
         for (int i=2; i<=n; i++) {
             if (dist[i] == inf) dist[i] = -1;
-            printf("%d\\n",dist[i]);
+            cout << dist[i] << '\\n';
         }
     }
 @@@end
@@ -796,7 +797,7 @@ Otherwise print \`dist[2..n]\` one per line, printing \`-1\` for an unreachable 
       { in: "2\n3 3 1\n1 2 2\n1 3 4\n2 3 1\n3 1 3\n3 2 1\n1 2 3\n2 3 4\n3 1 8\n" },
       { in: "1\n4 3 1\n1 2 5\n2 3 5\n3 4 5\n4 1 20\n" },
     ],
-    code: `#include <cstdio>
+    code: `#include <iostream>
 #include <vector>
 using namespace std;
 struct Edge {
@@ -808,22 +809,22 @@ int d[501];
 int inf = 100000000;
 int main() {
     int t;
-    scanf("%d",&t);
+    cin >> t;
     while (t--) {
         int n,m,w;
-        scanf("%d %d %d",&n,&m,&w);
+        cin >> n >> m >> w;
         vector<Edge> a(2*m+w);
 @@@begin
 Read the \`m\` roads into \`a[0..m-1]\`, and make the reverse road in \`a[i+m]\` (copy, then swap \`from\` and \`to\`)
 Read the \`w\` wormholes into \`a[2*m .. 2*m+w-1]\` and multiply their cost by \`-1\`
 @@@code
         for (int i=0; i<m; i++) {
-            scanf("%d %d %d",&a[i].from, &a[i].to, &a[i].cost);
+            cin >> a[i].from >> a[i].to >> a[i].cost;
             a[i+m] = a[i];
             swap(a[i+m].from,a[i+m].to);   // 도로는 양방향
         }
         for (int i=2*m; i<2*m+w; i++) {
-            scanf("%d %d %d",&a[i].from, &a[i].to, &a[i].cost);
+            cin >> a[i].from >> a[i].to >> a[i].cost;
             a[i].cost *= -1;               // 웜홀은 음수 가중치
         }
 @@@end
@@ -850,9 +851,9 @@ If an update happens in round \`n\`, set \`ok = true\` (negative cycle)
         }
 @@@end
         if (ok) {
-            printf("YES\\n");
+            cout << "YES\\n";
         } else {
-            printf("NO\\n");
+            cout << "NO\\n";
         }
     }
     return 0;
