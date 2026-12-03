@@ -108,7 +108,7 @@ html.embed #ccView{padding:4px 0 16px}
 #ccView .cc-seg button{font:inherit;font-size:14.5px;font-weight:700;min-height:36px;padding:0 14px;border:0;border-radius:9px;background:transparent;color:var(--ink);cursor:pointer;white-space:nowrap}
 #ccView .cc-seg button.on{background:var(--ink);color:var(--card)}
 #ccView .cc-seg button small{font-weight:600;opacity:.65;margin-left:4px}
-#ccOutline[data-f="mech"] .cc-row:not([data-mech]),#ccOutline[data-f="exp"] .cc-row:not([data-exp]){display:none}
+#ccOutline[data-f="emph"] .cc-row:not([data-emph]),#ccOutline[data-f="emph"] .cc-sec:not([data-emph]),#ccOutline[data-f="mech"] .cc-row:not([data-mech]),#ccOutline[data-f="exp"] .cc-row:not([data-exp]){display:none}
 #ccOutline[data-f="mech"] .cc-sec:not([data-mech]),#ccOutline[data-f="exp"] .cc-sec:not([data-exp]){display:none}
 #ccOutline .cc-exp{font-size:8.4pt;font-weight:800;color:#fff;background:#2a9d8f;border-radius:99px;padding:1px 8px;white-space:nowrap;vertical-align:1px}
 #ccRes{border:1px solid var(--line);border-radius:10px;background:var(--card);margin:0 0 12px;max-height:320px;overflow:auto}
@@ -142,6 +142,10 @@ html.embed #ccView{padding:4px 0 16px}
 #ccOutline .cc-rows{border:1.5px solid #c9d4e0;border-radius:2mm;overflow:hidden;margin:2mm 0 4mm}
 #ccOutline .cc-row{display:grid;grid-template-columns:minmax(0,1fr) 240px;border-top:1px solid #d5dde8;cursor:pointer;transition:background .15s}
 #ccOutline .cc-row:first-child{border-top:0}
+#ccOutline .cc-star{color:#d97706;font-weight:800;font-size:.9em}
+#ccOutline .cc-e{margin-top:2mm;font-size:9.2pt;line-height:1.5;color:#7c4a03;background:#fff5db;border-left:3px solid #e0a100;border-radius:1mm;padding:1mm 2.5mm}
+#ccOutline .cc-e b{color:#b45309}#ccOutline .cc-e span{color:#9a7b4f;font-size:8.4pt}#ccOutline .cc-e.lv0{background:#f3f4f6;border-left-color:#9ca3af;color:#4b5563}#ccOutline .cc-e.lv0 b{color:#6b7280;font-weight:700}
+#ccNote .bk-emph{margin:0 0 4mm}
 #ccOutline .cc-row:not(:has(.cc-pic)){grid-template-columns:minmax(0,1fr)}
 #ccOutline .cc-row:hover,#ccOutline .cc-row:focus-visible{background:#fffbe6;outline:none}
 #ccOutline .cc-no{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:15pt;color:#1d3557;border-right:1px solid #d5dde8;background:#f6f9fc}
@@ -427,8 +431,9 @@ p.mmhint{color:var(--sub);font-size:14px;margin:0 0 10px}
 <main id="tree"></main>
 <section id="ccView" hidden>
 <p class="mmhint">Ch 17 · 18 핵심 개념을 PPT 순서대로 모았어요. 개념 줄을 누르면 자세한 설명 · 외울 것 · 그림 · 표 · 자주 틀리는 것이 팝업으로 떠요. 밑줄 친 용어는 올리면(폰은 누르면) 뜻이 나와요.</p>
-<div class="cc-tools"><div class="cc-seg" id="ccSeg" role="tablist"><button data-f="all" class="on">전체</button><button data-f="mech">▶ 기작</button><button data-f="exp">🧪 실험</button></div><input id="ccQ" type="search" placeholder="문항 · 개념 검색 (예: SRP)" autocomplete="off"></div>
+<div class="cc-tools"><div class="cc-seg" id="ccSeg" role="tablist"><button data-f="all" class="on">전체</button><button data-f="mech">▶ 기작</button><button data-f="exp">🧪 실험</button><button data-f="emph">★ 강조</button></div><input id="ccQ" type="search" placeholder="문항 · 개념 검색 (예: SRP)" autocomplete="off"></div>
 <div id="ccRes" hidden></div>
+<div id="ccNote"></div>
 <div class="orig" id="ccOutline"></div>
 <div class="orig cc-src" hidden>
 
@@ -550,7 +555,7 @@ p.mmhint{color:var(--sub);font-size:14px;margin:0 0 10px}
 <table>
 <tbody><tr data-c="손15"><th></th><th>원핵세포</th><th>진핵세포</th></tr>
 <tr data-c="손15"><td>RNA 중합효소</td><td>1종류로 모든 RNA</td><td><span class="star">★</span> <b>Pol Ⅰ → rRNA, Pol Ⅱ → mRNA, Pol Ⅲ → tRNA</b> (필기 강조)</td></tr>
-<tr data-c="손15"><td>프로모터 결합</td><td><span class="star">★</span> <b>σ 인자</b><span class="en">(sigma factor)</span> + core 효소 = <b>holoenzyme</b> → 프로모터(−10 TATAAT, −35)에 직접 결합<br><span class="star">★</span> σ는 promoter 인식을 돕고 <b>elongation 단계에서 이탈</b>(필기)</td><td>직접 결합 X → <b>전사인자</b>가 먼저 TATA box에 결합</td></tr>
+<tr data-c="손15"><td>프로모터 결합</td><td><span class="star">★</span> <b>σ 인자</b><span class="en">(sigma factor)</span> + core 효소 = <b>holoenzyme</b> → 프로모터(−10, −35)에 직접 결합<br><span class="star">★</span> σ는 promoter 인식을 돕고 <b>elongation 단계에서 이탈</b>(필기)</td><td>직접 결합 X → <b>전사인자</b>가 먼저 TATA box에 결합</td></tr>
 <tr data-c="손19"><td>종결</td><td>종결자 서열 (ρ 비의존 / ρ 의존)</td><td>AAUAAA 전사 후 하류에서 절단</td></tr>
 </tbody></table>
 <h3 data-c="손16">전사의 3단계: 개시 → 신장 → 종결 <span class="en">Initiation · Elongation · Termination</span></h3>
@@ -738,7 +743,7 @@ p.mmhint{color:var(--sub);font-size:14px;margin:0 0 10px}
 <h4 data-c="손47"><span class="star">★</span> Repressible and Inducible Operons <span class="en">Two Types of Negative Gene Regulation</span></h4>
 <table>
 <tbody><tr data-c="손47"><th></th><th>Negative <span class="en">음성 조절</span><br>조절 단백질 = repressor(억제자)</th><th>Positive <span class="en">양성 조절</span><br>조절 단백질 = activator(활성자)</th></tr>
-<tr data-c="손47"><td><b>Repressible</b> 억제성 operon<br><span style="font-size:8.6pt">평소 켜져 있음 · 억제성 물질 관여 · <b>동화</b></span></td><td><b>trp operon</b></td><td>자연계에서 발견되지 X</td></tr>
+<tr data-c="손47"><td><b>Repressible</b> 억제성 operon<br><span style="font-size:8.6pt">평소 켜져 있음 · 억제성 물질 관여 · <b>동화</b></span></td><td><b>trp operon</b></td><td>—</td></tr>
 <tr data-c="손47"><td><b>Inducible</b> 유도성 operon<br><span style="font-size:8.6pt">평소 꺼져 있음 · 유도성 물질 관여 · <b>이화</b></span></td><td><b>lac operon</b> (allolactose)</td><td><b>lac operon</b> (cAMP) ← activator: <b>CRP</b></td></tr>
 </tbody></table>
 <p data-c="손47" style="font-size:9pt">★ repressor 는 operator 에 붙어 발현을 막고, activator(CRP)는 promoter 상류에 붙어 발현을 활성화 · repressor ↔ activator</p>
@@ -1000,9 +1005,9 @@ const sigma=blob(26,20,'#f1cf6a','#a7841f','σ',16);
 const DP=(svg,x)=>O('dna',svg||dna(700),60,DY);
 
 /* 원핵 개시 */
-const prom=`<rect x="150" y="-6" width="40" height="30" rx="4" fill="#ffe08a" opacity=".6"/><rect x="230" y="-6" width="40" height="30" rx="4" fill="#ffe08a" opacity=".6"/>`+T(170,-12,'−35',{size:12,w:700,c:'#8a6d00'})+T(250,-12,'−10 (TATAAT)',{size:12,w:700,c:'#8a6d00'})+`<line x1="300" y1="-16" x2="300" y2="34" stroke="#c1121f" stroke-dasharray="3 3"/>`+T(300,50,'start point',{size:11,c:'#c1121f'});
+const prom=`<rect x="150" y="-6" width="40" height="30" rx="4" fill="#ffe08a" opacity=".6"/><rect x="230" y="-6" width="40" height="30" rx="4" fill="#ffe08a" opacity=".6"/>`+T(170,-12,'−35',{size:12,w:700,c:'#8a6d00'})+T(250,-12,'−10',{size:12,w:700,c:'#8a6d00'})+`<line x1="300" y1="-16" x2="300" y2="34" stroke="#c1121f" stroke-dasharray="3 3"/>`+T(300,50,'start point',{size:11,c:'#c1121f'});
 const PR=O('prom',prom,60,DY);
-M.prokInit={kp:'원핵: <b>σ factor + core enzyme = holoenzyme</b> → σ가 promoter의 <b>−35 공통서열, −10 공통서열(TATAAT)</b>을 인식해 <b>직접</b> 결합 → RNA polymerase가 DNA를 풀고(helicase 활성) → <b>primer 없이</b> 합성 시작 → σ는 <b>elongation 단계에서 이탈</b>.',steps:[
+M.prokInit={kp:'원핵: <b>σ factor + core enzyme = holoenzyme</b> → σ가 promoter의 <b>−35 공통서열, −10 공통서열</b>을 인식해 <b>직접</b> 결합 → RNA polymerase가 DNA를 풀고(helicase 활성) → <b>primer 없이</b> 합성 시작 → σ는 <b>elongation 단계에서 이탈</b>.',steps:[
 {c:'RNA polymerase <b>core enzyme</b>과 <b>σ factor</b>(시그마 인자)가 따로 떠 있다.',o:[DP(),PR,O('core',PV('core enzyme',0),470,95),O('sig',sigma,240,95)]},
 {c:'σ factor가 core enzyme에 결합 → <b>holoenzyme</b>.',o:[DP(),PR,O('core',PV('holoenzyme',0),430,100),O('sig',sigma,372,128)]},
 {c:'σ가 promoter의 <b>−35, −10 공통서열</b>을 인식 → holoenzyme이 promoter에 <b>직접</b> 결합 (DNA는 아직 이중나선).',o:[DP(),PR,O('core',PV('holoenzyme',0),340,DY+8),O('sig',sigma,282,DY+34)]},
@@ -1646,19 +1651,22 @@ if (window.BioBook) {
       const notStep = imgs.find((x) => !x.closest('.c-steps'));
       const steps = imgs.filter((x) => x.closest('.c-steps'));
       const pic = notStep || steps[steps.length - 1];
-      const mech = BioBook.mechs(k).length > 0, exp = EXP.includes(k);
-      return '<div class="cc-row" data-c="' + k + '"' + (mech ? ' data-mech' : '') + (exp ? ' data-exp' : '') + ' role="button" tabindex="0"><div class="cc-main"><div class="cc-t">' + name(k) + (mech ? ' <span class="cc-mech">▶ 기작</span>' : '') + (exp ? ' <span class="cc-exp">🧪 실험</span>' : '') + ' <span class="cc-more">자세히 ▸</span></div>' +
-        (ans ? '<div class="cc-s">' + ans.innerHTML + '</div>' : '') + '</div>' + (pic ? '<div class="cc-pic"><img src="' + pic.getAttribute('src') + '" loading="lazy" alt=""></div>' : '') + '</div>';
+      const mech = BioBook.mechs(k).length > 0, exp = EXP.includes(k), lv = BioBook.emphLevel(k);
+      // 선생님 강조 (★★ · ★ · 비중 낮음) — 자세한 말은 팝업 맨 위
+      const em = BioBook.emph(k).map(([l, d, t]) => '<div class="cc-e lv' + l + '"><b>' + ['비중 낮음', '★', '★★'][l] + '</b> ' + t + ' <span>' + d + '</span></div>').join('');
+      return '<div class="cc-row" data-c="' + k + '"' + (mech ? ' data-mech' : '') + (exp ? ' data-exp' : '') + (lv > 0 ? ' data-emph' : '') + ' role="button" tabindex="0"><div class="cc-main"><div class="cc-t">' + name(k) + (lv > 0 ? ' <span class="cc-star">' + ['', '★', '★★'][lv] + '</span>' : '') + (mech ? ' <span class="cc-mech">▶ 기작</span>' : '') + (exp ? ' <span class="cc-exp">🧪 실험</span>' : '') + ' <span class="cc-more">자세히 ▸</span></div>' +
+        (ans ? '<div class="cc-s">' + ans.innerHTML + '</div>' : '') + em + '</div>' + (pic ? '<div class="cc-pic"><img src="' + pic.getAttribute('src') + '" loading="lazy" alt=""></div>' : '') + '</div>';
     };
     outl.innerHTML = secs.map((s, i) => {
       const h = s.h.cloneNode(true); h.removeAttribute('data-c'); h.querySelectorAll('[data-c]').forEach((x) => x.removeAttribute('data-c'));
       const mine = Object.keys(home).filter((k) => home[k] === i).sort((a, b) => SON.indexOf(a) - SON.indexOf(b));
-      const fl = (mine.some((k) => BioBook.mechs(k).length) ? ' data-mech' : '') + (mine.some((k) => EXP.includes(k)) ? ' data-exp' : '');
+      const fl = (mine.some((k) => BioBook.mechs(k).length) ? ' data-mech' : '') + (mine.some((k) => EXP.includes(k)) ? ' data-exp' : '') + (mine.some((k) => BioBook.emphLevel(k) > 0) ? ' data-emph' : '');
       return '<div class="cc-sec"' + fl + '>' + h.outerHTML + (mine.length ? '<div class="cc-rows">' + mine.map((k) => row(k, SON.indexOf(k) + 1)).join('') + '</div>' : '') + '</div>';
     }).join('');
     // 전체 · 기작 · 실험 (기본 전체)
     const seg = document.getElementById('ccSeg');
-    const cnt = { all: outl.querySelectorAll('.cc-row').length, mech: outl.querySelectorAll('.cc-row[data-mech]').length, exp: outl.querySelectorAll('.cc-row[data-exp]').length };
+    const cnt = { all: outl.querySelectorAll('.cc-row').length, mech: outl.querySelectorAll('.cc-row[data-mech]').length, exp: outl.querySelectorAll('.cc-row[data-exp]').length, emph: outl.querySelectorAll('.cc-row[data-emph]').length };
+    document.getElementById('ccNote').innerHTML = BioBook.noteHtml('son', '손희창T 시험 관련 발언 (수업 녹음 기준)');
     seg.querySelectorAll('button').forEach((b) => { b.insertAdjacentHTML('beforeend', '<small>' + cnt[b.dataset.f] + '</small>'); });
     seg.addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b) return;
