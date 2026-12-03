@@ -2,6 +2,7 @@
 //   node scripts/build-algo.mjs          기대 출력이 없는 테스트만 Compiler Explorer 로 돌려 algo.html 에 넣음
 //   node scripts/build-algo.mjs --fresh  모든 테스트를 다시 돌림
 // 문제 원본은 scripts/algo-problems.mjs, 돌린 결과는 scripts/algo-outputs.json 에 기억한다 (같은 코드 · 입력이면 다시 안 돌림).
+// 원리 이해(algograph.html)의 재생 화면 아래 입출력 예시(`const IO_EX`)도 같은 테스트로 채운다 (IO_MAP).
 // algo.html 은 중간고사 웹(dshs-algorithm.netlify.app)을 옮겨 온 페이지라, 이 스크립트는 그 안의 `const BUILTIN = [...]` 한 줄만 바꾼다.
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +12,17 @@ import { PROBLEMS } from "./algo-problems.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HTML = path.join(ROOT, "algo.html");
+const GRAPH = path.join(ROOT, "algograph.html");
+// 원리 이해(algograph.html) 재생 화면 → 같은 코드의 문제와, 재생 화면과 같은 입력인 테스트 번호(0부터 · 값은 표시할 말)
+const IO_MAP = {
+  heap: { "heap-max": {} },
+  uf: { "union-find": { 0: true } },
+  tree: { "tree-order": { 0: true } },
+  mst: { "mst-kruskal": { 1: "A~G = 1~7" }, "mst-prim": { 1: "A~G = 1~7" } },
+  topo: { "topo-work": { 0: true } },
+  dij: { "sp-dijkstra": { 0: true }, "sp-dijkstra-path": { 0: true } },
+  bf: { "sp-timemachine": { 0: "타임머신 예제 1", 1: "예제 2 (음수 사이클)" } },
+};
 const CACHE = path.join(ROOT, "scripts", "algo-outputs.json");
 const fresh = process.argv.includes("--fresh");
 
@@ -67,4 +79,18 @@ if (!/^const BUILTIN = .*;$/m.test(html)) throw new Error("algo.html 에 const B
 html = html.replace(/^const BUILTIN = .*;$/m, () => line);
 fs.writeFileSync(HTML, html);
 console.log(`algo.html: 문제 ${out.length}개`);
+
+const io = {};
+for (const [key, probs] of Object.entries(IO_MAP)) {
+  io[key] = Object.entries(probs).map(([id, same]) => {
+    const p = out.find((x) => x.id === id);
+    if (!p) throw new Error(`IO_MAP 의 문제 ${id} 가 없어요`);
+    return { title: p.title, tests: p.tests.map((t, i) => ({ in: t.in, out: t.out, ...(same[i] ? { same: same[i] } : {}) })) };
+  });
+}
+let g = fs.readFileSync(GRAPH, "utf8");
+if (!/^const IO_EX = .*;$/m.test(g)) throw new Error("algograph.html 에 const IO_EX 줄이 없어요");
+g = g.replace(/^const IO_EX = .*;$/m, () => "const IO_EX = " + JSON.stringify(io).replace(/<\/script/gi, "<\\/script") + ";");
+fs.writeFileSync(GRAPH, g);
+console.log(`algograph.html: 입출력 예시 ${Object.keys(io).length}칸`);
 for (const p of out) console.log(`- ${p.id}: ${p.tests.map((t) => JSON.stringify(t.out.slice(0, 60))).join(" | ")}`);

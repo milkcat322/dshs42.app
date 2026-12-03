@@ -95,6 +95,13 @@ main { overflow-y: auto; padding: 22px 28px 60px; }
 .ptitle h2 { margin: 0; font-size: 22px; letter-spacing: -0.3px; }
 .tag { font-size: 12px; border: 1px solid var(--line); border-radius: 20px; padding: 1px 9px; color: var(--muted); }
 .desc { margin: 10px 0 16px; white-space: pre-line; color: var(--ink); }
+/* 문제 설명 아래 입출력 예시 (문제의 테스트 그대로) */
+.ex { margin: -6px 0 16px; }
+.ex > summary { cursor: pointer; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+.ex .tcase { margin-top: 8px; }
+.ex .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ex .none { color: var(--muted); font-style: italic; }
+@media (max-width: 640px) { .ex .cols { grid-template-columns: 1fr; } }
 .code { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 0; overflow-x: auto; font-size: 13.5px; line-height: 1.75; }
 .code .ln { display: flex; min-width: max-content; }
 .code .no { width: 44px; text-align: right; padding-right: 14px; color: var(--com); user-select: none; flex: none; }
@@ -461,6 +468,14 @@ function savedAnswers(p) {
   if (!rec.ans && Array.isArray(rec.answers)) { rec.ans = {}; bl.forEach((b, k) => rec.ans[b.key] = rec.answers[k]); delete rec.answers; }
   return bl.map(b => rec.ans?.[b.key]);
 }
+// 문제 설명 아래 '입출력 예시': 채점에 쓰는 테스트를 그대로 보여 줍니다 (기본 문제는 build-algo.mjs 가 정답 코드로 돌린 출력)
+function examplesHtml(p) {
+  const tests = (p.tests || []).filter(t => (t.in || '').trim() || (t.out || '').trim());
+  if (!tests.length) return '';
+  const box = (s, none) => (s || '').trim() ? `<pre class="box mono">${esc(norm(s))}</pre>` : `<pre class="box mono none">${none}</pre>`;
+  return `<details class="ex" open><summary>입출력 예시 ${tests.length}개</summary>${tests.map((t, i) => `<div class="tcase">
+    <h4>예시 ${i + 1}</h4><div class="cols"><div><span>입력</span>${box(t.in, '(입력 없음)')}</div><div><span>출력</span>${box(t.out, '(출력 없음)')}</div></div></div>`).join('')}</details>`;
+}
 function fnBarHtml(base) {
   const fns = fnsOf(base); if (!fns.length) return '';
   const off = offOf(base);
@@ -481,7 +496,7 @@ function openProblem(id, keepScroll) {
   const lv = '★'.repeat(p.level || 1);
   let h = `<div class="ptitle"><h2>${esc(p.title)}</h2><button class="btn small bm-btn" id="bmBtn" title="북마크 (B)"></button><span class="tag">${esc(p.cat)}</span>${p.src ? `<span class="tag">${esc(p.src)}</span>` : ''}<span class="tag">${lv}</span>
     ${p.custom ? `<button class="btn small" id="editBtn">편집</button>` : `<button class="btn small" id="dupBtn" title="이 문제를 복사해서 내 문제로 수정">복제해서 수정</button>`}</div>
-    <div class="desc">${p.desc || ''}</div>${fnBarHtml(base)}${reqsHtml(p) || (fnsOf(base).length ? '<p class="muted reqs-empty">모든 함수가 On이에요. 직접 구현할 함수를 하나 이상 Off로 바꾸세요.</p>' : '')}<div class="code" id="codeBox"></div>
+    <div class="desc">${p.desc || ''}</div>${examplesHtml(p)}${fnBarHtml(base)}${reqsHtml(p) || (fnsOf(base).length ? '<p class="muted reqs-empty">모든 함수가 On이에요. 직접 구현할 함수를 하나 이상 Off로 바꾸세요.</p>' : '')}<div class="code" id="codeBox"></div>
     <div class="actions">
       <button class="btn primary" id="submitBtn">제출 · 채점</button>
       <button class="btn" id="clearBtn">비우기</button>

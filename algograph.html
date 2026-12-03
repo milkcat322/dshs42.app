@@ -84,6 +84,16 @@ table.t td.dim{color:var(--muted)}
 .arr span.hi{border-color:var(--acc);background:var(--acc-bg);color:var(--acc);font-weight:700}
 .arr span.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700}
 .lab{font-size:12px;color:var(--muted);font-weight:700;margin-top:6px}
+/* 재생 화면 아래 입출력 예시 ('코드 빈칸' 문제의 테스트, build-algo.mjs 가 채움) */
+.io{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:-6px 0 14px}
+.io>summary{cursor:pointer;font-weight:700;font-size:14px}
+.io .ioh{font-size:13px;color:var(--muted);margin:8px 0 2px}
+.io .ioh b{color:var(--ink)}
+.io .tag{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok);margin-left:6px;white-space:nowrap}
+.io .iog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
+@media(max-width:640px){.io .iog{grid-template-columns:1fr}}
+.io pre{margin:2px 0 0;max-height:220px;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:12.5px/1.5 "JetBrains Mono",Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.io pre.none{color:var(--muted);font-style:italic}
 .out{font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-size:15px;letter-spacing:2px;padding:6px 10px;border-radius:8px;background:var(--soft);min-height:34px}
 .el{list-style:none;margin:4px 0;padding:0;font-size:13px}
 .el li{padding:2px 8px;border-radius:6px;display:flex;gap:8px}
@@ -1066,6 +1076,18 @@ if (negative_cycle) { //@b4
   scenBtns(p, SC.map((s) => s.name), (k) => { cur = k; p.set(frames(SC[k].E)); });
   p.set(frames(SC[0].E));
   MINI.push({ key: 'bf', render: p.render, frames: () => frames(SC[0].E) });
+}
+
+// ───────── 입출력 예시 ─────────
+// 아래 IO_EX 줄은 node scripts/build-algo.mjs 가 '코드 빈칸' 문제의 테스트(정답 코드를 실제로 돌린 출력)로 채웁니다. 손으로 고치지 않습니다.
+// 이 페이지의 코드는 핵심만 잘라 둔 것이라, 같은 코드를 넣은 전체 프로그램(그 문제)을 돌린 입출력을 보여 줍니다.
+const IO_EX = {"heap":[{"title":"최대 힙 (배열로 구현)","tests":[{"in":"13\n0\n1\n2\n0\n0\n3\n2\n1\n0\n0\n0\n0\n0\n","out":"0\n2\n1\n3\n2\n1\n0\n0\n"},{"in":"12\n5\n9\n3\n7\n0\n0\n8\n1\n0\n0\n0\n0\n","out":"9\n7\n8\n5\n3\n1\n"}]}],"uf":[{"title":"Union-Find (경로 압축)","tests":[{"in":"","out":"1\n1\n3\n4\n4\n4\n7\n2와 4는 같은 집합인가? 0\n2와 4는 같은 집합인가? 1\n","same":true}]}],"tree":[{"title":"트리 순회 (전위 · 중위 · 후위)","tests":[{"in":"7\nA B C\nB D .\nC E F\nE . .\nF . G\nD . .\nG . .\n","out":"ABDCEFG\nDBAECFG\nDBEGFCA\n","same":true},{"in":"8\nA B E\nB C .\nC . D\nD . .\nE F G\nF . .\nG H .\nH . .\n","out":"ABCDEFGH\nCDBAFEHG\nDCBFHGEA\n"}]}],"mst":[{"title":"크루스칼 (Kruskal)","tests":[{"in":"6 9\n1 2 5\n1 3 4\n2 3 2\n2 4 7\n3 4 6\n3 5 11\n4 5 3\n4 6 8\n5 6 8\n","out":"23\n"},{"in":"7 11\n1 2 3\n1 4 6\n1 3 17\n2 4 5\n2 7 12\n3 5 10\n3 6 8\n4 5 9\n5 6 4\n5 7 2\n6 7 14\n","out":"31\n","same":"A~G = 1~7"}]},{"title":"프림 (Prim)","tests":[{"in":"6\n9\n1 2 5\n1 3 4\n2 3 2\n2 4 7\n3 4 6\n3 5 11\n4 5 3\n4 6 8\n5 6 8\n","out":"23\n"},{"in":"7 11\n1 2 3\n1 4 6\n1 3 17\n2 4 5\n2 7 12\n3 5 10\n3 6 8\n4 5 9\n5 6 4\n5 7 2\n6 7 14\n","out":"31\n","same":"A~G = 1~7"}]}],"topo":[{"title":"작업 (위상정렬) ★시험에 낸다고 하심","tests":[{"in":"7\n5 0\n1 1 1\n3 1 2\n6 1 1\n1 2 2 4\n8 2 2 4\n4 3 3 5 6\n","out":"23\n","same":true},{"in":"5\n3 0\n2 0\n4 1 1\n1 2 1 2\n5 2 3 4\n","out":"12\n"}]}],"dij":[{"title":"최소비용 구하기 (다익스트라)","tests":[{"in":"5\n8\n1 2 2\n1 3 3\n1 4 1\n1 5 10\n2 4 2\n3 4 1\n3 5 1\n4 5 3\n1 5\n","out":"4\n","same":true},{"in":"4\n5\n1 2 7\n1 3 2\n3 2 3\n2 4 1\n3 4 9\n1 4\n","out":"6\n"}]},{"title":"최소비용 구하기 2 (다익스트라 · 경로 출력)","tests":[{"in":"5\n8\n1 2 2\n1 3 3\n1 4 1\n1 5 10\n2 4 2\n3 4 1\n3 5 1\n4 5 3\n1 5\n","out":"4\n3\n1 4 5 \n","same":true},{"in":"4\n5\n1 2 7\n1 3 2\n3 2 3\n2 4 1\n3 4 9\n1 4\n","out":"6\n4\n1 3 2 4 \n"}]}],"bf":[{"title":"타임머신 (벨만포드)","tests":[{"in":"3 4\n1 2 4\n1 3 3\n2 3 -1\n3 1 -2\n","out":"4\n3\n","same":"타임머신 예제 1"},{"in":"3 4\n1 2 4\n1 3 3\n2 3 -4\n3 1 -2\n","out":"-1\n","same":"예제 2 (음수 사이클)"},{"in":"3 2\n1 2 4\n1 2 3\n","out":"3\n-1\n"}]}]};
+for (const [key, list] of Object.entries(IO_EX)) {
+  const box = (s, none) => s.trim() ? `<pre>${esc(s.replace(/\n$/, ''))}</pre>` : `<pre class="none">${none}</pre>`;
+  const n = list.reduce((a, x) => a + x.tests.length, 0);
+  $('#p-' + key)?.insertAdjacentHTML('afterend', `<details class="io" open><summary>입출력 예시 ${n}개</summary>${list.map((x) =>
+    x.tests.map((t, i) => `<div class="ioh"><b>${esc(x.title)}</b> · 예시 ${i + 1}${t.same ? `<span class="tag">위 그림과 같은 입력${typeof t.same === 'string' ? ` · ${esc(t.same)}` : ''}</span>` : ''}</div>
+      <div class="iog"><div><div class="lab">입력</div>${box(t.in, '(입력 없음)')}</div><div><div class="lab">출력</div>${box(t.out, '(출력 없음)')}</div></div>`).join('')).join('')}</details>`);
 }
 
 // ───────── 칸 고르기 (이 기기에 기억) ─────────
