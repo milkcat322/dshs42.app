@@ -1,123 +1,585 @@
 <!DOCTYPE html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>매체와 언어 · 문법 (단어 · 문장)</title>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>매체언어 기말고사 대비 웹</title>
 <script>
-// dshs42.app '공부' 탭 → 매체와 언어 (lang.html?embed=1). 기말 문법 프린트 1~10쪽(Ⅱ 단어의 형성 · 의미, Ⅲ 문장 성분)과 수업 녹음.
-// 구성은 중간고사 때 만든 언어매체 웹(dshs-unmae.netlify.app)을 따름: 공부(개념 · 빈칸 · 필기 · 녹음) / 연습 문제(한 장씩 채점) / 모의 12문항.
-// 공부 탭 안에서는 사이트 밝기(data-tone)를 따르고 높이를 내용에 맞춘다 (bio2.html 과 같은 방식). 기록은 이 기기에만(lang.v1).
+// dshs42.app '공부' 탭 → 매체언어 (lang.html?embed=1). 기말 문법 프린트 1~10쪽(Ⅱ 단어, Ⅲ 문장)과 수업 녹음 15 · 16.
+// 디자인은 중간고사 때 만든 언어매체 웹(dshs-unmae.netlify.app)과 같고(아래 CSS 는 그 웹 그대로), 색만 사이트 테마를 따른다:
+// 공부 탭 안(?embed=1)에서는 사이트의 색 변수(--bg · --surface · --card · --border · --accent1 · --accent3 · --text · --text-dim)를 읽어
+// 이 페이지의 색(--paper · --surface · --sunk · --rule · --u1 · --u2 · --ink …)에 넣고, 사이트가 테마를 바꾸면 vocabTheme() 을 부른다.
+// 따로 열면 마지막으로 읽어 둔 색(dshs-lang-pal)을, 없으면 사이트 기본 밝은 · 어두운 색을 쓴다. 필기(분홍) · 녹음(주황) · 정답(초록 · 빨강)은 밝기에 따른 고정 색.
 window.LANG_EMBED = new URLSearchParams(location.search).has('embed') && window.parent !== window;
-window.vocabTheme = function () {
-  if (!window.LANG_EMBED) return;
-  try {
-    const tone = window.parent.document.documentElement.dataset.tone === 'light' ? 'light' : 'dark';
-    const r = document.documentElement;
-    r.dataset.theme = tone; r.style.colorScheme = tone;
-    if (window.frameElement) window.frameElement.style.colorScheme = tone;
-  } catch (e) {}
-};
-if (window.LANG_EMBED) { document.documentElement.classList.add('embed'); window.vocabTheme(); }
+(function () {
+  var BASE = {
+    light: { tone: 'light', bg: '#f5f5fa', surface: '#ffffff', card: '#eeeef5', border: '#d9d9e6', accent: '#6a5cd6', accent3: '#1fae8c', text: '#1b1b28', dim: '#5a5a76' },
+    dark: { tone: 'dark', bg: '#0a0a0f', surface: '#12121a', card: '#1a1a26', border: '#2a2a3d', accent: '#7c6fe0', accent3: '#6fe0c4', text: '#e8e8f0', dim: '#8888aa' }
+  };
+  var TONE = { dark: 'dark', light: 'light', ocean: 'dark', forest: 'dark', coco: 'light', sakura: 'light' };
+  function siteTheme() {
+    var t = null;
+    try { t = localStorage.getItem('dshs-theme'); } catch (e) {}
+    return TONE[t] ? t : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  }
+  window.vocabTheme = function () {
+    var r = document.documentElement, pal = null;
+    if (window.LANG_EMBED) {
+      try {
+        var p = window.parent.document.documentElement, cs = window.parent.getComputedStyle(p);
+        var v = function (k) { return cs.getPropertyValue(k).trim(); };
+        pal = { theme: p.dataset.theme, tone: p.dataset.tone === 'light' ? 'light' : 'dark', bg: v('--bg'), surface: v('--surface'), card: v('--card'), border: v('--border'), accent: v('--accent1'), accent3: v('--accent3'), text: v('--text'), dim: v('--text-dim') };
+        if (!pal.bg || !pal.text) pal = null;
+        else { try { localStorage.setItem('dshs-lang-pal', JSON.stringify(pal)); } catch (e) {} }
+      } catch (e) {}
+    }
+    if (!pal) {
+      var th = siteTheme();
+      try { var s = JSON.parse(localStorage.getItem('dshs-lang-pal')); if (s && s.theme === th && s.bg) pal = s; } catch (e) {}
+      if (!pal) pal = BASE[TONE[th]];
+    }
+    r.dataset.theme = pal.tone; r.style.colorScheme = pal.tone;
+    var set = { '--paper': pal.bg, '--surface': pal.surface, '--sunk': pal.card, '--rule': pal.border, '--u1': pal.accent, '--u2': pal.accent3 || pal.accent, '--ink': pal.text, '--ink-3': pal.dim };
+    for (var k in set) if (set[k]) r.style.setProperty(k, set[k]);
+    // 중간 글자색 · 모눈은 받은 색으로 만든다 (중간고사 웹의 :root[data-theme] 값보다 앞서도록 인라인으로)
+    r.style.setProperty('--ink-2', 'color-mix(in srgb, var(--ink) 58%, var(--ink-3))');
+    r.style.setProperty('--grid', 'color-mix(in srgb, var(--ink) 6%, var(--paper))');
+    try { if (window.LANG_EMBED && window.frameElement) window.frameElement.style.colorScheme = pal.tone; } catch (e) {}
+  };
+  if (window.LANG_EMBED) document.documentElement.classList.add('embed');
+  window.vocabTheme();
+})();
 </script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Gowun+Dodum&display=swap">
 <style>
-:root{--bg:#f6f7fb;--ink:#1b1f2a;--sub:#5b6375;--line:rgba(20,26,40,.13);--card:#fff;--soft:rgba(20,26,40,.045);
-  --acc:#2f5fd0;--acc-bg:rgba(47,95,208,.11);--pen:#d63a73;--pen-bg:rgba(214,58,115,.09);--rec:#9a5800;--rec-bg:rgba(220,150,30,.13);
-  --ok:#1e7d34;--ok-bg:rgba(30,125,52,.12);--bad:#c92a2a;--bad-bg:rgba(201,42,42,.1);--x:#8a8f9c;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121419;--ink:#e8ebf2;--sub:#a5acbb;--line:rgba(255,255,255,.13);--card:#1b1e26;--soft:rgba(255,255,255,.05);
-  --acc:#7aa7ff;--acc-bg:rgba(122,167,255,.14);--pen:#ff80ad;--pen-bg:rgba(255,128,173,.11);--rec:#f0b35a;--rec-bg:rgba(240,179,90,.13);
-  --ok:#6bd47f;--ok-bg:rgba(107,212,127,.13);--bad:#ff8a8a;--bad-bg:rgba(255,138,138,.12);--x:#7d8394;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#121419;--ink:#e8ebf2;--sub:#a5acbb;--line:rgba(255,255,255,.13);--card:#1b1e26;--soft:rgba(255,255,255,.05);
-  --acc:#7aa7ff;--acc-bg:rgba(122,167,255,.14);--pen:#ff80ad;--pen-bg:rgba(255,128,173,.11);--rec:#f0b35a;--rec-bg:rgba(240,179,90,.13);
-  --ok:#6bd47f;--ok-bg:rgba(107,212,127,.13);--bad:#ff8a8a;--bad-bg:rgba(255,138,138,.12);--x:#7d8394;color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:24px 16px 48px}
-html.embed body{background:transparent;padding:4px 0 16px}
-.wrap{max-width:980px;margin:0 auto}
-h1{font-size:clamp(23px,3.4vw,31px);margin:0 0 4px;letter-spacing:-.4px;line-height:1.25}
-.lead{color:var(--sub);margin:0 0 14px;font-size:14.5px}
-.home{display:inline-block;margin-bottom:10px;text-decoration:none;color:var(--acc);font-weight:700}
-button{font:inherit;color:inherit;cursor:pointer}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
-.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
-.seg button{border:0;background:none;border-radius:9px;padding:6px 14px;font-weight:700;font-size:14.5px;color:var(--sub)}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
-.tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 13px;font-weight:700;font-size:14px}
-.tabs button.on{background:var(--acc);border-color:transparent;color:#fff}
-:root[data-theme=dark] .tabs button.on{color:#0f131a}
-.tabs button small{font-weight:600;opacity:.7;margin-left:4px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
-.card h3{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.card h4{margin:12px 0 4px;font-size:15px;color:var(--acc)}
-.card p{margin:4px 0}
-.card ul{margin:4px 0;padding-left:20px}.card li{margin:2px 0}
-.pg{font-size:11.5px;font-weight:700;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:0 7px}
-.tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap}
-.tag.x{background:var(--soft);color:var(--x);border:1px solid var(--line)}
-.tag.star{background:var(--rec-bg);color:var(--rec)}
-.tw{overflow-x:auto}
-table.t{border-collapse:collapse;font-size:14px;margin:6px 0;width:100%}
-table.t th,table.t td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere;min-width:4.6em}
-table.t th{background:var(--soft);font-weight:700;white-space:nowrap}
-.bl{display:inline-block;min-width:2.2em;padding:0 6px;margin:0 1px;border-radius:6px;background:var(--acc-bg);color:var(--acc);font-weight:800;cursor:pointer}
-.cover .bl:not(.open){color:transparent;background:var(--soft);border-bottom:2px solid var(--acc);border-radius:4px 4px 0 0;user-select:none}
-.pen{color:var(--pen);font-weight:700}
-.penbox{background:var(--pen-bg);border-left:3px solid var(--pen);border-radius:8px;padding:6px 10px;margin:8px 0;font-size:14.5px}
-.penbox::before,.recbox::before{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
-.penbox::before{content:"필기";background:var(--pen);color:#fff}
-.recbox{background:var(--rec-bg);border-left:3px solid var(--rec);border-radius:8px;padding:6px 10px;margin:8px 0;font-size:14.5px}
-.recbox::before{content:"녹음";background:var(--rec);color:#fff}
-:root[data-theme=dark] .penbox::before,:root[data-theme=dark] .recbox::before{color:#111}
-.out{opacity:.62}
-.out .xnote{display:inline-block;font-size:12px;font-weight:800;color:var(--x);border:1px dashed var(--x);border-radius:6px;padding:0 6px;margin-left:4px}
-s{color:var(--x)}
-.ex{font-size:14.5px;color:var(--sub)}
-.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
-.flow span{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:2px 9px}
-.flow i{font-style:normal;color:var(--sub)}
-.pos{font-size:12px;color:var(--pen);font-weight:700;margin-left:2px}
-/* 문제 카드 */
-.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
-.qhead .cnt{font-weight:800}
-.prog{flex:1 1 160px;height:6px;background:var(--soft);border-radius:999px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--acc)}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 14px;font-weight:700;font-size:14.5px}
-.btn.pri{background:var(--acc);border-color:transparent;color:#fff}
-:root[data-theme=dark] .btn.pri{color:#0f131a}
-.btn:disabled{opacity:.45;cursor:default}
-.q{font-size:16.5px;font-weight:700;margin:0 0 8px}
-.ctx{background:var(--soft);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:15px}
-.fld{margin:10px 0}
-.fld>.l{font-size:14.5px;font-weight:700;margin-bottom:4px}
-.opts{display:flex;flex-wrap:wrap;gap:6px}
-.opt{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:5px 12px;font-size:14.5px}
-.opt.sel{border-color:var(--acc);background:var(--acc-bg);color:var(--acc);font-weight:800}
-.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:800}
-.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
-input.s,textarea.e{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
-input.s{max-width:340px}
-textarea.e{min-height:96px;resize:vertical}
-input.s.right,textarea.e.right{border-color:var(--ok);background:var(--ok-bg)}
-input.s.wrong,textarea.e.wrong{border-color:var(--bad);background:var(--bad-bg)}
-.fb{margin-top:6px;font-size:14px}
-.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
-.model{background:var(--soft);border-radius:9px;padding:7px 10px;margin-top:6px;font-size:14.5px}
-.kw{display:inline-block;font-size:12.5px;border-radius:999px;padding:0 8px;margin:2px 3px 0 0;border:1px solid var(--line)}
-.kw.hit{background:var(--ok-bg);color:var(--ok);border-color:transparent}
-.why{background:var(--acc-bg);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14.5px}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
-.verdict{font-weight:800;border-radius:8px;padding:2px 10px}
-.verdict.ok{background:var(--ok-bg);color:var(--ok)}.verdict.bad{background:var(--bad-bg);color:var(--bad)}
-.unsure{font-size:12.5px;color:var(--rec);font-weight:700}
-.mock .card{margin-bottom:10px}
-.mock .num{display:inline-block;min-width:26px;font-weight:800;color:var(--acc)}
-.score{font-size:22px;font-weight:800}
-.muted{color:var(--sub);font-size:14px}
-html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
-@media (max-width:560px){body{font-size:15px}.seg button{padding:6px 10px}.card{padding:12px 13px}}
-</style></head><body><div class="wrap">
-<a class="home" id="langHome" href="./" hidden>← dshs+</a>
+/* ===== 아래는 중간고사 언어매체 웹(dshs-unmae.netlify.app)의 CSS 그대로 ===== */
+/* Layout: 모눈 노트 위의 연습장 — 위에 단원 탭, 가운데 한 장씩 넘기는 문제 카드, 정답은 초록/빨강 채점 표시, 필기·녹음은 펜 색 배지 */
+:root {
+  --paper: #f4f6fa;
+  --grid: #e3e8f1;
+  --surface: #ffffff;
+  --sunk: #eef1f7;
+  --ink: #1a2131;
+  --ink-2: #485267;
+  --ink-3: #737d91;
+  --rule: #d4dbe8;
+  --u1: #1f5fcf;
+  --u2: #6741d9;
+  --pen: #d63a73;
+  --rec: #9a5800;
+  --ok: #1e7d34;
+  --ok-bg: #e5f4e9;
+  --bad: #c92a2a;
+  --bad-bg: #fdeaea;
+  --miss: #b35c00;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 0 rgba(26, 33, 49, 0.04), 0 6px 18px rgba(26, 33, 49, 0.06);
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  --font-display: "Gowun Batang", "AppleMyungjo", "Batang", serif;
+  --font-pen: "Gowun Dodum", "IBM Plex Sans KR", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #11151d; --grid: #1b212c; --surface: #191e28; --sunk: #141922; --ink: #e8ecf4; --ink-2: #b7c0cf; --ink-3: #8b94a7;
+    --rule: #2b3341; --u1: #7aa7ff; --u2: #a993ff; --pen: #ff80ad; --rec: #f0b35a; --ok: #6bd47f; --ok-bg: #16301e;
+    --bad: #ff8a8a; --bad-bg: #3a1b1e; --miss: #f5a352; --on-accent: #0f131a;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #11151d; --grid: #1b212c; --surface: #191e28; --sunk: #141922; --ink: #e8ecf4; --ink-2: #b7c0cf; --ink-3: #8b94a7;
+  --rule: #2b3341; --u1: #7aa7ff; --u2: #a993ff; --pen: #ff80ad; --rec: #f0b35a; --ok: #6bd47f; --ok-bg: #16301e;
+  --bad: #ff8a8a; --bad-bg: #3a1b1e; --miss: #f5a352; --on-accent: #0f131a;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  word-break: keep-all; overflow-wrap: break-word;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface); }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2.5px solid var(--u1); outline-offset: 2px; }
+u { text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--pen); }
+
+.wrap { max-width: 980px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+/* header */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--rule); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-block: 10px; }
+.brand { display: flex; align-items: baseline; gap: 8px; background: none; border: 0; padding: 0; }
+.brand b { font-family: var(--font-display); font-weight: 700; font-size: 21px; letter-spacing: -0.3px; }
+.brand span { font-size: 12px; color: var(--ink-3); }
+nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+nav.tabs button {
+  border: 1px solid var(--rule); background: var(--paper); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; font-weight: 500;
+  white-space: nowrap; line-height: 1.5;
+}
+nav.tabs button[aria-current="page"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+nav.tabs button .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 2px; }
+.dot.u1 { background: var(--u1); } .dot.u2 { background: var(--u2); } .dot.mix { background: var(--ink-3); }
+
+main { padding-block: 22px 40px; display: flex; flex-direction: column; gap: 18px; }
+
+/* page head */
+.phead { display: flex; flex-direction: column; gap: 4px; }
+.phead .kicker { font-size: 12.5px; font-weight: 600; letter-spacing: 0.4px; }
+.phead .kicker.u1 { color: var(--u1); } .phead .kicker.u2 { color: var(--u2); } .phead .kicker.mix { color: var(--ink-2); }
+.phead h1 { margin: 0; font-family: var(--font-display); font-size: 27px; line-height: 1.25; text-wrap: balance; }
+.phead p { margin: 0; color: var(--ink-2); max-width: 62ch; }
+
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 18px; box-shadow: var(--shadow); }
+.card h2 { margin: 0 0 10px; font-size: 16px; font-weight: 700; }
+.muted { color: var(--ink-3); }
+.small { font-size: 13px; }
+
+/* badges */
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.bdg { font-size: 11.5px; font-weight: 600; border-radius: 999px; padding: 1px 9px; line-height: 1.6; border: 1px solid var(--rule); color: var(--ink-2); background: var(--surface); }
+.bdg.print { border-color: var(--ink-2); color: var(--ink); }
+.bdg.rec { border-color: var(--rec); color: var(--rec); }
+.bdg.note { border-color: var(--pen); color: var(--pen); }
+.bdg.u1 { border-color: var(--u1); color: var(--u1); }
+.bdg.u2 { border-color: var(--u2); color: var(--u2); }
+
+/* buttons */
+.btn { border: 1px solid var(--rule); background: var(--surface); border-radius: 10px; padding: 8px 16px; font-weight: 600; font-size: 14.5px; }
+.btn:hover { border-color: var(--ink-3); }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: none; padding: 7px 14px; font-weight: 600; font-size: 14px; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.check-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink-2); }
+
+/* home */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: stretch; }
+.hero .intro { display: flex; flex-direction: column; gap: 10px; }
+.hero h1 { margin: 0; font-family: var(--font-display); font-size: 34px; line-height: 1.2; letter-spacing: -0.5px; }
+.hero .sub { margin: 0; color: var(--ink-2); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; }
+.fact { display: flex; align-items: baseline; gap: 6px; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 8px 14px; }
+.fact b { font-size: 24px; font-variant-numeric: tabular-nums; font-family: var(--font-display); }
+.fact.u1 b { color: var(--u1); } .fact.u2 b { color: var(--u2); }
+
+.mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.mod { text-align: left; display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 16px; box-shadow: var(--shadow); }
+.mod:hover { border-color: var(--ink-3); }
+.mod .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mod h3 { margin: 0; font-size: 17px; }
+.mod p { margin: 0; color: var(--ink-2); font-size: 14px; }
+.mod .stat { font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; margin-top: auto; }
+.mod .stat b { color: var(--ink); }
+.meter { height: 5px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--ok); }
+
+.cols { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; }
+table.scope { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.scope td { border-top: 1px solid var(--rule); padding: 6px 6px; vertical-align: top; }
+table.scope td.pg { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-2); width: 1%; }
+table.scope tr.x td { color: var(--ink-3); }
+table.scope tr.x .what { text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.yn { display: inline-block; min-width: 26px; text-align: center; font-weight: 700; border-radius: 6px; font-size: 12px; padding: 0 5px; }
+.yn.o { background: var(--ok-bg); color: var(--ok); } .yn.x { background: var(--bad-bg); color: var(--bad); } .yn.t { background: var(--sunk); color: var(--ink-2); }
+.quotes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 9px; }
+.quotes li { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; align-items: baseline; }
+.quotes .topic { font-size: 12px; font-weight: 700; color: var(--rec); }
+.quotes .q { font-family: var(--font-pen); font-size: 15.5px; line-height: 1.55; color: var(--ink); }
+.checklist { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 24px; }
+.checklist li { break-inside: avoid; padding: 3px 0; }
+.checklist label { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.checklist input { margin-top: 4px; accent-color: var(--ok); }
+.checklist input:checked + span { color: var(--ink-3); text-decoration: line-through; }
+
+/* round */
+.round-head { display: flex; align-items: center; gap: 12px; }
+.counter { font-size: 13px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 52px; }
+.progress { flex: 1; height: 6px; background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: var(--ink); transition: width .25s; }
+.stage { display: flex; flex-direction: column; gap: 14px; }
+.qcard { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; }
+.qcard.u1 { border-top: 4px solid var(--u1); } .qcard.u2 { border-top: 4px solid var(--u2); }
+.ctx { font-size: 19px; line-height: 1.6; }
+.qlabel { font-weight: 700; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+.qlabel .n { font-family: var(--font-display); color: var(--ink-3); }
+.opts { display: grid; gap: 8px; }
+.opts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.opts.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.opt {
+  text-align: left; border: 1px solid var(--rule); background: var(--surface); border-radius: 11px; padding: 10px 14px; font-size: 15px;
+  display: flex; gap: 10px; align-items: baseline; line-height: 1.5;
+}
+.opt:hover:not(:disabled) { border-color: var(--ink-3); background: var(--sunk); }
+.opt .k { font-family: var(--font-display); font-weight: 700; color: var(--ink-3); flex: none; }
+.opt[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.opt.ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ink); }
+.opt.bad { border-color: var(--bad); background: var(--bad-bg); }
+.opt:disabled { cursor: default; }
+.opts.done .opt:not(.ok):not(.bad) { opacity: 0.6; }
+.fb { border-radius: 11px; padding: 10px 14px; font-size: 14.5px; display: flex; flex-direction: column; gap: 4px; }
+.fb.ok { background: var(--ok-bg); } .fb.bad { background: var(--bad-bg); }
+.fb .verdict { font-weight: 700; }
+.fb.ok .verdict { color: var(--ok); } .fb.bad .verdict { color: var(--bad); }
+.fb .pen { font-family: var(--font-pen); font-size: 15px; line-height: 1.55; color: var(--pen); }
+.next-row { display: flex; justify-content: flex-end; }
+.result .score { font-family: var(--font-display); font-size: 34px; }
+.result .score span { font-family: var(--font-body); font-size: 15px; color: var(--ink-2); }
+.result p { margin: 6px 0 12px; color: var(--ink-2); }
+
+/* 자음표 */
+.tablebox { overflow-x: auto; }
+table.cchart { border-collapse: separate; border-spacing: 0; min-width: 560px; width: 100%; background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+table.cchart th, table.cchart td { border-right: 1px solid var(--rule); border-bottom: 1px solid var(--rule); text-align: center; padding: 6px 4px; }
+table.cchart tr > :last-child { border-right: 0; }
+table.cchart tbody tr:last-child > * { border-bottom: 0; }
+table.cchart thead th { background: var(--sunk); font-size: 13.5px; }
+table.cchart thead th small { display: block; font-weight: 400; color: var(--ink-3); font-size: 11.5px; }
+table.cchart tbody th { background: var(--sunk); font-size: 13px; font-weight: 600; white-space: nowrap; }
+table.cchart td { font-size: 21px; height: 46px; min-width: 64px; }
+.cell { position: relative; display: inline-block; }
+.cellin {
+  width: 46px; height: 36px; border: 1.5px dashed var(--ink-3); border-radius: 8px; background: var(--paper); font-size: 20px; font-weight: 600;
+  text-align: center; padding: 0; caret-color: var(--u1); outline: none;
+}
+.cell.on .cellin { border-style: solid; border-color: var(--u1); box-shadow: 0 0 0 3px color-mix(in srgb, var(--u1) 25%, transparent); }
+.cell.ok .cellin { border-style: solid; border-color: var(--ok); background: var(--ok-bg); }
+.cell.bad .cellin { border-style: solid; border-color: var(--bad); background: var(--bad-bg); }
+.cellin:disabled { color: var(--ink); opacity: 1; -webkit-text-fill-color: var(--ink); }
+.cell .fix { position: absolute; right: -5px; bottom: -6px; font-size: 12px; font-weight: 700; color: var(--surface); background: var(--bad); border-radius: 6px; padding: 0 4px; line-height: 1.4; }
+.palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.palette button { height: 44px; border: 1px solid var(--rule); border-radius: 9px; background: var(--surface); font-size: 19px; font-weight: 600; }
+.palette button.util { background: var(--sunk); color: var(--ink-2); }
+.palette button:hover { border-color: var(--ink-3); }
+.bigcons { font-family: var(--font-display); font-size: 64px; line-height: 1; text-align: center; padding: 6px 0; }
+.choicegroup { display: flex; flex-direction: column; gap: 6px; }
+.choicegroup .gl { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { border: 1px solid var(--rule); background: var(--surface); border-radius: 999px; padding: 6px 13px; font-size: 14.5px; font-weight: 500; }
+.pill[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.pill.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ink); }
+.pill.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--ink); }
+.pill:disabled { cursor: default; }
+
+/* 음운 변동 */
+.wordline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.wordline .w { font-family: var(--font-display); font-size: 34px; font-weight: 700; }
+.wordline .arrow { color: var(--ink-3); font-size: 22px; }
+.wordline .pr { font-family: var(--font-display); font-size: 30px; color: var(--u1); }
+.seq { min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px; border: 1.5px dashed var(--rule); border-radius: 11px; background: var(--paper); }
+.seq .empty { color: var(--ink-3); font-size: 14px; padding-left: 4px; }
+.seq .s { background: var(--ink); color: var(--paper); border-radius: 999px; padding: 4px 12px; font-size: 14px; font-weight: 600; }
+.seq .arr { color: var(--ink-3); }
+.process { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 15px; }
+.process .f { font-weight: 700; }
+.process .r { font-size: 12.5px; color: var(--ink-2); border: 1px solid var(--rule); border-radius: 999px; padding: 0 8px; background: var(--surface); }
+.step { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 1px dashed var(--rule); }
+
+/* 조사 찾기 */
+.sentence { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 22px; line-height: 1.4; }
+.eojeol { display: inline-flex; align-items: stretch; }
+.syl { border: 0; background: none; padding: 3px 1px; border-radius: 6px; font-size: 22px; line-height: 1.3; min-width: 25px; border-bottom: 2px solid transparent; }
+.syl:hover:not(:disabled) { background: var(--sunk); }
+.syl[aria-pressed="true"] { background: color-mix(in srgb, var(--u2) 22%, transparent); border-bottom-color: var(--u2); }
+.syl.ok { background: var(--ok-bg); border-bottom-color: var(--ok); }
+.syl.bad { background: var(--bad-bg); border-bottom-color: var(--bad); text-decoration: line-through; }
+.syl.miss { border-bottom: 2px dashed var(--miss); background: color-mix(in srgb, var(--miss) 16%, transparent); }
+.syl:disabled { cursor: default; color: inherit; }
+.punct { font-size: 22px; padding: 3px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-3); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.josa-rows { display: flex; flex-direction: column; gap: 8px; }
+.josa-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.josa-row .form { font-family: var(--font-display); font-size: 20px; font-weight: 700; min-width: 64px; }
+.josa-row .sub { font-size: 12.5px; color: var(--ink-3); }
+
+/* 모의고사 */
+.exam { display: flex; flex-direction: column; gap: 14px; }
+.examq { background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.examq.u1 { border-left: 4px solid var(--u1); } .examq.u2 { border-left: 4px solid var(--u2); }
+.examq .qhead { display: flex; gap: 10px; align-items: baseline; }
+.examq .num { font-family: var(--font-display); font-size: 22px; font-weight: 700; min-width: 28px; }
+.examq .stem { font-weight: 600; font-size: 15.5px; }
+.box { border: 1px solid var(--ink-3); border-radius: 8px; padding: 10px 14px; font-size: 14.5px; background: var(--paper); line-height: 1.7; }
+.examq .opt { padding: 7px 12px; font-size: 14.5px; }
+.examq.ok { border-color: var(--ok); } .examq.bad { border-color: var(--bad); }
+.examq .exp { font-size: 14px; color: var(--ink-2); background: var(--sunk); border-radius: 9px; padding: 8px 12px; }
+.submitbar {
+  position: sticky; bottom: 0; z-index: 4; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; box-shadow: var(--shadow);
+}
+.timer { font-variant-numeric: tabular-nums; font-weight: 600; }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--bad); }
+.hist { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.hist .row { display: grid; grid-template-columns: 120px 70px minmax(0, 1fr); gap: 8px; align-items: center; }
+.hist .bar { height: 7px; border-radius: 4px; background: var(--sunk); overflow: hidden; }
+.hist .bar i { display: block; height: 100%; background: var(--ink-2); }
+.breakdown { display: flex; flex-wrap: wrap; gap: 10px; }
+
+footer { padding-block: 18px 34px; color: var(--ink-3); font-size: 12.5px; border-top: 1px solid var(--rule); }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
+footer a { color: var(--ink-2); }
+
+/* 범위 고르기 · 라운드 */
+.toolbar.col { flex-direction: column; align-items: stretch; gap: 10px; }
+.groupbar .pill { font-size: 13.5px; padding: 5px 11px; }
+.groupbar .pill .n { font-size: 11.5px; color: var(--ink-3); margin-left: 5px; font-variant-numeric: tabular-nums; }
+.groupbar .pill[aria-pressed="true"] .n { color: inherit; opacity: 0.75; }
+.linkbtn { border: 0; background: none; padding: 2px 0; font-size: 13px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.btn.small, .seg.small button { padding: 5px 11px; font-size: 13px; }
+
+/* 음운 변동: 세 질문을 한 번에 */
+.together { display: flex; flex-direction: column; gap: 12px; }
+.countrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 15px; }
+.ans.num { width: 4.2em; }
+.mono { font-variant-numeric: tabular-nums; letter-spacing: 0.5px; }
+
+/* 서술형 칸 */
+input.ans, textarea.ans {
+  border: 1.5px solid var(--rule); border-radius: 9px; background: var(--paper); padding: 6px 10px; font-size: 16px; font-family: var(--font-body);
+}
+input.ans:focus, textarea.ans:focus { border-color: var(--u1); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--u1) 20%, transparent); }
+input.ans.ok { border-color: var(--ok); background: var(--ok-bg); }
+input.ans.bad { border-color: var(--bad); background: var(--bad-bg); }
+textarea.ans { width: 100%; resize: vertical; line-height: 1.55; min-height: 74px; }
+textarea.ans[readonly] { background: var(--sunk); }
+.fields { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: flex-start; }
+.fld { display: flex; flex-direction: column; gap: 5px; min-width: 0; max-width: 100%; }
+.fld.wide, .fld.e { flex-basis: 100%; }
+.fld .fl { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.fld .fl u { color: var(--ink); }
+.fld.s { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.fld.s.wide .fl { flex: 1 1 260px; }
+.fld.s input.ans { max-width: 100%; }
+.fld.s.ok input.ans { border-color: var(--ok); background: var(--ok-bg); }
+.fld.s.bad input.ans { border-color: var(--bad); background: var(--bad-bg); }
+.fld input.ans:disabled { color: var(--ink); opacity: 1; -webkit-text-fill-color: var(--ink); }
+.brk { display: inline-flex; align-items: center; gap: 2px; font-size: 18px; color: var(--ink-3); }
+.fix { font-size: 13px; font-weight: 700; color: var(--bad); }
+.fnote { flex-basis: 100%; font-size: 12.5px; color: var(--ink-3); }
+.fld.c.ok .fl::after { content: " ✓"; color: var(--ok); }
+.fld.c.bad .fl::after { content: " ✗"; color: var(--bad); }
+.model { display: flex; flex-direction: column; gap: 8px; background: var(--sunk); border-radius: 10px; padding: 10px 12px; font-size: 14.5px; }
+.kws { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.kw { font-size: 12.5px; border-radius: 999px; padding: 0 9px; border: 1px dashed var(--ink-3); color: var(--ink-3); }
+.kw.hit { border-style: solid; border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+.selfgrade { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; }
+.wq-head { display: flex; gap: 10px; align-items: flex-start; }
+.wq-headbody { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.wq .stem { font-weight: 600; font-size: 15.5px; }
+.olist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14.5px; }
+.olist li { display: flex; gap: 8px; }
+.olist .k { font-family: var(--font-display); font-weight: 700; color: var(--ink-3); flex: none; }
+.examq.part { border-color: var(--rec); }
+
+/* 헤더: 홈·공부·테스트 */
+nav.modes { display: inline-flex; border: 1px solid var(--rule); border-radius: 999px; overflow: hidden; background: var(--paper); }
+nav.modes button { border: 0; background: none; padding: 5px 16px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+nav.modes button + button { border-left: 1px solid var(--rule); }
+nav.modes button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+nav.tabs[hidden] { display: none; }
+.top .wrap { row-gap: 8px; }
+#subnav { flex-basis: 100%; }
+.secthead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 4px; }
+.secthead h2 { margin: 0; font-family: var(--font-display); font-size: 21px; }
+
+/* 공부: 구조도 */
+.studygrid { columns: 2 400px; column-gap: 16px; }
+.scard { break-inside: avoid; display: inline-block; width: 100%; margin: 0 0 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 14px; padding: 14px 16px 16px; box-shadow: var(--shadow); }
+.scard.u1 { border-top: 4px solid var(--u1); } .scard.u2 { border-top: 4px solid var(--u2); }
+.scard.extra { border-top-style: dashed; }
+.node {
+  display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 7px; text-align: left; border: 1px solid transparent; background: none;
+  border-radius: 8px; padding: 2px 7px; margin: 1px 0; line-height: 1.45; max-width: 100%;
+}
+.node.has:hover, .node.masked:hover { background: var(--sunk); }
+.node[aria-expanded="true"] { background: var(--sunk); border-color: var(--rule); }
+.node.d0 { font-family: var(--font-display); font-size: 23px; font-weight: 700; padding-left: 2px; }
+.node.d1 { font-size: 16px; font-weight: 700; }
+.node.d2 { font-size: 15px; font-weight: 600; }
+.node.d3 { font-size: 14.5px; font-weight: 500; }
+.node .num { font-family: var(--font-display); color: var(--ink-3); font-weight: 700; }
+.node .tag { font-family: var(--font-body); font-size: 11px; font-weight: 600; color: var(--pen); border: 1px solid var(--pen); border-radius: 999px; padding: 0 6px; line-height: 1.5; align-self: center; }
+.node .sub { font-family: var(--font-body); font-size: 12.5px; font-weight: 400; color: var(--ink-3); }
+.node.has .lbl { text-decoration: underline dotted var(--ink-3); text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.node.masked .lbl {
+  display: inline-block; width: calc(var(--n) * 0.92em + 0.6em); height: 1.15em; vertical-align: -0.2em; border-radius: 5px;
+  background: repeating-linear-gradient(-45deg, var(--sunk), var(--sunk) 5px, var(--rule) 5px, var(--rule) 6px); border: 1px dashed var(--ink-3);
+}
+.node.revealed .lbl { color: var(--ok); text-decoration: none; }
+.ndet { margin: 4px 0 8px 8px; background: var(--sunk); border-radius: 10px; padding: 8px 12px; font-size: 14px; display: flex; flex-direction: column; gap: 4px; max-width: 62ch; }
+.ndet[hidden] { display: none; }
+.drow { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 8px; }
+.drow b { font-size: 12px; color: var(--ink-3); padding-top: 2px; }
+.drow .pen { font-family: var(--font-pen); font-size: 14.5px; line-height: 1.55; color: var(--rec); }
+ul.tree { list-style: none; margin: 0 0 0 9px; padding: 0 0 0 13px; border-left: 1.5px solid var(--ink-3); border-radius: 0 0 0 10px; }
+ul.tree > li { position: relative; }
+ul.tree > li::before { content: ""; position: absolute; left: -13px; top: 0.95em; width: 9px; border-top: 1.5px solid var(--ink-3); }
+.scard > ul.tree, .scard > .groups { margin-top: 4px; }
+.groups { display: flex; flex-direction: column; gap: 8px; margin-left: 9px; }
+.groups > .grp > ul.tree { margin-left: 0; }
+.grp .cap { font-size: 11.5px; color: var(--ink-3); margin: 0 0 1px 2px; }
+.studycount { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--ok); }
+
+/* 홈: 가운데 큰 제목 */
+.cover { min-height: calc(100vh - 150px); min-height: calc(100svh - 150px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 40px; text-align: center; padding: 24px 0; }
+.cover-title { margin: 0; font-family: var(--font-display); font-weight: 700; line-height: 1.08; letter-spacing: -1px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cover-title .l1 { font-size: clamp(56px, 13vw, 118px); background: linear-gradient(transparent 62%, color-mix(in srgb, var(--pen) 26%, transparent) 62%, color-mix(in srgb, var(--pen) 26%, transparent) 90%, transparent 90%); padding: 0 10px; }
+.cover-title .l2 { font-size: clamp(32px, 6.6vw, 60px); color: var(--ink-2); letter-spacing: -0.5px; }
+.cover-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.cover-btn { min-width: 200px; padding: 18px 30px; border-radius: 16px; font-family: var(--font-display); font-size: 24px; font-weight: 700; border: 1.5px solid var(--ink); box-shadow: var(--shadow); transition: transform .15s; }
+.cover-btn:hover { transform: translateY(-2px); }
+.cover-btn.study { background: var(--ink); color: var(--paper); }
+.cover-btn.test { background: var(--surface); color: var(--ink); }
+.cover { position: relative; }
+.scrollhint { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0; border: 0; background: none; color: var(--ink-3); font-size: 13px; font-weight: 600; padding: 4px 10px; white-space: nowrap; }
+.scrollhint .chev { font-size: 26px; line-height: 0.8; animation: bob 1.8s ease-in-out infinite; }
+.scrollhint:hover { color: var(--ink); }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(5px); } }
+.home-info { scroll-margin-top: 90px; }
+@media (prefers-reduced-motion: reduce) { .scrollhint .chev { animation: none; } }
+
+/* 시험 전 체크리스트 */
+.chk-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; margin-bottom: 8px; }
+.chk-head h2 { margin: 0; }
+.chk-count { font-family: var(--font-display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ok); }
+.chk-head .btn { margin-left: auto; }
+.checklist.big { margin-top: 12px; }
+.checklist.big label { font-size: 15px; padding: 3px 0; }
+.recs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px 16px; }
+.rec { text-align: left; border: 1px solid var(--rule); background: var(--paper); border-radius: 11px; padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; }
+.rec:hover { border-color: var(--ink-3); }
+.rec .nm { font-weight: 700; font-size: 14.5px; }
+.rec .nm .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 2px; }
+
+/* 공부: 자음 체계 카드의 자음표 */
+.studytable { margin-top: 12px; }
+.studytable .cap { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px; }
+table.cchart.compact { min-width: 0; font-size: 13px; }
+table.cchart.compact th, table.cchart.compact td { padding: 4px 2px; }
+table.cchart.compact thead th { font-size: 12px; }
+table.cchart.compact thead th small { font-size: 10.5px; }
+table.cchart.compact tbody th { font-size: 12px; white-space: normal; }
+table.cchart.compact td { font-size: 19px; height: 38px; min-width: 0; font-family: var(--font-display); font-weight: 700; }
+.ccell { display: inline-block; min-width: 1.4em; }
+button.ccell { border: 0; background: none; padding: 0; font: inherit; }
+button.ccell.masked .lbl { display: inline-block; width: 1.5em; height: 1.2em; vertical-align: -0.2em; border-radius: 5px; border: 1px dashed var(--ink-3);
+  background: repeating-linear-gradient(-45deg, var(--sunk), var(--sunk) 4px, var(--rule) 4px, var(--rule) 5px); }
+button.ccell.revealed .lbl { color: var(--ok); }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .cols { grid-template-columns: minmax(0, 1fr); }
+  .checklist { columns: 1; }
+  .opts.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero h1 { font-size: 29px; }
+  .phead h1 { font-size: 24px; }
+  .ctx { font-size: 17.5px; }
+  .sentence, .syl, .punct { font-size: 20px; }
+  .quotes li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+@media (max-width: 480px) {
+  .opts.two { grid-template-columns: minmax(0, 1fr); }
+  .hist .row { grid-template-columns: 96px 56px minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .progress-fill { transition: none; } }
+.fb.note { background: var(--sunk); color: var(--ink-2); }
+/* 오답노트 */
+.seg.notesw { align-self: flex-start; }
+.seg.notesw button { padding: 8px 18px; }
+.ncount { display: inline-block; margin-left: 6px; min-width: 20px; padding: 0 6px; border-radius: 999px; background: var(--bad); color: var(--surface); font-size: 12px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.ncount[hidden] { display: none; }
+.notehead { display: flex; flex-direction: column; gap: 10px; }
+.notes { display: flex; flex-direction: column; gap: 12px; }
+.notecard { display: flex; flex-direction: column; gap: 10px; border-left: 4px solid var(--bad); }
+.notecard.solved { border-left-color: var(--ok); opacity: 0.92; }
+.nmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.nbadge { font-size: 11.5px; font-weight: 700; border-radius: 999px; padding: 1px 9px; line-height: 1.6; }
+.nbadge.bad { background: var(--bad-bg); color: var(--bad); }
+.nbadge.ok { background: var(--ok-bg); color: var(--ok); }
+.nq { font-size: 15.5px; display: flex; flex-direction: column; gap: 8px; }
+.nq.ctx { font-size: 18px; display: block; }
+.nq:not(.ctx):has(.nbig) { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.nbig { font-family: var(--font-display); font-size: 26px; font-weight: 700; }
+.nbig.pr { color: var(--u1); }
+.nans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.nans .col { border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.nans .col b { font-size: 12px; }
+.nans .mine { background: var(--bad-bg); } .nans .mine b { color: var(--bad); }
+.nans .right { background: var(--ok-bg); } .nans .right b { color: var(--ok); }
+.pre { white-space: pre-line; overflow-wrap: anywhere; }
+textarea.memo { min-height: 52px; font-size: 14px; }
+.card.empty { color: var(--ink-3); text-align: center; padding: 26px 18px; }
+@media (max-width: 600px) { .nans { grid-template-columns: minmax(0, 1fr); } }
+.josa-pick { display: flex; flex-direction: column; gap: 6px; }
+.pills.cases { padding-left: 10px; border-left: 2px solid var(--rule); }
+.pills.cases[hidden] { display: none; }
+.pill.small { padding: 4px 10px; font-size: 13px; }
+.josa-row .sub.okt { color: var(--ok); } .josa-row .sub.badt { color: var(--bad); font-weight: 600; }
+.josa-row { align-items: flex-start; }
+.josa-row .form { padding-top: 2px; }
+/* 품사 판별: 9품사 버튼 + 직접 쓰기 */
+.posrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input.ans.posin { width: 22em; max-width: 100%; }
+.poshint { min-height: 1.2em; }
+.poshint.warn { color: var(--bad); font-weight: 600; }
+.wq.bare { display: flex; flex-direction: column; gap: 10px; }
+.subrows { display: flex; flex-direction: column; gap: 8px; }
+.subrow { display: flex; flex-direction: column; gap: 5px; padding-left: 12px; border-left: 2px solid var(--rule); }
+.subrow .gl { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
+.linkbtn[hidden] { display: none; }
+/* ===== 여기부터 dshs+ 에 맞춘 것 (색 · 공부 탭 안) ===== */
+html.embed body { background-color: transparent; }
+html.embed .top { position: static; }
+html.embed body::before { display: none; }
+html.embed .cover { min-height: 560px; }
+html.embed #nl-badge-frame, html.embed #nl-hud-frame { display: none !important; }
+.homelink { font-size: 13px; color: var(--ink-2); text-decoration: none; font-weight: 600; margin-left: auto; }
+/* 이번 프린트에서 쓰는 것: 공부 카드 안 표 · 빈칸 정답 · 제외 표시 · 문장 성분 */
+.ndet table.mini { border-collapse: collapse; font-size: 13.5px; width: 100%; margin: 2px 0; }
+.ndet table.mini th, .ndet table.mini td { border-top: 1px solid var(--rule); padding: 4px 6px; text-align: left; vertical-align: top; }
+.ndet table.mini th { white-space: nowrap; color: var(--ink-2); font-weight: 600; }
+.ndet .tw { overflow-x: auto; }
+.pos { font-family: var(--font-pen); color: var(--pen); font-size: 13px; margin-left: 1px; }
+.node .tag.x { color: var(--ink-3); border-color: var(--ink-3); border-style: dashed; }
+.node .tag.star { color: var(--rec); border-color: var(--rec); }
+.scard.extra .node .lbl { color: var(--ink-3); text-decoration: line-through; }
+.sent-an { font-size: 15px; line-height: 2.1; }
+.sent-an sub { font-family: var(--font-pen); color: var(--pen); font-size: 12px; margin: 0 6px 0 1px; vertical-align: -0.5em; }
+.bdg.un { border-color: var(--miss); color: var(--miss); }
+.fb .why { color: var(--ink); }
+.fb .ans-line { color: var(--ink-2); }
+.examq .fld .fl { font-weight: 600; }
+.examq .pills { margin-top: 2px; }
+.round-end { display: flex; flex-direction: column; gap: 10px; }
+</style></head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <button class="brand" type="button" id="brand"><b>매체언어 기말고사 대비 웹</b><span>매체와 언어생활 탐구</span></button>
+    <nav class="modes" id="nav" aria-label="공부·테스트"></nav>
+    <a class="homelink" id="langHome" href="./" hidden>← dshs+</a>
+    <nav class="tabs" id="subnav" aria-label="세부 메뉴" hidden></nav>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<footer>
+  <div class="wrap">
+    <span>근거: 문법 프린트 1~10쪽(필기 포함) · 수업 녹음 15 · 16 · 예시는 모두 프린트에서</span>
+    <span>기록은 이 브라우저에만 저장돼요</span>
+  </div>
+</footer>
 <script>
-// 공부 탭 밖에서 열렸을 때만 보이는 버튼 (사이트의 '새 창에서 크게 보기'로 열린 창이면 창을 닫음 — bio2.html 과 같음)
+// 공부 탭 밖에서 열렸을 때만 보이는 링크 (사이트의 '새 창에서 크게 보기'로 열린 창이면 창을 닫음 — bio2.html 과 같음)
 (function () {
   if (window.LANG_EMBED) return;
   var a = document.getElementById("langHome"); if (!a) return;
@@ -129,231 +591,146 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
   a.addEventListener("click", function (e) { e.preventDefault(); window.close(); setTimeout(function () { a.textContent = "이 창을 닫으면 사이트로 돌아가요"; }, 300); });
 })();
 </script>
-<h1>매체와 언어생활 탐구 · 문법</h1>
-<p class="lead">기말 프린트 1~10쪽(Ⅱ 단어의 형성 · 의미, Ⅲ 문장 성분)과 수업 녹음으로 만들었어요. <span class="pen">필기</span>는 프린트에 적은 것, <span style="color:var(--rec);font-weight:700">녹음</span>은 수업에서 선생님이 한 말이에요.</p>
-<div class="bar"><div class="seg" id="modes"></div><span class="muted" id="stat"></span></div>
-<div class="tabs" id="units"></div>
-<main id="main"></main>
-</div>
 <script>
 (function () {
 'use strict';
-const $ = (s, r) => (r || document).querySelector(s);
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-// 공부 화면 도우미: 빈칸 · 필기 · 녹음 · 쪽
-const b = (a) => '<b class="bl" title="눌러서 보기">' + a + '</b>';
-const pen = (t) => '<div class="penbox">' + t + '</div>';
-const rec = (t) => '<div class="recbox">' + t + '</div>';
-const pg = (n) => ' <span class="pg">' + n + '쪽</span>';
-const P = (t) => '<span class="pos">' + t + '</span>';
-
-/* ───────────── 공부 (프린트 순서) ───────────── */
-const UNITS = [
-  ['guide', '시험 안내'], ['form', '단어의 형성'], ['ica', '직접 구성 요소'], ['mean', '단어의 의미'], ['sent', '문장 성분'],
-];
-const STUDY = {
-guide: `
-<div class="card"><h3>시험 범위 · 문항</h3>
-<div class="tw"><table class="t"><tr><th>쪽</th><th>내용</th><th>범위</th><th>문항</th></tr>
-<tr><td>1</td><td>어근 · 접사, 어간 · 어미, 단어의 종류, 합성어의 유형</td><td>O</td><td rowspan="6">11문항<br><span class="muted">(1쪽 어간 · 어미까지 4문항)</span></td></tr>
-<tr><td>2</td><td>단어의 종류 문제 풀어 보기</td><td>O</td></tr>
-<tr><td>3</td><td>탐구 활동: 통사적 vs 비통사적 합성어</td><td>O</td></tr>
-<tr><td>4</td><td>직접 구성 요소 분석 — 지문을 시험에 그대로 냄</td><td>O</td></tr>
-<tr><td>5</td><td>다의어 · 동음이의어</td><td>O</td></tr>
-<tr><td>6</td><td>동음이의어 지문 (35~36번) — 35번 예시를 분석하는 문제</td><td>O</td></tr>
-<tr><td>7~10</td><td>문장 성분, 서술어의 자릿수 (관형어 · 부사어의 종류는 제외)</td><td>O</td><td>1문항</td></tr>
-<tr><td>11</td><td>서술어 자릿수 탐구 활동</td><td>X</td><td>—</td></tr></table></div>
-<ul><li>모두 12문항 · 배점 1.8 · 2.0 · 2.4점, 부분 점수를 촘촘하게 줌</li><li>시험에 나오는 예시는 프린트에 있는 것뿐</li></ul>
-${rec('“6페이지까지를 꼼꼼하게 공부를 하세요.”')}
-${rec('“예시는 프린트 없는 예시는 하나도 없어요. 프린트 있는 것만 잘 보시면 돼요.”')}
-${rec('“11쪽을 뺐다는 것은 11쪽에 나오는 단어들을 안 냈다는 거야.” — 11쪽도 개념은 서술어의 자릿수로 같음')}
-${rec('문장 성분은 “소개하고 끝나기 때문에 낼 수 있는 게 없어서 한 문제만 나오는 거”')}
-</div>
-<div class="card"><h3>선생님이 짚어 준 것</h3>
-<div class="tw"><table class="t"><tr><th>어디</th><th>무엇을</th></tr>
-<tr><td>접사${pg(1)}</td><td>위치(접두 · 접미)보다 <b>기능</b>이 핵심 — 어근의 품사를 바꾸는가. 예시마다 어근 품사 → 단어 품사를 따져 볼 것. <b>메마르다</b> 주의</td></tr>
-<tr><td>어근 · 어간${pg(1)}</td><td>어근 · 접사와 어간 · 어미를 구분 (밟히다)</td></tr>
-<tr><td>비통사적 합성어${pg(1)}</td><td>“그렇지 않은 거를 기억하면 된다” — 세 유형과 무엇이 생략됐는지</td></tr>
-<tr><td>직접 구성 요소${pg(4)}</td><td>지문 그대로 출제 · 두 기준을 모두 만족해야 · 단어는 ② ③ ⑥ ⑦ ⑧ 다섯 개만</td></tr>
-<tr><td>다의어 · 동음이의어${pg(5)}</td><td>“의외로 중요해” — 의미 관계 · 사전 처리 방식 두 기준으로 정의</td></tr>
-<tr><td>동음이의어 분류${pg(6)}</td><td>소리 · 표기 기준과 품사 · 형태 기준은 따로 — 35번 예시 분석</td></tr>
-<tr><td>문장 성분${pg('8 · 10')}</td><td>서술어의 자릿수 ★★, 필수 부사어 ★★</td></tr></table></div>
-</div>`,
-
-form: `
-<p class="muted">빈칸은 프린트 그대로예요. <button class="btn" data-act="cover" style="padding:2px 10px;font-size:13px">빈칸 가리기</button> 를 켜면 가려지고, 빈칸을 누르면 하나씩 보여요.</p>
-<div class="card"><h3>어근과 접사${pg(1)}</h3>
-<ul><li>${b('어근')} : 실질적 의미를 나타내는 중심 부분, 낱말의 핵심을 이루는 실질 형태소</li>
-<li>${b('접사')} : 어근에 붙어 그 뜻을 한정하는 부분, 문법적 기능을 가진 형식 형태소</li></ul>
-${rec('실질적 의미인지 헷갈리면 “독립적으로 쓰일 때 그 단독으로 자신이 실질적인 의미를 가질 수 있는지를 보시면 돼요.”')}
-<div class="tw"><table class="t"><tr><th colspan="2">분류</th><th>뜻</th><th>예 <span class="pen">(필기: 어근 품사 → 단어 품사)</span></th></tr>
-<tr><td rowspan="2">위치에 따라</td><td>${b('접두사')}</td><td>어근 앞에 놓이는 접사</td><td>맨발${P('명→명')}, 새파랗다${P('형→형')}, 홀어미${P('명→명')}, 군소리${P('명→명')}, <s>헛걸음</s></td></tr>
-<tr><td>${b('접미사')}</td><td>어근 뒤에 놓이는 접사</td><td>덮개${P('동→명')}, 먹이${P('동→명')}, 평화롭다${P('명→형')}</td></tr>
-<tr><td rowspan="2">기능에 따라</td><td>한정적 접사</td><td>품사는 그대로 두고 어근의 뜻만 제한</td><td>놓치다${P('동→동')}, 높다랗다${P('형→형')}</td></tr>
-<tr><td>지배적 접사</td><td>품사를 바꾸는 접사</td><td>울음${P('동→명')}, 학생답다${P('명→형')}, 지우개${P('동→명')}, 메마르다${P('동→형')}</td></tr></table></div>
-${pen('헛걸음은 지움 — 헛- 과 -음, 접사가 두 번 붙어서 예시에서 뺌')}
-${rec('“핵심은 밑에 거지… 어근의 품사를 바꾸는 기능이 있느냐 없느냐” — 위치(접두 · 접미)는 쪼개서 어근 앞뒤만 보면 쉬움')}
-${rec('메마르다: 어근 ‘마르다’는 동사, ‘메마르다’는 형용사 → <b>접두사이면서 지배적 접사</b>. “대부분 접미사가 지배적 접사인데 얘 잘 봐야 돼”')}
-</div>
-<div class="card"><h3>어간과 어미${pg(1)}</h3>
-<ul><li>어간: 활용어가 활용할 때 변하지 않는 부분</li><li>어미: 용언 및 서술격 조사가 활용하여 변하는 부분</li></ul>
-<p>★ ‘어근’은 단어의 형성 과정에서 쓰는 말, ‘어간’은 용언의 활용을 설명할 때 쓰는 말</p>
-${pen('밟히다 → 어근 ‘밟-’ · 접사 ‘-히-’ / 어간 ‘밟히-’ · 어미 ‘-다’ (밟히고 · 밟히면 · 밟히어서 · 밟히던: ‘밟히-’는 안 변함)')}
-${pen('여기까지 4문제')}
-${rec('“어간 어미와 어근 접사의 개념도 구분할 수 있어야 됩니다.”')}
-</div>
-<div class="card"><h3>단어의 종류${pg(1)}</h3>
-<ol style="padding-left:20px;margin:4px 0">
-<li>${b('단일어')} : 하나의 어근으로만 이루어진 단어 — 나물, 버섯, 먼지</li>
-<li>${b('복합어')} : 둘 이상의 어근이나, 어근과 접사가 결합하여 이루어진 단어
-<ul><li>${b('파생어')} : 어근과 접사가 결합 — 맨몸, 새파랗다</li><li>${b('합성어')} : 둘 이상의 어근이 결합 — 밤나무, 여닫다</li></ul></li>
-<li>파생어의 유형
-<ul><li>접두파생어: 접두사는 특정한 뜻을 더하거나 강조하지만 품사를 바꾸지는 못함 — 헛기침, 풋사과</li>
-<li>접미파생어: 접두파생어보다 종류가 많으며 어근의 품사를 바꾸기도 함 — 걸레질, 어른스럽다</li></ul></li></ol>
-<div class="flow"><span>단어</span><i>→ 어근이 하나뿐?</i><span>단일어</span><i>/ 아니면</i><span>복합어</span><i>→ 어근이 둘 이상?</i><span>합성어</span><i>/ 어근 + 접사</i><span>파생어</span></div>
-${rec('합성어와 파생어를 나누는 기준은 “두 개 이상의 어근으로 이루어진 단어인가” — 파생어도 어근은 하나지만 “하나의 어근으로만” 이루어진 게 아니라 접사가 붙음. “만을 조심해야 된다니까”')}
-</div>
-<div class="card"><h3>합성어의 유형 — 통사적 · 비통사적${pg(1)}</h3>
-<p>${b('통사적')} 합성어 : 우리말의 일반적 어순이나 단어 배열과 같은 합성법</p>
-<div class="tw"><table class="t">
-<tr><th>명사+명사</th><td>돌다리, 길바닥, 돌부처, 이슬비, 눈물, 집안</td></tr>
-<tr><th>관형사+명사</th><td>새해, 이승, 저승, 첫사랑</td></tr>
-<tr><th>관형사형+명사</th><td>늙은이, 젊은이, 굳은살, 군밤, 디딜방아</td></tr>
-<tr><th>주어+서술어</th><td>힘들다, 재미나다, 철들다, 정들다, 낯설다, 형편없다, 배부르다</td></tr>
-<tr><th>목적어+서술어</th><td>본받다, 힘쓰다, 장가들다, 애쓰다</td></tr>
-<tr><th>부사어+서술어</th><td>앞서다, 가로놓이다, 앞세우다, 뒤서다</td></tr>
-<tr><th>본용언+보조 용언</th><td>돌아가다, 알아보다, 찾아보다, 스며들다</td></tr></table></div>
-<p style="margin-top:10px">${b('비통사적')} 합성어 <span class="tag star">★★</span> : 우리말의 일반적 어순이나 단어 배열에 어긋난 합성법</p>
-<div class="tw"><table class="t">
-<tr><th>용언의 어간+명사</th><td>들것, 접쇠, 꺾쇠, 누비옷, 검버섯, <span class="pen">덮밥</span></td><td class="pen">관형사형 어미 생략 (들은 것 → 들것)</td></tr>
-<tr><th>부사+명사</th><td>부슬비, 산들바람, 촐랑새, 척척박사</td><td class="pen">부사가 명사를 꾸밈 (명사는 관형사가 꾸미는 게 일반적)</td></tr>
-<tr><th>용언의 어간+용언의 어간</th><td>날뛰다, 오르내리다, 우짖다, 굶주리다, 굳세다</td><td class="pen">연결 어미 생략 (오르고 내리다 → 오르내리다)</td></tr></table></div>
-${rec('“그렇지 않은 거를 기억하면 된다고 그랬지. 왜냐하면, 나머지는 다 그렇다.”')}
-</div>
-<div class="card"><h3>어근 간의 의미 관계로 나누기 <span class="pen">(필기)</span>${pg(1)}</h3>
-<div class="tw"><table class="t"><tr><th>대등 합성어</th><td>두 어근이 대등하게 이어지며 각자의 의미를 유지</td><td>논밭, 팔다리</td></tr>
-<tr><th>종속 합성어</th><td>한 어근이 다른 어근을 꾸미거나 영향을 줌</td><td>돌다리(돌로 만든 다리), 산나물(산에서 나는 나물)</td></tr>
-<tr><th>융합 합성어</th><td>두 어근이 각자의 의미를 잃고 제3의 의미</td><td>피땀(노력), 춘추(나이), 손발(도우미)</td></tr></table></div>
-${rec('통사적 · 비통사적과는 다른 기준 — “어근 간의 의미 관계에 따라서도 나눌 수가 있다”')}
-</div>
-<div class="card"><h3>문제 풀어 보기 · 탐구 활동${pg('2 · 3')}</h3>
-<p>2쪽(단어의 성격이 다른 것 고르기 9문제)과 3쪽(큰아버지 · 늦잠 · 덮밥 / 새해 · 부슬비 / 알아보다 · 뛰놀다)은 <b>연습 문제</b>에 들어 있어요.</p>
-${rec('2쪽은 “보시고요” — 따로 풀이하지 않음')}
-</div>`,
-
-ica: `
-<div class="card"><h3>직접 구성 요소 분석${pg(4)} <span class="tag star">지문 그대로 출제</span></h3>
-<p>하나의 단어 안에 파생법과 합성법이 모두 포함되어 있거나, 각각의 방법이 여러 번 나타날 때 ★</p>
-${pen('이 지문 시험에 그대로 냄')}
-<h4>지문 요약</h4>
-<ul><li>여러 형태소로 이루어진 단어나 여러 단어로 이루어진 문장은 구조를 파악하기 어렵다 — ‘민물고기’가 합성어인지 파생어인지, “언니가 찾던 책이 여기 있구나.”의 주어가 무엇인지</li>
-<li><b>직접 구성 요소</b> : 어떤 말을 직접 이루고 있는 두 부분으로 나누었을 때 나오는 두 요소</li>
-<li>‘민물고기’ → ‘민물’ + ‘고기’. ‘민물’에도 다시 적용할 수 있음 → 합성과 파생이 모두 있는 ‘민물고기’는 <b>파생어가 아닌 합성어</b></li></ul>
-<h4>분석할 때 고려할 두 가지 (두 기준을 모두 만족해야)</h4>
-<ol style="padding-left:20px"><li><b>직접 구성 요소로 분석되는 말이 실제로 존재하는가</b> — ‘살얼음’ = ‘살-’ + ‘얼음’ (O) / ‘살얼-’ + ‘-음’ (X, ‘살얼다’가 없음)</li>
-<li><b>직접 구성 요소들과 전체 구성의 의미가 서로 통하는가</b> — ‘벽돌집’ = ‘벽돌’ + ‘집’ (O) / ‘벽’ + ‘돌집’ (X, ‘벽돌로 만든 집’이 안 됨)</li></ol>
-${rec('민물고기를 ‘민’ + ‘물고기’로 나누면 첫째 기준은 만족하지만(민머리의 ‘민’, 물고기), 의미가 “매끈한 물고기”가 되어 둘째 기준을 만족하지 못함 → ‘민물’ + ‘고기’')}
-</div>
-<div class="card"><h3>단어 분석${pg(4)} <span class="tag star">이 다섯 개만</span></h3>
-<p class="muted">“그 직접 구성 요소 중 하나가 ( )어인 ( )어이다.”</p>
-<div class="tw"><table class="t"><tr><th>단어</th><th>직접 구성 요소</th><th>빈칸</th></tr>
-<tr><td>② 눈웃음</td><td>눈 + 웃음(웃- + -음)</td><td>${b('파생')}어인 ${b('합성')}어</td></tr>
-<tr><td>③ 코웃음</td><td>코 + 웃음(웃- + -음)</td><td>${b('파생')}어인 ${b('합성')}어</td></tr>
-<tr><td>⑥ 집집이</td><td>집집(집 + 집) + -이</td><td>${b('합성')}어인 ${b('파생')}어</td></tr>
-<tr><td>⑦ 놀이터</td><td>놀이(놀- + -이) + 터</td><td>${b('파생')}어인 ${b('합성')}어</td></tr>
-<tr><td>⑧ 볶음밥</td><td>볶음(볶- + -음) + 밥</td><td>${b('파생')}어인 ${b('합성')}어</td></tr></table></div>
-<p class="out">① 나들이옷 · ④ 비웃음 · ⑤ 드높이다 <span class="xnote">프린트에서 지움</span> — 나들이옷은 세 번 나눠야 해서 어렵고, 비웃음은 하나의 단어로 보면 직접 구성 요소 분석에 해당하지 않음</p>
-${rec('“단순히 이걸 그냥 문장 외우는 게 아니야… 아까 기준에 만족을 해야 돼.” — 볶음밥: ‘볶음’도 ‘밥’도 있는 말(첫째 기준), 볶아서 만든 밥으로 의미가 통함(둘째 기준)')}
-<p class="muted">빈칸 답은 필기(②③)와 녹음(⑧ 볶음밥) 기준이고, ⑥⑦은 같은 방법으로 분석한 답이에요.</p>
-</div>`,
-
-mean: `
-<div class="card"><h3>다의어와 동음이의어${pg(5)}</h3>
-<ul><li>${b('다의어')} : 원래부터 하나의 단어이며, 의미적 유연성이 있음</li>
-<li>${b('동음이의어')} : 기원이 다른 둘 이상의 단어이며, 의미적 유연성이 없음</li></ul>
-<h4>1) 다의어 — 두 가지 이상의 의미를 지닌 단어</h4>
-<p>같은 어원에서 나왔으나 뜻이 분화하면서 여러 의미를 갖게 되어, <b>중심적 의미와 주변적 의미</b>를 내포함</p>
-<ul class="ex"><li>머리 — 그는 머리가 아팠다. / 나는 그 모임의 머리가 되었다. / 오늘 머리를 잘랐다.</li>
-<li>아침 — 아침이 되었다. / 아침을 먹고 학교에 갔다.</li>
-<li>가슴 — 가슴을 펴고 걸어라. / 그 모습은 아직도 내 가슴에 남아 있다.</li>
-<li>발 — 그는 발이 크다. / 그는 발이 참 빠르다. / 그는 발이 참 넓다.</li>
-<li>길 — 길이 시원하게 뚫렸다. / 집에 돌아오는 길에 가게에 들렀다. / 그는 미국 방문길에 올랐다.</li></ul>
-<h4>2) 동음이의어 — 소리는 같으나 의미가 다른 단어, 사전에서 별개의 표제어로 처리</h4>
-<ul class="ex"><li>쓰다 — 소설을 쓰다. / 모자를 쓰다. / 커피 맛이 쓰다. / 직원을 쓰다.</li>
-<li>해 — 이제 해가 떠 오르네. / 한 해가 또 시작되는군.</li>
-<li>시가 — 축제를 앞둔 시가는 매우 복잡하였다. / 요즘 쌀의 시가가 얼마지? / 신라시대의 시가 문학</li>
-<li>가사 — 어머니께서는 항상 가사에 쫓기신다. / 우리 학교는 응원가 가사를 모집하였다.</li>
-<li>이상 — 자녀가 넷 이상 있는 가정이 드물다. / 몸에 이상이 생겼다. / 이상한 행동을 하지 마라. / 우리는 이상을 추구한다.</li></ul>
-<div class="tw"><table class="t"><tr><th colspan="2"></th><th>(${b('다의어')})</th><th>(${b('동음이의어')})</th></tr>
-<tr><th rowspan="2">차이점</th><th>의미 관계</th><td>의미적 관련성이 있음</td><td>의미적 관련성이 없음</td></tr>
-<tr><th>처리 방식</th><td>하나의 표제어로 처리</td><td>별개의 표제어로 처리</td></tr>
-<tr><th colspan="2">공통점</th><td colspan="2">하나의 소리에 여러 의미가 결합됨 · 문맥, 상황을 고려하여 의미를 파악해야 함</td></tr></table></div>
-${rec('“다의어는 한 개의 단어인 여러 의미인 거고, 동음이의어는 완전 다른 단어들인 거야.” 정의를 쓸 때 기준은 ① 의미 관계 ② 표제어 처리 방식')}
-${rec('“의외로 중요해. 다의어와 동음이의어의 개념 비교하는 거라든가… 사전에 등재될 때”')}
-</div>
-<div class="card"><h3>동음이의어의 분류 — 35~36번 지문${pg(6)}</h3>
-${pen('35번의 예시들을 분석하는 문제 나옴')}
-<p><b>기준 1 · 소리와 표기</b> (지문 1문단)</p>
-<div class="tw"><table class="t"><tr><th>동형 동음이의어</th><td>소리 = 표기 =</td><td>신을 벗다 / 신이 나다 — ‘신’</td></tr>
-<tr><th>이형 동음이의어</th><td>소리 = 표기 ≠</td><td>걸음 / 거름</td></tr></table></div>
-<p><b>기준 2 · 문법적 성질(품사)과 형태</b> (지문 2 · 3문단) — 형태가 언제나 같다 = 불변어이거나, 활용 양상이 서로 같은 용언</p>
-<div class="tw"><table class="t"><tr><th>절대 동음이의어</th><td>품사 = 형태 =</td><td>모자를 쓰다 / 편지를 쓰다 — 둘 다 동사, ‘쓰고, 써, 쓰니’</td></tr>
-<tr><th rowspan="3">부분 동음이의어<br><span class="muted">(둘 중 하나라도 불만족)</span></th><td>품사만 같음</td><td>김칫독을 땅에 묻다 / 길을 묻다 — 둘 다 동사, ‘묻어’ vs ‘물어’</td></tr>
-<tr><td>형태만 같음</td><td>날아가는 새 / 새 신발 — 명사 vs 관형사</td></tr>
-<tr><td>둘 다 다름 (㉠)</td><td>상대 팀을 누르고 / 누르고 붉게 든 단풍 — 동사 vs 형용사, ‘눌러’ vs ‘누르러’</td></tr></table></div>
-${rec('“두 개를 별개로 봐야 돼.” 1문단은 소리와 표기, 2 · 3문단은 문법적 성질과 형태 — 기준 두 개면 경우의 수 4개')}
-${rec('같은 단어가 두 문장에 쓰인 것은 동음이의어가 아님 — “반드시 그 약속을 지켜라”의 반드시와 “반드시 이 자리에 앉아 있어라”의 반드시는 “그냥 하나의 단어야.” 동음이의 관계는 단어가 둘 이상일 때만')}
-${rec('동형 · 이형은 기본형으로 봄 — ‘묻다’는 기본형이 같으니 동형. “그렇게 안 물어봐요.”')}
-${rec('약이 쓰다(형용사) / 모자를 쓰다(동사) → 품사가 달라서 <b>부분</b> 동음이의어. 편지를 쓰다 / 모자를 쓰다 → 둘 다 동사라 <b>절대</b>')}
-<h4>35번 — 적절하지 않은 것: ②</h4>
-<ul class="ex"><li>① 반드시 / 반듯이 — 소리 같고 표기 다름 → 이형 (적절)</li>
-<li>② “그 책을 줘.”의 ‘그’는 <b>관형사</b>, “그는 여기 있다.”의 ‘그’는 대명사 → 품사가 달라 절대 동음이의어가 아님 <span class="pen">(필기: 관형사)</span></li>
-<li>③ 전등을 갈다 / 칼을 갈다 — 둘 다 동사, 갈고 · 갈아 → 절대 (적절)</li>
-<li>④ 커튼을 걷다 / 비를 맞으며 걷다 — 걷어 vs 걸어 → 부분 (적절)</li>
-<li>⑤ 한 사람(관형사) / 힘이 닿는 한(의존 명사) → 부분 (적절)</li></ul>
-<h4>36번 — ㉠(품사도 형태도 다른 부분 동음이의어)의 짝: ①</h4>
-<ul class="ex"><li>누르다 1(동사, 눌러) · 2(형용사, 누르러) → ㉠</li>
-<li>이르다 1 장소에 이르니(동사, 이르러) · 2 포기하기엔 이르니(형용사, 일러) → ㉠ / 이르다 3 조심하라고 이르니(동사, 일러)는 1과 품사가 같음</li>
-<li>바르다 1 · 2 (둘 다 동사, 발라) → 절대</li></ul>
-<p class="unsure">필기에는 ②에 표시가 있지만, 녹음에서 “그게 36번의 1번인데 누르다 볼게요”라고 했고 품사 · 활용으로 따져도 ①이에요.</p>
-${pen('여기까지 11문제')}
-</div>`,
-
-sent: `
-${pen('여기부터 1문제')}
-<div class="card"><h3>문장 성분${pg(7)}</h3>
-<p>문장 성분 : 문장 안에서 일정한 문법적 기능을 하는 각 부분 <span class="pen">(단위는 어절 = 띄어쓰기)</span></p>
-<div class="tw"><table class="t"><tr><th>${b('주')}성분</th><td>문장의 골격을 이루는 필수 성분</td><td>주어, 서술어, 목적어, 보어</td></tr>
-<tr><th>${b('부속')} 성분</th><td>주성분을 꾸며 뜻을 더하여 주는 성분</td><td>관형어, 부사어</td></tr>
-<tr><th>${b('독립')} 성분</th><td>주성분이나 부속 성분과 직접적인 관련을 맺지 않고 따로 떨어져 있는 성분</td><td>독립어</td></tr></table></div>
-</div>
-<div class="card"><h3>주성분${pg('7 · 8')}</h3>
-<div class="tw"><table class="t">
-<tr><th>${b('주어')}</th><td>상태 · 동작 · 성질의 주체, ‘누가, 무엇이’ — 주격 조사 ${b('이')}, ${b('가')}, ${b('께서')} (생략되거나 보조사가 붙기도: 철수가 / 철수 / 철수도 / 철수는)<div class="ex">그녀는 예뻤다 / 할아버지께서 선물을 주셨다</div></td></tr>
-<tr><th>${b('서술어')}</th><td>주어의 상태 · 동작 · 성질을 풀이, ‘어떠하다, 어찌하다, 무엇이다’ — 필요로 하는 문장 성분의 수에 따라 한 · 두 · 세 자리<div class="ex">나는 친구를 만났다 / 승찬이는 동생이 태어났음을 알았다</div></td></tr>
-<tr><th>${b('목적어')}</th><td>서술어의 동작 대상, ‘누구를, 무엇을’ — 타동사가 서술어일 때 필요, 목적격 조사 ${b('을')}, ${b('를')}<div class="ex">과일을 / 과일 / 과일도 좋아해</div></td></tr>
-<tr><th>${b('보어')}</th><td>서술어 ${b('되다')}, ${b('아니다')} 가 필수로 요구하는 성분 가운데 주어가 아닌 것 — 보격 조사 ${b('이')}, ${b('가')}<div class="ex">물이 얼음이 되었다 / 그것은 자동차가 아니다 / 어느덧 봄이 되었습니다</div></td></tr></table></div>
-<h4>서술어의 자릿수 <span class="tag star">★★</span></h4>
-<p>서술어의 성격에 따라 필요로 하는 ${b('문장 성분')}의 개수 (주어 · 목적어 · 보어 · 필수 부사어)</p>
-<div class="tw"><table class="t"><tr><th>한 자리</th><td>그녀는<sub class="pen">주</sub> 예뻤다<sub class="pen">서</sub></td></tr>
-<tr><th>두 자리</th><td>그는<sub class="pen">주</sub> 연극을<sub class="pen">목</sub> 보았다 · 우정은<sub class="pen">주</sub> 보석과<sub class="pen">필수 부사어</sub> 같다 · 물이<sub class="pen">주</sub> 얼음이<sub class="pen">보</sub> 되었다</td></tr>
-<tr><th>세 자리</th><td>할아버지께서<sub class="pen">주</sub> 우리들에게<sub class="pen">부사어</sub> 세뱃돈을<sub class="pen">목</sub> 주셨다</td></tr></table></div>
-</div>
-<div class="card"><h3>부속 성분 · 독립 성분${pg(9)}</h3>
-<ul><li><b>관형어</b> : 체언을 수식하는 문장 성분, ‘어떤, 무슨’ — 시골의 풍경, 예쁜 학생</li>
-<li><b>부사어</b> : 주로 용언을 수식하지만 관형어 · 다른 부사어 · 문장을 수식하기도 하고, 문장이나 단어를 이어 줌, ‘어떻게, 어디서, 언제, 누구와’ — 매우 아름다운 꽃, 그러나</li>
-<li><b>필수 부사어</b> <span class="tag star">★★</span> : 반드시 부사어가 필요한 경우 — 그는 친구의 딸을 <u>며느리로</u> 삼았다, 동생은 <u>나와</u> 다르다</li>
-<li><b>독립어</b> : 어느 성분과도 직접적인 관련이 없는 성분 — 감탄사, 체언 + 호격 조사, 제시어, 대답하는 말 (어머, 주현아, 청춘, 아, 에구, 예, 아빠, 하늘이여)</li></ul>
-<p class="out">관형어를 만드는 방법 3가지(관형사 · 관형격 조사 ‘의’ · 용언의 관형사형), 부사어의 종류(성분 · 문장 · 접속 부사어) <span class="xnote">시험 범위 제외</span></p>
-${pen('관형어, 부사어는 뭐가 뭔지만 알면 됨')}
-</div>
-<div class="card"><h3>문장 성분과 자릿수 분석${pg(10)}</h3>
-<p class="muted">분석은 연습 문제 ‘문장 성분’에서 직접 해 보고, 답은 아래와 같아요 (필기).</p>
-<div class="tw"><table class="t" id="sentTable"></table></div>
-${pen('2번 ‘학생들에게’: 이게 빠지면 문법적 오류! → 필수 부사어')}
-</div>`,
+/* ===================== 내용 (프린트 1~10쪽 + 필기 + 녹음 15 · 16) ===================== */
+const EXAM = {
+  format: '12문항 · 배점 1.8 · 2.0 · 2.4 · 부분 점수를 촘촘하게 · 1~6쪽에서 11문항, 문장 성분에서 1문항',
+  scope: [
+    ['1쪽', '어근 · 접사, 어간 · 어미, 단어의 종류, 합성어의 유형', 'O', '어간 · 어미까지 4문항'],
+    ['2쪽', '단어의 종류 문제 풀어 보기', 'O', '“보시고요”'],
+    ['3쪽', '탐구 활동: 통사적 vs 비통사적 합성어', 'O', ''],
+    ['4쪽', '직접 구성 요소 분석', 'O', '필기: 이 지문 시험에 그대로 냄 · 단어는 ②③⑥⑦⑧만'],
+    ['5쪽', '다의어 · 동음이의어', 'O', '“의외로 중요해”'],
+    ['6쪽', '동음이의어 지문 (35~36번)', 'O', '필기: 35번의 예시들을 분석하는 문제 나옴 · 여기까지 11문제'],
+    ['7~8쪽', '문장 성분, 서술어의 자릿수', 'O', '필기: 여기부터 1문제'],
+    ['9쪽', '관형어 · 부사어의 종류', 'X', '필기: 시험 범위 제외 · 필수 부사어 · 독립어는 범위'],
+    ['10쪽', '문장 성분과 자릿수 분석', 'O', ''],
+    ['11쪽', '서술어 자릿수 탐구 활동', 'X', '“11쪽에 나오는 단어들을 안 냈다”'],
+  ],
+  emphasis: [
+    ['범위', '6페이지까지를 꼼꼼하게 공부를 하세요.'],
+    ['예시', '예시는 프린트 없는 예시는 하나도 없어요. 프린트 있는 것만 잘 보시면 돼요.'],
+    ['접사', '핵심은 밑에 거지. 어근의 품사를 바꾸는 기능이 있느냐 없느냐.'],
+    ['메마르다', '대부분 접미사가 지배적 접사인데 얘 잘 봐야 돼.'],
+    ['어근 · 어간', '어간 어미와 어근 접사의 개념도 구분할 수 있어야 됩니다.'],
+    ['비통사적', '그렇지 않은 거를 기억하면 된다고 그랬지. 나머지는 다 그렇다.'],
+    ['직접 구성', '단순히 이걸 그냥 문장 외우는 게 아니야. 기준에 만족을 해야 돼.'],
+    ['다의어', '다의어와 동음이의어의 개념 비교하는 거, 사전에 등재될 때 — 의외로 중요해.'],
+    ['동음이의어', '1문단은 소리와 표기, 2 · 3문단은 문법적 성질과 형태 — 두 개를 별개로 봐야 돼.'],
+    ['문장 성분', '소개하고 끝나기 때문에 낼 수 있는 게 없어서 한 문제만 나오는 거.'],
+  ],
+  checklist: [
+    '어근 · 접사의 뜻 (실질 형태소 · 형식 형태소)',
+    '접사를 위치(접두 · 접미)와 기능(한정 · 지배)으로 — 어근 품사 → 단어 품사',
+    '메마르다 = 접두사이면서 지배적 접사 (동사 → 형용사)',
+    '밟히다: 어근 밟- · 접사 -히- / 어간 밟히- · 어미 -다',
+    '‘어근’은 단어의 형성, ‘어간’은 용언의 활용',
+    '단일어 · 복합어(파생어 · 합성어) — 어근이 둘 이상인가',
+    '접두파생어는 품사를 못 바꿈, 접미파생어는 바꾸기도',
+    '비통사적 합성어 세 유형과 생략된 것 (관형사형 어미 · 부사+명사 · 연결 어미)',
+    '탐구 활동: 큰아버지 · 늦잠 · 덮밥 / 새해 · 부슬비 / 알아보다 · 뛰놀다',
+    '합성어의 의미 관계: 대등(논밭) · 종속(돌다리) · 융합(춘추)',
+    '직접 구성 요소 분석의 두 기준 (실제로 존재 · 의미가 통함) — 살얼음, 벽돌집, 민물고기',
+    '눈웃음 · 코웃음 · 놀이터 · 볶음밥 = 파생어인 합성어, 집집이 = 합성어인 파생어',
+    '다의어 vs 동음이의어: 의미 관계 · 표제어 처리 방식',
+    '동형 · 이형 동음이의어 (소리 · 표기) — 신 / 걸음 · 거름',
+    '절대 · 부분 동음이의어 (품사 · 형태) — 쓰다 / 묻다 · 새 · 누르다',
+    '35번(②)과 36번(①) 예시 분석',
+    '같은 단어가 두 문장에 쓰인 건 동음이의어가 아님 (반드시)',
+    '주성분 · 부속 성분 · 독립 성분과 각 성분',
+    '주격 조사 이 · 가 · 께서 / 보어 = 되다 · 아니다 앞, 이 · 가',
+    '서술어의 자릿수와 필수 부사어 (며느리로, 나와, 학생들에게)',
+  ],
 };
-
+// 공부 구조도: N(이름, { sub 옆 설명, d 뜻, x 예, n 참고, tb 표(HTML), r 녹음, p 필기, pg 쪽, tag 꼬리표, tx 꼬리표 종류 }, 자식) · G(묶음 이름, 자식)
+const N = (l, o, c) => Object.assign({ l, c: c || [] }, o || {});
+const G = (cap, c) => ({ g: cap, c });
+const P = (t) => '<span class="pos">' + t + '</span>';
+const T = (rows, head) => '<div class="tw"><table class="mini">' + (head ? '<tr>' + head.map((h) => '<th>' + h + '</th>').join('') + '</tr>' : '') + rows.map((r) => '<tr>' + r.map((c, i) => (i || head ? '<td>' : '<th>') + c + (i || head ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table></div>';
+const STUDY = {
+  word: { title: 'Ⅱ. 단어', u: 'u1', h1: '단어 단원 구조도', lead: '프린트 1~6쪽을 같은 방식으로 정리. 항목을 누르면 뜻·예시·필기·녹음이 펼쳐져요. ‘가리고 떠올리기’에서는 이름을 가려 두고 하나씩 떠올리며 열어 보세요.', cards: [
+    N('단어의 형성', { pg: 1, d: '단어를 이루는 실질적인 부분(어근)과 그것에 붙는 부분(접사)', r: '실질적 의미인지 헷갈리면 “독립적으로 쓰일 때 그 단독으로 자신이 실질적인 의미를 가질 수 있는지를 보시면 돼요.”' }, [
+      N('어근', { d: '실질적 의미를 나타내는 중심 부분, 낱말의 핵심을 이루는 실질 형태소', x: '밤나무의 ‘밤’ · ‘나무’, 풋사랑의 ‘사랑’' }),
+      N('접사', { d: '어근에 붙어 그 뜻을 한정하는 부분, 문법적 기능을 가진 형식 형태소', r: '“핵심은 밑에 거지” — 위치(접두 · 접미)는 쪼개서 어근 앞뒤만 보면 되고, 기능은 “어근의 품사를 바꾸는 기능이 있느냐 없느냐”' }, [
+        G('위치에 따라', [
+          N('접두사', { d: '어근 앞에 놓이는 접사', x: '맨발' + P('명→명') + ', 새파랗다' + P('형→형') + ', 홀어미' + P('명→명') + ', 군소리' + P('명→명'), p: '헛걸음은 지움 — 헛- 과 -음, 접사가 두 번' }),
+          N('접미사', { d: '어근 뒤에 놓이는 접사', x: '덮개' + P('동→명') + ', 먹이' + P('동→명') + ', 평화롭다' + P('명→형') })]),
+        G('기능에 따라', [
+          N('한정적 접사', { d: '품사는 그대로 두고 어근의 뜻만 제한하는 접사', x: '놓치다' + P('동→동') + ', 높다랗다' + P('형→형') }),
+          N('지배적 접사', { d: '품사를 바꾸는 접사', x: '울음' + P('동→명') + ', 학생답다' + P('명→형') + ', 지우개' + P('동→명') + ', 메마르다' + P('동→형'), r: '메마르다: 어근 ‘마르다’는 동사, ‘메마르다’는 형용사 → 접두사이면서 지배적 접사. “대부분 접미사가 지배적 접사인데 얘 잘 봐야 돼”' })])])]),
+    N('어간과 어미', { pg: 1, tag: '여기까지 4문제', d: '어간: 활용어가 활용할 때 변하지 않는 부분 / 어미: 용언 및 서술격 조사가 활용하여 변하는 부분', n: '★ ‘어근’은 단어의 형성 과정에서 쓰는 말, ‘어간’은 용언의 활용을 설명할 때 쓰는 말', p: '밟히다 → 어근 ‘밟-’ · 접사 ‘-히-’ / 어간 ‘밟히-’ · 어미 ‘-다’ (밟히고 · 밟히면 · 밟히어서 · 밟히던: ‘밟히-’는 안 변함)', r: '“어간 어미와 어근 접사의 개념도 구분할 수 있어야 됩니다.”' }, [
+      N('어간', { d: '활용할 때 변하지 않는 부분', x: '밟히-' }), N('어미', { d: '활용하여 변하는 부분', x: '-다, -고, -면, -어서, -던' })]),
+    N('단어의 종류', { pg: 1, d: '어근이 하나뿐이면 단일어, 둘 이상이거나 접사가 붙으면 복합어', r: '합성어와 파생어를 나누는 기준은 “두 개 이상의 어근으로 이루어진 단어인가” — 파생어도 어근은 하나지만 “하나의 어근으로만” 이루어진 게 아니라 접사가 붙음. “만을 조심해야 된다니까”' }, [
+      N('단일어', { d: '하나의 어근으로만 이루어진 단어', x: '나물, 버섯, 먼지' }),
+      N('복합어', { d: '둘 이상의 어근이나, 어근과 접사가 결합하여 이루어진 단어' }, [
+        N('파생어', { d: '어근과 접사가 결합된 단어', x: '맨몸, 새파랗다' }, [
+          N('접두파생어', { d: '접두사는 특정한 뜻을 더하거나 강조하지만 품사를 바꾸지는 못한다', x: '헛기침, 풋사과' }),
+          N('접미파생어', { d: '접두파생어보다 종류가 많으며 어근의 품사를 바꾸기도 한다', x: '걸레질, 어른스럽다' })]),
+        N('합성어', { d: '둘 이상의 어근이 결합된 단어', x: '밤나무, 여닫다' })])]),
+    N('합성어의 유형', { pg: 1, d: '두 기준으로 나눔: 우리말의 일반적 어순 · 단어 배열과 같은가 / 어근 간의 의미 관계', r: '“그렇지 않은 거를 기억하면 된다고 그랬지. 왜냐하면, 나머지는 다 그렇다.”' }, [
+      G('일반적 어순 · 단어 배열', [
+        N('통사적 합성어', { d: '우리말의 일반적 어순이나 단어 배열과 같은 합성법', tb: T([['명사+명사', '돌다리, 길바닥, 돌부처, 이슬비, 눈물, 집안'], ['관형사+명사', '새해, 이승, 저승, 첫사랑'], ['관형사형+명사', '늙은이, 젊은이, 굳은살, 군밤, 디딜방아'], ['주어+서술어', '힘들다, 재미나다, 철들다, 정들다, 낯설다, 형편없다, 배부르다'], ['목적어+서술어', '본받다, 힘쓰다, 장가들다, 애쓰다'], ['부사어+서술어', '앞서다, 가로놓이다, 앞세우다, 뒤서다'], ['본용언+보조 용언', '돌아가다, 알아보다, 찾아보다, 스며들다']]) }),
+        N('비통사적 합성어', { tag: '★★', tx: 'star', d: '우리말의 일반적 어순이나 단어 배열에 어긋난 합성법', tb: T([['용언의 어간+명사', '들것, 접쇠, 꺾쇠, 누비옷, 검버섯, 덮밥', '관형사형 어미 생략 (들은 것 → 들것)'], ['부사+명사', '부슬비, 산들바람, 촐랑새, 척척박사', '부사가 명사를 꾸밈 (명사는 관형사가 꾸미는 게 일반적)'], ['용언의 어간+용언의 어간', '날뛰다, 오르내리다, 우짖다, 굶주리다, 굳세다', '연결 어미 생략 (오르고 내리다 → 오르내리다)']]), p: '덮밥 추가 · 어미 생략 · 연결어미 생략' })]),
+      G('어근 간의 의미 관계 (필기)', [
+        N('대등 합성어', { d: '두 어근이 대등하게 이어지며 각자의 의미를 유지', x: '논밭, 팔다리' }),
+        N('종속 합성어', { d: '한 어근이 다른 어근을 꾸미거나 영향을 줌', x: '돌다리(돌로 만든 다리), 산나물(산에서 나는 나물)' }),
+        N('융합 합성어', { d: '두 어근이 각자의 의미를 잃고 제3의 의미', x: '피땀(노력), 춘추(나이), 손발(도우미)' })])]),
+    N('직접 구성 요소 분석', { pg: 4, tag: '지문 그대로 출제', tx: 'star', d: '어떤 말을 직접 이루고 있는 두 부분으로 나누었을 때 나오는 두 요소. 하나의 단어 안에 파생법과 합성법이 모두 있거나, 각각이 여러 번 나타날 때 ★', p: '이 지문 시험에 그대로 냄', n: '여러 형태소로 된 단어나 여러 단어로 된 문장은 구조를 파악하기 어렵다 — ‘민물고기’가 합성어인지 파생어인지, “언니가 찾던 책이 여기 있구나.”의 주어가 무엇인지' }, [
+      N('민물고기', { d: '‘민물’ + ‘고기’ → 합성과 파생이 모두 있지만 파생어가 아닌 합성어 (‘민물’은 다시 ‘민-’ + ‘물’)', r: '‘민’ + ‘물고기’로 나누면 첫째 기준은 만족하지만(민머리의 ‘민’, 물고기), 의미가 “매끈한 물고기”가 되어 둘째 기준을 만족 못 함' }),
+      G('고려할 두 가지 (모두 만족해야)', [
+        N('첫째 · 실제로 존재하는가', { d: '직접 구성 요소로 분석되는 말이 실제로 존재해야 한다', x: '살얼음 = 살- + 얼음 (O) / 살얼- + -음 (X, ‘살얼다’가 없음)' }),
+        N('둘째 · 의미가 통하는가', { d: '직접 구성 요소들과 그 전체 구성의 의미가 서로 통해야 한다', x: '벽돌집 = 벽돌 + 집 (O) / 벽 + 돌집 (X, ‘벽돌로 만든 집’이 안 됨)' })]),
+      G('“그 직접 구성 요소 중 하나가 ( )어인 ( )어이다.” — 이 다섯 개만 (필기)', [
+        N('② 눈웃음', { sub: '눈 + 웃음(웃- + -음)', d: '파생어인 합성어', p: '파생 · 합성' }),
+        N('③ 코웃음', { sub: '코 + 웃음(웃- + -음)', d: '파생어인 합성어', p: '합성' }),
+        N('⑥ 집집이', { sub: '집집(집 + 집) + -이', d: '합성어인 파생어' }),
+        N('⑦ 놀이터', { sub: '놀이(놀- + -이) + 터', d: '파생어인 합성어' }),
+        N('⑧ 볶음밥', { sub: '볶음(볶- + -음) + 밥', d: '파생어인 합성어', r: '‘볶음’도 ‘밥’도 있는 말(첫째 기준), 볶아서 만든 밥으로 의미가 통함(둘째 기준)' }),
+        N('① 나들이옷 · ④ 비웃음 · ⑤ 드높이다', { tag: '프린트에서 지움', tx: 'x', d: '나들이옷은 세 번 나눠야 해서 어렵고, 비웃음은 하나의 단어로 보면 직접 구성 요소 분석에 해당하지 않음' })])]),
+    N('단어의 의미', { pg: 5, d: '하나의 소리에 여러 의미 — 다의어인지 동음이의어인지', r: '“다의어는 한 개의 단어인 여러 의미인 거고, 동음이의어는 완전 다른 단어들인 거야.” 정의를 쓸 때 기준은 ① 의미 관계 ② 표제어 처리 방식' }, [
+      N('다의어', { d: '원래부터 하나의 단어이며, 의미적 유연성이 있음 — 두 가지 이상의 의미를 지닌 단어. 같은 어원에서 나왔으나 뜻이 분화하면서 중심적 의미와 주변적 의미를 내포함', x: '머리(머리가 아팠다 / 모임의 머리 / 머리를 잘랐다), 아침, 가슴, 발(크다 / 빠르다 / 넓다), 길(뚫렸다 / 돌아오는 길에 / 방문길)' }),
+      N('동음이의어', { d: '기원이 다른 둘 이상의 단어이며, 의미적 유연성이 없음 — 소리는 같으나 의미가 다른 단어, 사전에서 별개의 표제어로 처리', x: '쓰다(소설 / 모자 / 맛이 / 직원을), 해(떠오르네 / 한 해), 시가, 가사, 이상' }),
+      N('차이점 · 공통점', { tb: T([['의미 관계', '의미적 관련성이 있음', '의미적 관련성이 없음'], ['처리 방식', '하나의 표제어로 처리', '별개의 표제어로 처리'], ['공통점', '하나의 소리에 여러 의미가 결합됨 · 문맥, 상황을 고려하여 의미를 파악해야 함', '']], ['', '다의어', '동음이의어']), r: '“의외로 중요해. 다의어와 동음이의어의 개념 비교하는 거라든가… 사전에 등재될 때”' })]),
+    N('동음이의어의 분류', { pg: 6, tag: '35번 예시 분석 출제', tx: 'star', d: '35~36번 지문 — 두 기준을 따로 봄', p: '35번의 예시들을 분석하는 문제 나옴 · 여기까지 11문제', r: '“두 개를 별개로 봐야 돼.” 1문단은 소리와 표기, 2 · 3문단은 문법적 성질과 형태' }, [
+      G('소리와 표기 (1문단)', [
+        N('동형 동음이의어', { d: '소리 = 표기 =', x: '신을 벗다 / 신이 나다 — ‘신’' }),
+        N('이형 동음이의어', { d: '소리 = 표기 ≠', x: '걸음 / 거름, 반드시 / 반듯이' })]),
+      G('문법적 성질(품사)과 형태 (2 · 3문단)', [
+        N('절대 동음이의어', { d: '품사가 같고 형태가 언제나 같음 — 불변어이거나, 활용 양상이 서로 같은 용언', x: '모자를 쓰다 / 편지를 쓰다 (둘 다 동사, 쓰고 · 써 · 쓰니), 전등을 갈다 / 칼을 갈다' }),
+        N('부분 동음이의어', { d: '두 기준 중 하나라도 만족하지 못함', r: '약이 쓰다(형용사) / 모자를 쓰다(동사) → 품사가 달라서 부분' }, [
+          N('품사만 같음', { x: '땅에 묻다 / 길을 묻다 (묻어 vs 물어), 커튼을 걷다 / 비 맞으며 걷다' }),
+          N('형태만 같음', { x: '날아가는 새(명사) / 새 신발(관형사), 한 사람(관형사) / 힘이 닿는 한(의존 명사)' }),
+          N('둘 다 다름 (㉠)', { x: '상대 팀을 누르고(동사, 눌러) / 누르고 붉게 든 단풍(형용사, 누르러)' })])]),
+      N('주의', { d: '같은 단어가 두 문장에 쓰인 것은 동음이의어가 아님 — “반드시 그 약속을 지켜라” / “반드시 이 자리에 앉아 있어라”는 “그냥 하나의 단어야”', n: '동형 · 이형은 기본형으로 봄 (묻다는 동형). “그렇게 안 물어봐요.”' }),
+      N('35번 · 답 ②', { d: '“그 책을 줘.”의 ‘그’는 관형사, “그는 여기 있다.”의 ‘그’는 대명사 → 품사가 달라 절대 동음이의어가 아님', p: '② 옆에 ‘관형사’' }),
+      N('36번 · 답 ①', { d: '㉠ = 품사도 형태도 다름 → 누르다 1 · 2, 이르다 1(동사, 이르러) · 2(형용사, 일러). 이르다 3(동사, 일러)은 1과 품사가 같고, 바르다 1 · 2는 절대 동음이의어', n: '필기에는 ②에 표시가 있지만 녹음 “그게 36번의 1번인데 누르다 볼게요”와 분석으로 ①' })]),
+  ] },
+  sent: { title: 'Ⅲ. 문장', u: 'u2', h1: '문장 단원 구조도', lead: '프린트 7~10쪽. 이 단원은 1문항만 나와요 (“소개하고 끝나기 때문에 낼 수 있는 게 없어서”).', cards: [
+    N('문장 성분', { pg: 7, tag: '여기부터 1문제', d: '문장 안에서 일정한 문법적 기능을 하는 각 부분', p: '단위는 어절 = 띄어쓰기' }, [
+      N('주성분', { d: '문장의 골격을 이루는 필수 성분' }, [
+        N('주어', { d: '상태 · 동작 · 성질의 주체, ‘누가, 무엇이’', x: '그녀는 예뻤다 / 할아버지께서 선물을 주셨다 / 철수가 · 철수 · 철수도 · 철수는', n: '주격 조사 이 · 가 · 께서 (생략되거나 보조사가 붙기도)' }),
+        N('서술어', { d: '주어의 상태 · 동작 · 성질을 풀이, ‘어떠하다, 어찌하다, 무엇이다’ — 필요로 하는 문장 성분 수에 따라 한 · 두 · 세 자리', x: '나는 친구를 만났다 / 승찬이는 동생이 태어났음을 알았다' }),
+        N('목적어', { d: '서술어의 동작 대상, ‘누구를, 무엇을’ — 타동사가 서술어일 때 필요', x: '과일을 / 과일 / 과일도 좋아해', n: '목적격 조사 을 · 를' }),
+        N('보어', { d: '서술어 ‘되다, 아니다’가 필수로 요구하는 성분 가운데 주어가 아닌 것', x: '물이 얼음이 되었다 / 그것은 자동차가 아니다 / 어느덧 봄이 되었습니다', n: '보격 조사 이 · 가' })]),
+      N('부속 성분', { d: '주성분을 꾸며 뜻을 더하여 주는 성분', p: '관형어, 부사어는 뭐가 뭔지만 알면 됨' }, [
+        N('관형어', { d: '체언 앞에서 체언을 꾸밈, ‘어떤, 무슨’', x: '시골의 풍경, 예쁜 학생' }),
+        N('부사어', { d: '주로 용언을 수식하지만 관형어 · 다른 부사어 · 문장을 수식하거나 문장이나 단어를 이어 줌, ‘어떻게, 어디서, 언제, 누구와’', x: '매우 아름다운 꽃, 그러나' }),
+        N('필수 부사어', { tag: '★★', tx: 'star', d: '반드시 부사어가 필요한 경우', x: '그는 친구의 딸을 며느리로 삼았다, 동생은 나와 다르다' })]),
+      N('독립 성분', { d: '주성분이나 부속 성분과 직접적인 관련을 맺지 않고 따로 떨어져 있는 성분' }, [
+        N('독립어', { d: '감탄사, 체언 + 호격 조사, 제시어, 대답하는 말', x: '어머, 지갑을 두고 왔네 / 주현아, 산에 가자 / 청춘, 이는 듣기만 해도 설레는 말이다 / 아, 에구, 예, 아빠, 하늘이여' })])]),
+    N('서술어의 자릿수', { pg: 8, tag: '★★', tx: 'star', d: '서술어의 성격에 따라 필요로 하는 문장 성분(주어 · 목적어 · 보어 · 필수 부사어)의 개수' }, [
+      N('한 자리', { x: '그녀는(주) 예뻤다' }),
+      N('두 자리', { x: '그는(주) 연극을(목) 보았다 · 우정은(주) 보석과(필수 부사어) 같다 · 물이(주) 얼음이(보) 되었다' }),
+      N('세 자리', { x: '할아버지께서(주) 우리들에게(부사어) 세뱃돈을(목) 주셨다' }),
+      N('10쪽 문장 분석 (필기)', { tb: '@@SENT@@', p: '2번 ‘학생들에게’: 이게 빠지면 문법적 오류!' })]),
+  ], extra: [
+    N('시험 범위에서 뺀 것', { pg: 9 }, [
+      N('관형어를 만드는 방법 3가지', { tag: '시험 X', tx: 'x', d: '관형사 그대로 · 체언 + 관형격 조사 ‘의’ · 용언의 관형사형' }),
+      N('부사어의 종류', { tag: '시험 X', tx: 'x', d: '성분 부사어 · 문장 부사어 · 접속 부사어' }),
+      N('11쪽 서술어 자릿수 탐구 활동', { tag: '시험 X', tx: 'x', d: '“11쪽에 나오는 단어들을 안 냈다” — 개념은 자릿수로 같음' })])] },
+};
 /* ───────────── 문장 분석 (10쪽 필기) ───────────── */
 const SENT = [
   ['차가운 물이 얼음이 되었다.', ['관형어', '주어', '보어', '서술어'], 2],
@@ -366,8 +743,6 @@ const SENT = [
   ['현준이는 상윤이와 닮았다.', ['주어', '부사어', '서술어'], 2, '상윤이와 = 필수 부사어'],
 ];
 const JARI = ['한 자리', '두 자리', '세 자리'];
-STUDY.sent = STUDY.sent.replace('<table class="t" id="sentTable"></table>', '<table class="t"><tr><th>문장</th><th>성분</th><th>서술어</th></tr>' +
-  SENT.map(([s, c, n, note], i) => '<tr><td>' + (i + 1) + '. ' + s + '</td><td>' + s.replace(/\.$/, '').split(' ').map((w, k) => w + '<sub class="pen">' + c[k] + '</sub>').join(' ') + (note ? '<div class="muted">' + note + '</div>' : '') + '</td><td>' + JARI[n - 1] + '</td></tr>').join('') + '</table>');
 
 /* ───────────── 문제 ─────────────
    C: 하나 고르기, S: 짧은 답, E: 서술(모범 답안 + 핵심어 묶음). x: 풀이. un: 프린트에 정답이 없어 개념으로 푼 답 */
@@ -447,137 +822,262 @@ SENT.forEach(([s, c, n, note], i) => {
 Q.push({ id: 'sn2', u: 'sent', pg: 9, q: '필수 부사어란 무엇인지 쓰고, 프린트의 예에서 필수 부사어를 찾으시오.', ctx: '그는 친구의 딸을 며느리로 삼았다. / 동생은 나와 다르다.', f: [E('뜻', '부사어는 보통 부속 성분이지만, 서술어가 반드시 필요로 하여 빠지면 문장이 성립하지 않는 부사어를 필수 부사어라고 한다.', [['반드시', '필수'], ['서술어'], ['빠지', '없으면', '성립']]), S('첫째 문장', ['며느리로']), S('둘째 문장', ['나와'])] });
 Q.push({ id: 'sn3', u: 'sent', pg: 8, q: '서술어의 자릿수를 고르시오.', f: [['그녀는 예뻤다', 1], ['그는 연극을 보았다', 2], ['우정은 보석과 같다', 2], ['물이 얼음이 되었다', 2], ['할아버지께서 우리들에게 세뱃돈을 주셨다', 3]].map(([w, n]) => C(w, JARI, JARI[n - 1])),
   x: '자릿수 = 서술어가 필요로 하는 문장 성분 수 (주어 · 목적어 · 보어 · 필수 부사어). ‘보석과’는 필수 부사어' });
-// 모의 12문항: 1~6쪽 11문항 + 문장 성분 1문항 (실제 비율)
-const MOCK = ['ag', 'af12', 'kd1', 'tg', 'rl', 'ic0', 'iw4', 'iw2', 'mn1', 'mn3', 'mn4', 'ss1'];
+// 모의 12문항은 아래 MOCK_IDS
 
-/* ───────────── 상태 (이 기기에만) ───────────── */
-const KEY = 'lang.v1';
-let st = { mode: 'study', unit: 'guide', qu: 'all', res: {}, cover: false, i: 0, wrong: false };
+// 테스트 탭: 문제 id → 탭 · 묶음 (중간고사 웹처럼 활동별 탭 + 묶음 고르기)
+const TESTS = [
+  { k: 'affix', l: '접사 · 어간', u: 'u1', pg: '1', h1: '접사 분류 · 어근과 어간', lead: '1쪽 예시의 접사를 위치(접두 · 접미)와 기능(한정 · 지배)으로 나누고, 어근 · 접사와 어간 · 어미를 구분해요. 녹음: “핵심은 어근의 품사를 바꾸는 기능이 있느냐 없느냐”.', groups: [['af', '위치 · 기능 · 1쪽'], ['ag', '어근 · 어간 · 1쪽']] },
+  { k: 'kind', l: '단어의 종류', u: 'u1', pg: '1~2', h1: '단어의 종류', lead: '단일어 · 파생어 · 합성어를 고르고, 2쪽 ‘성격이 다른 것 고르기’ 9문제를 풀어요. 2쪽은 프린트에 정답이 없어 개념으로 푼 답이에요.', groups: [['kd', '단일 · 파생 · 합성 · 1쪽'], ['p2_', '성격이 다른 것 · 2쪽']] },
+  { k: 'comp', l: '합성어', u: 'u1', pg: '1·3', h1: '통사적 · 비통사적 합성어', lead: '“그렇지 않은 거를 기억하면 된다” — 비통사적 세 유형과 3쪽 탐구 활동, 어근 간의 의미 관계까지.', groups: [['sy', '통사 · 비통사 · 1쪽'], ['tg', '탐구 활동 · 3쪽'], ['rl', '의미 관계 · 필기']] },
+  { k: 'ica', l: '직접 구성 요소', u: 'u1', pg: '4', h1: '직접 구성 요소 분석', lead: '필기: 이 지문 시험에 그대로 냄. 두 기준을 모두 만족하게 나누고, 다섯 단어(②③⑥⑦⑧)를 분석해요.', groups: [['ic', '두 기준 · 지문'], ['iw', '단어 분석 · 다섯 개']] },
+  { k: 'mean', l: '단어의 의미', u: 'u1', pg: '5~6', h1: '다의어 · 동음이의어', lead: '다의어와 동음이의어를 구분하고, 소리 · 표기와 품사 · 형태 두 기준으로 동음이의어를 나눠요. 필기: 35번의 예시들을 분석하는 문제 나옴.', groups: [['mn0', '다의어 · 동음이의어 · 5쪽', ['mn0', 'mn1']], ['mn2', '동음이의어 분류 · 6쪽', ['mn2', 'mn3', 'mn6']], ['mn4', '35 · 36번 · 6쪽', ['mn4', 'mn5']]] },
+  { k: 'sent', l: '문장 성분', u: 'u2', pg: '7~10', h1: '문장 성분과 서술어의 자릿수', lead: '어절마다 문장 성분을 고르고 서술어의 자릿수를 세요. 필수 부사어 ★★.', groups: [['sn', '개념 · 7~9쪽'], ['ss', '문장 분석 · 10쪽']] },
+];
+const MOCK_IDS = ['ag', 'af12', 'kd1', 'tg', 'rl', 'ic0', 'iw4', 'iw2', 'mn1', 'mn3', 'mn4', 'ss1'];
+/* ===================== 화면 (중간고사 웹과 같은 구조 · 클래스) ===================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const KEY = 'lang.v2';
+let st = { view: 'home', hide: false, res: {}, mine: {}, grp: {}, notes: {}, chk: {} };
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+try { if (!localStorage.getItem(KEY)) { const old = JSON.parse(localStorage.getItem('lang.v1') || 'null'); if (old && old.res) st.res = old.res; } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const byId = (id) => Q.find((q) => q.id === id);
+const tabOf = (q) => TESTS.find((t) => t.groups.some((g) => inGroup(q, g)));
+const inGroup = (q, g) => (g[2] ? g[2].includes(q.id) : q.id.startsWith(g[0]));
+const unitOf = (q) => (q.u === 'sent' ? 'u2' : 'u1');
 
-/* ───────────── 채점 ───────────── */
+// 맨 위로 (공부 탭 안이면 사이트 화면을 이 페이지 머리로)
+function toTop() {
+  if (!window.LANG_EMBED) { window.scrollTo(0, 0); return; }
+  try { const r = window.frameElement.getBoundingClientRect(); if (r.top < 0) window.parent.scrollBy(0, r.top - 70); } catch (e) {}
+}
+
+/* ---------- 머리: 홈 · 공부 · 테스트 ---------- */
+const MODES = [['home', '홈'], ['study', '공부'], ['test', '테스트']];
+const modeOf = (v) => (v === 'home' ? 'home' : v.startsWith('study') ? 'study' : 'test');
+function head() {
+  const m = modeOf(st.view);
+  $('#nav').innerHTML = MODES.map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${m === k}" aria-current="${m === k ? 'page' : 'false'}">${l}</button>`).join('');
+  const sub = $('#subnav');
+  if (m === 'home') { sub.hidden = true; sub.innerHTML = ''; return; }
+  sub.hidden = false;
+  const items = m === 'study' ? [['study-word', 'u1', 'Ⅱ. 단어 구조도'], ['study-sent', 'u2', 'Ⅲ. 문장 구조도']]
+    : TESTS.map((t) => ['t-' + t.k, t.u, t.l]).concat([['mock', 'mix', '서술형 모의고사'], ['check', 'mix', '시험 전 체크리스트']]);
+  sub.innerHTML = items.map(([v, u, l]) => `<button type="button" data-view="${v}" aria-current="${st.view === v ? 'page' : 'false'}"><span class="dot ${u}"></span>${l}</button>`).join('');
+}
+function go(v) { st.view = v; save(); round = null; render(); toTop(); }
+
+/* ---------- 홈 ---------- */
+function home() {
+  return `<section class="cover"><h1 class="cover-title"><span class="l1">매체언어</span><span class="l2">기말고사 대비</span></h1>
+    <div class="cover-actions"><button type="button" class="cover-btn study" data-go="study-word">공부하기</button><button type="button" class="cover-btn test" data-go="t-affix">테스트하기</button></div>
+    <button type="button" class="scrollhint" data-act="info">시험 범위 · 선생님 녹음<span class="chev" aria-hidden="true">⌄</span></button></section>
+  <section class="cols home-info" id="home-info"><div class="card"><h2>시험 범위</h2><table class="scope"><tbody>${EXAM.scope.map(([pg, w, yn, note]) =>
+    `<tr class="${yn === 'X' ? 'x' : ''}"><td class="pg">${pg}</td><td><span class="what">${esc(w)}</span>${note ? `<div class="small muted">${esc(note)}</div>` : ''}</td><td style="width:1%"><span class="yn ${yn === 'O' ? 'o' : yn === 'X' ? 'x' : 't'}">${yn}</span></td></tr>`).join('')}</tbody></table>
+    <p class="small muted" style="margin:8px 0 0">O 범위 · X 제외 · ${esc(EXAM.format)}</p></div>
+  <div class="card"><h2>선생님이 강조한 것 (녹음)</h2><ul class="quotes">${EXAM.emphasis.map(([t, q]) => `<li><span class="topic">${esc(t)}</span><span class="q">“${esc(q)}”</span></li>`).join('')}</ul></div></section>`;
+}
+
+/* ---------- 공부: 구조도 ---------- */
+let nid = 0;
+function nodeHtml(n, d) {
+  if (n.g !== undefined) return `<div class="grp"><div class="cap">${esc(n.g)}</div><ul class="tree">${n.c.map((x) => '<li>' + nodeHtml(x, d) + '</li>').join('')}</ul></div>`;
+  const id = 'n' + (nid++), det = detHtml(n), has = !!det;
+  const open = !!st.notes['open:' + n.l] && has;
+  const masked = st.hide && !st.notes['rev:' + n.l];
+  const btn = `<button type="button" class="node d${Math.min(d, 3)}${has ? ' has' : ''}${st.hide ? (masked ? ' masked' : ' revealed') : ''}" data-node="${esc(n.l)}" aria-expanded="${open}" style="--n:${[...n.l].length}">` +
+    `<span class="lbl">${masked ? '' : esc(n.l)}</span>${n.sub ? `<span class="sub">${esc(n.sub)}</span>` : ''}${n.tag ? `<span class="tag${n.tx ? ' ' + n.tx : ''}">${esc(n.tag)}</span>` : ''}</button>`;
+  const kids = n.c.length ? (n.c.every((x) => x.g !== undefined) ? `<div class="groups">${n.c.map((x) => nodeHtml(x, d + 1)).join('')}</div>`
+    : `<ul class="tree">${n.c.map((x) => '<li>' + nodeHtml(x, d + 1) + '</li>').join('')}</ul>`) : '';
+  return `<div class="nwrap">${btn}${has ? `<div class="ndet"${open ? '' : ' hidden'}>${det}</div>` : ''}</div>` + kids;
+}
+function detHtml(n) {
+  const rows = [];
+  if (n.d) rows.push(['뜻', n.d]);
+  if (n.x) rows.push(['예', n.x]);
+  if (n.tb) rows.push(['표', n.tb === '@@SENT@@' ? sentTable() : n.tb]);
+  if (n.n) rows.push(['참고', n.n]);
+  if (n.p) rows.push(['필기', `<span class="pen" style="color:var(--pen)">${n.p}</span>`, 'note']);
+  if (n.r) rows.push(['녹음', `<span class="pen">${n.r}</span>`, 'rec']);
+  if (n.pg) rows.push(['쪽', '프린트 ' + n.pg + '쪽']);
+  return rows.map(([b, s, c]) => `<div class="drow${c ? ' ' + c : ''}"><b>${b}</b><span>${s}</span></div>`).join('');
+}
+function sentTable() {
+  return '<div class="sent-an">' + SENT.map(([s, c, n, note], i) => `${i + 1}. ` + s.replace(/\.$/, '').split(' ').map((w, k) => w + '<sub>' + c[k] + '</sub>').join(' ') + ` <span class="small muted">→ ${JARI[n - 1]}${note ? ' · ' + note : ''}</span>`).join('<br>') + '</div>';
+}
+function study(key) {
+  const s = STUDY[key];
+  nid = 0;
+  const cards = s.cards.map((n) => `<section class="scard ${s.u}">${nodeHtml(n, 0)}</section>`).join('') + (s.extra || []).map((n) => `<section class="scard ${s.u} extra">${nodeHtml(n, 0)}</section>`).join('');
+  return `<header class="phead"><div class="kicker ${s.u}">공부 · ${s.title}</div><h1>${s.h1}</h1><p>${s.lead}</p></header>
+    <div class="toolbar"><div class="seg" role="group" aria-label="공부 방식"><button type="button" data-hide="0" aria-pressed="${!st.hide}">눌러서 설명 보기</button><button type="button" data-hide="1" aria-pressed="${st.hide}">가리고 떠올리기</button></div>
+    <div class="toolbar"><button type="button" class="btn small" data-act="openall">설명 모두 펼치기</button><button type="button" class="btn small" data-act="closeall">모두 접기</button>${st.hide ? '<span class="studycount" id="scount"></span>' : ''}</div></div>
+    <div><div class="studygrid">${cards}</div></div>`;
+}
+
+/* ---------- 채점 ---------- */
 const norm = (s) => String(s == null ? '' : s).normalize('NFKC').replace(/[\s\-+'"‘’“”·.,()~:]/g, '').toLowerCase();
 const loose = (s) => String(s == null ? '' : s).normalize('NFKC').replace(/\s/g, '').toLowerCase();
 function gradeField(f, v) {
-  if (f.t === 'c') return v === f.a;
-  if (f.t === 's') return !!norm(v) && f.a.some((a) => norm(a) === norm(v));
+  if (f.t === 'c') return { ok: v === f.a };
+  if (f.t === 's') return { ok: !!norm(v) && f.a.some((a) => norm(a) === norm(v)) };
   const t = loose(v || ''), hits = f.k.map((g) => g.some((w) => t.includes(loose(w))));
-  return { hits, ok: !!t && hits.filter(Boolean).length >= Math.ceil(f.k.length * 0.67) };
+  const n = hits.filter(Boolean).length;
+  return { ok: !!t && n >= Math.ceil(f.k.length * 0.67), part: !!t && n > 0, hits };
 }
-const okOf = (r) => (typeof r === 'object' ? r.ok : r);
+const gradeQ = (q, ans) => { const gs = q.f.map((f, k) => gradeField(f, ans[k])); return { gs, ok: gs.every((g) => g.ok), part: gs.some((g) => g.ok || g.part) }; };
 
-/* ───────────── 그리기 ───────────── */
-const MODES = [['study', '공부'], ['quiz', '연습 문제'], ['mock', '모의 12문항']];
-function draw() {
-  $('#modes').innerHTML = MODES.map(([k, l]) => `<button data-mode="${k}" class="${st.mode === k ? 'on' : ''}">${l}</button>`).join('');
-  const units = st.mode === 'quiz' ? [['all', '전체']].concat(UNITS.filter((u) => u[0] !== 'guide')) : st.mode === 'study' ? UNITS : [];
-  $('#units').innerHTML = units.map(([k, l]) => {
-    const cur = st.mode === 'quiz' ? st.qu : st.unit;
-    const n = st.mode === 'quiz' ? qs(k).length : 0;
-    return `<button data-unit="${k}" class="${cur === k ? 'on' : ''}">${l}${n ? `<small>${n}</small>` : ''}</button>`;
-  }).join('');
-  const done = Q.filter((q) => st.res[q.id] !== undefined), right = done.filter((q) => st.res[q.id]);
-  $('#stat').textContent = `푼 문제 ${done.length} / ${Q.length} · 맞힘 ${right.length}`;
-  document.documentElement.dataset.sec = st.mode === 'study' ? st.unit : st.mode === 'quiz' ? 'q-' + st.qu : 'mock';
-  if (st.mode === 'study') drawStudy(); else if (st.mode === 'quiz') drawQuiz(); else drawMock();
-}
-function drawStudy() {
-  const m = $('#main');
-  m.className = st.cover ? 'cover' : '';
-  m.innerHTML = STUDY[st.unit] || '';
-  m.querySelectorAll('[data-act="cover"]').forEach((x) => (x.textContent = st.cover ? '빈칸 보이기' : '빈칸 가리기'));
-}
-const qs = (u) => Q.filter((q) => (u === 'all' || q.u === u) && (!st.wrong || st.res[q.id] === false));
-function fieldHtml(f, k, v, graded) {
-  let h = `<div class="fld" data-k="${k}"><div class="l">${esc(f.l)}</div>`;
-  if (f.t === 'c') h += '<div class="opts">' + f.o.map((o) => {
-    let c = 'opt' + (v === o ? ' sel' : '');
-    if (graded) c += o === f.a ? ' right' : v === o ? ' wrong' : '';
-    return `<button class="${c}" data-o="${esc(o)}"${graded ? ' disabled' : ''}>${esc(o)}</button>`;
+/* ---------- 문제 카드 ---------- */
+function fieldHtml(q, f, k, v, g, numbered) {
+  const lbl = numbered ? `<div class="qlabel"><span class="n">${k + 1}</span><span>${esc(f.l)}</span></div>` : `<div class="qlabel"><span>${esc(f.l)}</span></div>`;
+  let body;
+  if (f.t === 'c') body = `<div class="pills" role="group" aria-label="${esc(f.l)}">` + f.o.map((o) => {
+    let c = 'pill';
+    if (g) c += o === f.a ? ' ok' : v === o ? ' bad' : '';
+    return `<button type="button" class="${c}" data-k="${k}" data-v="${esc(o)}" aria-pressed="${v === o}"${g ? ' disabled' : ''}>${esc(o)}</button>`;
   }).join('') + '</div>';
-  else if (f.t === 's') h += `<input class="s${graded ? (gradeField(f, v) ? ' right' : ' wrong') : ''}" value="${esc(v || '')}"${graded ? ' readonly' : ''} autocomplete="off">` + (graded && !gradeField(f, v) ? `<div class="fb bad">답: ${esc(f.a[0])}</div>` : '');
-  else {
-    const g = graded ? gradeField(f, v) : null;
-    h += `<textarea class="e${graded ? (g.ok ? ' right' : ' wrong') : ''}"${graded ? ' readonly' : ''} placeholder="직접 써 보세요">${esc(v || '')}</textarea>`;
-    if (graded) h += '<div class="model"><b>모범 답안</b> ' + esc(f.m) + '<div>' + f.k.map((kw, i) => `<span class="kw${g.hits[i] ? ' hit' : ''}">${esc(kw[0])}</span>`).join('') + ' <span class="muted">핵심어 ' + g.hits.filter(Boolean).length + ' / ' + f.k.length + '</span></div></div>';
-  }
-  return h + '</div>';
+  else if (f.t === 's') body = `<div class="fld s${g ? (g.ok ? ' ok' : ' bad') : ''}"><input type="text" class="ans" data-k="${k}" value="${esc(v || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"${g ? ' disabled' : ''}>${g && !g.ok ? `<span class="fix">→ ${esc(f.a[0])}</span>` : ''}</div>`;
+  else body = `<textarea class="ans" data-k="${k}"${g ? ' readonly' : ''} placeholder="직접 써 보세요">${esc(v || '')}</textarea>` + (g ? `<div class="model"><div><b>모범 답안</b> ${esc(f.m)}</div><div class="kws">${f.k.map((kw, i) => `<span class="kw${g.hits[i] ? ' hit' : ''}">${esc(kw[0])}</span>`).join('')}<span class="small muted">핵심어 ${g.hits.filter(Boolean).length} / ${f.k.length}</span></div></div>` : '');
+  return `<div class="step"${k === 0 ? ' style="border-top:0;padding-top:0"' : ''}>${lbl}${body}</div>`;
 }
-function qHtml(q, ans, graded, num) {
-  return `<div class="q">${num ? `<span class="num">${num}</span>` : ''}${esc(q.q)} <span class="pg">${q.pg}쪽</span>${q.un === true ? ' <span class="unsure">정답이 프린트에 없어 개념으로 푼 답</span>' : ''}</div>` +
-    (q.ctx ? `<div class="ctx">${q.ctx}</div>` : '') + q.f.map((f, k) => fieldHtml(f, k, ans[k], graded)).join('') +
-    (graded && (q.x || typeof q.un === 'string') ? `<div class="why">${q.x ? esc(q.x) : ''}${typeof q.un === 'string' ? `<div class="unsure">${esc(q.un)}</div>` : ''}</div>` : '');
+function badges(q) {
+  return `<div class="badges"><span class="bdg print">프린트 ${q.pg}쪽</span>${q.un === true ? '<span class="bdg un">정답이 프린트에 없어 개념으로 푼 답</span>' : ''}${typeof q.un === 'string' ? '<span class="bdg note">필기와 다른 답</span>' : ''}</div>`;
 }
-let ans = {}, graded = false;
-function drawQuiz() {
-  const list = qs(st.qu), m = $('#main');
-  m.className = '';
-  if (!list.length) { m.innerHTML = `<div class="card">${st.wrong ? '틀린 문제가 없어요.' : '문제가 없어요.'} <button class="btn" data-act="wrongoff">전체 문제 보기</button></div>`; return; }
-  if (st.i >= list.length) st.i = 0;
-  const q = list[st.i];
-  const r = st.res[q.id];
-  m.innerHTML = `<div class="qhead"><span class="cnt">${st.i + 1} / ${list.length}</span><div class="prog"><i style="width:${(st.i + 1) / list.length * 100}%"></i></div>
-    <label class="muted"><input type="checkbox" data-act="wrong"${st.wrong ? ' checked' : ''}> 틀린 것만</label></div>
-    <div class="card" id="qc">${qHtml(q, ans, graded)}
-    <div class="row">${graded ? `<span class="verdict ${r ? 'ok' : 'bad'}">${r ? '맞았어요' : '다시 볼 것'}</span>` : `<button class="btn pri" data-act="check">채점</button>`}
-    <button class="btn" data-act="prev"${st.i ? '' : ' disabled'}>◀ 이전</button><button class="btn" data-act="next">${st.i + 1 < list.length ? '다음 ▶' : '처음으로'}</button>
-    ${r === undefined || graded ? '' : `<span class="muted">지난번: ${r ? '맞음' : '틀림'}</span>`}</div></div>`;
-}
-let mockAns = {}, mockDone = false;
-function drawMock() {
-  const m = $('#main');
-  m.className = 'mock';
-  let right = 0;
-  const items = MOCK.map((id, i) => {
-    const q = byId(id), a = mockAns[id] || {};
-    if (mockDone && q.f.every((f, k) => okOf(gradeField(f, a[k])))) right++;
-    return `<div class="card" data-q="${id}">${qHtml(q, a, mockDone, i + 1)}</div>`;
-  }).join('');
-  m.innerHTML = `<div class="card"><b>모의 12문항</b> — 실제 시험처럼 1~6쪽에서 11문항, 문장 성분에서 1문항. 서술형은 모범 답안의 핵심어로 채점해요(부분 점수는 선생님 기준이 아니라 참고용).
-    ${mockDone ? `<div class="score" style="margin-top:6px">${right} / ${MOCK.length}</div>` : ''}</div>` + items +
-    `<div class="row">${mockDone ? '<button class="btn pri" data-act="mockreset">다시 풀기</button>' : '<button class="btn pri" data-act="mocksubmit">제출하고 채점</button>'}</div>`;
+function qcard(q, ans, res) {
+  const numbered = q.f.length > 1;
+  const g = res && res.gs;
+  return `<div class="qcard ${unitOf(q)}">${badges(q)}<div class="ctx">${esc(q.q)}</div>${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}<div class="together">${q.f.map((f, k) => fieldHtml(q, f, k, ans[k], g && g[k], numbered)).join('')}</div>` +
+    (res ? `<div class="fb ${res.ok ? 'ok' : 'bad'}"><span class="verdict">${res.ok ? '정답이에요' : '다시 볼 것'}</span>${q.x ? `<span class="why">${esc(q.x)}</span>` : ''}${typeof q.un === 'string' ? `<span class="pen">${esc(q.un)}</span>` : ''}</div>`
+      : `<div class="btn-row"><button type="button" class="btn primary" data-act="check">확인</button></div>`) + '</div>';
 }
 
-/* ───────────── 조작 ───────────── */
-function readFields(root, q, into) {
-  q.f.forEach((f, k) => {
-    const el = root.querySelector(`.fld[data-k="${k}"]`);
-    if (!el) return;
-    if (f.t !== 'c') into[k] = el.querySelector('input,textarea').value;
-  });
+/* ---------- 테스트: 라운드 ---------- */
+let round = null;   // { tab, ids, i, ans, res, right, done }
+function listOf(t, gk) { const g = t.groups.find((x) => x[0] === gk); return Q.filter((q) => (g ? inGroup(q, g) : t.groups.some((x) => inGroup(q, x)))); }
+function test(t) {
+  const gk = st.grp[t.k] || 'all', notes = !!st.notes['mode:' + t.k];
+  const wrongs = Q.filter((q) => tabOf(q) === t && st.res[q.id] === false);
+  let h = `<header class="phead"><div class="kicker ${t.u}">${t.u === 'u2' ? 'Ⅲ. 문장' : 'Ⅱ. 단어'} · 프린트 ${t.pg}쪽</div><h1>${t.h1}</h1><p>${t.lead}</p></header>
+    <div class="seg notesw" role="group" aria-label="문제 풀기 또는 오답노트"><button type="button" data-notes="0" aria-pressed="${!notes}">문제 풀기</button><button type="button" data-notes="1" aria-pressed="${notes}">오답노트<span class="ncount"${wrongs.length ? '' : ' hidden'}>${wrongs.length}</span></button></div>`;
+  if (notes) return h + notesView(t, wrongs);
+  const all = listOf(t, 'all');
+  h += `<div class="stage"><div class="toolbar col"><div class="pills groupbar" role="group" aria-label="범위 고르기"><button type="button" class="pill" data-grp="all" aria-pressed="${gk === 'all'}">전체<span class="n">${all.length}</span></button>` +
+    t.groups.map((g) => `<button type="button" class="pill" data-grp="${g[0]}" aria-pressed="${gk === g[0]}">${esc(g[1])}<span class="n">${listOf(t, g[0]).length}</span></button>`).join('') + `</div></div>`;
+  if (!round || round.tab !== t.k || round.gk !== gk) round = { tab: t.k, gk, ids: listOf(t, gk).map((q) => q.id), i: 0, ans: {}, res: null, right: 0, done: false };
+  if (round.done) return h + resultView(t) + '</div>';
+  const q = byId(round.ids[round.i]);
+  h += `<div><div class="round-head"><div class="counter">${round.i + 1} / ${round.ids.length}</div><div class="progress"><div class="progress-fill" style="width:${round.i / round.ids.length * 100}%"></div></div><button type="button" class="linkbtn" data-act="finish">그만하고 결과 보기</button></div>
+    <div class="stage">${qcard(q, round.ans, round.res)}${round.res ? `<div class="next-row"><button type="button" class="btn primary" data-act="next">${round.i + 1 < round.ids.length ? '다음 →' : '결과 보기'}</button></div>` : ''}</div></div></div>`;
+  return h;
 }
+function resultView(t) {
+  const n = round.i + (round.res ? 1 : 0);
+  return `<div class="card result round-end"><div class="score">${round.right}<span> / ${n}문제 맞힘</span></div><p>${n ? (round.right === n ? '모두 맞혔어요.' : '틀린 문제는 오답노트에 모여요.') : '푼 문제가 없어요.'}</p>
+    <div class="btn-row"><button type="button" class="btn primary" data-act="again">처음부터 다시</button><button type="button" class="btn" data-notes="1">오답노트 보기</button></div></div>`;
+}
+function notesView(t, wrongs) {
+  if (!wrongs.length) return '<div class="card empty">틀린 문제가 없어요. 문제를 풀면 틀린 문제가 여기에 모여요.</div>';
+  return `<div class="notes">${wrongs.map((q) => {
+    const mine = st.mine[q.id] || {};
+    return `<div class="card notecard"><div class="nmeta"><span class="nbadge bad">틀림</span><span class="bdg print">프린트 ${q.pg}쪽</span></div><div class="nq">${esc(q.q)}${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}</div>
+      <div class="nans"><div class="col mine"><b>내 답</b>${q.f.map((f, k) => `<span class="pre">${esc(f.l)}: ${esc(mine[k] || '(비움)')}</span>`).join('')}</div><div class="col right"><b>정답</b>${q.f.map((f) => `<span class="pre">${esc(f.l)}: ${esc(f.t === 'c' ? f.a : f.t === 's' ? f.a[0] : f.m)}</span>`).join('')}</div></div>
+      ${q.x ? `<div class="fb note">${esc(q.x)}</div>` : ''}</div>`;
+  }).join('')}</div>`;
+}
+
+/* ---------- 서술형 모의고사 ---------- */
+let exam = { ans: {}, done: false };
+function mock() {
+  let right = 0, part = 0;
+  const qs = MOCK_IDS.map(byId);
+  const items = qs.map((q, i) => {
+    const a = exam.ans[q.id] || {}, r = exam.done ? gradeQ(q, a) : null;
+    if (r && r.ok) right++; else if (r && r.part) part++;
+    return `<div class="examq ${unitOf(q)}${r ? (r.ok ? ' ok' : r.part ? ' part' : ' bad') : ''}" data-q="${q.id}"><div class="qhead"><span class="num">${i + 1}</span><span class="stem">${esc(q.q)}</span></div>${badges(q)}${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}
+      ${q.f.map((f, k) => fieldHtml(q, f, k, a[k], r && r.gs[k], q.f.length > 1)).join('')}${r && q.x ? `<div class="exp">${esc(q.x)}</div>` : ''}</div>`;
+  }).join('');
+  return `<header class="phead"><div class="kicker mix">Ⅱ · Ⅲ · 실제 시험처럼</div><h1>서술형 모의고사</h1><p>12문항 — 1~6쪽에서 11문항, 문장 성분에서 1문항. 서술형은 모범 답안의 핵심어로 채점해요 (부분 점수는 참고용).</p></header>` +
+    (exam.done ? `<div class="card result"><div class="score">${right}<span> / ${qs.length} 정답 · 일부 맞음 ${part}</span></div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn primary" data-act="examreset">다시 풀기</button></div></div>` : '') +
+    `<div class="exam">${items}</div>` + (exam.done ? '' : `<div class="submitbar"><span class="small muted">다 풀었으면 제출하세요</span><button type="button" class="btn primary" data-act="examsubmit">제출하고 채점</button></div>`);
+}
+
+/* ---------- 시험 전 체크리스트 ---------- */
+function check() {
+  const n = EXAM.checklist.filter((_, i) => st.chk[i]).length;
+  return `<header class="phead"><div class="kicker mix">시험 전</div><h1>시험 전 체크리스트</h1><p>프린트와 녹음에서 짚은 것만 모았어요. 확인한 것은 체크해 두세요 (이 기기에 저장).</p></header>
+    <div class="card"><div class="chk-head"><h2>확인할 것</h2><span class="chk-count">${n} / ${EXAM.checklist.length}</span><button type="button" class="btn small" data-act="chkreset">모두 지우기</button></div>
+    <ul class="checklist big">${EXAM.checklist.map((c, i) => `<li><label><input type="checkbox" data-chk="${i}"${st.chk[i] ? ' checked' : ''}><span>${esc(c)}</span></label></li>`).join('')}</ul></div>`;
+}
+
+/* ---------- 그리기 ---------- */
+function render() {
+  head();
+  const v = st.view, m = $('#main');
+  document.documentElement.dataset.sec = v.replace(/^study-/, '').replace(/^t-/, 'q-');
+  if (v === 'home') m.innerHTML = home();
+  else if (v === 'study-word' || v === 'study-sent') { m.innerHTML = study(v.slice(6)); countMasked(); }
+  else if (v === 'mock') m.innerHTML = mock();
+  else if (v === 'check') m.innerHTML = check();
+  else { const t = TESTS.find((x) => 't-' + x.k === v) || TESTS[0]; m.innerHTML = test(t); }
+}
+function countMasked() {
+  const c = $('#scount'); if (!c) return;
+  const all = document.querySelectorAll('.node[data-node]').length, rev = document.querySelectorAll('.node.revealed').length;
+  c.textContent = `떠올린 것 ${rev} / ${all}`;
+}
+function readInputs(root, into) { root.querySelectorAll('input.ans, textarea.ans').forEach((el) => { into[+el.dataset.k] = el.value; }); }
+
 document.addEventListener('click', (e) => {
   const t = e.target;
-  const md = t.closest('[data-mode]'); if (md) { st.mode = md.dataset.mode; st.i = 0; ans = {}; graded = false; save(); draw(); return; }
-  const un = t.closest('[data-unit]'); if (un) { if (st.mode === 'quiz') { st.qu = un.dataset.unit; st.i = 0; ans = {}; graded = false; } else st.unit = un.dataset.unit; save(); draw(); return; }
-  const bl = t.closest('.bl'); if (bl) { bl.classList.toggle('open'); return; }
-  const opt = t.closest('.opt');
-  if (opt && !opt.disabled) {
-    const fld = opt.closest('.fld'), k = +fld.dataset.k, card = opt.closest('[data-q]');
-    if (card) { (mockAns[card.dataset.q] ||= {})[k] = opt.dataset.o; } else ans[k] = opt.dataset.o;
-    fld.querySelectorAll('.opt').forEach((o) => o.classList.toggle('sel', o === opt));
+  const md = t.closest('[data-mode]'); if (md) { const k = md.dataset.mode; go(k === 'home' ? 'home' : k === 'study' ? (modeOf(st.view) === 'study' ? st.view : 'study-word') : (modeOf(st.view) === 'test' ? st.view : 't-affix')); return; }
+  if (t.closest('#brand')) { go('home'); return; }
+  const vw = t.closest('[data-view]'); if (vw) { go(vw.dataset.view); return; }
+  const gg = t.closest('[data-go]'); if (gg) { go(gg.dataset.go); return; }
+  const nd = t.closest('.node[data-node]');
+  if (nd) {
+    const l = nd.dataset.node;
+    if (st.hide && nd.classList.contains('masked')) { st.notes['rev:' + l] = 1; save(); render(); return; }
+    if (!nd.classList.contains('has')) return;
+    const det = nd.parentElement.querySelector(':scope > .ndet'), open = det.hidden;
+    det.hidden = !open; nd.setAttribute('aria-expanded', open);
+    if (open) st.notes['open:' + l] = 1; else delete st.notes['open:' + l];
+    save(); return;
+  }
+  const hd = t.closest('[data-hide]'); if (hd) { st.hide = hd.dataset.hide === '1'; if (!st.hide) Object.keys(st.notes).forEach((k) => k.startsWith('rev:') && delete st.notes[k]); save(); render(); return; }
+  const gp = t.closest('[data-grp]'); if (gp) { const tb = TESTS.find((x) => 't-' + x.k === st.view); st.grp[tb.k] = gp.dataset.grp; save(); round = null; render(); return; }
+  const nt = t.closest('[data-notes]'); if (nt) { const tb = TESTS.find((x) => 't-' + x.k === st.view); if (nt.dataset.notes === '1') st.notes['mode:' + tb.k] = 1; else delete st.notes['mode:' + tb.k]; save(); render(); return; }
+  const pl = t.closest('.pill[data-k]');
+  if (pl && !pl.disabled) {
+    const k = +pl.dataset.k, card = pl.closest('[data-q]');
+    if (card) (exam.ans[card.dataset.q] ||= {})[k] = pl.dataset.v; else if (round) round.ans[k] = pl.dataset.v;
+    pl.parentElement.querySelectorAll('.pill').forEach((x) => x.setAttribute('aria-pressed', x === pl));
     return;
   }
   const act = t.closest('[data-act]'); if (!act) return;
-  const a = act.dataset.act, list = st.mode === 'quiz' ? qs(st.qu) : [];
-  if (a === 'cover') { st.cover = !st.cover; save(); drawStudy(); }
-  else if (a === 'check') {
-    const q = list[st.i]; readFields($('#qc'), q, ans);
-    st.res[q.id] = q.f.every((f, k) => okOf(gradeField(f, ans[k]))); graded = true; save(); draw();
-  } else if (a === 'next' || a === 'prev') {
-    st.i = a === 'next' ? (st.i + 1 < list.length ? st.i + 1 : 0) : Math.max(0, st.i - 1); ans = {}; graded = false; save(); draw();
-    if (!window.LANG_EMBED) window.scrollTo(0, 0);
-  } else if (a === 'wrongoff') { st.wrong = false; st.i = 0; save(); draw(); }
-  else if (a === 'mocksubmit') {
-    MOCK.forEach((id) => { const q = byId(id), card = document.querySelector(`[data-q="${id}"]`), into = (mockAns[id] ||= {}); readFields(card, q, into); st.res[id] = q.f.every((f, k) => okOf(gradeField(f, into[k]))); });
-    mockDone = true; save(); draw();
-  } else if (a === 'mockreset') { mockAns = {}; mockDone = false; draw(); }
+  const a = act.dataset.act;
+  if (a === 'info') { $('#home-info').scrollIntoView({ behavior: 'smooth' }); }
+  else if (a === 'openall' || a === 'closeall') {
+    document.querySelectorAll('.node.has').forEach((n) => { const d = n.parentElement.querySelector(':scope > .ndet'); d.hidden = a === 'closeall'; n.setAttribute('aria-expanded', a === 'openall'); if (a === 'openall') st.notes['open:' + n.dataset.node] = 1; else delete st.notes['open:' + n.dataset.node]; });
+    save();
+  } else if (a === 'check') {
+    const q = byId(round.ids[round.i]); readInputs($('#main .qcard'), round.ans);
+    round.res = gradeQ(q, round.ans); if (round.res.ok) round.right++;
+    st.res[q.id] = round.res.ok; st.mine[q.id] = Object.assign({}, round.ans); save(); render();
+  } else if (a === 'next') {
+    if (round.i + 1 < round.ids.length) { round.i++; round.ans = {}; round.res = null; } else round.done = true;
+    render(); toTop();
+  } else if (a === 'finish') { round.done = true; render(); }
+  else if (a === 'again') { round = null; render(); }
+  else if (a === 'examsubmit') {
+    MOCK_IDS.forEach((id) => { const q = byId(id), into = (exam.ans[id] ||= {}); readInputs(document.querySelector(`[data-q="${id}"]`), into); const r = gradeQ(q, into); st.res[id] = r.ok; st.mine[id] = Object.assign({}, into); });
+    exam.done = true; save(); render(); toTop();
+  } else if (a === 'examreset') { exam = { ans: {}, done: false }; render(); toTop(); }
+  else if (a === 'chkreset') { st.chk = {}; save(); render(); }
 });
-document.addEventListener('change', (e) => { if (e.target.closest('[data-act="wrong"]')) { st.wrong = e.target.checked; st.i = 0; ans = {}; graded = false; save(); draw(); } });
-document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input.s') && st.mode === 'quiz' && !graded) $('[data-act="check"]')?.click(); });
-draw();
+document.addEventListener('change', (e) => { const c = e.target.closest('[data-chk]'); if (c) { if (c.checked) st.chk[c.dataset.chk] = 1; else delete st.chk[c.dataset.chk]; save(); const n = EXAM.checklist.filter((_, i) => st.chk[i]).length; const el = $('.chk-count'); if (el) el.textContent = `${n} / ${EXAM.checklist.length}`; } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.qcard input.ans') && round && !round.res) { e.preventDefault(); $('[data-act="check"]')?.click(); } });
+render();
 })();
 </script>
 <script>
