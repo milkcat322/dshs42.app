@@ -110,6 +110,14 @@ main { overflow-y: auto; padding: 22px 28px 60px; }
 .code input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
 .code input.right { border-color: var(--ok); background: var(--ok-bg); }
 .code input.reveal { border-style: dashed; }
+/* 정답 보기 팝업: 내가 쓴 코드는 그대로 두고 정답 코드를 따로 보여 줌. 빈칸 자리는 빈칸과 같은 색으로 */
+#ansDlg { width: min(900px, calc(100vw - 24px)); }
+.code .ans-in { background: var(--blank); border: 1px solid var(--blank-line); border-radius: 4px; padding: 0 3px; }
+.code .ans-blk { margin: 4px 16px 6px 44px; border: 1px solid var(--blank-line); border-radius: 8px; background: var(--blank); overflow: hidden; }
+.code .ans-blk .blk-head { border-bottom: 1px solid var(--blank-line); }
+.code .ans-blk .ln { padding: 0 0 0 4px; }
+.code .ans-blk .no { width: 26px; }
+@media (max-width: 640px) { .code .ans-blk { margin-left: 8px; margin-right: 8px; } }
 .blk { margin: 4px 16px 6px 44px; border: 1px solid var(--blank-line); border-radius: 8px; background: var(--blank); overflow: hidden; }
 .fnbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; }
 .fnbar-l { font-size: 13px; font-weight: 700; margin-right: 4px; }
@@ -307,6 +315,13 @@ html.embed #nl-badge-frame, html.embed #nl-hud-frame { display: none !important;
     </div>
   </div>
   <div class="dlg-f"><button class="btn ghost" id="deleteProb" style="margin-right:auto;color:var(--bad)">삭제</button><button class="btn" data-close>취소</button><button class="btn primary" id="saveProb">저장</button></div>
+</dialog>
+
+<!-- 정답 보기: 내 코드는 그대로, 정답 코드를 팝업으로 -->
+<dialog id="ansDlg">
+  <div class="dlg-h"><h3 id="ansTitle">정답 코드</h3><button class="btn ghost" data-close>✕</button></div>
+  <div class="dlg-b"><p class="muted" style="margin:0 0 8px">노란 칸이 빈칸 자리예요 (번호 = 빈칸 번호). 내가 쓴 코드는 그대로 있어요. 정답 보기를 쓴 문제는 맞혀도 '푼 문제'로 기록되지 않아요.</p><div class="code" id="ansCode"></div></div>
+  <div class="dlg-f"><button class="btn" id="ansCopy">정답 코드 복사</button><button class="btn primary" data-close>닫기</button></div>
 </dialog>
 
 <div class="toast" id="toast"></div>
@@ -620,13 +635,37 @@ function persistAnswers(p) {
   delete rec.answers;
   progress[p.id] = rec; saveProgress();
 }
+// 정답 보기: 내가 쓴 빈칸은 그대로 두고, 정답 코드를 팝업으로 보여 줌 (빈칸 자리 · 번호 표시, 줄 번호는 문제 화면과 같게)
+function answerHtml(p) {
+  const blanks = blanksOf(p);
+  let idx = 0, no = 0, html = '';
+  const marked = p.code.replace(BLANK_RE, (...m) => m[3] !== undefined ? `\u0001${idx++}\u0001\n` : `\u0000${idx++}\u0000`);
+  marked.replace(/\n$/, '').split('\n').forEach(ln => {
+    const bm = ln.match(/^\u0001(\d+)\u0001$/);
+    if (bm) {
+      const b = blanks[+bm[1]];
+      html += `<div class="ans-blk"><div class="blk-head">${+bm[1] + 1}. 구현${b.name ? ' · ' + esc(b.name) : ''}</div>` +
+        b.ref.split('\n').map(l => `<div class="ln"><span class="no"></span><span class="tx">${highlight(l) || ' '}</span></div>`).join('') + '</div>';
+      return;
+    }
+    no++;
+    const t = ln.split(/\u0000(\d+)\u0000/).map((sg, j) => j % 2 === 0 ? highlight(sg) : `<span class="bn">${+sg + 1}</span><span class="ans-in">${highlight(blanks[+sg].ref)}</span>`).join('');
+    html += `<div class="ln"><span class="no">${no}</span><span class="tx">${t || ' '}</span></div>`;
+  });
+  return html;
+}
 function reveal(p) {
-  if (!confirm('정답을 빈칸에 채울까요? (정답 보기 후 제출하면 "푼 문제"로 기록되지 않습니다)')) return;
-  const ans = answersOf(p);
-  inputs.forEach((inp, k) => { inp.value = ans[k]; inp.classList.add('reveal'); fit(inp); });
-  inputs[0]?.focus();
-  const rec = progress[p.id] || {}; rec.revealed = true; progress[p.id] = rec;
-  persistAnswers(p);
+  $('#ansTitle').textContent = '정답 코드 · ' + p.title;
+  $('#ansCode').innerHTML = answerHtml(p);
+  $('#ansCopy').onclick = async () => {
+    try { await navigator.clipboard.writeText(fillCode(p, answersOf(p))); toast('정답 코드를 복사했어요'); }
+    catch (e) { toast('복사하지 못했어요'); }
+  };
+  $('#ansDlg').showModal();
+  // 첫 빈칸이 보이는 자리에서 열기 (빈칸이 아래쪽에 있는 문제가 많음)
+  const body = $('#ansDlg .dlg-b'), first = $('#ansCode .ans-in, #ansCode .ans-blk');
+  body.scrollTop = first ? Math.max(0, first.getBoundingClientRect().top - body.getBoundingClientRect().top - 90) : 0;
+  const rec = progress[p.id] || {}; rec.revealed = true; progress[p.id] = rec; saveProgress();
 }
 
 /* ───────── 채점 ───────── */
