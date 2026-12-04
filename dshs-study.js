@@ -1557,6 +1557,10 @@ const LEARN_SUBJECTS = [
     { id: "algo", name: "코드 빈칸", sub: "기말 프린트 코드를 빈칸으로 · 직접 쓰고 컴파일 채점", page: "algo.html", fill: true },
     { id: "algograph", name: "원리 이해", sub: "박지훈T 범위: 힙 · Union-Find · 트리 · MST · 위상정렬 · 최단거리를 한 단계씩", page: "algograph.html" },
   ] },
+  // 매체와 언어생활 탐구: 기말 문법 프린트 1~10쪽 + 수업 녹음 (구성은 중간고사 언어매체 웹을 따름)
+  { id: "lang", name: "매체언어", parts: [
+    { id: "lang", name: "문법", sub: "단어의 형성 · 직접 구성 요소 · 단어의 의미 · 문장 성분 — 기말 프린트 1~10쪽", page: "lang.html" },
+  ] },
 ];
 const LEARN_KEY = "dshs-learn-subject";   // 마지막으로 본 파트 id. 과목마다 마지막 파트는 dshs-learn-subject-<과목 id>
 const learnFind = (partId) => { for (const s of LEARN_SUBJECTS) { const p = s.parts.find((x) => x.id === partId); if (p) return { s, p }; } return null; };

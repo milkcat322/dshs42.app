@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>매체와 언어 · 문법 (단어 · 문장)</title>
+<script>
+// dshs42.app '공부' 탭 → 매체와 언어 (lang.html?embed=1). 기말 문법 프린트 1~10쪽(Ⅱ 단어의 형성 · 의미, Ⅲ 문장 성분)과 수업 녹음.
+// 구성은 중간고사 때 만든 언어매체 웹(dshs-unmae.netlify.app)을 따름: 공부(개념 · 빈칸 · 필기 · 녹음) / 연습 문제(한 장씩 채점) / 모의 12문항.
+// 공부 탭 안에서는 사이트 밝기(data-tone)를 따르고 높이를 내용에 맞춘다 (bio2.html 과 같은 방식). 기록은 이 기기에만(lang.v1).
+window.LANG_EMBED = new URLSearchParams(location.search).has('embed') && window.parent !== window;
+window.vocabTheme = function () {
+  if (!window.LANG_EMBED) return;
+  try {
+    const tone = window.parent.document.documentElement.dataset.tone === 'light' ? 'light' : 'dark';
+    const r = document.documentElement;
+    r.dataset.theme = tone; r.style.colorScheme = tone;
+    if (window.frameElement) window.frameElement.style.colorScheme = tone;
+  } catch (e) {}
+};
+if (window.LANG_EMBED) { document.documentElement.classList.add('embed'); window.vocabTheme(); }
+</script>
+<style>
+:root{--bg:#f6f7fb;--ink:#1b1f2a;--sub:#5b6375;--line:rgba(20,26,40,.13);--card:#fff;--soft:rgba(20,26,40,.045);
+  --acc:#2f5fd0;--acc-bg:rgba(47,95,208,.11);--pen:#d63a73;--pen-bg:rgba(214,58,115,.09);--rec:#9a5800;--rec-bg:rgba(220,150,30,.13);
+  --ok:#1e7d34;--ok-bg:rgba(30,125,52,.12);--bad:#c92a2a;--bad-bg:rgba(201,42,42,.1);--x:#8a8f9c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121419;--ink:#e8ebf2;--sub:#a5acbb;--line:rgba(255,255,255,.13);--card:#1b1e26;--soft:rgba(255,255,255,.05);
+  --acc:#7aa7ff;--acc-bg:rgba(122,167,255,.14);--pen:#ff80ad;--pen-bg:rgba(255,128,173,.11);--rec:#f0b35a;--rec-bg:rgba(240,179,90,.13);
+  --ok:#6bd47f;--ok-bg:rgba(107,212,127,.13);--bad:#ff8a8a;--bad-bg:rgba(255,138,138,.12);--x:#7d8394;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121419;--ink:#e8ebf2;--sub:#a5acbb;--line:rgba(255,255,255,.13);--card:#1b1e26;--soft:rgba(255,255,255,.05);
+  --acc:#7aa7ff;--acc-bg:rgba(122,167,255,.14);--pen:#ff80ad;--pen-bg:rgba(255,128,173,.11);--rec:#f0b35a;--rec-bg:rgba(240,179,90,.13);
+  --ok:#6bd47f;--ok-bg:rgba(107,212,127,.13);--bad:#ff8a8a;--bad-bg:rgba(255,138,138,.12);--x:#7d8394;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.7 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:24px 16px 48px}
+html.embed body{background:transparent;padding:4px 0 16px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:clamp(23px,3.4vw,31px);margin:0 0 4px;letter-spacing:-.4px;line-height:1.25}
+.lead{color:var(--sub);margin:0 0 14px;font-size:14.5px}
+.home{display:inline-block;margin-bottom:10px;text-decoration:none;color:var(--acc);font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:9px;padding:6px 14px;font-weight:700;font-size:14.5px;color:var(--sub)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:5px 13px;font-weight:700;font-size:14px}
+.tabs button.on{background:var(--acc);border-color:transparent;color:#fff}
+:root[data-theme=dark] .tabs button.on{color:#0f131a}
+.tabs button small{font-weight:600;opacity:.7;margin-left:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.card h3{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card h4{margin:12px 0 4px;font-size:15px;color:var(--acc)}
+.card p{margin:4px 0}
+.card ul{margin:4px 0;padding-left:20px}.card li{margin:2px 0}
+.pg{font-size:11.5px;font-weight:700;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:0 7px}
+.tag{font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tag.x{background:var(--soft);color:var(--x);border:1px solid var(--line)}
+.tag.star{background:var(--rec-bg);color:var(--rec)}
+.tw{overflow-x:auto}
+table.t{border-collapse:collapse;font-size:14px;margin:6px 0;width:100%}
+table.t th,table.t td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;word-break:keep-all;overflow-wrap:anywhere;min-width:4.6em}
+table.t th{background:var(--soft);font-weight:700;white-space:nowrap}
+.bl{display:inline-block;min-width:2.2em;padding:0 6px;margin:0 1px;border-radius:6px;background:var(--acc-bg);color:var(--acc);font-weight:800;cursor:pointer}
+.cover .bl:not(.open){color:transparent;background:var(--soft);border-bottom:2px solid var(--acc);border-radius:4px 4px 0 0;user-select:none}
+.pen{color:var(--pen);font-weight:700}
+.penbox{background:var(--pen-bg);border-left:3px solid var(--pen);border-radius:8px;padding:6px 10px;margin:8px 0;font-size:14.5px}
+.penbox::before,.recbox::before{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:0 7px;margin-right:6px;vertical-align:1px}
+.penbox::before{content:"필기";background:var(--pen);color:#fff}
+.recbox{background:var(--rec-bg);border-left:3px solid var(--rec);border-radius:8px;padding:6px 10px;margin:8px 0;font-size:14.5px}
+.recbox::before{content:"녹음";background:var(--rec);color:#fff}
+:root[data-theme=dark] .penbox::before,:root[data-theme=dark] .recbox::before{color:#111}
+.out{opacity:.62}
+.out .xnote{display:inline-block;font-size:12px;font-weight:800;color:var(--x);border:1px dashed var(--x);border-radius:6px;padding:0 6px;margin-left:4px}
+s{color:var(--x)}
+.ex{font-size:14.5px;color:var(--sub)}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.flow span{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:2px 9px}
+.flow i{font-style:normal;color:var(--sub)}
+.pos{font-size:12px;color:var(--pen);font-weight:700;margin-left:2px}
+/* 문제 카드 */
+.qhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.qhead .cnt{font-weight:800}
+.prog{flex:1 1 160px;height:6px;background:var(--soft);border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--acc)}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 14px;font-weight:700;font-size:14.5px}
+.btn.pri{background:var(--acc);border-color:transparent;color:#fff}
+:root[data-theme=dark] .btn.pri{color:#0f131a}
+.btn:disabled{opacity:.45;cursor:default}
+.q{font-size:16.5px;font-weight:700;margin:0 0 8px}
+.ctx{background:var(--soft);border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:15px}
+.fld{margin:10px 0}
+.fld>.l{font-size:14.5px;font-weight:700;margin-bottom:4px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:5px 12px;font-size:14.5px}
+.opt.sel{border-color:var(--acc);background:var(--acc-bg);color:var(--acc);font-weight:800}
+.opt.right{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:800}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+input.s,textarea.e{width:100%;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+input.s{max-width:340px}
+textarea.e{min-height:96px;resize:vertical}
+input.s.right,textarea.e.right{border-color:var(--ok);background:var(--ok-bg)}
+input.s.wrong,textarea.e.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.fb{margin-top:6px;font-size:14px}
+.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.model{background:var(--soft);border-radius:9px;padding:7px 10px;margin-top:6px;font-size:14.5px}
+.kw{display:inline-block;font-size:12.5px;border-radius:999px;padding:0 8px;margin:2px 3px 0 0;border:1px solid var(--line)}
+.kw.hit{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.why{background:var(--acc-bg);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:14.5px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.verdict{font-weight:800;border-radius:8px;padding:2px 10px}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.unsure{font-size:12.5px;color:var(--rec);font-weight:700}
+.mock .card{margin-bottom:10px}
+.mock .num{display:inline-block;min-width:26px;font-weight:800;color:var(--acc)}
+.score{font-size:22px;font-weight:800}
+.muted{color:var(--sub);font-size:14px}
+html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
+@media (max-width:560px){body{font-size:15px}.seg button{padding:6px 10px}.card{padding:12px 13px}}
+</style></head><body><div class="wrap">
+<a class="home" id="langHome" href="./" hidden>← dshs+</a>
+<script>
+// 공부 탭 밖에서 열렸을 때만 보이는 버튼 (사이트의 '새 창에서 크게 보기'로 열린 창이면 창을 닫음 — bio2.html 과 같음)
+(function () {
+  if (window.LANG_EMBED) return;
+  var a = document.getElementById("langHome"); if (!a) return;
+  var fromSite = false;
+  try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+  a.hidden = false;
+  if (!fromSite) return;
+  a.textContent = "✕ 이 창 닫기";
+  a.addEventListener("click", function (e) { e.preventDefault(); window.close(); setTimeout(function () { a.textContent = "이 창을 닫으면 사이트로 돌아가요"; }, 300); });
+})();
+</script>
+<h1>매체와 언어생활 탐구 · 문법</h1>
+<p class="lead">기말 프린트 1~10쪽(Ⅱ 단어의 형성 · 의미, Ⅲ 문장 성분)과 수업 녹음으로 만들었어요. <span class="pen">필기</span>는 프린트에 적은 것, <span style="color:var(--rec);font-weight:700">녹음</span>은 수업에서 선생님이 한 말이에요.</p>
+<div class="bar"><div class="seg" id="modes"></div><span class="muted" id="stat"></span></div>
+<div class="tabs" id="units"></div>
+<main id="main"></main>
+</div>
+<script>
+(function () {
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 공부 화면 도우미: 빈칸 · 필기 · 녹음 · 쪽
+const b = (a) => '<b class="bl" title="눌러서 보기">' + a + '</b>';
+const pen = (t) => '<div class="penbox">' + t + '</div>';
+const rec = (t) => '<div class="recbox">' + t + '</div>';
+const pg = (n) => ' <span class="pg">' + n + '쪽</span>';
+const P = (t) => '<span class="pos">' + t + '</span>';
+
+/* ───────────── 공부 (프린트 순서) ───────────── */
+const UNITS = [
+  ['guide', '시험 안내'], ['form', '단어의 형성'], ['ica', '직접 구성 요소'], ['mean', '단어의 의미'], ['sent', '문장 성분'],
+];
+const STUDY = {
+guide: `
+<div class="card"><h3>시험 범위 · 문항</h3>
+<div class="tw"><table class="t"><tr><th>쪽</th><th>내용</th><th>범위</th><th>문항</th></tr>
+<tr><td>1</td><td>어근 · 접사, 어간 · 어미, 단어의 종류, 합성어의 유형</td><td>O</td><td rowspan="6">11문항<br><span class="muted">(1쪽 어간 · 어미까지 4문항)</span></td></tr>
+<tr><td>2</td><td>단어의 종류 문제 풀어 보기</td><td>O</td></tr>
+<tr><td>3</td><td>탐구 활동: 통사적 vs 비통사적 합성어</td><td>O</td></tr>
+<tr><td>4</td><td>직접 구성 요소 분석 — 지문을 시험에 그대로 냄</td><td>O</td></tr>
+<tr><td>5</td><td>다의어 · 동음이의어</td><td>O</td></tr>
+<tr><td>6</td><td>동음이의어 지문 (35~36번) — 35번 예시를 분석하는 문제</td><td>O</td></tr>
+<tr><td>7~10</td><td>문장 성분, 서술어의 자릿수 (관형어 · 부사어의 종류는 제외)</td><td>O</td><td>1문항</td></tr>
+<tr><td>11</td><td>서술어 자릿수 탐구 활동</td><td>X</td><td>—</td></tr></table></div>
+<ul><li>모두 12문항 · 배점 1.8 · 2.0 · 2.4점, 부분 점수를 촘촘하게 줌</li><li>시험에 나오는 예시는 프린트에 있는 것뿐</li></ul>
+${rec('“6페이지까지를 꼼꼼하게 공부를 하세요.”')}
+${rec('“예시는 프린트 없는 예시는 하나도 없어요. 프린트 있는 것만 잘 보시면 돼요.”')}
+${rec('“11쪽을 뺐다는 것은 11쪽에 나오는 단어들을 안 냈다는 거야.” — 11쪽도 개념은 서술어의 자릿수로 같음')}
+${rec('문장 성분은 “소개하고 끝나기 때문에 낼 수 있는 게 없어서 한 문제만 나오는 거”')}
+</div>
+<div class="card"><h3>선생님이 짚어 준 것</h3>
+<div class="tw"><table class="t"><tr><th>어디</th><th>무엇을</th></tr>
+<tr><td>접사${pg(1)}</td><td>위치(접두 · 접미)보다 <b>기능</b>이 핵심 — 어근의 품사를 바꾸는가. 예시마다 어근 품사 → 단어 품사를 따져 볼 것. <b>메마르다</b> 주의</td></tr>
+<tr><td>어근 · 어간${pg(1)}</td><td>어근 · 접사와 어간 · 어미를 구분 (밟히다)</td></tr>
+<tr><td>비통사적 합성어${pg(1)}</td><td>“그렇지 않은 거를 기억하면 된다” — 세 유형과 무엇이 생략됐는지</td></tr>
+<tr><td>직접 구성 요소${pg(4)}</td><td>지문 그대로 출제 · 두 기준을 모두 만족해야 · 단어는 ② ③ ⑥ ⑦ ⑧ 다섯 개만</td></tr>
+<tr><td>다의어 · 동음이의어${pg(5)}</td><td>“의외로 중요해” — 의미 관계 · 사전 처리 방식 두 기준으로 정의</td></tr>
+<tr><td>동음이의어 분류${pg(6)}</td><td>소리 · 표기 기준과 품사 · 형태 기준은 따로 — 35번 예시 분석</td></tr>
+<tr><td>문장 성분${pg('8 · 10')}</td><td>서술어의 자릿수 ★★, 필수 부사어 ★★</td></tr></table></div>
+</div>`,
+
+form: `
+<p class="muted">빈칸은 프린트 그대로예요. <button class="btn" data-act="cover" style="padding:2px 10px;font-size:13px">빈칸 가리기</button> 를 켜면 가려지고, 빈칸을 누르면 하나씩 보여요.</p>
+<div class="card"><h3>어근과 접사${pg(1)}</h3>
+<ul><li>${b('어근')} : 실질적 의미를 나타내는 중심 부분, 낱말의 핵심을 이루는 실질 형태소</li>
+<li>${b('접사')} : 어근에 붙어 그 뜻을 한정하는 부분, 문법적 기능을 가진 형식 형태소</li></ul>
+${rec('실질적 의미인지 헷갈리면 “독립적으로 쓰일 때 그 단독으로 자신이 실질적인 의미를 가질 수 있는지를 보시면 돼요.”')}
+<div class="tw"><table class="t"><tr><th colspan="2">분류</th><th>뜻</th><th>예 <span class="pen">(필기: 어근 품사 → 단어 품사)</span></th></tr>
+<tr><td rowspan="2">위치에 따라</td><td>${b('접두사')}</td><td>어근 앞에 놓이는 접사</td><td>맨발${P('명→명')}, 새파랗다${P('형→형')}, 홀어미${P('명→명')}, 군소리${P('명→명')}, <s>헛걸음</s></td></tr>
+<tr><td>${b('접미사')}</td><td>어근 뒤에 놓이는 접사</td><td>덮개${P('동→명')}, 먹이${P('동→명')}, 평화롭다${P('명→형')}</td></tr>
+<tr><td rowspan="2">기능에 따라</td><td>한정적 접사</td><td>품사는 그대로 두고 어근의 뜻만 제한</td><td>놓치다${P('동→동')}, 높다랗다${P('형→형')}</td></tr>
+<tr><td>지배적 접사</td><td>품사를 바꾸는 접사</td><td>울음${P('동→명')}, 학생답다${P('명→형')}, 지우개${P('동→명')}, 메마르다${P('동→형')}</td></tr></table></div>
+${pen('헛걸음은 지움 — 헛- 과 -음, 접사가 두 번 붙어서 예시에서 뺌')}
+${rec('“핵심은 밑에 거지… 어근의 품사를 바꾸는 기능이 있느냐 없느냐” — 위치(접두 · 접미)는 쪼개서 어근 앞뒤만 보면 쉬움')}
+${rec('메마르다: 어근 ‘마르다’는 동사, ‘메마르다’는 형용사 → <b>접두사이면서 지배적 접사</b>. “대부분 접미사가 지배적 접사인데 얘 잘 봐야 돼”')}
+</div>
+<div class="card"><h3>어간과 어미${pg(1)}</h3>
+<ul><li>어간: 활용어가 활용할 때 변하지 않는 부분</li><li>어미: 용언 및 서술격 조사가 활용하여 변하는 부분</li></ul>
+<p>★ ‘어근’은 단어의 형성 과정에서 쓰는 말, ‘어간’은 용언의 활용을 설명할 때 쓰는 말</p>
+${pen('밟히다 → 어근 ‘밟-’ · 접사 ‘-히-’ / 어간 ‘밟히-’ · 어미 ‘-다’ (밟히고 · 밟히면 · 밟히어서 · 밟히던: ‘밟히-’는 안 변함)')}
+${pen('여기까지 4문제')}
+${rec('“어간 어미와 어근 접사의 개념도 구분할 수 있어야 됩니다.”')}
+</div>
+<div class="card"><h3>단어의 종류${pg(1)}</h3>
+<ol style="padding-left:20px;margin:4px 0">
+<li>${b('단일어')} : 하나의 어근으로만 이루어진 단어 — 나물, 버섯, 먼지</li>
+<li>${b('복합어')} : 둘 이상의 어근이나, 어근과 접사가 결합하여 이루어진 단어
+<ul><li>${b('파생어')} : 어근과 접사가 결합 — 맨몸, 새파랗다</li><li>${b('합성어')} : 둘 이상의 어근이 결합 — 밤나무, 여닫다</li></ul></li>
+<li>파생어의 유형
+<ul><li>접두파생어: 접두사는 특정한 뜻을 더하거나 강조하지만 품사를 바꾸지는 못함 — 헛기침, 풋사과</li>
+<li>접미파생어: 접두파생어보다 종류가 많으며 어근의 품사를 바꾸기도 함 — 걸레질, 어른스럽다</li></ul></li></ol>
+<div class="flow"><span>단어</span><i>→ 어근이 하나뿐?</i><span>단일어</span><i>/ 아니면</i><span>복합어</span><i>→ 어근이 둘 이상?</i><span>합성어</span><i>/ 어근 + 접사</i><span>파생어</span></div>
+${rec('합성어와 파생어를 나누는 기준은 “두 개 이상의 어근으로 이루어진 단어인가” — 파생어도 어근은 하나지만 “하나의 어근으로만” 이루어진 게 아니라 접사가 붙음. “만을 조심해야 된다니까”')}
+</div>
+<div class="card"><h3>합성어의 유형 — 통사적 · 비통사적${pg(1)}</h3>
+<p>${b('통사적')} 합성어 : 우리말의 일반적 어순이나 단어 배열과 같은 합성법</p>
+<div class="tw"><table class="t">
+<tr><th>명사+명사</th><td>돌다리, 길바닥, 돌부처, 이슬비, 눈물, 집안</td></tr>
+<tr><th>관형사+명사</th><td>새해, 이승, 저승, 첫사랑</td></tr>
+<tr><th>관형사형+명사</th><td>늙은이, 젊은이, 굳은살, 군밤, 디딜방아</td></tr>
+<tr><th>주어+서술어</th><td>힘들다, 재미나다, 철들다, 정들다, 낯설다, 형편없다, 배부르다</td></tr>
+<tr><th>목적어+서술어</th><td>본받다, 힘쓰다, 장가들다, 애쓰다</td></tr>
+<tr><th>부사어+서술어</th><td>앞서다, 가로놓이다, 앞세우다, 뒤서다</td></tr>
+<tr><th>본용언+보조 용언</th><td>돌아가다, 알아보다, 찾아보다, 스며들다</td></tr></table></div>
+<p style="margin-top:10px">${b('비통사적')} 합성어 <span class="tag star">★★</span> : 우리말의 일반적 어순이나 단어 배열에 어긋난 합성법</p>
+<div class="tw"><table class="t">
+<tr><th>용언의 어간+명사</th><td>들것, 접쇠, 꺾쇠, 누비옷, 검버섯, <span class="pen">덮밥</span></td><td class="pen">관형사형 어미 생략 (들은 것 → 들것)</td></tr>
+<tr><th>부사+명사</th><td>부슬비, 산들바람, 촐랑새, 척척박사</td><td class="pen">부사가 명사를 꾸밈 (명사는 관형사가 꾸미는 게 일반적)</td></tr>
+<tr><th>용언의 어간+용언의 어간</th><td>날뛰다, 오르내리다, 우짖다, 굶주리다, 굳세다</td><td class="pen">연결 어미 생략 (오르고 내리다 → 오르내리다)</td></tr></table></div>
+${rec('“그렇지 않은 거를 기억하면 된다고 그랬지. 왜냐하면, 나머지는 다 그렇다.”')}
+</div>
+<div class="card"><h3>어근 간의 의미 관계로 나누기 <span class="pen">(필기)</span>${pg(1)}</h3>
+<div class="tw"><table class="t"><tr><th>대등 합성어</th><td>두 어근이 대등하게 이어지며 각자의 의미를 유지</td><td>논밭, 팔다리</td></tr>
+<tr><th>종속 합성어</th><td>한 어근이 다른 어근을 꾸미거나 영향을 줌</td><td>돌다리(돌로 만든 다리), 산나물(산에서 나는 나물)</td></tr>
+<tr><th>융합 합성어</th><td>두 어근이 각자의 의미를 잃고 제3의 의미</td><td>피땀(노력), 춘추(나이), 손발(도우미)</td></tr></table></div>
+${rec('통사적 · 비통사적과는 다른 기준 — “어근 간의 의미 관계에 따라서도 나눌 수가 있다”')}
+</div>
+<div class="card"><h3>문제 풀어 보기 · 탐구 활동${pg('2 · 3')}</h3>
+<p>2쪽(단어의 성격이 다른 것 고르기 9문제)과 3쪽(큰아버지 · 늦잠 · 덮밥 / 새해 · 부슬비 / 알아보다 · 뛰놀다)은 <b>연습 문제</b>에 들어 있어요.</p>
+${rec('2쪽은 “보시고요” — 따로 풀이하지 않음')}
+</div>`,
+
+ica: `
+<div class="card"><h3>직접 구성 요소 분석${pg(4)} <span class="tag star">지문 그대로 출제</span></h3>
+<p>하나의 단어 안에 파생법과 합성법이 모두 포함되어 있거나, 각각의 방법이 여러 번 나타날 때 ★</p>
+${pen('이 지문 시험에 그대로 냄')}
+<h4>지문 요약</h4>
+<ul><li>여러 형태소로 이루어진 단어나 여러 단어로 이루어진 문장은 구조를 파악하기 어렵다 — ‘민물고기’가 합성어인지 파생어인지, “언니가 찾던 책이 여기 있구나.”의 주어가 무엇인지</li>
+<li><b>직접 구성 요소</b> : 어떤 말을 직접 이루고 있는 두 부분으로 나누었을 때 나오는 두 요소</li>
+<li>‘민물고기’ → ‘민물’ + ‘고기’. ‘민물’에도 다시 적용할 수 있음 → 합성과 파생이 모두 있는 ‘민물고기’는 <b>파생어가 아닌 합성어</b></li></ul>
+<h4>분석할 때 고려할 두 가지 (두 기준을 모두 만족해야)</h4>
+<ol style="padding-left:20px"><li><b>직접 구성 요소로 분석되는 말이 실제로 존재하는가</b> — ‘살얼음’ = ‘살-’ + ‘얼음’ (O) / ‘살얼-’ + ‘-음’ (X, ‘살얼다’가 없음)</li>
+<li><b>직접 구성 요소들과 전체 구성의 의미가 서로 통하는가</b> — ‘벽돌집’ = ‘벽돌’ + ‘집’ (O) / ‘벽’ + ‘돌집’ (X, ‘벽돌로 만든 집’이 안 됨)</li></ol>
+${rec('민물고기를 ‘민’ + ‘물고기’로 나누면 첫째 기준은 만족하지만(민머리의 ‘민’, 물고기), 의미가 “매끈한 물고기”가 되어 둘째 기준을 만족하지 못함 → ‘민물’ + ‘고기’')}
+</div>
+<div class="card"><h3>단어 분석${pg(4)} <span class="tag star">이 다섯 개만</span></h3>
+<p class="muted">“그 직접 구성 요소 중 하나가 ( )어인 ( )어이다.”</p>
+<div class="tw"><table class="t"><tr><th>단어</th><th>직접 구성 요소</th><th>빈칸</th></tr>
+<tr><td>② 눈웃음</td><td>눈 + 웃음(웃- + -음)</td><td>${b('파생')}어인 ${b('합성')}어</td></tr>
+<tr><td>③ 코웃음</td><td>코 + 웃음(웃- + -음)</td><td>${b('파생')}어인 ${b('합성')}어</td></tr>
+<tr><td>⑥ 집집이</td><td>집집(집 + 집) + -이</td><td>${b('합성')}어인 ${b('파생')}어</td></tr>
+<tr><td>⑦ 놀이터</td><td>놀이(놀- + -이) + 터</td><td>${b('파생')}어인 ${b('합성')}어</td></tr>
+<tr><td>⑧ 볶음밥</td><td>볶음(볶- + -음) + 밥</td><td>${b('파생')}어인 ${b('합성')}어</td></tr></table></div>
+<p class="out">① 나들이옷 · ④ 비웃음 · ⑤ 드높이다 <span class="xnote">프린트에서 지움</span> — 나들이옷은 세 번 나눠야 해서 어렵고, 비웃음은 하나의 단어로 보면 직접 구성 요소 분석에 해당하지 않음</p>
+${rec('“단순히 이걸 그냥 문장 외우는 게 아니야… 아까 기준에 만족을 해야 돼.” — 볶음밥: ‘볶음’도 ‘밥’도 있는 말(첫째 기준), 볶아서 만든 밥으로 의미가 통함(둘째 기준)')}
+<p class="muted">빈칸 답은 필기(②③)와 녹음(⑧ 볶음밥) 기준이고, ⑥⑦은 같은 방법으로 분석한 답이에요.</p>
+</div>`,
+
+mean: `
+<div class="card"><h3>다의어와 동음이의어${pg(5)}</h3>
+<ul><li>${b('다의어')} : 원래부터 하나의 단어이며, 의미적 유연성이 있음</li>
+<li>${b('동음이의어')} : 기원이 다른 둘 이상의 단어이며, 의미적 유연성이 없음</li></ul>
+<h4>1) 다의어 — 두 가지 이상의 의미를 지닌 단어</h4>
+<p>같은 어원에서 나왔으나 뜻이 분화하면서 여러 의미를 갖게 되어, <b>중심적 의미와 주변적 의미</b>를 내포함</p>
+<ul class="ex"><li>머리 — 그는 머리가 아팠다. / 나는 그 모임의 머리가 되었다. / 오늘 머리를 잘랐다.</li>
+<li>아침 — 아침이 되었다. / 아침을 먹고 학교에 갔다.</li>
+<li>가슴 — 가슴을 펴고 걸어라. / 그 모습은 아직도 내 가슴에 남아 있다.</li>
+<li>발 — 그는 발이 크다. / 그는 발이 참 빠르다. / 그는 발이 참 넓다.</li>
+<li>길 — 길이 시원하게 뚫렸다. / 집에 돌아오는 길에 가게에 들렀다. / 그는 미국 방문길에 올랐다.</li></ul>
+<h4>2) 동음이의어 — 소리는 같으나 의미가 다른 단어, 사전에서 별개의 표제어로 처리</h4>
+<ul class="ex"><li>쓰다 — 소설을 쓰다. / 모자를 쓰다. / 커피 맛이 쓰다. / 직원을 쓰다.</li>
+<li>해 — 이제 해가 떠 오르네. / 한 해가 또 시작되는군.</li>
+<li>시가 — 축제를 앞둔 시가는 매우 복잡하였다. / 요즘 쌀의 시가가 얼마지? / 신라시대의 시가 문학</li>
+<li>가사 — 어머니께서는 항상 가사에 쫓기신다. / 우리 학교는 응원가 가사를 모집하였다.</li>
+<li>이상 — 자녀가 넷 이상 있는 가정이 드물다. / 몸에 이상이 생겼다. / 이상한 행동을 하지 마라. / 우리는 이상을 추구한다.</li></ul>
+<div class="tw"><table class="t"><tr><th colspan="2"></th><th>(${b('다의어')})</th><th>(${b('동음이의어')})</th></tr>
+<tr><th rowspan="2">차이점</th><th>의미 관계</th><td>의미적 관련성이 있음</td><td>의미적 관련성이 없음</td></tr>
+<tr><th>처리 방식</th><td>하나의 표제어로 처리</td><td>별개의 표제어로 처리</td></tr>
+<tr><th colspan="2">공통점</th><td colspan="2">하나의 소리에 여러 의미가 결합됨 · 문맥, 상황을 고려하여 의미를 파악해야 함</td></tr></table></div>
+${rec('“다의어는 한 개의 단어인 여러 의미인 거고, 동음이의어는 완전 다른 단어들인 거야.” 정의를 쓸 때 기준은 ① 의미 관계 ② 표제어 처리 방식')}
+${rec('“의외로 중요해. 다의어와 동음이의어의 개념 비교하는 거라든가… 사전에 등재될 때”')}
+</div>
+<div class="card"><h3>동음이의어의 분류 — 35~36번 지문${pg(6)}</h3>
+${pen('35번의 예시들을 분석하는 문제 나옴')}
+<p><b>기준 1 · 소리와 표기</b> (지문 1문단)</p>
+<div class="tw"><table class="t"><tr><th>동형 동음이의어</th><td>소리 = 표기 =</td><td>신을 벗다 / 신이 나다 — ‘신’</td></tr>
+<tr><th>이형 동음이의어</th><td>소리 = 표기 ≠</td><td>걸음 / 거름</td></tr></table></div>
+<p><b>기준 2 · 문법적 성질(품사)과 형태</b> (지문 2 · 3문단) — 형태가 언제나 같다 = 불변어이거나, 활용 양상이 서로 같은 용언</p>
+<div class="tw"><table class="t"><tr><th>절대 동음이의어</th><td>품사 = 형태 =</td><td>모자를 쓰다 / 편지를 쓰다 — 둘 다 동사, ‘쓰고, 써, 쓰니’</td></tr>
+<tr><th rowspan="3">부분 동음이의어<br><span class="muted">(둘 중 하나라도 불만족)</span></th><td>품사만 같음</td><td>김칫독을 땅에 묻다 / 길을 묻다 — 둘 다 동사, ‘묻어’ vs ‘물어’</td></tr>
+<tr><td>형태만 같음</td><td>날아가는 새 / 새 신발 — 명사 vs 관형사</td></tr>
+<tr><td>둘 다 다름 (㉠)</td><td>상대 팀을 누르고 / 누르고 붉게 든 단풍 — 동사 vs 형용사, ‘눌러’ vs ‘누르러’</td></tr></table></div>
+${rec('“두 개를 별개로 봐야 돼.” 1문단은 소리와 표기, 2 · 3문단은 문법적 성질과 형태 — 기준 두 개면 경우의 수 4개')}
+${rec('같은 단어가 두 문장에 쓰인 것은 동음이의어가 아님 — “반드시 그 약속을 지켜라”의 반드시와 “반드시 이 자리에 앉아 있어라”의 반드시는 “그냥 하나의 단어야.” 동음이의 관계는 단어가 둘 이상일 때만')}
+${rec('동형 · 이형은 기본형으로 봄 — ‘묻다’는 기본형이 같으니 동형. “그렇게 안 물어봐요.”')}
+${rec('약이 쓰다(형용사) / 모자를 쓰다(동사) → 품사가 달라서 <b>부분</b> 동음이의어. 편지를 쓰다 / 모자를 쓰다 → 둘 다 동사라 <b>절대</b>')}
+<h4>35번 — 적절하지 않은 것: ②</h4>
+<ul class="ex"><li>① 반드시 / 반듯이 — 소리 같고 표기 다름 → 이형 (적절)</li>
+<li>② “그 책을 줘.”의 ‘그’는 <b>관형사</b>, “그는 여기 있다.”의 ‘그’는 대명사 → 품사가 달라 절대 동음이의어가 아님 <span class="pen">(필기: 관형사)</span></li>
+<li>③ 전등을 갈다 / 칼을 갈다 — 둘 다 동사, 갈고 · 갈아 → 절대 (적절)</li>
+<li>④ 커튼을 걷다 / 비를 맞으며 걷다 — 걷어 vs 걸어 → 부분 (적절)</li>
+<li>⑤ 한 사람(관형사) / 힘이 닿는 한(의존 명사) → 부분 (적절)</li></ul>
+<h4>36번 — ㉠(품사도 형태도 다른 부분 동음이의어)의 짝: ①</h4>
+<ul class="ex"><li>누르다 1(동사, 눌러) · 2(형용사, 누르러) → ㉠</li>
+<li>이르다 1 장소에 이르니(동사, 이르러) · 2 포기하기엔 이르니(형용사, 일러) → ㉠ / 이르다 3 조심하라고 이르니(동사, 일러)는 1과 품사가 같음</li>
+<li>바르다 1 · 2 (둘 다 동사, 발라) → 절대</li></ul>
+<p class="unsure">필기에는 ②에 표시가 있지만, 녹음에서 “그게 36번의 1번인데 누르다 볼게요”라고 했고 품사 · 활용으로 따져도 ①이에요.</p>
+${pen('여기까지 11문제')}
+</div>`,
+
+sent: `
+${pen('여기부터 1문제')}
+<div class="card"><h3>문장 성분${pg(7)}</h3>
+<p>문장 성분 : 문장 안에서 일정한 문법적 기능을 하는 각 부분 <span class="pen">(단위는 어절 = 띄어쓰기)</span></p>
+<div class="tw"><table class="t"><tr><th>${b('주')}성분</th><td>문장의 골격을 이루는 필수 성분</td><td>주어, 서술어, 목적어, 보어</td></tr>
+<tr><th>${b('부속')} 성분</th><td>주성분을 꾸며 뜻을 더하여 주는 성분</td><td>관형어, 부사어</td></tr>
+<tr><th>${b('독립')} 성분</th><td>주성분이나 부속 성분과 직접적인 관련을 맺지 않고 따로 떨어져 있는 성분</td><td>독립어</td></tr></table></div>
+</div>
+<div class="card"><h3>주성분${pg('7 · 8')}</h3>
+<div class="tw"><table class="t">
+<tr><th>${b('주어')}</th><td>상태 · 동작 · 성질의 주체, ‘누가, 무엇이’ — 주격 조사 ${b('이')}, ${b('가')}, ${b('께서')} (생략되거나 보조사가 붙기도: 철수가 / 철수 / 철수도 / 철수는)<div class="ex">그녀는 예뻤다 / 할아버지께서 선물을 주셨다</div></td></tr>
+<tr><th>${b('서술어')}</th><td>주어의 상태 · 동작 · 성질을 풀이, ‘어떠하다, 어찌하다, 무엇이다’ — 필요로 하는 문장 성분의 수에 따라 한 · 두 · 세 자리<div class="ex">나는 친구를 만났다 / 승찬이는 동생이 태어났음을 알았다</div></td></tr>
+<tr><th>${b('목적어')}</th><td>서술어의 동작 대상, ‘누구를, 무엇을’ — 타동사가 서술어일 때 필요, 목적격 조사 ${b('을')}, ${b('를')}<div class="ex">과일을 / 과일 / 과일도 좋아해</div></td></tr>
+<tr><th>${b('보어')}</th><td>서술어 ${b('되다')}, ${b('아니다')} 가 필수로 요구하는 성분 가운데 주어가 아닌 것 — 보격 조사 ${b('이')}, ${b('가')}<div class="ex">물이 얼음이 되었다 / 그것은 자동차가 아니다 / 어느덧 봄이 되었습니다</div></td></tr></table></div>
+<h4>서술어의 자릿수 <span class="tag star">★★</span></h4>
+<p>서술어의 성격에 따라 필요로 하는 ${b('문장 성분')}의 개수 (주어 · 목적어 · 보어 · 필수 부사어)</p>
+<div class="tw"><table class="t"><tr><th>한 자리</th><td>그녀는<sub class="pen">주</sub> 예뻤다<sub class="pen">서</sub></td></tr>
+<tr><th>두 자리</th><td>그는<sub class="pen">주</sub> 연극을<sub class="pen">목</sub> 보았다 · 우정은<sub class="pen">주</sub> 보석과<sub class="pen">필수 부사어</sub> 같다 · 물이<sub class="pen">주</sub> 얼음이<sub class="pen">보</sub> 되었다</td></tr>
+<tr><th>세 자리</th><td>할아버지께서<sub class="pen">주</sub> 우리들에게<sub class="pen">부사어</sub> 세뱃돈을<sub class="pen">목</sub> 주셨다</td></tr></table></div>
+</div>
+<div class="card"><h3>부속 성분 · 독립 성분${pg(9)}</h3>
+<ul><li><b>관형어</b> : 체언을 수식하는 문장 성분, ‘어떤, 무슨’ — 시골의 풍경, 예쁜 학생</li>
+<li><b>부사어</b> : 주로 용언을 수식하지만 관형어 · 다른 부사어 · 문장을 수식하기도 하고, 문장이나 단어를 이어 줌, ‘어떻게, 어디서, 언제, 누구와’ — 매우 아름다운 꽃, 그러나</li>
+<li><b>필수 부사어</b> <span class="tag star">★★</span> : 반드시 부사어가 필요한 경우 — 그는 친구의 딸을 <u>며느리로</u> 삼았다, 동생은 <u>나와</u> 다르다</li>
+<li><b>독립어</b> : 어느 성분과도 직접적인 관련이 없는 성분 — 감탄사, 체언 + 호격 조사, 제시어, 대답하는 말 (어머, 주현아, 청춘, 아, 에구, 예, 아빠, 하늘이여)</li></ul>
+<p class="out">관형어를 만드는 방법 3가지(관형사 · 관형격 조사 ‘의’ · 용언의 관형사형), 부사어의 종류(성분 · 문장 · 접속 부사어) <span class="xnote">시험 범위 제외</span></p>
+${pen('관형어, 부사어는 뭐가 뭔지만 알면 됨')}
+</div>
+<div class="card"><h3>문장 성분과 자릿수 분석${pg(10)}</h3>
+<p class="muted">분석은 연습 문제 ‘문장 성분’에서 직접 해 보고, 답은 아래와 같아요 (필기).</p>
+<div class="tw"><table class="t" id="sentTable"></table></div>
+${pen('2번 ‘학생들에게’: 이게 빠지면 문법적 오류! → 필수 부사어')}
+</div>`,
+};
+
+/* ───────────── 문장 분석 (10쪽 필기) ───────────── */
+const SENT = [
+  ['차가운 물이 얼음이 되었다.', ['관형어', '주어', '보어', '서술어'], 2],
+  ['선생님께서 학생들에게 악수를 건네셨다.', ['주어', '부사어', '목적어', '서술어'], 3, '학생들에게 = 필수 부사어'],
+  ['영민이가 반짝이는 검으로 토끼를 잡았다.', ['주어', '관형어', '부사어', '목적어', '서술어'], 2],
+  ['매운 연기가 높이 피어올랐다.', ['관형어', '주어', '부사어', '서술어'], 1],
+  ['하늘하늘한 코스모스가 활짝 피었습니다.', ['관형어', '주어', '부사어', '서술어'], 1],
+  ['나는 정말로 범인이 아니다.', ['주어', '부사어', '보어', '서술어'], 2],
+  ['지수는 맛있는 밥을 많이 먹었다.', ['주어', '관형어', '목적어', '부사어', '서술어'], 2],
+  ['현준이는 상윤이와 닮았다.', ['주어', '부사어', '서술어'], 2, '상윤이와 = 필수 부사어'],
+];
+const JARI = ['한 자리', '두 자리', '세 자리'];
+STUDY.sent = STUDY.sent.replace('<table class="t" id="sentTable"></table>', '<table class="t"><tr><th>문장</th><th>성분</th><th>서술어</th></tr>' +
+  SENT.map(([s, c, n, note], i) => '<tr><td>' + (i + 1) + '. ' + s + '</td><td>' + s.replace(/\.$/, '').split(' ').map((w, k) => w + '<sub class="pen">' + c[k] + '</sub>').join(' ') + (note ? '<div class="muted">' + note + '</div>' : '') + '</td><td>' + JARI[n - 1] + '</td></tr>').join('') + '</table>');
+
+/* ───────────── 문제 ─────────────
+   C: 하나 고르기, S: 짧은 답, E: 서술(모범 답안 + 핵심어 묶음). x: 풀이. un: 프린트에 정답이 없어 개념으로 푼 답 */
+const C = (l, o, a) => ({ t: 'c', l, o, a });
+const S = (l, a) => ({ t: 's', l, a: [].concat(a) });
+const E = (l, m, k) => ({ t: 'e', l, m, k });
+const POSIT = ['접두사', '접미사'], FUNC = ['한정적 접사', '지배적 접사'], KIND = ['단일어', '파생어', '합성어'];
+const SYN = ['통사적', '비통사적'], REL = ['대등', '종속', '융합'], ROLE = ['주어', '서술어', '목적어', '보어', '관형어', '부사어', '독립어'];
+const CIR = ['①', '②', '③', '④', '⑤'];
+const Q = [];
+// 1쪽 접사 (위치 · 기능)
+[['맨발', '맨-', 0, 0, '발(명사) → 맨발(명사)'], ['새파랗다', '새-', 0, 0, '파랗다(형용사) → 새파랗다(형용사)'], ['홀어미', '홀-', 0, 0, '어미(명사) → 홀어미(명사)'], ['군소리', '군-', 0, 0, '소리(명사) → 군소리(명사)'],
+ ['덮개', '-개', 1, 1, '덮다(동사) → 덮개(명사)'], ['먹이', '-이', 1, 1, '먹다(동사) → 먹이(명사)'], ['평화롭다', '-롭-', 1, 1, '평화(명사) → 평화롭다(형용사)'],
+ ['놓치다', '-치-', 1, 0, '놓다(동사) → 놓치다(동사), 뜻을 강조할 뿐'], ['높다랗다', '-다랗-', 1, 0, '높다(형용사) → 높다랗다(형용사)'],
+ ['울음', '-음', 1, 1, '울다(동사) → 울음(명사)'], ['학생답다', '-답-', 1, 1, '학생(명사) → 학생답다(형용사)'], ['지우개', '-개', 1, 1, '지우다(동사) → 지우개(명사)'],
+ ['메마르다', '메-', 0, 1, '마르다(동사) → 메마르다(형용사). 접두사인데 품사를 바꿈 — 수업에서 “얘 잘 봐야 돼”']].forEach(([w, a, p, f, x], i) =>
+  Q.push({ id: 'af' + i, u: 'form', pg: 1, q: `‘${w}’의 접사 ‘${a}’를 위치와 기능에 따라 분류하시오.`, f: [C('위치', POSIT, POSIT[p]), C('기능', FUNC, FUNC[f])], x }));
+Q.push({ id: 'ag', u: 'form', pg: 1, q: '‘밟히다’를 어근과 접사로, 또 어간과 어미로 나누시오.', f: [S('어근', ['밟', '밟-']), S('접사', ['히', '-히-', '-히']), S('어간', ['밟히', '밟히-']), S('어미', ['다', '-다'])],
+  x: '어근 · 접사는 단어의 형성(밟- + -히-), 어간 · 어미는 활용(밟히고 · 밟히면 · 밟히어서에서 변하지 않는 ‘밟히-’ + ‘-다’)으로 나눈 것' });
+Q.push({ id: 'ag2', u: 'form', pg: 1, q: '‘어근’과 ‘어간’은 각각 무엇을 설명할 때 쓰는 말인지 쓰시오.', f: [E('답', '어근은 단어의 형성 과정을 설명할 때 쓰는 말이고, 어간은 용언의 활용을 설명할 때 쓰는 말이다.', [['형성'], ['활용'], ['용언']])] });
+// 단어의 종류
+[[['나물', '먼지', '맨몸', '밤나무', '헛기침'], [0, 0, 1, 2, 1]], [['버섯', '새파랗다', '여닫다', '걸레질', '어른스럽다'], [0, 1, 2, 1, 1]], [['풋사과', '논밭', '덮개', '들것', '하늘'], [1, 2, 1, 2, 0]]].forEach(([ws, ks], i) =>
+  Q.push({ id: 'kd' + i, u: 'form', pg: 1, q: '각 단어가 단일어 · 파생어 · 합성어 중 무엇인지 고르시오.', f: ws.map((w, k) => C(w, KIND, KIND[ks[k]])),
+    x: '어근 하나뿐 → 단일어 / 어근 + 접사 → 파생어 / 어근 둘 이상 → 합성어' + (i === 2 ? ' · 하늘은 프린트에 없는 단어로 2쪽 문제 2에서 가져옴' : '') }));
+// 2쪽 문제 1~9 (정답이 프린트에 없어 개념으로 푼 답)
+[[['걸음', '오가다', '헛고생', '바느질', '기다랗다'], 1, '② 오가다만 합성어(오다 + 가다). 나머지는 파생어 — 걸음(걷- + -음), 헛고생(헛-), 바느질(바늘 + -질), 기다랗다(길- + -다랗-)'],
+ [['올벼', '하늘', '개살구', '이슬비', '길바닥'], 1, '② 하늘만 단일어. 나머지는 복합어 — 올벼 · 개살구는 파생어, 이슬비 · 길바닥은 합성어'],
+ [['군밤', '접칼', '선생님', '첫사랑', '굶주리다'], 2, '③ 선생님만 파생어(선생 + -님). 나머지는 합성어 — 군밤 · 첫사랑은 통사적, 접칼 · 굶주리다는 비통사적'],
+ [['날뛰다', '새롭다', '본받다', '돌아가다', '찾아보다'], 1, '② 새롭다만 파생어(새 + -롭-). 나머지는 합성어'],
+ [['열쇠', '덧니', '일꾼', '들장미', '짓누르다'], 0, '① 열쇠만 합성어(열- + 쇠). 나머지는 파생어 — 덧-, -꾼, 들-, 짓-'],
+ [['맨입', '풋사과', '산나물', '치뜨다', '값어치'], 2, '③ 산나물만 합성어(산 + 나물). 나머지는 파생어 — 맨-, 풋-, 치-, -어치'],
+ [['학생답다', '마소', '밤나무', '손목', '버섯전골'], 0, '① 학생답다만 파생어(학생 + -답-). 나머지는 합성어'],
+ [['밤낮', '시나브로', '손수건', '온종일', '가난뱅이'], 1, '② 시나브로만 단일어. 나머지는 둘 이상의 형태소가 결합한 복합어 (가난뱅이 = 가난 + -뱅이)', '문장 속 밑줄 단어'],
+ [['슬픔', '휘감았다', '맨발', '알부자', '팔다리'], 4, '⑤ 팔다리만 합성어(팔 + 다리, 대등). 나머지는 파생어 — 슬프- + -ㅁ, 휘-, 맨-, 알-', '문장 속 밑줄 단어']].forEach(([ws, a, x, note], i) =>
+  Q.push({ id: 'p2_' + (i + 1), u: 'form', pg: 2, un: true, q: `문제 ${i + 1}. 단어의 성격이 다른 것을 고르시오.` + (note ? ` (${note})` : ''), ctx: ws.map((w, k) => CIR[k] + ' ' + w).join('　'), f: [C('답', ws.map((w, k) => CIR[k] + ' ' + w), CIR[a] + ' ' + ws[a])], x }));
+// 통사적 · 비통사적
+[[['돌다리', '들것', '새해', '부슬비', '날뛰다'], [0, 1, 0, 1, 1]], [['늙은이', '꺾쇠', '힘들다', '산들바람', '오르내리다'], [0, 1, 0, 1, 1]], [['본받다', '검버섯', '앞서다', '척척박사', '굶주리다'], [0, 1, 0, 1, 1]], [['돌아가다', '덮밥', '첫사랑', '누비옷', '굳세다'], [0, 1, 0, 1, 1]]].forEach(([ws, ks], i) =>
+  Q.push({ id: 'sy' + i, u: 'form', pg: 1, q: '통사적 합성어인지 비통사적 합성어인지 고르시오.', f: ws.map((w, k) => C(w, SYN, SYN[ks[k]])), x: '비통사적 세 유형만 기억: 용언의 어간 + 명사(관형사형 어미 생략), 부사 + 명사, 용언의 어간 + 용언의 어간(연결 어미 생략). 나머지는 통사적' }));
+Q.push({ id: 'tg', u: 'form', pg: 3, q: '<탐구 활동> 각 쌍에서 통사적 합성어와 비통사적 합성어를 고르고, 비통사적인 이유를 쓰시오.', f: [
+  C('큰아버지 · 늦잠 · 덮밥 — 통사적', ['큰아버지', '늦잠', '덮밥'], '큰아버지'), E('이유 1', '늦잠, 덮밥은 용언의 어간(늦-, 덮-)이 관형사형 어미 없이 바로 명사와 결합하였다.', [['어간'], ['관형사형', '어미'], ['명사']]),
+  C('새해 · 부슬비 — 비통사적', ['새해', '부슬비'], '부슬비'), E('이유 2', '부슬비는 부사(부슬)가 명사(비)를 꾸미고 있어, 명사를 관형사가 꾸미는 일반적 배열에 어긋난다.', [['부사'], ['명사']]),
+  C('알아보다 · 뛰놀다 — 비통사적', ['알아보다', '뛰놀다'], '뛰놀다'), E('이유 3', '뛰놀다는 용언의 어간(뛰-)과 어간(놀-) 사이에 연결 어미가 없다. 알아보다는 연결 어미 ‘-아’가 있다.', [['연결', '어미'], ['어간', '생략', '없']])],
+  x: '큰아버지(관형사형 + 명사), 새해(관형사 + 명사), 알아보다(본용언 + 보조 용언)는 통사적' });
+Q.push({ id: 'rl', u: 'form', pg: 1, q: '합성어를 어근 간의 의미 관계에 따라 분류하시오.', f: [['논밭', 0], ['팔다리', 0], ['돌다리', 1], ['산나물', 1], ['피땀', 2], ['춘추', 2], ['손발', 2]].map(([w, r]) => C(w, REL, REL[r])),
+  x: '대등: 각자의 의미 유지 / 종속: 한쪽이 다른 쪽을 꾸밈(돌로 만든 다리, 산에서 나는 나물) / 융합: 제3의 의미(노력, 나이, 도우미)' });
+// 직접 구성 요소
+Q.push({ id: 'ic0', u: 'ica', pg: 4, q: '직접 구성 요소 분석 시 고려해야 할 두 가지를 쓰시오.', f: [E('답', '첫째, 직접 구성 요소로 분석되는 말이 실제로 존재하는가. 둘째, 직접 구성 요소들과 그 전체 구성의 의미가 서로 통하는가.', [['실제', '존재'], ['의미'], ['통하', '통함']])], x: '두 기준을 모두 만족해야 함' });
+Q.push({ id: 'ic1', u: 'ica', pg: 4, q: '다음 분석이 잘못된 이유가 두 기준 중 무엇에 해당하는지 고르시오.', f: [C('살얼음 → 살얼- + -음', ['첫째(실제로 존재)', '둘째(의미가 통함)'], '첫째(실제로 존재)'), C('벽돌집 → 벽 + 돌집', ['첫째(실제로 존재)', '둘째(의미가 통함)'], '둘째(의미가 통함)'), C('민물고기 → 민- + 물고기', ['첫째(실제로 존재)', '둘째(의미가 통함)'], '둘째(의미가 통함)')],
+  x: '‘살얼다’는 없는 말. ‘벽’ + ‘돌집’은 벽돌로 만든 집이라는 뜻이 안 됨. ‘민’ + ‘물고기’는 둘 다 있는 말이지만 ‘매끈한 물고기’가 되어 뜻이 안 통함' });
+[['눈웃음', ['눈 + 웃음', '눈웃- + -음'], 0, '파생', '합성', '웃음 = 웃- + -음 (파생어)'], ['코웃음', ['코 + 웃음', '코웃- + -음'], 0, '파생', '합성', '웃음 = 웃- + -음 (파생어)'],
+ ['집집이', ['집집 + -이', '집 + 집이'], 0, '합성', '파생', '집집 = 집 + 집 (합성어), 여기에 접사 -이'], ['놀이터', ['놀이 + 터', '놀- + 이터'], 0, '파생', '합성', '놀이 = 놀- + -이 (파생어)'],
+ ['볶음밥', ['볶음 + 밥', '볶- + 음밥'], 0, '파생', '합성', '볶음 = 볶- + -음 (파생어). ‘볶음’ · ‘밥’ 모두 있는 말이고 ‘볶아서 만든 밥’으로 뜻이 통함']].forEach(([w, sp, a, x1, x2, x], i) =>
+  Q.push({ id: 'iw' + i, u: 'ica', pg: 4, q: `‘${w}’ : 그 직접 구성 요소 중 하나가 (  )어인 (  )어이다.`, f: [C('직접 구성 요소', sp, sp[a]), C('첫째 빈칸', ['파생', '합성'], x1), C('둘째 빈칸', ['파생', '합성'], x2)], x }));
+Q.push({ id: 'ic2', u: 'ica', pg: 4, q: '‘민물고기’가 파생어가 아닌 합성어인 까닭을 직접 구성 요소 분석으로 설명하시오.', f: [E('답', '민물고기의 직접 구성 요소는 ‘민물’과 ‘고기’이다. ‘민물’은 다시 ‘민-’과 ‘물’로 나뉘는 파생어이지만, 민물고기 자체는 두 어근 ‘민물’과 ‘고기’가 결합했으므로 합성어이다.', [['민물'], ['고기'], ['파생'], ['합성', '어근']])] });
+// 단어의 의미
+Q.push({ id: 'mn0', u: 'mean', pg: 5, q: '다의어인지 동음이의어인지 고르시오.', f: [['머리', 0], ['쓰다', 1], ['아침', 0], ['해', 1], ['발', 0], ['시가', 1], ['길', 0], ['가사', 1], ['가슴', 0], ['이상', 1]].map(([w, r]) => C(w, ['다의어', '동음이의어'], r ? '동음이의어' : '다의어')),
+  x: '다의어: 중심 의미에서 주변 의미가 나옴(머리 → 우두머리 · 머리카락). 동음이의어: 의미 관련이 없는 별개의 단어(해 = 태양 / 1년)' });
+Q.push({ id: 'mn1', u: 'mean', pg: 5, q: '다의어와 동음이의어의 차이를 의미 관계와 사전의 처리 방식을 기준으로 설명하시오.', f: [E('답', '다의어는 여러 의미 사이에 의미적 관련성이 있고 사전에서 하나의 표제어로 처리한다. 동음이의어는 의미적 관련성이 없고 별개의 표제어로 처리한다.', [['관련성', '관련', '유연성'], ['하나의 표제어', '하나'], ['별개', '따로']])] });
+Q.push({ id: 'mn2', u: 'mean', pg: 6, q: '소리와 표기를 기준으로 분류하시오.', f: [C('신을 벗다 / 신이 나다', ['동형 동음이의어', '이형 동음이의어', '동음이의어 아님'], '동형 동음이의어'), C('걸음 / 거름', ['동형 동음이의어', '이형 동음이의어', '동음이의어 아님'], '이형 동음이의어'),
+  C('반드시 약속을 지켜라 / 반듯이 앉아 있다', ['동형 동음이의어', '이형 동음이의어', '동음이의어 아님'], '이형 동음이의어'), C('반드시 약속을 지켜라 / 반드시 이 자리에 앉아 있어라', ['동형 동음이의어', '이형 동음이의어', '동음이의어 아님'], '동음이의어 아님')],
+  x: '같은 단어 ‘반드시’가 두 문장에 쓰인 것은 하나의 단어 — 동음이의 관계는 다른 단어끼리만 (수업에서 나온 질문)' });
+const ABS = ['절대 동음이의어', '부분 — 품사만 같음', '부분 — 형태만 같음', '부분 — 둘 다 다름'];
+Q.push({ id: 'mn3', u: 'mean', pg: 6, q: '문법적 성질(품사)과 형태를 기준으로 분류하시오.', f: [['모자를 쓰다 / 편지를 쓰다', 0], ['김칫독을 땅에 묻다 / 길을 묻다', 1], ['날아가는 새 / 새 신발', 2], ['상대 팀을 누르고 / 누르고 붉게 든 단풍', 3], ['전등을 갈다 / 칼을 갈다', 0], ['커튼을 걷다 / 비를 맞으며 걷다', 1], ['한 사람 / 힘이 닿는 한', 2], ['약이 쓰다 / 모자를 쓰다', 2]].map(([w, r]) => C(w, ABS, ABS[r])),
+  x: '묻어 / 물어, 걷어 / 걸어처럼 활용이 다르면 형태가 다름. 새(명사 · 관형사), 한(관형사 · 의존 명사)은 형태는 같고 품사가 다름. 약이 쓰다는 형용사, 모자를 쓰다는 동사' });
+Q.push({ id: 'mn4', u: 'mean', pg: 6, q: '35번. 윗글을 바탕으로 추론한 내용으로 적절하지 않은 것은?', ctx: '① 반드시 / 반듯이 → 이형 동음이의어<br>② ‘그 책을 줘.’의 ‘그’와 ‘그는 여기 있다.’의 ‘그’는 모두 대명사이고 형태 변화가 없는 불변어이므로 절대 동음이의어<br>③ 전등을 갈다 / 칼을 갈다 → 절대 동음이의어<br>④ 커튼을 걷다 / 비를 맞으며 걷다 → 부분 동음이의어<br>⑤ 한 사람 / 힘이 닿는 한 → 관형사와 명사로 품사가 달라 부분 동음이의어',
+  f: [C('답', CIR, '②')], x: '‘그 책’의 ‘그’는 관형사, ‘그는’의 ‘그’는 대명사 → 품사가 달라 절대 동음이의어가 될 수 없음' });
+Q.push({ id: 'mn5', u: 'mean', pg: 6, q: '36번. ㉠(품사도 다르고 활용 양상도 다른 부분 동음이의어)에 해당하는 예를 바르게 짝지은 것은?', ctx: '누르다 1 상대 팀을 누르고 · 2 누르고 붉게 든 단풍 / 이르다 1 약속 장소에 이르니 · 2 포기하기엔 이르니 · 3 조심하라고 이르니 / 바르다 1 생선 가시를 바르고 · 2 벽지를 바르고<br>① 누르다 1과 2, 이르다 1과 2　② 누르다 1과 2, 이르다 1과 3　③ 누르다 1과 2, 바르다 1과 2　④ 이르다 1과 2, 바르다 1과 2　⑤ 이르다 1과 3, 바르다 1과 2',
+  f: [C('답', CIR, '①')], x: '이르다 1(동사, 이르러)과 2(형용사, 일러)는 품사 · 활용 모두 다름. 이르다 3(동사, 일러)은 1과 품사가 같음. 바르다 1 · 2는 둘 다 동사 · 발라로 절대 동음이의어', un: '필기에는 ②에 표시가 있지만 녹음(“36번의 1번”)과 품사 · 활용 분석으로 ①' });
+Q.push({ id: 'mn6', u: 'mean', pg: 6, q: '절대 동음이의어와 부분 동음이의어를 나누는 두 기준을 쓰고, 부분 동음이의어가 무엇인지 설명하시오.', f: [E('답', '문법적 성질(품사)이 동일한가, 형태가 언제나 동일한가의 두 기준으로 나눈다. 두 기준을 모두 만족하면 절대 동음이의어이고, 하나라도 만족하지 못하면 부분 동음이의어이다.', [['품사', '문법적 성질'], ['형태', '활용'], ['하나라도', '하나', '모두']])] });
+// 문장 성분
+Q.push({ id: 'sn0', u: 'sent', pg: 7, q: '각 문장 성분이 주성분 · 부속 성분 · 독립 성분 중 무엇인지 고르시오.', f: [['주어', 0], ['목적어', 0], ['관형어', 1], ['보어', 0], ['독립어', 2], ['부사어', 1], ['서술어', 0]].map(([w, r]) => C(w, ['주성분', '부속 성분', '독립 성분'], ['주성분', '부속 성분', '독립 성분'][r])) });
+Q.push({ id: 'sn1', u: 'sent', pg: 8, q: '빈칸을 채우시오.', f: [S('주격 조사 (세 개, 쉼표로)', ['이,가,께서', '이가께서', '께서,이,가', '가,이,께서']), S('목적격 조사 (두 개)', ['을,를', '를,을', '을를']), S('보어를 필수로 요구하는 서술어 (두 개)', ['되다,아니다', '아니다,되다']), S('보격 조사 (두 개)', ['이,가', '가,이', '이가'])] });
+SENT.forEach(([s, c, n, note], i) => {
+  const ws = s.replace(/\.$/, '').split(' ');
+  Q.push({ id: 'ss' + i, u: 'sent', pg: 10, q: `${i + 1}. ‘${s}’의 문장 성분과 서술어의 자릿수를 분석하시오.`, f: ws.map((w, k) => C(w, ROLE, c[k])).concat([C('서술어의 자릿수', JARI, JARI[n - 1])]), x: note ? note + ' — 빠지면 문장이 어색해짐' : '' });
+});
+Q.push({ id: 'sn2', u: 'sent', pg: 9, q: '필수 부사어란 무엇인지 쓰고, 프린트의 예에서 필수 부사어를 찾으시오.', ctx: '그는 친구의 딸을 며느리로 삼았다. / 동생은 나와 다르다.', f: [E('뜻', '부사어는 보통 부속 성분이지만, 서술어가 반드시 필요로 하여 빠지면 문장이 성립하지 않는 부사어를 필수 부사어라고 한다.', [['반드시', '필수'], ['서술어'], ['빠지', '없으면', '성립']]), S('첫째 문장', ['며느리로']), S('둘째 문장', ['나와'])] });
+Q.push({ id: 'sn3', u: 'sent', pg: 8, q: '서술어의 자릿수를 고르시오.', f: [['그녀는 예뻤다', 1], ['그는 연극을 보았다', 2], ['우정은 보석과 같다', 2], ['물이 얼음이 되었다', 2], ['할아버지께서 우리들에게 세뱃돈을 주셨다', 3]].map(([w, n]) => C(w, JARI, JARI[n - 1])),
+  x: '자릿수 = 서술어가 필요로 하는 문장 성분 수 (주어 · 목적어 · 보어 · 필수 부사어). ‘보석과’는 필수 부사어' });
+// 모의 12문항: 1~6쪽 11문항 + 문장 성분 1문항 (실제 비율)
+const MOCK = ['ag', 'af12', 'kd1', 'tg', 'rl', 'ic0', 'iw4', 'iw2', 'mn1', 'mn3', 'mn4', 'ss1'];
+
+/* ───────────── 상태 (이 기기에만) ───────────── */
+const KEY = 'lang.v1';
+let st = { mode: 'study', unit: 'guide', qu: 'all', res: {}, cover: false, i: 0, wrong: false };
+try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const byId = (id) => Q.find((q) => q.id === id);
+
+/* ───────────── 채점 ───────────── */
+const norm = (s) => String(s == null ? '' : s).normalize('NFKC').replace(/[\s\-+'"‘’“”·.,()~:]/g, '').toLowerCase();
+const loose = (s) => String(s == null ? '' : s).normalize('NFKC').replace(/\s/g, '').toLowerCase();
+function gradeField(f, v) {
+  if (f.t === 'c') return v === f.a;
+  if (f.t === 's') return !!norm(v) && f.a.some((a) => norm(a) === norm(v));
+  const t = loose(v || ''), hits = f.k.map((g) => g.some((w) => t.includes(loose(w))));
+  return { hits, ok: !!t && hits.filter(Boolean).length >= Math.ceil(f.k.length * 0.67) };
+}
+const okOf = (r) => (typeof r === 'object' ? r.ok : r);
+
+/* ───────────── 그리기 ───────────── */
+const MODES = [['study', '공부'], ['quiz', '연습 문제'], ['mock', '모의 12문항']];
+function draw() {
+  $('#modes').innerHTML = MODES.map(([k, l]) => `<button data-mode="${k}" class="${st.mode === k ? 'on' : ''}">${l}</button>`).join('');
+  const units = st.mode === 'quiz' ? [['all', '전체']].concat(UNITS.filter((u) => u[0] !== 'guide')) : st.mode === 'study' ? UNITS : [];
+  $('#units').innerHTML = units.map(([k, l]) => {
+    const cur = st.mode === 'quiz' ? st.qu : st.unit;
+    const n = st.mode === 'quiz' ? qs(k).length : 0;
+    return `<button data-unit="${k}" class="${cur === k ? 'on' : ''}">${l}${n ? `<small>${n}</small>` : ''}</button>`;
+  }).join('');
+  const done = Q.filter((q) => st.res[q.id] !== undefined), right = done.filter((q) => st.res[q.id]);
+  $('#stat').textContent = `푼 문제 ${done.length} / ${Q.length} · 맞힘 ${right.length}`;
+  document.documentElement.dataset.sec = st.mode === 'study' ? st.unit : st.mode === 'quiz' ? 'q-' + st.qu : 'mock';
+  if (st.mode === 'study') drawStudy(); else if (st.mode === 'quiz') drawQuiz(); else drawMock();
+}
+function drawStudy() {
+  const m = $('#main');
+  m.className = st.cover ? 'cover' : '';
+  m.innerHTML = STUDY[st.unit] || '';
+  m.querySelectorAll('[data-act="cover"]').forEach((x) => (x.textContent = st.cover ? '빈칸 보이기' : '빈칸 가리기'));
+}
+const qs = (u) => Q.filter((q) => (u === 'all' || q.u === u) && (!st.wrong || st.res[q.id] === false));
+function fieldHtml(f, k, v, graded) {
+  let h = `<div class="fld" data-k="${k}"><div class="l">${esc(f.l)}</div>`;
+  if (f.t === 'c') h += '<div class="opts">' + f.o.map((o) => {
+    let c = 'opt' + (v === o ? ' sel' : '');
+    if (graded) c += o === f.a ? ' right' : v === o ? ' wrong' : '';
+    return `<button class="${c}" data-o="${esc(o)}"${graded ? ' disabled' : ''}>${esc(o)}</button>`;
+  }).join('') + '</div>';
+  else if (f.t === 's') h += `<input class="s${graded ? (gradeField(f, v) ? ' right' : ' wrong') : ''}" value="${esc(v || '')}"${graded ? ' readonly' : ''} autocomplete="off">` + (graded && !gradeField(f, v) ? `<div class="fb bad">답: ${esc(f.a[0])}</div>` : '');
+  else {
+    const g = graded ? gradeField(f, v) : null;
+    h += `<textarea class="e${graded ? (g.ok ? ' right' : ' wrong') : ''}"${graded ? ' readonly' : ''} placeholder="직접 써 보세요">${esc(v || '')}</textarea>`;
+    if (graded) h += '<div class="model"><b>모범 답안</b> ' + esc(f.m) + '<div>' + f.k.map((kw, i) => `<span class="kw${g.hits[i] ? ' hit' : ''}">${esc(kw[0])}</span>`).join('') + ' <span class="muted">핵심어 ' + g.hits.filter(Boolean).length + ' / ' + f.k.length + '</span></div></div>';
+  }
+  return h + '</div>';
+}
+function qHtml(q, ans, graded, num) {
+  return `<div class="q">${num ? `<span class="num">${num}</span>` : ''}${esc(q.q)} <span class="pg">${q.pg}쪽</span>${q.un === true ? ' <span class="unsure">정답이 프린트에 없어 개념으로 푼 답</span>' : ''}</div>` +
+    (q.ctx ? `<div class="ctx">${q.ctx}</div>` : '') + q.f.map((f, k) => fieldHtml(f, k, ans[k], graded)).join('') +
+    (graded && (q.x || typeof q.un === 'string') ? `<div class="why">${q.x ? esc(q.x) : ''}${typeof q.un === 'string' ? `<div class="unsure">${esc(q.un)}</div>` : ''}</div>` : '');
+}
+let ans = {}, graded = false;
+function drawQuiz() {
+  const list = qs(st.qu), m = $('#main');
+  m.className = '';
+  if (!list.length) { m.innerHTML = `<div class="card">${st.wrong ? '틀린 문제가 없어요.' : '문제가 없어요.'} <button class="btn" data-act="wrongoff">전체 문제 보기</button></div>`; return; }
+  if (st.i >= list.length) st.i = 0;
+  const q = list[st.i];
+  const r = st.res[q.id];
+  m.innerHTML = `<div class="qhead"><span class="cnt">${st.i + 1} / ${list.length}</span><div class="prog"><i style="width:${(st.i + 1) / list.length * 100}%"></i></div>
+    <label class="muted"><input type="checkbox" data-act="wrong"${st.wrong ? ' checked' : ''}> 틀린 것만</label></div>
+    <div class="card" id="qc">${qHtml(q, ans, graded)}
+    <div class="row">${graded ? `<span class="verdict ${r ? 'ok' : 'bad'}">${r ? '맞았어요' : '다시 볼 것'}</span>` : `<button class="btn pri" data-act="check">채점</button>`}
+    <button class="btn" data-act="prev"${st.i ? '' : ' disabled'}>◀ 이전</button><button class="btn" data-act="next">${st.i + 1 < list.length ? '다음 ▶' : '처음으로'}</button>
+    ${r === undefined || graded ? '' : `<span class="muted">지난번: ${r ? '맞음' : '틀림'}</span>`}</div></div>`;
+}
+let mockAns = {}, mockDone = false;
+function drawMock() {
+  const m = $('#main');
+  m.className = 'mock';
+  let right = 0;
+  const items = MOCK.map((id, i) => {
+    const q = byId(id), a = mockAns[id] || {};
+    if (mockDone && q.f.every((f, k) => okOf(gradeField(f, a[k])))) right++;
+    return `<div class="card" data-q="${id}">${qHtml(q, a, mockDone, i + 1)}</div>`;
+  }).join('');
+  m.innerHTML = `<div class="card"><b>모의 12문항</b> — 실제 시험처럼 1~6쪽에서 11문항, 문장 성분에서 1문항. 서술형은 모범 답안의 핵심어로 채점해요(부분 점수는 선생님 기준이 아니라 참고용).
+    ${mockDone ? `<div class="score" style="margin-top:6px">${right} / ${MOCK.length}</div>` : ''}</div>` + items +
+    `<div class="row">${mockDone ? '<button class="btn pri" data-act="mockreset">다시 풀기</button>' : '<button class="btn pri" data-act="mocksubmit">제출하고 채점</button>'}</div>`;
+}
+
+/* ───────────── 조작 ───────────── */
+function readFields(root, q, into) {
+  q.f.forEach((f, k) => {
+    const el = root.querySelector(`.fld[data-k="${k}"]`);
+    if (!el) return;
+    if (f.t !== 'c') into[k] = el.querySelector('input,textarea').value;
+  });
+}
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  const md = t.closest('[data-mode]'); if (md) { st.mode = md.dataset.mode; st.i = 0; ans = {}; graded = false; save(); draw(); return; }
+  const un = t.closest('[data-unit]'); if (un) { if (st.mode === 'quiz') { st.qu = un.dataset.unit; st.i = 0; ans = {}; graded = false; } else st.unit = un.dataset.unit; save(); draw(); return; }
+  const bl = t.closest('.bl'); if (bl) { bl.classList.toggle('open'); return; }
+  const opt = t.closest('.opt');
+  if (opt && !opt.disabled) {
+    const fld = opt.closest('.fld'), k = +fld.dataset.k, card = opt.closest('[data-q]');
+    if (card) { (mockAns[card.dataset.q] ||= {})[k] = opt.dataset.o; } else ans[k] = opt.dataset.o;
+    fld.querySelectorAll('.opt').forEach((o) => o.classList.toggle('sel', o === opt));
+    return;
+  }
+  const act = t.closest('[data-act]'); if (!act) return;
+  const a = act.dataset.act, list = st.mode === 'quiz' ? qs(st.qu) : [];
+  if (a === 'cover') { st.cover = !st.cover; save(); drawStudy(); }
+  else if (a === 'check') {
+    const q = list[st.i]; readFields($('#qc'), q, ans);
+    st.res[q.id] = q.f.every((f, k) => okOf(gradeField(f, ans[k]))); graded = true; save(); draw();
+  } else if (a === 'next' || a === 'prev') {
+    st.i = a === 'next' ? (st.i + 1 < list.length ? st.i + 1 : 0) : Math.max(0, st.i - 1); ans = {}; graded = false; save(); draw();
+    if (!window.LANG_EMBED) window.scrollTo(0, 0);
+  } else if (a === 'wrongoff') { st.wrong = false; st.i = 0; save(); draw(); }
+  else if (a === 'mocksubmit') {
+    MOCK.forEach((id) => { const q = byId(id), card = document.querySelector(`[data-q="${id}"]`), into = (mockAns[id] ||= {}); readFields(card, q, into); st.res[id] = q.f.every((f, k) => okOf(gradeField(f, into[k]))); });
+    mockDone = true; save(); draw();
+  } else if (a === 'mockreset') { mockAns = {}; mockDone = false; draw(); }
+});
+document.addEventListener('change', (e) => { if (e.target.closest('[data-act="wrong"]')) { st.wrong = e.target.checked; st.i = 0; ans = {}; graded = false; save(); draw(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('input.s') && st.mode === 'quiz' && !graded) $('[data-act="check"]')?.click(); });
+draw();
+})();
+</script>
+<script>
+// ===== 공부 탭 안에서: 높이를 내용에 맞춰 부모의 iframe 을 늘립니다 (bio2.html 과 같음) =====
+if (window.LANG_EMBED) {
+  const frame = window.frameElement;
+  const root = document.scrollingElement || document.documentElement;
+  const fit = () => {
+    if (!frame) return;
+    const b = document.body, r = b.getBoundingClientRect();
+    const h = Math.ceil(r.bottom + root.scrollTop + (parseFloat(getComputedStyle(b).marginBottom) || 0)) + 'px';
+    if (frame.style.height !== h) frame.style.height = h;
+    if (root.scrollTop) root.scrollTop = 0;
+  };
+  new ResizeObserver(fit).observe(document.body);
+  window.addEventListener('load', fit);
+  setInterval(fit, 1000);
+  fit();
+}
+</script>
+<script src="learn-track.js" defer></script>
+</body></html>
