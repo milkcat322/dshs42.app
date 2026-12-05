@@ -302,6 +302,30 @@ details.fn>summary span{color:var(--muted);font-size:13.5px}
 .fnn li{padding:5px 8px;border-radius:8px;cursor:pointer;margin-bottom:3px}
 .fnn li:hover,.fnn li.on{background:var(--acc-bg)}
 .fnn li code{font-size:12px}
+/* 도미노 세 단계 */
+.tgrid.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:start}
+@media(max-width:560px){.tgrid.two{grid-template-columns:minmax(0,1fr)}}
+.tip{font-size:12px;margin-top:6px}
+svg.g .tlr{font-size:17px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+svg.g .tlr.l{fill:var(--acc)}svg.g .tlr.r{fill:var(--warn)}
+svg.bg .gh{fill:var(--muted);font-size:13px;font-weight:700;text-anchor:middle}
+svg.bg .ge{stroke:var(--node-line);stroke-width:1.6;opacity:.55}
+svg.bg .gm{stroke:var(--ok);stroke-width:5;opacity:1}
+svg.bg .gp{stroke:var(--warn);stroke-width:4;stroke-dasharray:8 6;opacity:1;animation:agFlow .7s linear infinite}
+svg.bg .gn circle{stroke-width:2.5}
+svg.bg .gn.l circle{fill:color-mix(in srgb,var(--acc) 26%,var(--card));stroke:var(--acc)}
+svg.bg .gn.r circle{fill:var(--card);stroke:var(--warn)}
+svg.bg .gn text{fill:var(--ink);font-size:13px;font-weight:800;text-anchor:middle;dominant-baseline:central}
+svg.bg .gn.mt circle{stroke:var(--ok);stroke-width:4}
+svg.bg .gn.on circle{stroke-width:6;filter:drop-shadow(0 0 4px var(--acc))}
+svg.bg .gn.dim{opacity:.3}
+.steps3 ol{margin:0;padding-left:20px}
+.steps3 li{margin:8px 0}
+.steps3 li .btn{margin-bottom:3px}
+.steps3 li span{display:block;font-size:14px}
+.steps3 li i{color:var(--muted);font-style:normal;font-size:12.5px}
+h3.stp{font-size:15px;margin:14px 0 8px;color:var(--acc)}
+pre.bout{margin:4px 0 0;font:700 14px/1.3 "JetBrains Mono",Menlo,monospace;letter-spacing:3px}
 </style></head><body><div class="wrap">
 <a class="home" id="leeHome" href="./" hidden>← dshs+</a>
 <script>
@@ -485,10 +509,23 @@ details.fn>summary span{color:var(--muted);font-size:13.5px}
       <li>칸 번호 = <code>i * W + j</code> → 되돌릴 때 행 <code>l / W</code>, 열 <code>l % W</code></li>
     </ul></div>
   </div>
+  <div class="card steps3" id="tileSteps"><h3>풀이 과정 — 세 단계 <span class="tag">단계를 누르면 위 시뮬레이션으로</span></h3>
+    <ol>
+      <li><button class="btn" data-step="0">① 타일 → 이분 그래프</button>
+        <span>보드를 훑으며 <code>(i + j) % 2 == 0</code> 인 짙은 칸은 <b>L</b>, 밝은 칸은 <b>R</b>. 짙은 칸마다 상하좌우의 쓸 수 있는 칸(보드 안 · 'x' 아님)과 <code>add_edge(i * W + j, ni * W + nj)</code> → <code>list[l]</code> 에 R 번호가 쌓임. <i>코드: solve(board) 앞부분</i></span></li>
+      <li><button class="btn" data-step="1">② 이분 매칭 (L · R 에서)</button>
+        <span>짝 없는 L 에서 <code>dfs</code>: R 이 비었으면 짝, R 에 짝 L′ 이 있으면 <code>dfs(L′)</code> 로 L′ 를 다른 R 로 옮겨 봄(증가 경로). 짝이 하나 늘면 <code>seen</code> 을 지우고 처음부터, 더 못 늘리면 끝 → <code>res</code> = (l, r) 쌍들. <i>코드: BipartiteMatching 의 dfs · solve</i></span></li>
+      <li><button class="btn" data-step="2">③ 이분 매칭 → 타일</button>
+        <span>짝 (l, r) 마다 번호를 칸으로 되돌림: 행 = <code>l / W</code>, 열 = <code>l % W</code>. 두 칸이 같은 행이면 가로 <code>'-'</code>, 같은 열이면 세로 <code>'|'</code>. 도미노 수 = <code>res.size()</code>. <i>코드: solve(board) 뒷부분</i></span></li>
+    </ol>
+    <p class="muted" style="margin:6px 0 0">답이 '최대'인 이유: 도미노 하나 = 짙은 칸 하나 + 밝은 칸 하나 = L–R 간선 하나이고, 도미노끼리 칸을 같이 쓸 수 없음 = 짝끼리 정점을 같이 쓸 수 없음 → 도미노 배치 = 매칭.</p>
+  </div>
   <div class="sim" id="simTile"></div>
-  <h2>함수별로 이해하기</h2>
+  <h2>단계별 · 함수별로 이해하기</h2>
   <p class="lead">설명을 누르면 그 줄이 코드에서 칠해져요.</p>
-  <div id="fnTile"></div>
+  <h3 class="stp">① 타일 → 이분 그래프</h3><div id="fnTile1"></div>
+  <h3 class="stp">② 이분 매칭 (L · R)</h3><div id="fnTile2"></div>
+  <h3 class="stp">③ 이분 매칭 → 타일</h3><div id="fnTile3"></div>
 </section>
 
 </div>
@@ -973,87 +1010,183 @@ function fnCards(box, items) {
   });
 }
 
-// ═════════ 도미노 타일링 ═════════
+// ═════════ 도미노 타일링 — ① 타일 → 이분 그래프 ② 이분 매칭 (L · R) ③ 이분 매칭 → 타일 ═════════
 {
   const EX = [
     { name: '3 × 4 (x 하나)', b: ['....', '.x..', '....'] },
     { name: '2 × 3', b: ['...', '...'] },
     { name: '4 × 4 (x 둘)', b: ['.x..', '....', '..x.', '....'] },
   ];
-  const dx = [1, 0, -1, 0], dy = [0, 1, 0, -1];
-  const frames = (s) => {
-    const b = EX[s].b, H = b.length, W = b[0].length, N = H * W, list = Array.from({ length: N }, () => []), F = [];
+  let ex = 0;
+  const dx = [1, 0, -1, 0], dy = [0, 1, 0, -1], DN = ['아래', '오른쪽', '위', '왼쪽'];
+  const graphOf = (b) => { const H = b.length, W = b[0].length, list = Array.from({ length: H * W }, () => []);
+    for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) { if (b[i][j] === 'x' || (i + j) % 2) continue; for (let d = 0; d < 4; d++) { const ni = i + dx[d], nj = j + dy[d]; if (ni < 0 || ni >= H || nj < 0 || nj >= W || b[ni][nj] === 'x') continue; list[i * W + j].push(ni * W + nj); } }
+    return list; };
+  // 매칭을 끝까지 돌린 결과 (③ 에서 씀)
+  const matchOf = (b, list) => { const N = list.length, l2r = Array(N).fill(-1), r2l = Array(N).fill(-1);
+    const dfs = (l, seen) => { if (seen[l]) return false; seen[l] = true; for (const r of list[l]) { if (r2l[r] === -1 || dfs(r2l[r], seen)) { l2r[l] = r; r2l[r] = l; return true; } } return false; };
+    for (;;) { const seen = Array(N).fill(false); let up = false; for (let l = 0; l < N; l++) { if (l2r[l] !== -1) continue; if (dfs(l, seen)) { up = true; break; } } if (!up) break; }
+    return l2r; };
+
+  // ① 타일 → 이분 그래프
+  const f1 = (b) => {
+    const H = b.length, W = b[0].length, F = [], edges = [], known = new Set();
+    const snap = (o) => F.push({ stage: 1, b, W, edges: edges.slice(), known: new Set(known), ...o });
+    snap({ ln: 'BipartiteMatching bm(H * W, H * W);', msg: `칸 (i, j) 하나 = 정점 하나, 번호는 <code>i * W + j</code> (W = ${W}) · 왼쪽(L) · 오른쪽(R) 모두 크기 H × W = ${H * W} 로 만들어요` });
     for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) {
-      if (b[i][j] === 'x' || (i + j) % 2) continue;
-      for (let d = 0; d < 4; d++) { const ni = i + dx[d], nj = j + dy[d]; if (ni < 0 || ni >= H || nj < 0 || nj >= W || b[ni][nj] === 'x') continue; list[i * W + j].push(ni * W + nj); }
+      const v = i * W + j;
+      if (b[i][j] === 'x') { snap({ ln: "if (board[i][j] == 'x') continue;", cell: v, msg: `(${i}, ${j}) = ${v}번 칸은 'x' → 못 쓰는 칸, 건너뜀` }); continue; }
+      if ((i + j) % 2) { known.add(v); snap({ ln: 'if ((i + j) % 2) continue;', cell: v, msg: `(${i}, ${j}) = ${v}번: i + j = ${i + j} 홀수 → <b>밝은 칸 = R 쪽 정점</b>. 간선은 짙은 칸에서 만드니 여기서는 건너뜀` }); continue; }
+      known.add(v);
+      const why = [];
+      for (let d = 0; d < 4; d++) { const ni = i + dx[d], nj = j + dy[d]; if (ni < 0 || ni >= H || nj < 0 || nj >= W) why.push(`${DN[d]}: 보드 밖`); else if (b[ni][nj] === 'x') why.push(`${DN[d]}: x`); else why.push(`<b>${DN[d]}: ${ni * W + nj}</b>`); }
+      snap({ ln: ['if ((i + j) % 2) continue;', 'for (int dir = 0; dir < 4; ++dir) {'], cell: v, msg: `(${i}, ${j}) = ${v}번: i + j = ${i + j} 짝수 → <b>짙은 칸 = L 쪽 정점</b>. 상하좌우 — ${why.join(' · ')}` });
+      for (let d = 0; d < 4; d++) {
+        const ni = i + dx[d], nj = j + dy[d];
+        if (ni < 0 || ni >= H || nj < 0 || nj >= W || b[ni][nj] === 'x') continue;
+        const r = ni * W + nj; edges.push([v, r]); known.add(r);
+        snap({ ln: 'bm.add_edge(i * W + j, ni * W + nj);', cell: v, edge: [v, r], msg: `<code>add_edge(${i} * ${W} + ${j}, ${ni} * ${W} + ${nj})</code> = <b>L ${v} – R ${r}</b> (${DN[d]} 칸) → <code>list[${v}]</code> 에 ${r} 추가` });
+      }
     }
+    snap({ ln: 'const vector<pair<int, int>>& res = bm.solve();', msg: `이분 그래프 완성: L ${[...new Set(edges.map((e) => e[0]))].length}개 · 간선 ${edges.length}개 → <code>bm.solve()</code> 로 최대 매칭 (② 로)` });
+    return F;
+  };
+
+  // ② 이분 매칭 (L · R 그래프에서)
+  const f2 = (b) => {
+    const W = b[0].length, list = graphOf(b), N = list.length, F = [];
+    const edges = list.flatMap((rs, l) => rs.map((r) => [l, r])), known = new Set([...edges.flat()]);
+    for (let v = 0; v < N; v++) if (b[Math.floor(v / W)][v % W] !== 'x') known.add(v);
     const l2r = Array(N).fill(-1), r2l = Array(N).fill(-1); let seen = Array(N).fill(false), stack = [], iter = 0;
-    const snap = (o) => F.push({ b, W, list, l2r: l2r.slice(), r2l: r2l.slice(), seen: seen.slice(), stack: stack.map((x) => x.slice()), iter, ...o });
-    snap({ ln: 'bool dfs(int l', edges: true, msg: `이분 그래프 완성: 짙은 칸(왼쪽) ${list.filter((x) => x.length).length}개, 간선 ${list.reduce((s, x) => s + x.length, 0)}개 · <code>list[l]</code> 순서 = 아래 · 오른쪽 · 위 · 왼쪽 <span class="muted">(오른쪽 코드는 dfs 와 solve)</span>` });
+    const snap = (o) => F.push({ stage: 2, b, W, edges, known, list, l2r: l2r.slice(), seen: seen.slice(), stack: stack.map((x) => x.slice()), iter, ...o });
+    snap({ ln: ['l2r.assign(size_left, -1);', 'r2l.assign(size_right, -1);'], msg: `① 에서 만든 그래프: 왼쪽 L(짙은 칸) – 오른쪽 R(밝은 칸) · <code>l2r</code> · <code>r2l</code> 을 모두 -1 (짝 없음) 로 시작` });
     const dfs = (l, depth) => {
-      if (seen[l]) { snap({ ln: 'if (seen[l]) return false;', l, msg: `<code>dfs(${l})</code>: 이번 반복에서 이미 본 정점 → false` }); return false; }
+      if (seen[l]) { snap({ ln: 'if (seen[l]) return false;', l, msg: `<code>dfs(L ${l})</code>: 이번 반복에서 이미 본 정점 → false` }); return false; }
       seen[l] = true; stack.push([l, -1]);
-      snap({ ln: 'seen[l] = true;', l, msg: `<code>dfs(${l})</code>${depth ? ` <span class="muted">(재귀 ${depth}단계)</span>` : ''}: seen[${l}] = true · 이웃한 오른쪽 정점 {${list[l].join(', ')}} 을 차례로` });
+      snap({ ln: 'seen[l] = true;', l, msg: `<code>dfs(L ${l})</code>${depth ? ` <span class="muted">(재귀 ${depth}단계)</span>` : ''}: seen[${l}] = true · 이어진 R {${list[l].join(', ')}} 을 차례로` });
       for (const r of list[l]) {
         stack[stack.length - 1][1] = r;
-        if (r2l[r] === -1) {
-          snap({ ln: 'if (r2l[r] == -1 || dfs(r2l[r], seen))', l, r, msg: `${l} → ${r}: r2l[${r}] = -1, <b>${r} 은 비어 있음</b> → 짝 지을 수 있어요` });
-        } else {
+        if (r2l[r] === -1) snap({ ln: 'if (r2l[r] == -1 || dfs(r2l[r], seen))', l, r, msg: `L ${l} → R ${r}: r2l[${r}] = -1, <b>R ${r} 은 비어 있음</b> → 짝 지을 수 있어요` });
+        else {
           const o = r2l[r];
-          snap({ ln: 'if (r2l[r] == -1 || dfs(r2l[r], seen))', l, r, msg: o === l ? `${l} → ${r}: ${r} 은 바로 <b>${l} 자신의 짝</b> → <code>dfs(${l})</code> 은 이미 seen 이라 false` : `${l} → ${r}: ${r} 은 이미 <b>${o}</b> 와 짝 → <code>dfs(${o})</code>: ${o} 를 다른 곳으로 옮길 수 있나?` });
-          if (!dfs(o, depth + 1)) { snap({ ln: 'if (r2l[r] == -1 || dfs(r2l[r], seen))', l, r, msg: `${o} 를 옮길 수 없어요 → ${l} 은 ${r} 말고 다음 이웃을 봐요` }); continue; }
+          if (o === l) snap({ ln: 'if (r2l[r] == -1 || dfs(r2l[r], seen))', l, r, msg: `L ${l} → R ${r}: R ${r} 은 바로 <b>L ${l} 자신의 짝</b> → <code>dfs(L ${l})</code> 은 이미 seen 이라 false` });
+          else snap({ ln: 'if (r2l[r] == -1 || dfs(r2l[r], seen))', l, r, msg: `L ${l} → R ${r}: R ${r} 은 이미 <b>L ${o}</b> 의 짝 → <code>dfs(L ${o})</code>: L ${o} 가 다른 R 로 옮겨 갈 수 있나?` });
+          if (!dfs(o, depth + 1)) { snap({ ln: 'if (r2l[r] == -1 || dfs(r2l[r], seen))', l, r, msg: `L ${o} 를 옮길 수 없어요 → L ${l} 은 R ${r} 말고 다음 R 을 봐요` }); continue; }
         }
         const old = l2r[l]; l2r[l] = r; r2l[r] = l;
-        snap({ ln: ['l2r[l] = r;', 'r2l[r] = l;'], l, r, msg: `<b>${l} – ${r} 짝</b>${depth ? ` (원래 짝${old >= 0 ? ` ${old}` : ''} 대신) — 증가 경로를 따라 짝이 바뀌는 중` : ''} → true` });
+        snap({ ln: ['l2r[l] = r;', 'r2l[r] = l;'], l, r, msg: `<b>L ${l} – R ${r} 짝</b>${depth ? `${old >= 0 ? ` (원래 짝 R ${old} 을 내주고)` : ''} — 증가 경로를 따라 짝이 바뀌는 중` : ''} → true` });
         stack.pop(); return true;
       }
       stack.pop();
-      snap({ ln: 'return false;#2', l, msg: `<code>dfs(${l})</code>: 모든 이웃이 막혀 증가 경로 없음 → false` });
+      snap({ ln: 'return false;#2', l, msg: `<code>dfs(L ${l})</code>: 모든 R 이 막혀 증가 경로 없음 → false` });
       return false;
     };
-    while (true) {
+    for (;;) {
       iter++; seen = Array(N).fill(false);
-      snap({ ln: ['bool update = false;', 'vector<bool> seen(size_left, false);'], msg: `${iter}번째 반복: update = false, seen 을 모두 지움 · 짝 없는 왼쪽 정점부터 찾아요` });
+      snap({ ln: ['bool update = false;', 'vector<bool> seen(size_left, false);'], msg: `${iter}번째 반복: update = false, seen 을 모두 지움 · 짝 없는 L 부터 찾아요` });
       let update = false, skip = [];
       for (let l = 0; l < N; l++) {
         if (l2r[l] !== -1 || !list[l].length) { skip.push(l); if (!list[l].length) seen[l] = true; continue; }
-        if (skip.length) { snap({ ln: ['if (l2r[l] != -1) continue;', 'if (dfs(l, seen))'], msg: `l = ${skip.join(', ')}: 이미 짝이 있거나(continue) 밝은 칸 · x 칸이라 list 가 비어 dfs 가 바로 false` }); skip = []; }
+        if (skip.length) { snap({ ln: ['if (l2r[l] != -1) continue;', 'if (dfs(l, seen))'], msg: `l = ${skip.join(', ')}: 이미 짝이 있거나(continue) L 이 아닌 칸(밝은 칸 · x)이라 list 가 비어 dfs 가 바로 false` }); skip = []; }
         if (dfs(l, 0)) { update = true; snap({ ln: ['update = true;', 'break;'], msg: `짝이 하나 늘었어요 (지금 ${l2r.filter((x) => x >= 0).length}개) → break, 처음부터 다시` }); break; }
       }
-      if (!update) { snap({ ln: 'if (!update) break;', msg: `${skip.length ? `l = ${skip.join(', ')}: 짝이 있거나 list 가 비어 넘어감 · ` : ''}어느 왼쪽 정점에서도 증가 경로가 없어요 → <b>끝, 최대 매칭 ${l2r.filter((x) => x >= 0).length}개</b>` }); break; }
+      if (!update) { snap({ ln: 'if (!update) break;', msg: `${skip.length ? `l = ${skip.join(', ')}: 짝이 있거나 list 가 비어 넘어감 · ` : ''}어느 L 에서도 증가 경로가 없어요 → <b>끝, 최대 매칭 ${l2r.filter((x) => x >= 0).length}개</b>` }); break; }
     }
-    snap({ ln: ['for (int l = 0; l < size_left; ++l)', 'res.emplace_back(l, l2r[l]);'], final: true, msg: `짝 (l, r) 을 보드에: 같은 행이면 가로 '-', 같은 열이면 세로 '|' · 도미노 <b>${l2r.filter((x) => x >= 0).length}개</b>` });
+    snap({ ln: ['for (int l = 0; l < size_left; ++l) {#2', 'res.emplace_back(l, l2r[l]);'], msg: `짝 (l, l2r[l]) 들을 <code>res</code> 로 모아 돌려줌 → ③ 에서 보드에 놓아요` });
     return F;
   };
-  const C = 64;
-  makeSim($('#simTile'), {
-    title: '증가 경로를 한 단계씩', scens: EX.map((e) => e.name), frames,
-    code: () => { const L = codeLines('tiling'), a = findLine(L, 'bool dfs(int l'), b = findLine(L, 'return res;') + 1; return { lines: L.slice(a, b + 1).map((l) => l.slice(4)), start: a + 1 }; },
+
+  // ③ 이분 매칭 → 타일
+  const f3 = (b) => {
+    const W = b[0].length, list = graphOf(b), l2r = matchOf(b, list), F = [];
+    const edges = list.flatMap((rs, l) => rs.map((r) => [l, r])), known = new Set([...edges.flat()]);
+    for (let v = 0; v < list.length; v++) if (b[Math.floor(v / W)][v % W] !== 'x') known.add(v);
+    const board = b.map((r) => [...r]), res = l2r.map((r, l) => [l, r]).filter((x) => x[1] >= 0), placed = [];
+    const snap = (o) => F.push({ stage: 3, b, W, edges, known, list, l2r, board: board.map((r) => r.join('')), placed: placed.slice(), ...o });
+    snap({ ln: 'const vector<pair<int, int>>& res = bm.solve();', msg: `② 의 결과 <code>res</code> = ${res.map(([l, r]) => `(${l}, ${r})`).join(' ')} — 짝 하나 = 도미노 하나` });
+    for (const [l, r] of res) {
+      const li = Math.floor(l / W), lj = l % W, ri = Math.floor(r / W), rj = r % W;
+      snap({ ln: ['int l = lr.first, r = lr.second;', 'int li = l / W, lj = l % W;', 'int ri = r / W, rj = r % W;'], pair: [l, r], msg: `짝 (L ${l}, R ${r}) → 번호를 칸으로: ${l} / ${W} = ${li}, ${l} % ${W} = ${lj} → <b>(${li}, ${lj})</b> · ${r} / ${W} = ${ri}, ${r} % ${W} = ${rj} → <b>(${ri}, ${rj})</b>` });
+      const ch = li === ri ? '-' : '|'; board[li][lj] = ch; board[ri][rj] = ch; placed.push([l, r]);
+      snap({ ln: li === ri ? ['if (li == ri) {', "board[li][lj] = '-';", "board[ri][rj] = '-';"] : ['} else {', "board[li][lj] = '|';", "board[ri][rj] = '|';"], pair: [l, r], msg: li === ri ? `같은 행(li = ri = ${li}) → <b>가로 도미노 '-'</b>` : `같은 열(lj = rj = ${lj}) → <b>세로 도미노 '|'</b>` });
+    }
+    snap({ ln: 'return res.size();', msg: `도미노 수 = 매칭 수 = <b>${res.length}</b> · main 이 <code>num of domino: ${res.length}</code> 과 보드를 출력:<pre class="bout">${board.map((r) => r.join('')).join('\n')}</pre>` });
+    return F;
+  };
+
+  // 그림: 보드 · L–R 그래프
+  const boardSvg = (f, C) => {
+    const b = f.b, H = b.length, W = f.W, cx = (v) => (v % W) * C + C / 2 + 6, cy = (v) => Math.floor(v / W) * C + C / 2 + 6;
+    let s = '';
+    for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) {
+      const v = i * W + j, x = b[i][j] === 'x', cur = f.cell === v || (f.l === v) || (f.pair && f.pair[0] === v), cr = f.r === v || (f.edge && f.edge[1] === v) || (f.pair && f.pair[1] === v);
+      s += `<rect x="${j * C + 8}" y="${i * C + 8}" width="${C - 4}" height="${C - 4}" rx="7" class="tq ${x ? 'x' : (i + j) % 2 ? 'lt' : 'dk'}${cur ? ' cl' : ''}${cr ? ' cr' : ''}"/><text x="${j * C + 13}" y="${i * C + 21}" class="ti">${v}</text>`;
+      const ch = f.board ? f.board[i][j] : '';
+      if (x) s += `<text x="${cx(v)}" y="${cy(v) + 2}" class="tx">×</text>`;
+      else if (ch === '-' || ch === '|') s += `<text x="${cx(v)}" y="${cy(v) + 3}" class="tx">${ch === '-' ? '—' : '|'}</text>`;
+      else if (f.stage === 1 && f.known.has(v)) s += `<text x="${cx(v)}" y="${cy(v) + 4}" class="tlr ${(i + j) % 2 ? 'r' : 'l'}">${(i + j) % 2 ? 'R' : 'L'}</text>`;
+    }
+    if (f.stage === 1) f.edges.forEach(([l, r]) => { s += `<line x1="${cx(l)}" y1="${cy(l)}" x2="${cx(r)}" y2="${cy(r)}" class="${f.edge && f.edge[0] === l && f.edge[1] === r ? 'tp' : 'te'}"/>`; });
+    const pairs = f.stage === 2 ? f.l2r.map((r, l) => [l, r]).filter((x) => x[1] >= 0) : f.stage === 3 ? f.placed : [];
+    pairs.forEach(([l, r]) => { const x1 = Math.min(cx(l), cx(r)), y1 = Math.min(cy(l), cy(r)), w = Math.abs(cx(l) - cx(r)), h = Math.abs(cy(l) - cy(r)); s += `<rect x="${x1 - C * 0.3}" y="${y1 - C * 0.3}" width="${w + C * 0.6}" height="${h + C * 0.6}" rx="${C * 0.25}" class="dm"/>`; });
+    return `<svg class="g" viewBox="0 0 ${W * C + 12} ${H * C + 12}" style="max-height:${C * H + 20}px">${s}</svg>`;
+  };
+  const graphSvg = (f) => {
+    const H = f.b.length, W = f.W, L = [], R = [];
+    for (let v = 0; v < H * W; v++) { const i = Math.floor(v / W), j = v % W; if (f.b[i][j] === 'x') continue; ((i + j) % 2 ? R : L).push(v); }
+    const n = Math.max(L.length, R.length), gap = 40, top = 44, Hs = top + n * gap, XL = 60, XR = 250;
+    const pos = {}; L.forEach((v, k) => { pos['L' + v] = [XL, top + k * gap + (n - L.length) * gap / 2]; }); R.forEach((v, k) => { pos['R' + v] = [XR, top + k * gap + (n - R.length) * gap / 2]; });
+    const match = new Set((f.stage === 3 ? f.l2r.map((r, l) => [l, r]).filter((x) => x[1] >= 0) : f.stage === 2 ? f.l2r.map((r, l) => [l, r]).filter((x) => x[1] >= 0) : []).map(([l, r]) => l + '-' + r));
+    const onStack = new Set((f.stack || []).filter(([, r]) => r >= 0).map(([l, r]) => l + '-' + r));
+    let s = `<text x="${XL}" y="18" class="gh">L (짙은 칸)</text><text x="${XR}" y="18" class="gh">R (밝은 칸)</text>`;
+    f.edges.forEach(([l, r]) => {
+      const [x1, y1] = pos['L' + l], [x2, y2] = pos['R' + r], k = l + '-' + r;
+      let c = 'ge'; if (match.has(k)) c = 'gm'; if (onStack.has(k) || (f.edge && f.edge[0] === l && f.edge[1] === r) || (f.pair && f.pair[0] === l && f.pair[1] === r)) c += ' gp';
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}"/>`;
+    });
+    const node = (side, v) => { const [x, y] = pos[side + v]; const on = side === 'L' ? (f.l === v || f.cell === v || (f.pair && f.pair[0] === v)) : (f.r === v || (f.edge && f.edge[1] === v) || (f.pair && f.pair[1] === v));
+      const matched = side === 'L' ? f.l2r && f.l2r[v] >= 0 && f.stage > 1 : f.l2r && f.stage > 1 && f.l2r.includes(v);
+      const dim = f.stage === 1 && !f.known.has(v);
+      return `<g class="gn ${side === 'L' ? 'l' : 'r'}${on ? ' on' : ''}${matched ? ' mt' : ''}${dim ? ' dim' : ''}"><circle cx="${x}" cy="${y}" r="15"/><text x="${x}" y="${y + 1}">${v}</text>${side === 'L' && f.seen && f.seen[v] && f.list[v].length ? `<circle cx="${x - 22}" cy="${y}" r="4" class="ts"/>` : ''}</g>`; };
+    s += L.map((v) => node('L', v)).join('') + R.map((v) => node('R', v)).join('');
+    return `<svg class="g bg" viewBox="0 0 310 ${Hs}" style="max-height:${Hs + 10}px">${s}</svg>`;
+  };
+  const TIPS = {
+    1: '짙은 칸 = L · 밝은 칸 = R · 주황 = 지금 만드는 간선 (왼쪽 보드의 선 = 오른쪽 그래프의 선)',
+    2: '초록 선 = 지금의 짝 · 주황 = 지금 따라가는 증가 경로 · 작은 점 = seen · 아래 보드의 띠 = 같은 짝을 도미노로 본 것',
+    3: '그래프의 주황 선 = 지금 보드로 옮기는 짝 · 칸 번호 v → (v / W, v % W)',
+  };
+  const sim = makeSim($('#simTile'), {
+    title: '도미노 타일링을 세 단계로',
+    scens: ['① 타일 → 이분 그래프', '② 이분 매칭 (L · R)', '③ 이분 매칭 → 타일'],
+    opsHtml: () => `<label>예시 <select data-o="ex">${EX.map((e, i) => `<option value="${i}"${i === ex ? ' selected' : ''}>${e.name}: ${e.b.join(' / ')}</option>`).join('')}</select></label>`,
+    onOps: (el, t) => { ex = +t.value; },
+    frames: (s) => [f1, f2, f3][s](EX[ex].b),
+    code: (s) => {
+      if (s === 0) return slice('tiling', 'int solve(vector<string>& board)', 'const vector<pair<int, int>>& res = bm.solve();');
+      if (s === 2) return slice('tiling', 'const vector<pair<int, int>>& res = bm.solve();', 'return res.size();');
+      const L = codeLines('tiling'), a = findLine(L, 'bool dfs(int l'), b = findLine(L, 'return res;') + 1; return { lines: L.slice(a, b + 1).map((l) => l.slice(4)), start: a + 1 };
+    },
     draw: (f, vis, panel) => {
-      const H = f.b.length, W = f.W, cx = (v) => (v % W) * C + C / 2 + 6, cy = (v) => Math.floor(v / W) * C + C / 2 + 6;
-      let s = '';
-      for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) {
-        const v = i * W + j, x = f.b[i][j] === 'x';
-        s += `<rect x="${j * C + 8}" y="${i * C + 8}" width="${C - 4}" height="${C - 4}" rx="7" class="tq ${x ? 'x' : (i + j) % 2 ? 'lt' : 'dk'}${f.l === v ? ' cl' : ''}${f.r === v ? ' cr' : ''}"/>`;
-        s += `<text x="${j * C + 14}" y="${i * C + 22}" class="ti">${v}</text>`;
-        if (x) s += `<text x="${cx(v)}" y="${cy(v) + 2}" class="tx">×</text>`;
-        else if (f.seen[v] && f.list[v].length) s += `<circle cx="${j * C + C - 6}" cy="${i * C + 18}" r="4" class="ts"/>`;
-      }
-      if (f.edges) f.list.forEach((rs, l) => rs.forEach((r) => { s += `<line x1="${cx(l)}" y1="${cy(l)}" x2="${cx(r)}" y2="${cy(r)}" class="te"/>`; }));
-      f.l2r.forEach((r, l) => { if (r < 0) return; const x1 = Math.min(cx(l), cx(r)), y1 = Math.min(cy(l), cy(r)), w = Math.abs(cx(l) - cx(r)), h = Math.abs(cy(l) - cy(r)); s += `<rect x="${x1 - 18}" y="${y1 - 18}" width="${w + 36}" height="${h + 36}" rx="16" class="dm"/>${f.final ? `<text x="${(cx(l) + cx(r)) / 2}" y="${(cy(l) + cy(r)) / 2 + 2}" class="tx">${w ? '—' : '|'}</text>` : ''}`; });
-      f.stack.forEach(([l, r]) => { if (r >= 0) s += `<line x1="${cx(l)}" y1="${cy(l)}" x2="${cx(r)}" y2="${cy(r)}" class="tp"/>`; s += `<circle cx="${cx(l)}" cy="${cy(l)}" r="7" class="tpl"/>`; });
-      vis.innerHTML = `<svg class="g" viewBox="0 0 ${W * C + 12} ${H * C + 12}" style="max-height:340px">${s}</svg><div class="muted" style="font-size:12px;margin-top:6px">칸 번호 = i × W + j · 짙은 칸 = 왼쪽 정점 · 둥근 띠 = 지금의 짝(도미노) · 주황 점선 = 지금 따라가는 증가 경로 · 작은 점 = seen</div>`;
+      const st = f.stage;
+      vis.innerHTML = st === 2
+        ? `<div class="tgrid two"><div>${graphSvg(f)}</div><div><div class="lab">보드로 보면</div>${boardSvg(f, 40)}</div></div><div class="muted tip">${TIPS[2]}</div>`
+        : `<div class="tgrid two"><div><div class="lab">${st === 1 ? '보드' : '보드 (board)'}</div>${boardSvg(f, st === 1 ? 54 : 54)}</div><div><div class="lab">이분 그래프</div>${graphSvg(f)}</div></div><div class="muted tip">${TIPS[st]}</div>`;
+      if (st === 1) { const by = {}; f.edges.forEach(([l, r]) => { (by[l] = by[l] || []).push(r); }); panel.innerHTML = `<div class="lab">list[l] (L → 이어진 R)</div><div class="out" style="letter-spacing:0;font-size:13px">${Object.entries(by).map(([l, rs]) => `list[${l}] = {${rs.join(', ')}}`).join('<br>') || '<span class="muted">아직 없음</span>'}</div>`; return; }
+      if (st === 3) { panel.innerHTML = `<div class="lab">보드에 놓은 짝 · ${f.placed.length}개</div><div class="chips">${f.placed.map(([l, r]) => `<span class="ok">${l}–${r}</span>`).join('') || '<span class="muted">아직 없음</span>'}</div>`; return; }
       const pairs = f.l2r.map((r, l) => [l, r]).filter((x) => x[1] >= 0);
-      panel.innerHTML = `<div class="lab">dfs 호출 (위 → 재귀)</div><div class="out" style="letter-spacing:0;font-size:13.5px">${f.stack.map(([l, r]) => `dfs(${l})${r >= 0 ? ` → ${r}` : ''}`).join(' ⟶ ') || '<span class="muted">없음</span>'}</div>
-        <div class="lab">짝 l2r (왼쪽 → 오른쪽) · ${pairs.length}개</div><div class="chips">${pairs.map(([l, r]) => `<span class="ok">${l}–${r}</span>`).join('') || '<span class="muted">아직 없음</span>'}</div>
-        <div class="lab">반복</div><div class="muted">${f.iter ? `${f.iter}번째 while` : '그래프 만들기'}</div>`;
+      panel.innerHTML = `<div class="lab">dfs 호출 (위 → 재귀)</div><div class="out" style="letter-spacing:0;font-size:13.5px">${f.stack.map(([l, r]) => `dfs(L ${l})${r >= 0 ? ` → R ${r}` : ''}`).join(' ⟶ ') || '<span class="muted">없음</span>'}</div>
+        <div class="lab">짝 l2r (L → R) · ${pairs.length}개</div><div class="chips">${pairs.map(([l, r]) => `<span class="ok">${l}–${r}</span>`).join('') || '<span class="muted">아직 없음</span>'}</div>
+        <div class="lab">반복</div><div class="muted">${f.iter ? `${f.iter}번째 while` : '시작'}</div>`;
     },
   });
   // 위쪽 '왜 이분 매칭?' 칸의 그림 (예시 3 × 4 · 정답 코드를 실제로 돌린 결과)
   const board = ['....', '.x..', '....'], res = ['|.||', '|x||', '----'];
   const cell = (b, i, j) => { const ch = b[i][j]; const dark = (i + j) % 2 === 0; return `<span class="tc ${ch === 'x' ? 'x' : dark ? 'dk' : 'lt'}">${ch === 'x' ? '×' : ch === '.' ? '' : ch}</span>`; };
   const grid = (b) => `<div class="tg" style="grid-template-columns:repeat(${b[0].length},30px)">${b.map((r, i) => [...r].map((_, j) => cell(b, i, j)).join('')).join('')}</div>`;
-  $('#tile').innerHTML = `<div><div class="lab">입력 (짙은 칸 = 왼쪽)</div>${grid(board)}</div><div class="tarrow">→</div><div><div class="lab">출력 · 도미노 5개</div>${grid(res)}</div>`;
+  $('#tile').innerHTML = `<div><div class="lab">입력 (짙은 칸 = L)</div>${grid(board)}</div><div class="tarrow">→</div><div><div class="lab">출력 · 도미노 5개</div>${grid(res)}</div>`;
+  // 풀이 과정 카드의 단계 버튼 → 위 시뮬레이션의 그 단계로
+  document.getElementById('tileSteps').addEventListener('click', (e) => { const b = e.target.closest('[data-step]'); if (!b) return; document.querySelector(`#simTile [data-sc="${b.dataset.step}"]`).click(); document.getElementById('simTile').scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 }
 
 // ═════════ 함수별 설명 ═════════
@@ -1167,7 +1300,15 @@ fnCards($('#fnOil'), [
     ['Node goal(3);', 'for (int& val : goal) cin >> val;', '목표 양 → <code>solve(cap, start, goal)</code>'],
   ] },
 ]);
-fnCards($('#fnTile'), [
+fnCards($('#fnTile1'), [
+  { id: 'tiling', name: 'solve(board) — 그래프 만들기', role: '칸 → 정점, 이웃 → 간선', from: 'int solve(vector<string>& board)', to: 'const vector<pair<int, int>>& res = bm.solve();', notes: [
+    ['static const vector<int> dx', 'static const vector<int> dy', '아래 · 오른쪽 · 위 · 왼쪽'],
+    ['BipartiteMatching bm(H * W, H * W);', null, '칸 (i, j) 의 번호 = <code>i * W + j</code>'],
+    ["if (board[i][j] == 'x') continue;", null, "'x' 칸은 못 씀"],
+    ['if ((i + j) % 2) continue;', null, '<b>(i + j) 가 짝수인 칸(짙은 칸)만</b> 왼쪽 정점 — 홀수면 건너뜀'],
+    ['for (int dir = 0; dir < 4; ++dir) {', "if (board[ni][nj] == 'x') continue;", '상하좌우 이웃 중 보드 안 · x 가 아닌 칸'],
+    ['bm.add_edge(i * W + j, ni * W + nj);', null, '짙은 칸 → 이웃한 밝은 칸 간선 (이웃은 늘 (i + j) 가 홀수)'],
+  ] },
   { id: 'tiling', name: 'class BipartiteMatching', role: '멤버 변수 · 생성자 · add_edge', from: 'class BipartiteMatching {', to: 'void add_edge(int l, int r)', notes: [
     ['int size_left, size_right;', null, '왼쪽 · 오른쪽 정점 수 (타일링에서는 둘 다 H × W — 칸 번호를 그대로 정점 번호로 씀)'],
     ['vector<vector<int>> list;', null, '<code>list[l]</code> = l 과 이어진 오른쪽 정점들 (인접 리스트)'],
@@ -1175,6 +1316,8 @@ fnCards($('#fnTile'), [
     ['BipartiteMatching(int sl, int sr) :', 'size_left(sl), size_right(sr), list(sl) {}', '생성자: 크기를 정하고 list 를 sl 칸으로'],
     ['void add_edge(int l, int r)', null, '왼쪽 l → 오른쪽 r 간선 (한 방향만 저장)'],
   ] },
+]);
+fnCards($('#fnTile2'), [
   { id: 'tiling', name: 'dfs(l, seen)', role: 'l 에서 증가 경로 찾기 — 핵심', from: 'bool dfs(int l', notes: [
     ['if (seen[l]) return false;', 'seen[l] = true;', '이번 반복에서 이미 본 왼쪽 정점이면 false (같은 정점을 두 번 옮기려다 무한 반복 방지)'],
     ['for (int r : list[l]) {', null, 'l 과 이어진 오른쪽 r 을 차례로'],
@@ -1190,20 +1333,19 @@ fnCards($('#fnTile'), [
     ['if (!update) break;', null, '한 번도 못 늘렸으면 최대 매칭 → 끝'],
     ['for (int l = 0; l < size_left; ++l) {#2', 'return res;', '(l, l2r[l]) 쌍을 모아 돌려줌'],
   ] },
-  { id: 'tiling', name: 'solve(board) — 그래프 만들기', role: '칸 → 정점, 이웃 → 간선', from: 'int solve(vector<string>& board)', to: 'const vector<pair<int, int>>& res = bm.solve();', notes: [
-    ['static const vector<int> dx', 'static const vector<int> dy', '아래 · 오른쪽 · 위 · 왼쪽'],
-    ['BipartiteMatching bm(H * W, H * W);', null, '칸 (i, j) 의 번호 = <code>i * W + j</code>'],
-    ["if (board[i][j] == 'x') continue;", null, "'x' 칸은 못 씀"],
-    ['if ((i + j) % 2) continue;', null, '<b>(i + j) 가 짝수인 칸(짙은 칸)만</b> 왼쪽 정점 — 홀수면 건너뜀'],
-    ['for (int dir = 0; dir < 4; ++dir) {', "if (board[ni][nj] == 'x') continue;", '상하좌우 이웃 중 보드 안 · x 가 아닌 칸'],
-    ['bm.add_edge(i * W + j, ni * W + nj);', null, '짙은 칸 → 이웃한 밝은 칸 간선 (이웃은 늘 (i + j) 가 홀수)'],
-  ] },
+]);
+fnCards($('#fnTile3'), [
   { id: 'tiling', name: 'solve(board) — 보드에 반영', role: '짝 → 도미노 모양', from: 'const vector<pair<int, int>>& res = bm.solve();', to: 'return res.size();', notes: [
     ['const vector<pair<int, int>>& res = bm.solve();', null, '최대 매칭'],
     ['int li = l / W, lj = l % W;', 'int ri = r / W, rj = r % W;', '정점 번호 → 행 = 번호 / W, 열 = 번호 % W'],
     ['if (li == ri) {', "board[ri][rj] = '-';", "같은 행 → 가로 도미노 '-'"],
     ['} else {', "board[ri][rj] = '|';", "같은 열 → 세로 도미노 '|'"],
     ['return res.size();', null, '도미노 수 = 매칭 수'],
+  ] },
+  { id: 'tiling', name: 'main()', role: '입력 · 출력', from: 'int main()', notes: [
+    ['cin >> H >> W;', 'for (string& row : board) cin >> row;', '세로 H 가로 W, 보드 H 줄'],
+    ['int max_num = solve(board);', null, 'solve 가 ① ② ③ 을 모두 하고 보드를 고쳐 둠 (board 를 참조로 받음)'],
+    ['cout << "num of domino: "', 'for (const string& row : board) cout << row << endl;', '도미노 수와 고쳐진 보드 출력'],
   ] },
 ]);
 
