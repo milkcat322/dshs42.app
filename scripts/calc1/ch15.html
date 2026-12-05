@@ -1,8 +1,8 @@
-<!-- 문세현T 15단원 (필기 '증명 정리' 5쪽: 이중적분 · 삼중적분 · 변수변환). scripts/build-calc.mjs 가 14단원(A9) 뒤에 넣는다.
+<!-- 문세현T 15단원 (필기 '증명 정리' 5쪽: 이중적분 · 삼중적분 · 변수변환). scripts/build-calc.mjs 가 14단원 뒤에 넣는다.
      수식은 달러 기호 하나(글 속) · 둘(한 줄) 사이의 TeX (KaTeX 0.19.1 로 미리 그림). 보이는 곳에는 필기에 있는 것만, 덧붙인 말은 접힌 '설명' · '풀이'에만. -->
-<!-- ═════════ C1 ═════════ -->
-<section class="view" id="v-c1" data-no="C1" hidden>
-<h2>C1 · 이중적분</h2>
+<!-- ═════════ 15-1 ═════════ -->
+<section class="view" id="v-c1" data-no="15-1" hidden>
+<h2>15-1 · 이중적분</h2>
 <div class="sheetw"><div class="g12">
 <div class="slot" style="grid-column:1 / span 5"><div class="nb">
 <span class="anc" id="c1-type"></span>
@@ -100,9 +100,9 @@
 </div></div>
 </section>
 
-<!-- ═════════ C2 ═════════ -->
-<section class="view" id="v-c2" data-no="C2" hidden>
-<h2>C2 · 삼중적분: 원기둥 & 구면 좌표계</h2>
+<!-- ═════════ 15-2 ═════════ -->
+<section class="view" id="v-c2" data-no="15-2" hidden>
+<h2>15-2 · 삼중적분: 원기둥 & 구면 좌표계</h2>
 <div class="sheetw"><div class="g12">
 <div class="slot" style="grid-column:1 / span 6"><div class="nb cqb">
 <span class="anc" id="c2-cyl"></span>
@@ -156,9 +156,9 @@
 </div></div>
 </section>
 
-<!-- ═════════ C3 ═════════ -->
-<section class="view" id="v-c3" data-no="C3" hidden>
-<h2>C3 · 변수변환</h2>
+<!-- ═════════ 15-3 ═════════ -->
+<section class="view" id="v-c3" data-no="15-3" hidden>
+<h2>15-3 · 변수변환</h2>
 <div class="sheetw"><div class="g12">
 <div class="slot" style="grid-column:1 / span 12"><div class="nb">
 <span class="anc" id="c3-cov"></span>
@@ -209,7 +209,7 @@
   <div class="exp xf"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
     <p>$uv$ 평면의 작은 직사각형 $S$ ($\Delta u\times\Delta v$)를 $T$로 옮기면 휘어진 조각이 된다. 그 조각은 두 변이 $\Delta u\,\mathbf r_u$, $\Delta v\,\mathbf r_v$ 인 평행사변형에 가깝고, 평행사변형의 넓이는 $|\mathbf r_u\times\mathbf r_v|\,\Delta u\,\Delta v$ 다.</p>
     <p>$\mathbf r_u\times\mathbf r_v=\left(\dfrac{\partial x}{\partial u}\dfrac{\partial y}{\partial v}-\dfrac{\partial x}{\partial v}\dfrac{\partial y}{\partial u}\right)\mathbf k$ 이므로 그 크기가 야코비안의 절댓값이다 (바깥 세로줄이 절댓값, 안쪽이 행렬식).</p>
-    <p>휘어진 조각을 평행사변형으로 바꿔 재도 되는 이유(넓이의 비가 극한에서 같아진다)는 <a class="ref" data-view="v-b3">팽창률 B3</a>에서 증명한다.</p>
+    <p>휘어진 조각을 평행사변형으로 바꿔 재도 되는 이유(넓이의 비가 극한에서 같아진다)는 <a class="ref" data-view="v-b3">팽창률 3</a>에서 증명한다.</p>
   </div></div></div>
 </div><div class="cap">변수변환과 미소면적</div></div>
 
@@ -220,7 +220,7 @@
   <div class="exp xf"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
     <p>극좌표 $x=r\cos\theta$, $y=r\sin\theta$ 로 확인하면</p>
     <div class="eqn">$$\frac{\partial(x,y)}{\partial(r,\theta)}=\begin{vmatrix}\cos\theta&-r\sin\theta\\ \sin\theta&r\cos\theta\end{vmatrix}=r\cos^2\theta+r\sin^2\theta=r$$</div>
-    <p>그래서 <a class="ref" data-jump="c1-polar">극좌표로 바꿀 때</a> $r$ 이 붙는다. 야코비안은 미분행렬 $DT$ 의 행렬식 $\det DT$ 와 같은 것이다 (<a class="ref" data-jump="d-con">팽창률 B3 결론</a>).</p>
+    <p>그래서 <a class="ref" data-jump="c1-polar">극좌표로 바꿀 때</a> $r$ 이 붙는다. 야코비안은 미분행렬 $DT$ 의 행렬식 $\det DT$ 와 같은 것이다 (<a class="ref" data-jump="d-con">팽창률 3 결론</a>).</p>
   </div></div></div>
 </div><div class="cap">Jacobian</div></div>
 
@@ -245,7 +245,7 @@
   </div>
   <div class="exp xf"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
     <p><a class="ref" data-jump="c2-cyl">원기둥 좌표</a> $(r,\theta,z)$ 는 야코비안이 $r$, <a class="ref" data-jump="c2-sph">구면 좌표</a> $(r,\theta,\phi)$ 는 절댓값이 $r^2\sin\phi$ 다.</p>
-    <p>이 공식에 왜 야코비안의 절댓값이 붙는지를 넓이의 배율로 다시 세우는 것이 <a class="ref" data-view="v-b2">팽창률</a>이고, 그 끝이 <a class="ref" data-view="v-b6">B6 변수변환 공식</a>이다.</p>
+    <p>이 공식에 왜 야코비안의 절댓값이 붙는지를 넓이의 배율로 다시 세우는 것이 <a class="ref" data-view="v-b2">팽창률</a>이고, 그 끝이 <a class="ref" data-view="v-b6">팽창률 6 변수변환 공식</a>이다.</p>
   </div></div></div>
 </div><div class="cap">3변수 변수변환 공식</div></div>
 </div></div>

@@ -17,13 +17,13 @@ const TERMS = [
     ['라그랑주 승수 λ, μ', 'Lagrange multiplier', '제약 g = k 위에서 극값이 되기 위한 필요조건 ∇f = λ∇g. 제약이 2개면 ∇f = λ∇g + μ∇h. 후보를 구한 뒤 f 값을 비교한다.', `${lk('j:a9-c1', 'A9 제약 1개')}, ${lk('j:a9-c2', '제약 2개')}.`],
   ]],
   ['15단원 · 적분', [
-    ['type I · type II 영역', 'type I · II region', 'x 의 범위가 상수이고 위아래가 곡선이면 type I (dy 먼저), y 의 범위가 상수이고 좌우가 곡선이면 type II (dx 먼저).', `${lk('j:c1-type', 'C1')}.`],
-    ['극좌표', 'polar coordinates', 'x = r cos θ, y = r sin θ, r² = x² + y². 넓이 요소는 dA = r dr dθ.', `${lk('j:c1-polar', 'C1 극좌표로 바꾸기')}. 붙는 r 은 ${lk('j:c3-jac', '야코비안')}.`],
-    ['질량 · 질량중심 · 관성모멘트', 'mass · center of mass · moment of inertia', '밀도 ρ 인 얇은 판 D : m = ∬ρ dA, x̄ = (1/m)∬xρ dA, ȳ = (1/m)∬yρ dA, I<sub>x</sub> = ∬y²ρ dA, I<sub>y</sub> = ∬x²ρ dA, I<sub>0</sub> = I<sub>x</sub> + I<sub>y</sub>.', `${lk('j:c1-use', 'C1 활용')}, ${lk('j:prob-c1-1', '문제 ①')}.`],
-    ['joint density function', '결합 밀도함수', 'f ≥ 0 이고 전체에서 적분하면 1. P((X, Y) ∈ D) = ∬<sub>D</sub> f dA, E[X] = ∬ x f dA.', `${lk('j:c1-use', 'C1 활용')}, ${lk('j:prob-c1-2', '문제 ②')}.`],
-    ['원기둥 좌표', 'cylindrical coordinates', 'x = r cos θ, y = r sin θ, z = z. 부피 요소는 dV = r dz dr dθ.', `${lk('j:c2-cyl', 'C2')}.`],
-    ['구면 좌표', 'spherical coordinates', 'x = r sin φ cos θ, y = r sin φ sin θ, z = r cos φ, r² = x² + y² + z². 부피 요소는 dV = r² sin φ dr dθ dφ. (교재는 r 대신 ρ)', `${lk('j:c2-sph', 'C2')}.`],
-    ['야코비안 ∂(x, y)/∂(u, v)', 'Jacobian', '변환 x = x(u, v), y = y(u, v) 의 행렬식 x<sub>u</sub>y<sub>v</sub> − x<sub>v</sub>y<sub>u</sub>. 변수변환 공식에는 그 절댓값이 붙는다.', `${lk('j:c3-jac', 'C3 정의')}, ${lk('j:c3-thm', '2변수 공식')}, ${lk('j:c3-3d', '3변수 공식')}. 왜 붙는지는 ${lk('v:v-b2', '팽창률')}.`],
+    ['type I · type II 영역', 'type I · II region', 'x 의 범위가 상수이고 위아래가 곡선이면 type I (dy 먼저), y 의 범위가 상수이고 좌우가 곡선이면 type II (dx 먼저).', `${lk('j:c1-type', '15-1')}.`],
+    ['극좌표', 'polar coordinates', 'x = r cos θ, y = r sin θ, r² = x² + y². 넓이 요소는 dA = r dr dθ.', `${lk('j:c1-polar', '15-1 극좌표로 바꾸기')}. 붙는 r 은 ${lk('j:c3-jac', '야코비안')}.`],
+    ['질량 · 질량중심 · 관성모멘트', 'mass · center of mass · moment of inertia', '밀도 ρ 인 얇은 판 D : m = ∬ρ dA, x̄ = (1/m)∬xρ dA, ȳ = (1/m)∬yρ dA, I<sub>x</sub> = ∬y²ρ dA, I<sub>y</sub> = ∬x²ρ dA, I<sub>0</sub> = I<sub>x</sub> + I<sub>y</sub>.', `${lk('j:c1-use', '15-1 활용')}, ${lk('j:prob-c1-1', '문제 ①')}.`],
+    ['joint density function', '결합 밀도함수', 'f ≥ 0 이고 전체에서 적분하면 1. P((X, Y) ∈ D) = ∬<sub>D</sub> f dA, E[X] = ∬ x f dA.', `${lk('j:c1-use', '15-1 활용')}, ${lk('j:prob-c1-2', '문제 ②')}.`],
+    ['원기둥 좌표', 'cylindrical coordinates', 'x = r cos θ, y = r sin θ, z = z. 부피 요소는 dV = r dz dr dθ.', `${lk('j:c2-cyl', '15-2')}.`],
+    ['구면 좌표', 'spherical coordinates', 'x = r sin φ cos θ, y = r sin φ sin θ, z = r cos φ, r² = x² + y² + z². 부피 요소는 dV = r² sin φ dr dθ dφ. (교재는 r 대신 ρ)', `${lk('j:c2-sph', '15-2')}.`],
+    ['야코비안 ∂(x, y)/∂(u, v)', 'Jacobian', '변환 x = x(u, v), y = y(u, v) 의 행렬식 x<sub>u</sub>y<sub>v</sub> − x<sub>v</sub>y<sub>u</sub>. 변수변환 공식에는 그 절댓값이 붙는다.', `${lk('j:c3-jac', '15-3 정의')}, ${lk('j:c3-thm', '2변수 공식')}, ${lk('j:c3-3d', '3변수 공식')}. 왜 붙는지는 ${lk('v:v-b2', '팽창률')}.`],
   ]],
   ['팽창률', [
     ['분할 P · 리만 합', 'partition · Riemann sum', '영역 D 를 서로 겹치지 않는 유한 개의 작은 영역 Aᵢ 로 자르고 Σ f(xᵢ*) ΔAᵢ 를 만든다. 가장 큰 조각의 크기 ‖P‖ → 0 일 때의 극한이 적분.', `${lk('v:v-b1', 'B1')}.`],
@@ -68,10 +68,10 @@ const EX = [
     ['c-use', 'm = ∬ρ dA. 질량중심은 ∬xρ dA, ∬yρ dA 를 m 으로 나누고, 관성모멘트는 y²ρ, x²ρ 를 적분한다.']]],
   ['e-c12', 'joint density f = 4xy 의 확률 · 기댓값', 'j:prob-c1-2', [
     ['c-use', '확률은 그 영역 위에서 f 를 적분한 값, 기댓값은 x f, y f 를 적분한 값.']]],
-  ['e-b4', '선형사상의 팽창률 (B4 예시)', 'v:v-b4', [
+  ['e-b4', '선형사상의 팽창률 (팽창률 4 예시)', 'v:v-b4', [
     ['c-q', '선형이면 선형근사가 곧 실제 도형이라, 팽창률이 점에 따라 달라지지 않는다.'],
     ['c-jac', '선형사상 T 의 팽창률은 |det T|. T(x, y) = (2x + y, x + 2y) 는 넓이 3배.']]],
-  ['e-b5', '팽창률 예제 (B5 예시 1~4)', 'v:v-b5', [
+  ['e-b5', '팽창률 예제 (팽창률 5 예시 1~4)', 'v:v-b5', [
     ['c-q', '미분가능한 g 의 팽창률은 그 점에서의 미분행렬 Dg 의 팽창률과 같다.'],
     ['c-jac', 'ℝ² → ℝ² 인 g(x, y) = (2x, xy) 는 |det Dg| 로 구한다.']]],
   ['e-b71', '적분 예제 1 · u = x + y, v = y − 2x', 'v:v-b7', [

@@ -1,9 +1,10 @@
-// 문세현T(calc.html)를 필기 '증명 정리' PDF 의 3묶음으로: 14단원(A1~A9) · 15단원(C1~C3) · 팽창률(B1~B7)   (2026-12-05)
-// 원본 노트(저장소 밖)는 노트 하나가 화면 하나(section.view)다. 여기서는 그 화면들을 그대로 두고
+// 문세현T(calc.html)를 필기 '증명 정리' PDF 의 3묶음으로: 14단원 · 15단원 · 팽창률   (2026-12-05)
+// 원본 노트(저장소 밖)는 노트 하나가 화면 하나(section.view, 이름 A1~A9 · B1~B7)다. 여기서는 그 화면들을 그대로 두고
 //   · 같은 쪽(data-ch)의 노트를 한꺼번에 보여 위에서 아래로 이어 붙이고 (원본 스크립트의 show() 를 고침)
 //   · 15단원(ch15.html, 필기 5쪽)을 14단원 뒤에 넣고
-//   · 첫 화면 도식 · 위쪽 줄 · 폰용 목록을 3묶음으로 다시 그린다.
-// 노트 번호 A · B 는 노트 안의 글이 서로 가리키고 있어 그대로 둔다 (15단원만 C).
+//   · 첫 화면 도식 · 위쪽 줄 · 폰용 목록을 3묶음으로 다시 그리고
+//   · 노트 이름을 단원이 보이게 바꾼다: 14단원은 필기의 절 번호(14.5 ~ 14.8)를 살려 '14.5-2', 15단원은 '15-1', 팽창률은 '팽창률 3'.
+//     원본의 글 속 이름(A2 · B3 …)도 변환할 때 함께 바꾼다 (relabel). 화면 id(v-a1 …)는 그대로.
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,13 +15,13 @@ export const CHAPTERS = [
   {
     id: '14', name: '14단원', sub: '미분', notes: ['v-a1', 'v-a2', 'v-a3', 'v-a4', 'v-a5', 'v-a6', 'v-a7', 'v-a8', 'v-a9'],
     lead: '미분 = 선형근사. Chain rule 을 증명하고, 그것으로 음함수 미분 · 방향도함수 · 접평면 · 극값을 읽는다.',
-    // 필기의 빨간 꺾쇠(14.5 ~ 14.8): 그 번호가 시작하는 노트
-    marks: { 'v-a1': ['14.5', 'Chain rule'], 'v-a5': ['14.6', '방향도함수 · gradient'], 'v-a7': ['14.7', '극대 · 극소'], 'v-a9': ['14.8', '라그랑주 승수법'] },
+    // 필기의 빨간 꺾쇠(14.5 ~ 14.8)로 나눈 묶음: [절, 이름, 그 절의 노트]. 노트 이름 = 절 번호 - 차례 (노트가 하나뿐인 절은 절 번호만)
+    groups: [['14.5', 'Chain rule', ['v-a1', 'v-a2', 'v-a3', 'v-a4']], ['14.6', '방향도함수 · gradient', ['v-a5', 'v-a6']], ['14.7', '극대 · 극소', ['v-a7', 'v-a8']], ['14.8', '라그랑주 승수법', ['v-a9']]],
   },
   {
     id: '15', name: '15단원', sub: '적분', notes: ['v-c1', 'v-c2', 'v-c3'],
     lead: '이중적분 · 삼중적분을 계산하는 틀과, 좌표를 바꿀 때 붙는 배율(야코비안).',
-    titles: { 'v-c1': ['C1', '이중적분'], 'v-c2': ['C2', '삼중적분: 원기둥 · 구면 좌표계'], 'v-c3': ['C3', '변수변환'] },
+    titles: { 'v-c1': '이중적분', 'v-c2': '삼중적분: 원기둥 · 구면 좌표계', 'v-c3': '변수변환' },   // 원본에 없는 노트 (ch15.html)
   },
   {
     id: 'q', name: '팽창률', sub: '변수변환 공식의 증명', star: true, notes: ['v-b1', 'v-b2', 'v-b3', 'v-b4', 'v-b5', 'v-b6', 'v-b7'],
@@ -28,50 +29,63 @@ export const CHAPTERS = [
   },
 ];
 
+// 노트 이름. no = 글 · 제목에 쓰는 이름, chip = 위쪽 줄의 짧은 번호, list = 목록 · 도식에 쓰는 이름(팽창률은 묶음 제목이 있어 번호만), mark = 그 절의 첫 노트면 [절, 이름]
+export function noteNames() {
+  const out = {};
+  for (const c of CHAPTERS) {
+    if (c.groups) for (const [sec, name, ids] of c.groups) ids.forEach((id, k) => { const no = ids.length > 1 ? `${sec}-${k + 1}` : sec; out[id] = { no, chip: String(k + 1), list: no, mark: k === 0 ? [sec, name] : null }; });
+    else c.notes.forEach((id, k) => { const q = c.id === 'q'; out[id] = { no: q ? `${c.name} ${k + 1}` : `${c.id}-${k + 1}`, chip: String(k + 1), list: q ? String(k + 1) : `${c.id}-${k + 1}`, mark: null }; });
+  }
+  return out;
+}
+
 /* ---------- 첫 화면 '개념의 흐름' 도식 ---------- */
-// 14단원 · 팽창률은 원본 도식의 자리를 그대로 쓰고(팽창률은 오른쪽으로 DX 만큼), 그 사이에 15단원 한 줄을 세운다. viewBox 1290 × 580
-const DX = 190, DY = 38;
-const NODES = {   // [x, y, w, h?]  (원본 좌표)
-  'v-a1': [130, 20, 240], 'v-a2': [130, 88, 240], 'v-a3': [110, 156, 280], 'v-a4': [20, 236, 200], 'v-a5': [232, 236, 262],
-  'v-a6': [20, 316, 200], 'v-a7': [232, 316, 262], 'v-a8': [232, 396, 262], 'v-a9': [130, 476, 240],
-  'v-c1': [528, 20, 234], 'v-c2': [528, 88, 234], 'v-c3': [528, 156, 234],
+// 14단원 · 팽창률은 원본 도식의 배치를 쓰고(팽창률은 오른쪽으로 DX 만큼), 그 사이에 15단원 한 줄을 세운다. viewBox 1356 × 580
+// 14단원 상자는 이름이 길어져('14.6-1') 원본보다 넓다.
+const DX = 248, DY = 38, CX = 578, CW = 234;
+const NODES = {   // [x, y, w, h?]
+  'v-a1': [130, 20, 240], 'v-a2': [130, 88, 240], 'v-a3': [110, 156, 280], 'v-a4': [20, 236, 224], 'v-a5': [256, 236, 302],
+  'v-a6': [20, 316, 224], 'v-a7': [256, 316, 302], 'v-a8': [256, 396, 302], 'v-a9': [130, 476, 240],
+  'v-c1': [CX, 20, CW], 'v-c2': [CX, 88, CW], 'v-c3': [CX, 156, CW],
   'v-b1': [640, 20, 340], 'v-b2': [640, 88, 340], 'v-b3': [620, 170, 380, 52], 'v-b4': [600, 268, 195], 'v-b5': [825, 268, 195], 'v-b6': [690, 356, 240], 'v-b7': [690, 476, 240],
 };
 const ARROWS = {
-  14: ['M250 60V86', 'M250 128V154', 'M190 196C150 205 120 215 120 234', 'M310 196C350 205 362 215 362 234', 'M120 276V314', 'M262 276C262 296 238 300 224 316', 'M362 276V314', 'M362 356V394', 'M120 356C120 430 190 440 210 474', 'M362 436C362 455 320 460 300 474'],
-  15: ['M645 60V86', 'M645 128V154'],
+  14: ['M250 60V86', 'M250 128V154', 'M190 196C150 205 130 215 130 234', 'M310 196C350 205 396 215 396 234', 'M130 276V314', 'M280 276C280 296 254 300 238 316', 'M396 276V314', 'M396 356V394', 'M130 356C130 430 190 440 210 474', 'M396 436C396 455 334 460 300 474'],
+  15: [`M${CX + CW / 2} 60V86`, `M${CX + CW / 2} 128V154`],
   q: ['M810 60V86', 'M810 128V168', 'M700 222C690 240 695 250 697 266', 'M920 222C930 240 925 250 923 266', 'M810 222V354', 'M980 108C1085 150 1085 300 1040 322C1000 340 930 328 906 354', 'M697 308C697 330 720 340 740 354', 'M810 396V474', 'M960 308C1010 380 1000 470 932 496'],
 };
-const HEAD_X = { 14: 20, 15: 528, q: 600 + DX };
+const HEAD_X = { 14: 20, 15: CX, q: 600 + DX };
 
 function flowSvg(info) {
   const node = (id) => {
-    const [x, y, w, h = 40] = NODES[id], { no, short, star } = info[id];
-    return `<a href="#${id}" class="nd" data-view="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text x="${x + 14}" y="${y + h / 2 + 5}"><tspan class="nn">${no}</tspan><tspan dx="9">${short}</tspan>${star ? '<tspan dx="8" class="stv">★</tspan>' : ''}</text></a>`;
+    const [x, y, w, h = 40] = NODES[id], { list, short, star } = info[id];
+    return `<a href="#${id}" class="nd" data-view="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text x="${x + 14}" y="${y + h / 2 + 5}"><tspan class="nn">${list}</tspan><tspan dx="9">${short}</tspan>${star ? '<tspan dx="8" class="stv">★</tspan>' : ''}</text></a>`;
   };
   const group = (c, dx) => `<g transform="translate(${dx},${DY})">
 <g class="ar">${ARROWS[c.id].map((d) => `<path d="${d}" marker-end="url(#fm)"/>`).join('')}</g>${c.id === 'q' ? '\n<text class="xl" x="690" y="250" text-anchor="end">가장 쉬운 경우</text><text class="xl" x="934" y="250">일반적인 g</text>' : ''}
 ${c.notes.map(node).join('\n')}
 </g>`;
-  return `<svg class="flowmap f3" viewBox="0 0 1290 580" role="img" aria-label="개념의 흐름 도식: 14단원, 15단원, 팽창률">
+  const x1 = CX + CW, x2 = 640 + DX - 3;   // 15단원 변수변환 → 팽창률 '문제 제기'
+  return `<svg class="flowmap f3" viewBox="0 0 1356 580" role="img" aria-label="개념의 흐름 도식: 14단원, 15단원, 팽창률">
 <defs><marker id="fm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" class="fmh"/></marker>
 <marker id="fmw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" class="fmw"/></marker></defs>
 ${CHAPTERS.map((c) => `<a href="#${c.notes[0]}" class="pg" data-view="${c.notes[0]}"><text class="pl" x="${HEAD_X[c.id]}" y="24">${c.name} · ${c.sub}${c.star ? ' ★' : ''}</text></a>`).join('')}
-<g class="xw"><path d="M762 ${176 + DY}C800 ${176 + DY} 792 ${108 + DY} ${640 + DX - 3} ${108 + DY}" marker-end="url(#fmw)"/><text class="xl" x="645" y="${220 + DY}" text-anchor="middle">이 배율이 왜 붙는가 → 팽창률</text></g>
+<g class="xw"><path d="M${x1} ${176 + DY}C${x1 + 40} ${176 + DY} ${x2 - 44} ${108 + DY} ${x2} ${108 + DY}" marker-end="url(#fmw)"/><text class="xl" x="${CX + CW / 2}" y="${220 + DY}" text-anchor="middle">이 배율이 왜 붙는가 → 팽창률</text></g>
 ${CHAPTERS.map((c) => group(c, c.id === 'q' ? DX : 0)).join('\n')}
 </svg>`;
 }
 
 /* ---------- 조각 ---------- */
 const mlist = (info) => `<div class="mlist">${CHAPTERS.map((c) => `<h4>${c.name} · ${c.sub}</h4>` + c.notes.map((id) =>
-  `<button type="button" data-view="${id}"><i>${info[id].no}</i><span>${info[id].short}${info[id].star ? '<span class="star">★</span>' : ''}</span></button>`).join('')).join('')}</div>`;
+  `<button type="button" data-view="${id}"><i>${info[id].list}</i><span>${info[id].short}${info[id].star ? '<span class="star">★</span>' : ''}</span></button>`).join('')).join('')}</div>`;
 
+// 위쪽 줄: 단원 셋 + 지금 쪽의 노트 번호 (14단원은 절 번호를 사이에 끼움: 14.5 1 2 3 4 14.6 1 2 …)
 const stepsNav = (info) => `<nav class="steps" aria-label="단원">${CHAPTERS.map((c) =>
   `<button type="button" class="chb${c.star ? ' star' : ''}" data-view="${c.notes[0]}" data-chb="${c.id}" title="${c.name} · ${c.sub}">${c.name}</button>`).join('<i>→</i>')}<i class="sep">|</i>${CHAPTERS.map((c) =>
-  `<span class="subs" data-ch="${c.id}">${c.notes.map((id) => `<button type="button" data-view="${id}" title="${info[id].title}">${info[id].no}</button>`).join('')}</span>`).join('')}</nav>`;
+  `<span class="subs" data-ch="${c.id}">${c.notes.map((id) => (info[id].mark ? `<em>${info[id].mark[0]}</em>` : '') + `<button type="button" data-view="${id}" title="${info[id].no} · ${info[id].title}">${info[id].chip}</button>`).join('')}</span>`).join('')}</nav>`;
 
 const chHead = (c, info) => `<div class="chh"><div class="cht">${c.name} · ${c.sub}</div><p class="lead">${c.lead}</p>
-<div class="chtoc">${c.notes.map((id) => { const b = `<button type="button" data-view="${id}"><i>${info[id].no}</i>${info[id].short}${info[id].star ? ' <span class="star">★</span>' : ''}</button>`; return c.marks && c.marks[id] ? `<span class="tg"><em>${c.marks[id][0]}</em>${b}</span>` : b; }).join('')}</div></div>`;
+<div class="chtoc">${c.notes.map((id) => `<button type="button" data-view="${id}"><i>${info[id].list}</i>${info[id].short}${info[id].star ? ' <span class="star">★</span>' : ''}</button>`).join('')}</div></div>`;
 
 const chNav = (i) => {
   const p = CHAPTERS[i - 1], n = CHAPTERS[i + 1];
@@ -135,7 +149,9 @@ export const PAGES_CSS = `<style>
 .steps .chb{font-family:var(--font);font-size:13.5px;font-weight:600;padding:5px 7px}
 .steps .subs{display:none}
 html[data-ch="14"] .subs[data-ch="14"],html[data-ch="15"] .subs[data-ch="15"],html[data-ch="q"] .subs[data-ch="q"]{display:contents}
-.steps .subs button{font-size:12.5px;padding:5px 5px}
+.steps .subs button{font-size:12.5px;padding:5px 6px}
+.steps .subs em{font-family:var(--mono);font-style:normal;font-size:11.5px;color:var(--cond);margin:0 2px 0 10px;white-space:nowrap}
+.steps .subs em:first-child{margin-left:0}
 .view[data-ch]>h2{font-size:19px;margin:50px 0 18px;padding-bottom:9px;border-bottom:1.6px solid var(--ink)}
 .view[data-ch]>h2::before,.view[data-ch]>h2::after{content:none}
 .view[data-ch] .snav{display:none}
@@ -147,9 +163,6 @@ html[data-ch="14"] .subs[data-ch="14"],html[data-ch="15"] .subs[data-ch="15"],ht
 .chtoc button{display:inline-flex;align-items:baseline;gap:7px;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:5px 12px;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer}
 .chtoc button:hover{border-color:var(--accent)}
 .chtoc button i{font-family:var(--mono);font-style:normal;font-size:11.5px;color:var(--muted)}
-.chtoc .tg{display:inline-flex;align-items:center;gap:6px;margin-left:8px}
-.chtoc .tg:first-child{margin-left:0}
-.chtoc em{font-family:var(--mono);font-style:normal;font-size:12px;font-weight:500;color:var(--cond)}
 .chtoc .star,.chh .star{color:var(--cond)}
 /* 필기의 빨간 꺾쇠 14.5 ~ 14.8 */
 .smark{display:flex;align-items:center;gap:12px;margin:52px 0 -34px;color:var(--cond)}
@@ -161,12 +174,14 @@ html[data-ch="14"] .subs[data-ch="14"],html[data-ch="15"] .subs[data-ch="15"],ht
 .chnav button{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer}
 .chnav button:hover{border-color:var(--accent);color:var(--ink)}
 /* 첫 화면 도식: 3묶음 */
-.flowmap.f3{min-width:1010px}
+.flowmap.f3{min-width:1060px}
 .flowmap a.pg{cursor:pointer}
 .flowmap.f3 .pl{font-family:var(--font);font-size:14px;font-weight:700;letter-spacing:0;fill:var(--ink)}
 .flowmap a.pg:hover .pl{fill:var(--accent)}
 .flowmap .xw path{fill:none;stroke:var(--proof);stroke-width:1.5;stroke-dasharray:5 4}
 .flowmap .xw .xl{fill:var(--proof)}
+/* 팽창률 3 흐름 그림의 '팽창률 4 ▸': 이름이 길어져 화살표 글 아래 가운데로 */
+#v-b3 .dbtn.sm[data-view="v-b4"]{margin-left:-10px}
 /* 15단원 (ch15.html) */
 .katex .rhl{background:color-mix(in srgb,var(--cond) 26%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--cond) 26%,transparent);border-radius:8px}
 .tyfig{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -189,6 +204,7 @@ html[data-ch="14"] .subs[data-ch="14"],html[data-ch="15"] .subs[data-ch="15"],ht
 ul.condl{margin:6px 0 4px;padding-left:20px;font-size:15px;line-height:1.75}
 .exp.xf.lone{margin-top:0}
 @media (max-width:640px){
+  .mlist button i{flex-basis:46px}
   .chh .cht{font-size:19px}
   .view[data-ch]>h2{font-size:17px;margin-top:40px}
   .smark{margin:40px 0 -26px}
@@ -206,11 +222,11 @@ export function threePages(body, katex) {
   if (!navM) throw new Error('문세현T 3쪽 묶기: 위쪽 줄(nav.steps)을 못 찾음');
   for (const m of navM[1].matchAll(/<button type="button"( class="star")? data-view="(v-[a-z0-9]+)" title="([^"]*)">([^<]+)<\/button>/g)) {
     const title = m[3].replace(/^★\s*/, '');
-    info[m[2]] = { no: m[4], title, short: title, star: !!m[1] };
+    info[m[2]] = { old: m[4], title, short: title, star: !!m[1] };
   }
-  for (const c of CHAPTERS) for (const [id, [no, title]] of Object.entries(c.titles || {})) info[id] = { no, title, short: title.replace(/: 원기둥 · 구면 좌표계$/, ' · 원기둥 · 구면'), star: false };
-  const all = CHAPTERS.flatMap((c) => c.notes);
-  for (const id of all) if (!info[id]) throw new Error('문세현T 3쪽 묶기: 이름을 모르는 노트 ' + id);
+  for (const c of CHAPTERS) for (const [id, title] of Object.entries(c.titles || {})) info[id] = { title, short: title.replace(/: 원기둥 · 구면 좌표계$/, ' · 원기둥 · 구면'), star: false };
+  const all = CHAPTERS.flatMap((c) => c.notes), names = noteNames();
+  for (const id of all) { if (!info[id]) throw new Error('문세현T 3쪽 묶기: 이름을 모르는 노트 ' + id); if (!names[id]) throw new Error('문세현T 3쪽 묶기: 묶음(groups)에 없는 노트 ' + id); Object.assign(info[id], names[id]); }
   const extra = Object.keys(info).filter((id) => !all.includes(id));
   if (extra.length) throw new Error('문세현T 3쪽 묶기: 원본에 새 노트가 있음 → CHAPTERS 에 넣을 것: ' + extra.join(', '));
 
@@ -223,7 +239,7 @@ export function threePages(body, katex) {
     const open = new RegExp(`<section class="view" id="${id}" data-no="[^"]*" hidden>`);
     const m = body.match(open);
     if (!m || body.split(m[0]).length !== 2) throw new Error('문세현T 3쪽 묶기: 노트를 못 찾음 ' + id);
-    const head = (k === 0 ? chHead(c, info) + '\n' : '') + (c.marks && c.marks[id] ? `<div class="smark"><b>${c.marks[id][0]}</b><span>${c.marks[id][1]}</span></div>\n` : '');
+    const head = (k === 0 ? chHead(c, info) + '\n' : '') + (info[id].mark ? `<div class="smark"><b>${info[id].mark[0]}</b><span>${info[id].mark[1]}</span></div>\n` : '');
     body = body.replace(m[0], () => m[0].replace(' hidden>', ` data-ch="${c.id}"${k === 0 ? ' data-first' : ''} hidden>`) + '\n' + head);
     if (k === c.notes.length - 1) {
       const at = body.indexOf(`<section class="view" id="${id}"`), end = body.indexOf('</section>', at);
@@ -245,7 +261,25 @@ export function threePages(body, katex) {
   once("function(b){b.classList.toggle('on',b.getAttribute('data-view')===id);}",
     "function(b){b.classList.toggle('on',b.hasAttribute('data-chb')?b.getAttribute('data-chb')===ch:b.getAttribute('data-view')===id);}", 'show() 의 위쪽 줄 표시');
   once('stopPlay();window.scrollTo(0,0);', 'stopPlay();if(window.calcGo)window.calcGo(v);else window.scrollTo(0,0);', 'show() 의 스크롤');
+
+  // 6) 글 속의 예전 이름(A2 · B3 …)을 새 이름으로
+  const map = {};
+  for (const id of all) if (info[id].old) map[info[id].old] = info[id].no;
+  const r = relabel(body, map);
+  body = r.body;
+  // 팽창률 쪽 제목: '팽창률 3 · 팽창률: 정의 …' 처럼 말이 겹치면 뒤의 것을 뺌
+  body = body.replace(/<h2>(팽창률 \d) · 팽창률(?:: | )/g, '<h2>$1 · ');
+  for (const id of all) if (!body.includes(`<h2>${info[id].no} · `)) throw new Error('문세현T 3쪽 묶기: 제목에 새 이름이 안 들어감 ' + id + ' (' + info[id].no + ')');
+  console.log(`문세현T: 노트 ${all.length}개 · 글 속 이름 ${r.n}곳 바꿈`);
   return body;
+}
+
+// 글(태그 · 주석 · script · style · 수식 원문 밖)에 있는 예전 노트 이름을 새 이름으로. 수식 안의 A · B 는 글자마다 따로라 걸리지 않는다
+function relabel(body, map) {
+  let n = 0;
+  const RE = /<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<annotation[\s\S]*?<\/annotation>|<!--[\s\S]*?-->|<(?:[^>"']|"[^"]*"|'[^']*')+>|([^<]+)/g;
+  body = body.replace(RE, (m, text) => text === undefined ? m : text.replace(/(?<![A-Za-z0-9_])[AB][1-9](?![0-9A-Za-z_])/g, (x) => { if (!map[x]) return x; n++; return map[x]; }));
+  return { body, n };
 }
 
 // 다 묶은 페이지 검사: 겹치는 id · 가리킬 곳 없는 링크(data-jump · data-view · href="#…")가 있으면 멈춤
