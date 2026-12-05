@@ -183,43 +183,50 @@
   function ax2(x0, y0, x1, y1) { return arrow(x0 - 12, y0, x1, y0, 'ax3', 6) + arrow(x0, y0 + 12, x0, y1, 'ax3', 6) + tx(x1 - 4, y0 + 14, 'x', 's muteT') + tx(x0 - 12, y1 + 6, 'y', 's muteT'); }
 
   /* 3쪽 ─ 곡면의 매개화 + 미소 면적: uv평면의 D(격자) → 곡면 S(같은 격자).
-     곡면의 작은 칸 하나를 돋보기로 키운 것이 오른쪽의 dS(파랑)와, 접평면 위의 평행사변형 dA(초록) */
-  PLOTS.param = { W: 668, H: 232, draw: function () {
+     (u₀, v₀) 옆의 아주 작은 칸 하나만 칠하고, 그 칸을 작은 돋보기로 조금 키워 보인다:
+     휜 조각 dS(파랑)와 접평면 위의 평행사변형 dA(초록)가 거의 겹친다 (매우 작은 면적에서 넓이가 같다) */
+  PLOTS.param = { W: 578, H: 232, draw: function () {
     var s = arrow(14, 192, 150, 192, 'ax3', 6) + arrow(26, 204, 26, 36, 'ax3', 6) + tx(146, 208, 'u', 's muteT') + tx(12, 42, 'v', 's muteT') + tx(14, 206, '0', 's muteT'), i;
-    var x0 = 46, y0 = 68, w = 88;
-    s += '<rect class="tintd" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + w + '"/><rect class="tintd2" x="' + (x0 + w / 2) + '" y="' + (y0 + w / 4) + '" width="' + w / 4 + '" height="' + w / 4 + '"/>';
+    var x0 = 46, y0 = 68, w = 88, u0 = 0.5, v0 = 0.5, h = 0.11;
+    s += '<rect class="tintd" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + w + '"/>';
     for (i = 1; i < 4; i++) s += pa('gridl', 'M' + (x0 + w * i / 4) + ',' + y0 + 'V' + (y0 + w) + 'M' + x0 + ',' + (y0 + w * i / 4) + 'H' + (x0 + w));
-    s += '<rect class="ink" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + w + '"/><rect class="def" x="' + (x0 + w / 2) + '" y="' + (y0 + w / 4) + '" width="' + w / 4 + '" height="' + w / 4 + '"/>';
+    s += '<rect class="ink" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + w + '"/>';
     s += pa('def thick dash', 'M' + (x0 - 6) + ',' + (y0 + w / 2) + 'H' + (x0 + w + 6)) + pa('cond thick dash', 'M' + (x0 + w / 2) + ',' + (y0 - 6) + 'V' + (y0 + w + 6));
-    s += '<circle class="ink fillc" cx="' + (x0 + w / 2) + '" cy="' + (y0 + w / 2) + '" r="3.4"/>' + tx(x0 + w / 2 - 5, y0 + w / 2 + 15, '(u₀, v₀)', 's b', 'end') + tx(x0 + w + 2, y0 + w / 2 + 16, 'v = v₀', 's defT', 'end') + tx(x0 + w / 2, y0 - 10, 'u = u₀', 's condT', 'middle') + tx(x0 + 6, y0 + w - 7, 'D', 'b');
+    s += '<rect class="cellf" x="' + (x0 + w * u0).toFixed(1) + '" y="' + (y0 + w * (1 - v0 - h)).toFixed(1) + '" width="' + (w * h).toFixed(1) + '" height="' + (w * h).toFixed(1) + '"/>';
+    s += '<circle class="ink fillc" cx="' + (x0 + w / 2) + '" cy="' + (y0 + w / 2) + '" r="3"/>' + tx(x0 + w / 2 - 5, y0 + w / 2 + 15, '(u₀, v₀)', 's b', 'end') + tx(x0 + w + 2, y0 + w / 2 + 16, 'v = v₀', 's defT', 'end') + tx(x0 + w / 2, y0 - 10, 'u = u₀', 's condT', 'middle') + tx(x0 + 6, y0 + w - 7, 'D', 'b');
     s += '<path class="ink thick" d="M146,96 C164,78 186,78 204,92" marker-end="url(#m-ink)"/>' + tx(175, 72, 'r', 'b', 'middle');
     var P = cam(240, 192, 56), r = function (a, b) { return [1.7 - 1.35 * a, 0.5 + 2.1 * b, 0.62 + 0.62 * a - 0.2 * a * a + 0.5 * Math.sin(Math.PI * (0.1 + 0.8 * b))]; };
-    var u0 = 0.5, v0 = 0.5, h = 0.25, p0 = r(u0, v0), Ru = du(r, u0, v0), Rv = dv(r, u0, v0);
-    s += ax3(P, 1.15, 2.72, 2.55) + surf(P, r, [0, 1, 4], [0, 1, 4], { shade: true }) + surf(P, r, [u0, u0 + h, 1], [v0, v0 + h, 1], { fill: 'tintd2', edge: 'def' });
+    var p0 = r(u0, v0), Ru = du(r, u0, v0), Rv = dv(r, u0, v0);
+    s += ax3(P, 1.15, 2.72, 2.55) + surf(P, r, [0, 1, 4], [0, 1, 4], { shade: true });
     s += pa('def thick', pl(P, function (t) { return r(t, v0); }, 0, 1)) + pa('cond thick', pl(P, function (t) { return r(u0, t); }, 0, 1));
     var ru = unit(Ru, 0.98), rv = unit(Rv, 0.84);
-    s += v3(P, p0, add(p0, ru), 'def thick', 9) + v3(P, p0, add(p0, rv), 'cond thick', 9) + d3(P, p0, 'ink', 3.4);
+    s += v3(P, p0, add(p0, ru), 'def thick', 9) + v3(P, p0, add(p0, rv), 'cond thick', 9);
+    var cell = pl(P, function (t) { return r(u0 + h * t, v0); }, 0, 1, 4) + pl(P, function (t) { return r(u0 + h, v0 + h * t); }, 0, 1, 4, 1) + pl(P, function (t) { return r(u0 + h * (1 - t), v0 + h); }, 0, 1, 4, 1) + 'Z';
+    s += pa('cellf', cell) + d3(P, p0, 'ink', 3);
     s += t3(P, add(p0, ru), 'rᵤ', 'defT b', -8, -8) + t3(P, add(p0, rv), 'rᵥ', 'condT b', 7, 5) + t3(P, p0, '(x₀, y₀, z₀)', 's b', -14, -22, 'end');
     s += t3(P, r(0, 0.5), 'C₁', 'defT b', -8, 18) + t3(P, r(0.5, 0), 'C₂', 'condT b', -22, 6) + t3(P, r(1, 1), 'S', 'b', 8, 0);
-    // 돋보기: 작은 칸 → 크게. 접평면 위의 평행사변형(dA)과 휜 조각(dS)을 같은 배율로 그린다 (휜 정도만 조금 키움)
-    var k = 4.4, g = 1.5, cL = [556, 118], RL = 106, q0 = P(p0[0], p0[1], p0[2]);
+    // 작은 돋보기: 칸 하나 → 조금 크게. 접평면 위의 평행사변형(dA)과 휜 조각(dS)을 같은 배율로 (휜 정도만 보이게 키움)
+    var k = 4.7, g = 3.2, cL = [496, 100], BW = 82, BH = 52, q0 = P(p0[0], p0[1], p0[2]);
     var tanp = function (a, b) { return add(add(p0, Ru, a * h), Rv, b * h); };
     var curv = function (a, b) { var t = tanp(a, b), c = r(u0 + a * h, v0 + b * h); return add(t, add(c, t, -1), g); };
     var Zr = function (p) { var q = P(p[0], p[1], p[2]); return [(q[0] - q0[0]) * k, (q[1] - q0[1]) * k]; };
-    var cs = [[0, 0], [1, 0], [1, 1], [0, 1]], all = cs.map(function (c) { return Zr(tanp(c[0], c[1])); }).concat(cs.map(function (c) { return Zr(curv(c[0], c[1])); }));
+    var cs = [[0, 0], [1, 0], [1, 1], [0, 1]], all = cs.map(function (c) { return Zr(tanp(c[0], c[1])); });
     var xs = all.map(function (p) { return p[0]; }), ys = all.map(function (p) { return p[1]; });
-    var ox = cL[0] - (Math.min.apply(0, xs) + Math.max.apply(0, xs)) / 2, oy = cL[1] - (Math.min.apply(0, ys) + Math.max.apply(0, ys)) / 2 + 4;
+    var ox = cL[0] - (Math.min.apply(0, xs) + Math.max.apply(0, xs)) / 2 + 12, oy = cL[1] - (Math.min.apply(0, ys) + Math.max.apply(0, ys)) / 2;
     var PZ = function (x, y, z) { var q = Zr([x, y, z]); return [q[0] + ox, q[1] + oy]; }, Z = function (p) { return PZ(p[0], p[1], p[2]); };
-    var mid = r(u0 + h / 2, v0 + h / 2), c1 = P(mid[0], mid[1], mid[2]), r1 = 23;
-    var dl = Math.hypot(cL[0] - c1[0], cL[1] - c1[1]), al = Math.atan2(cL[1] - c1[1], cL[0] - c1[0]), be = Math.acos((r1 - RL) / dl);
-    [1, -1].forEach(function (sg) { var a = al + sg * be; s += pa('lensl', 'M' + (c1[0] + r1 * Math.cos(a)).toFixed(1) + ',' + (c1[1] + r1 * Math.sin(a)).toFixed(1) + 'L' + (cL[0] + RL * Math.cos(a)).toFixed(1) + ',' + (cL[1] + RL * Math.sin(a)).toFixed(1)); });
-    s += '<circle class="lens" cx="' + c1[0].toFixed(1) + '" cy="' + c1[1].toFixed(1) + '" r="' + r1 + '"/><circle class="lensb" cx="' + cL[0] + '" cy="' + cL[1] + '" r="' + RL + '"/>';
+    var mid = r(u0 + h / 2, v0 + h / 2), c1 = P(mid[0], mid[1], mid[2]), r1 = 9;
+    // 작은 동그라미(칸) → 네모난 확대 창: 동그라미에서 창의 왼쪽 두 모서리로 점선
+    var bx = cL[0] - BW, by = cL[1] - BH;
+    [[bx, by], [bx, by + 2 * BH]].forEach(function (c) { var a = Math.atan2(c[1] - c1[1], c[0] - c1[0]); s += pa('lensl', 'M' + (c1[0] + r1 * Math.cos(a)).toFixed(1) + ',' + (c1[1] + r1 * Math.sin(a)).toFixed(1) + 'L' + c[0] + ',' + c[1]); });
+    s += '<circle class="lens" cx="' + c1[0].toFixed(1) + '" cy="' + c1[1].toFixed(1) + '" r="' + r1 + '"/><rect class="lensb" x="' + bx + '" y="' + by + '" width="' + 2 * BW + '" height="' + 2 * BH + '" rx="12"/>';
     var A = Z(tanp(0, 0)), Bu = Z(tanp(1, 0)), Bv = Z(tanp(0, 1)), Cc = Z(tanp(1, 1)), par = poly([A, Bu, Cc, Bv]);
-    var cvd = pl(PZ, function (t) { return curv(t, 0); }, 0, 1, 14) + pl(PZ, function (t) { return curv(1, t); }, 0, 1, 14, 1) + pl(PZ, function (t) { return curv(1 - t, 1); }, 0, 1, 14, 1) + pl(PZ, function (t) { return curv(0, 1 - t); }, 0, 1, 14, 1) + 'Z';
-    s += pa('tinto', par) + pa('ok thick', par) + pa('tintd2', cvd) + pa('def thick', cvd);
-    s += arrow(A[0], A[1], Bu[0], Bu[1], 'ink thick', 9) + arrow(A[0], A[1], Bv[0], Bv[1], 'ink thick', 9) + '<circle class="ink fillc" cx="' + A[0].toFixed(1) + '" cy="' + A[1].toFixed(1) + '" r="3.4"/>';
-    s += tx((A[0] + Bu[0]) / 2 - 8, (A[1] + Bu[1]) / 2 - 4, 'Δu rᵤ', 'b', 'end') + tx((A[0] + Bv[0]) / 2 + 4, (A[1] + Bv[1]) / 2 + 20, 'Δv rᵥ', 'b', 'middle');
-    var mc = Z(curv(0.55, 0.5)); s += tx(mc[0], mc[1] + 5, 'dS', 'defT b', 'middle') + tx(Cc[0] - 6, Cc[1] - 9, 'dA', 'okT b', 'end');
+    var cvd = pl(PZ, function (t) { return curv(t, 0); }, 0, 1, 10) + pl(PZ, function (t) { return curv(1, t); }, 0, 1, 10, 1) + pl(PZ, function (t) { return curv(1 - t, 1); }, 0, 1, 10, 1) + pl(PZ, function (t) { return curv(0, 1 - t); }, 0, 1, 10, 1) + 'Z';
+    s += pa('tinto', par) + pa('ok', par) + pa('tintd2', cvd) + pa('def', cvd);
+    s += arrow(A[0], A[1], Bu[0], Bu[1], 'ink', 6) + arrow(A[0], A[1], Bv[0], Bv[1], 'ink', 6) + '<circle class="ink fillc" cx="' + A[0].toFixed(1) + '" cy="' + A[1].toFixed(1) + '" r="2.4"/>';
+    s += tx((A[0] + Bu[0]) / 2 - 6, (A[1] + Bu[1]) / 2 - 3, 'Δu rᵤ', 's b', 'end') + tx((A[0] + Bv[0]) / 2 + 6, A[1] + 17, 'Δv rᵥ', 's b', 'middle');
+    var mc = Z(curv(0.56, 0.52));
+    s += tx(mc[0], mc[1] + 4, 'dS', 's defT b', 'middle') + tx(Cc[0] + 3, Cc[1] - 7, 'dA', 's okT b', 'middle');
+    s += tx(cL[0], cL[1] + BH + 16, '아주 작은 칸 하나', 's muteT', 'middle');
     return s;
   } };
   /* 3쪽 ─ [x, y]: 그래프 z = g(x, y) (그릇 모양). D 는 곡면을 xy평면에 내린 그림자 */
