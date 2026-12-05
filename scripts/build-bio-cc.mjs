@@ -79,7 +79,8 @@ const chap = (s, id) => {
   return el.replace(/^<div[^>]*>/, '').replace(/<\/div>$/, '');
 };
 const clean = (h) => fixImgs(h)
-  .replace(/<div class="qbar">[\s\S]*?<\/div>/g, '')                      // PDF 인쇄 버튼
+  // PDF 로 저장 버튼: 단원 정리 전체를 인쇄 창으로 (BioBook 이 data-print 를 받아 처리)
+  .replace(/<div class="qbar"><button class="pbtn" onclick="printSheet\('([^']+)'\)">[^<]*<\/button><\/div>/g, (all, ch) => `<div class="qbar"><button type="button" class="pbtn" data-print="${ch}">📄 Ch ${ch} 정리 PDF로 저장</button></div>`)
   .replace(/<div class="vwrap"><\/div>/g, '')
   .replace(/ onclick="[^"]*"/g, '');
 const sonCh = { 17: clean(chap(son, 'c17')), 18: clean(chap(son, 'c18')) };

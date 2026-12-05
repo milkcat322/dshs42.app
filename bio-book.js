@@ -303,12 +303,32 @@ function fillLz(root, own) {   // own: 펼친 칸 바로 안의 것만 (안쪽 �
     });
   });
 }
-let notesOn = false;
+let notesOn = false, notesCss = '';
 const notes = (tpl, css) => {
   Object.assign(NOTES, tpl || {});
-  if (css) { const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
-  if (!notesOn) { notesOn = true; document.addEventListener('toggle', (e) => { if (e.target.tagName === 'DETAILS' && e.target.open) fillLz(e.target, true); }, true); }
+  if (css) { notesCss += css; const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st); }
+  if (!notesOn) {
+    notesOn = true;
+    document.addEventListener('toggle', (e) => { if (e.target.tagName === 'DETAILS' && e.target.open) fillLz(e.target, true); }, true);
+    document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-print]'); if (b) { e.preventDefault(); printNote(b.dataset.print); } });
+  }
 };
+// 단원 정리 PDF: 정리 전체를 새 창에 그려 인쇄 창을 띄움 (인쇄 창에서 'PDF로 저장'). 공부 탭 iframe 안에서도 그 정리만 인쇄되게 새 창으로
+function printNote(id) {
+  const tp = tplOf(id); if (!tp) return;
+  const box = document.createElement('div'); box.appendChild(tp.content.cloneNode(true)); fillLz(box);
+  const title = 'Ch ' + id + ' 정리';
+  const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><base href="' + location.href.replace(/"/g, '%22') + '">' +
+    '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;800&display=swap" rel="stylesheet">' +
+    '<style>' + notesCss + '@page{size:A4;margin:6mm}html,body{margin:0;background:#2f2f2f;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '.pbar{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#1d3557;color:#fff;font:15px "Noto Sans KR",sans-serif}' +
+    '.pbar button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:8px 14px;background:#ffd166;color:#1d3557;cursor:pointer}@media print{.pbar{display:none}}</style></head><body>' +
+    '<div class="pbar"><b>' + title + '</b><span>인쇄 창에서 대상(프린터)을 <b>PDF로 저장</b>으로 고르세요</span><button onclick="print()">🖨 다시 열기</button></div>' + box.innerHTML +
+    '<script>var im=[].slice.call(document.images);Promise.all(im.map(function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r;});})).then(function(){return document.fonts?document.fonts.ready:0;}).then(function(){setTimeout(function(){print();},400);});<\/script></body></html>';
+  const w = window.open('', '_blank');
+  if (!w) { alert('새 창이 막혔어요. 브라우저에서 팝업을 허용한 뒤 다시 눌러 주세요.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+}
 
-window.BioBook = { add, notes, fillLz, open, wrap, search, order: (p) => ORDER.filter((k) => k[0] === p), has: (k) => !!ITEMS[k], mechs, title: (k) => (ITEMS[k] ? ITEMS[k].t : ''), item: (k) => ITEMS[k], emph, emphLevel, noteHtml, secHtml };
+window.BioBook = { add, notes, fillLz, printNote, open, wrap, search, order: (p) => ORDER.filter((k) => k[0] === p), has: (k) => !!ITEMS[k], mechs, title: (k) => (ITEMS[k] ? ITEMS[k].t : ''), item: (k) => ITEMS[k], emph, emphLevel, noteHtml, secHtml };
 })();
