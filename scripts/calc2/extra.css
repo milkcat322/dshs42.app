@@ -1,0 +1,213 @@
+/* ===== 4쪽 구조(2026-12-05)에서 새로 생긴 모양. style.css · CALC_CSS 뒤에 붙는다 ===== */
+:root{--ok:#1a7f4b;--t-ok:color-mix(in srgb,var(--ok) 10%,var(--surface))}
+:root[data-theme="dark"]{--ok:#6fd49b}
+.c-ok{color:var(--ok)}
+.plead{font-size:15px;color:var(--muted);max-width:1000px;margin:-8px 0 18px;line-height:1.75}
+.plead b{color:var(--ink)}
+.plead .katex,.dimx .katex,.dim2 .katex{font-size:1em}
+.sech{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:17px;font-weight:700;margin:32px 0 14px;padding-bottom:6px;border-bottom:1.6px solid var(--ink);scroll-margin-top:70px}
+.sech small{font-size:12.5px;font-weight:400;color:var(--muted)}
+.dim2,.dimx{color:var(--muted);font-size:.86em;line-height:1.6}
+.ih,.ih2{font-weight:700;font-size:16px;margin:-2px 0 10px;padding-bottom:7px;border-bottom:1px dashed var(--line);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.ih2 small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.ih span{font-size:12.5px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-radius:99px;padding:1px 10px}
+.ih3{font-weight:700;font-size:14.5px;color:var(--accent);margin-bottom:6px}
+.ih3 small{font-weight:400;font-size:12px;color:var(--muted);margin-left:6px}
+.slot,.nb[id],.ftcbox,.gs-band,tr[id],.uvxy{scroll-margin-top:76px}
+.nb>p:first-child{margin-top:0}
+
+/* 위쪽 줄 · 첫 화면 */
+.steps button.wd{font-family:var(--font);font-size:12.5px;padding:5px 8px}
+.flowmap .pg{cursor:pointer}
+.flowmap .pg .pl{font-size:12.5px;font-weight:700;fill:var(--ink);letter-spacing:.02em}
+.flowmap .pg:hover .pl{fill:var(--accent)}
+.hcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.hcard{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;display:grid;gap:2px;align-content:start;transition:border-color .2s}
+.hcard:hover{border-color:var(--accent)}
+.hcard b{font-size:15px}
+.hcard span{font-size:12.5px;color:var(--muted);line-height:1.55}
+
+/* 그림 (app.js 가 그림) */
+svg .ok{stroke:var(--ok);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+svg .ok.thick{stroke-width:2.4}
+svg .fillc.ok{fill:var(--ok)} svg .fillc.mute{fill:var(--muted)}
+svg text.okT{fill:var(--ok)} svg text.b{font-weight:700} svg text.inkT{fill:var(--ink)}
+svg .ax3{stroke:var(--muted);stroke-width:1.1;fill:none;opacity:.75}
+svg .fillc.ax3{fill:var(--muted);stroke:none}
+svg .gridl{stroke:color-mix(in srgb,var(--ink) 30%,transparent);stroke-width:.8;fill:none}
+svg .tintd{fill:color-mix(in srgb,var(--def) 16%,var(--surface));stroke:none}
+svg .tintd2{fill:color-mix(in srgb,var(--def) 38%,var(--surface));stroke:none}
+svg .tinto{fill:color-mix(in srgb,var(--ok) 18%,var(--surface));stroke:none}
+svg .tintc{fill:color-mix(in srgb,var(--cond) 14%,var(--surface));stroke:none}
+svg .cancel{stroke:var(--muted);stroke-width:1.3;fill:none;opacity:.7;stroke-dasharray:3 3}
+svg .fillc.cancel{fill:var(--muted);stroke:none;stroke-dasharray:none}
+.nb .plot{background:none}
+
+/* 증명 상자 (노트 안 · 암기 카드 공통) */
+.pfx{font-size:14px!important;padding:12px 16px 10px!important}
+.pfh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.pfh .pfl{color:var(--proof);font-weight:700}
+.pfm{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--proof);text-decoration:none;border:1px solid color-mix(in srgb,var(--proof) 50%,transparent);border-radius:99px;padding:0 9px;white-space:nowrap;line-height:1.7}
+.pfm:hover{background:var(--t-proof)}
+p>.pfm{margin-left:8px}
+.claim{border-left:3px solid var(--proof);background:var(--t-proof);border-radius:0 8px 8px 0;padding:6px 12px;margin:4px 0 8px;font-size:14px}
+.claim .cnd{display:block;font-size:12.5px;color:var(--muted);margin-top:3px}
+.st{position:relative;padding:7px 0;border-top:1px dotted var(--line);font-size:14px;line-height:1.75}
+.st .mk{display:block;font-size:11.5px;font-weight:600;color:var(--proof);line-height:1.5}
+.st .mk .katex,.claim .cnd .katex,.pnt .katex{font-size:1em}
+.st .katex-display{margin:.35em 0;overflow-x:auto;overflow-y:hidden;padding:2px 0}
+.st svg{display:block;max-width:100%;height:auto}
+.pnt{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.6}
+.pfig-s{max-width:290px;margin:4px 0}
+/* 노트 상자 안에 든 접는 칸: 단추가 위, 내용이 아래 */
+.nb .slot.hide{flex-direction:column-reverse;margin-top:12px}
+.nb .slot.hide>.cap{margin:0}
+.nb .slot.hide.open>.fold>.in{padding:8px 0 0}
+.cap .katex{font-size:1em}
+
+/* 2쪽: 판정 도식에 끼어드는 개념 */
+.cv{height:auto}
+.cv .inter>.nb{border:1.6px solid var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 9%,transparent)}
+.cv .inter>.cap{color:var(--accent)}
+.feedtag{font-size:12px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border-radius:99px;padding:1px 10px;margin-left:6px}
+.feed path{fill:none;stroke:var(--accent);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.feedkey{color:var(--accent);font-weight:700;border-bottom:3px solid var(--accent)}
+.cv .anchor{pointer-events:none;border-radius:10px}
+.cdsep{position:relative;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.cv .stub{width:426px;text-align:left;padding:8px 14px;border-radius:10px;font-size:14px}
+.cv .stub small{color:var(--muted);font-size:12.5px;margin-left:6px}
+.probs-g{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--muted);margin:20px 0 4px}
+
+/* 3쪽: [u, v] · [x, y] 두 줄, 스칼라 ∥ 벡터 */
+.tg{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:600;border-radius:6px;padding:0 6px;white-space:nowrap;text-align:center;line-height:1.7}
+.tg.uv{color:var(--def);background:var(--t-def);border:1px solid color-mix(in srgb,var(--def) 40%,transparent)}
+.tg.xy{color:var(--ok);background:var(--t-ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
+.uvrow{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;align-items:start;margin:8px 0;padding-left:8px;border-left:3px solid color-mix(in srgb,var(--def) 45%,transparent)}
+.uvrow.xy{border-left-color:color-mix(in srgb,var(--ok) 55%,transparent)}
+.uvrow>div{min-width:0}
+.uvrow .eqn .katex-display{margin:.2em 0;text-align:left}
+.uvrow .eqn .katex-display>.katex{text-align:left}
+.uvxy{background:var(--surface);border:1.6px solid var(--accent);border-radius:12px;padding:14px 18px 12px;margin:0 0 6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 9%,transparent)}
+.uvxy-h{font-weight:700;font-size:15.5px;margin-bottom:6px}
+.uvxy-d{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.uvxy-d .lab{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.uvxy-d .katex-display{margin:.5em 0}
+.xycol{border-left:1px dashed var(--line);padding-left:24px}
+.par2{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1.14fr);gap:10px 0;align-items:stretch;min-width:1120px}
+.par2>.slot>.nb{flex:1}
+.ph{font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--ink);font-weight:500;padding:0 4px}
+.ph small{color:var(--muted);margin-left:6px;letter-spacing:0}
+.parr{align-self:center;display:grid;justify-items:center;gap:2px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.4}
+.parr svg{width:44px;height:28px}
+.parr .katex{font-size:1em}
+.pdown{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:0 14px}
+.pdown svg{width:24px;flex:0 0 auto}
+.pdown .katex{font-size:1.02em}
+.obox{border:1.4px solid var(--cond);border-radius:10px;padding:8px 12px;font-size:13.5px;color:var(--cond)}
+.obox .plot{max-width:200px;margin:2px auto}
+.sum3{min-width:940px}
+.sum3 td{vertical-align:middle}
+.sum3 th .tg{font-size:11px}
+
+/* 4쪽: 그린 → 2D 두 꼴 → 3D */
+.gs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 26px;align-items:start;min-width:1120px}
+.gs>.slot>.nb{font-size:15.5px}
+.gs-top{grid-column:1 / -1;justify-self:center;width:min(100%,760px)}
+.gs-top>.nb{border:1.6px solid var(--cond)}
+.gs-fork{grid-column:1 / -1;height:46px;margin:-10px 0 -8px}
+.gs-fork svg{width:100%;height:46px;display:block}
+.gs-lab{text-align:center;font-size:14.5px;font-weight:600}
+.gs-lab small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.gs-band{grid-column:1 / -1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:8px 14px;border-radius:10px;background:var(--card);font-size:14px}
+.gs-band b{font-family:var(--mono);font-size:13px;background:var(--ink);color:var(--paper);border-radius:6px;padding:1px 10px}
+.gs-band i{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.gs-band .katex{font-size:1.02em}
+.fig2{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;align-items:start;margin:2px 0 8px}
+.whyl{font-size:14.5px;padding-left:20px;margin:6px 0}
+.whyl li{margin:6px 0}
+.whyl .katex{font-size:1.02em}
+.rbox{display:inline-block;border:1.4px solid var(--ink);border-radius:8px;padding:6px 12px;font-size:13px;line-height:2.3}
+.gs-up{display:flex;gap:12px;align-items:center;background:var(--t-ext);border:1px dashed var(--ext);border-radius:12px;padding:10px 16px;font-size:14px;min-width:0}
+.gs-up>div{min-width:0;overflow-x:auto}
+.gs-up svg{width:24px;flex:0 0 auto}
+.gs-up .katex{font-size:1.02em}
+.maps{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 8px}
+.maps>span{border:1px solid color-mix(in srgb,var(--ext) 50%,transparent);border-radius:99px;padding:0 10px;font-size:12.5px;background:var(--surface)}
+.core.big2{padding:10px 20px;font-size:1.1em;border-width:2px}
+.rd{font-size:14px;background:var(--card);border-radius:8px;padding:8px 12px;line-height:1.7}
+.rd .katex{font-size:1.02em}
+.ftcbox{margin-top:14px;border:1.4px solid var(--accent);border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--accent) 4%,var(--surface));font-size:14px;line-height:1.72}
+.ftcbox .katex{font-size:1.04em}
+.ftcbox .tw{margin:8px 0}
+.cmp td:first-child{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.cmp td,.cmp th{padding:6px 10px;font-size:13.5px}
+.ftcbox>.pfx{margin:6px 0 10px}
+
+/* 용어 쪽 */
+.tboard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:6px}
+.tboard-h{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+.tboard-h small{margin-left:8px;letter-spacing:0}
+#terms td .katex{font-size:1.02em}
+#terms table{min-width:860px}
+
+/* 증명 암기 */
+.mbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px;font-size:13.5px}
+.mbar button,.mctl button{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.mbar button:hover,.mctl button:hover{border-color:var(--accent);color:var(--ink)}
+.mbar label,.mdone{display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--muted)}
+.mcount{font-weight:700;color:var(--ink);margin-right:4px}
+.mtoc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px;margin-bottom:22px}
+.mtoc a{display:flex;gap:8px;align-items:baseline;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);text-decoration:none;color:var(--ink);font-size:13.5px;line-height:1.45}
+.mtoc a:hover{border-color:var(--accent)}
+.mtoc a i{font-family:var(--mono);font-style:normal;font-size:12px;color:var(--muted);flex:0 0 auto}
+.mtoc a.done{color:var(--muted)}
+.mtoc a.done i{color:var(--ok)}
+.mtoc a.done i::after{content:" ✓"}
+.mcard{counter-reset:st;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--proof);border-radius:12px;padding:14px 20px 12px;margin:14px 0;max-width:980px;scroll-margin-top:76px}
+.mcard.done{border-left-color:var(--ok)}
+#mcards.todo .mcard.done{display:none}
+.mcard>header{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin-bottom:8px}
+.mcard h3{margin:0;font-size:16.5px}
+.mno{font-family:var(--mono);font-size:12.5px;color:var(--proof);font-weight:500}
+.mwhere{font-size:12.5px;text-decoration:none;color:var(--muted);border-bottom:1px dotted var(--muted)}
+.mwhere:hover{color:var(--def);border-color:var(--def)}
+.mdone{margin-left:auto;font-size:13px}
+.mcard .claim{font-size:15px;padding:8px 14px}
+.mcard .st{counter-increment:st;padding-left:32px;font-size:14.5px}
+.mcard .st::before{content:counter(st);position:absolute;left:0;top:9px;width:21px;height:21px;border-radius:50%;background:var(--t-proof);color:var(--proof);font:500 11px/21px var(--mono);text-align:center}
+.mcard .st.hid{cursor:pointer}
+.mcard .st.hid>.stb{display:none}
+.mcard .st.hid::after{content:"눌러서 이 줄 보기";display:block;border:1px dashed var(--line);border-radius:8px;padding:5px 12px;color:var(--muted);font-size:12.5px;margin-top:2px}
+.mcard .st.hid:hover::after{border-color:var(--proof);color:var(--proof)}
+#mcards.nohint .st.hid>.mk{display:none}
+.mcard .st:not(.hid)>.stb{animation:pin .3s ease}
+.mctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.mctl button[data-m="next"]{background:var(--proof);border-color:transparent;color:var(--surface)}
+.mctl button[data-m="next"]:hover{color:var(--surface);filter:brightness(1.08)}
+
+@media (max-width:640px){
+  /* 판정 도식: 높이는 app.js 가 내용에 맞춰 .cv 에 넣는다 */
+  .cvw{height:auto!important}
+  .hcards{grid-template-columns:1fr}
+  .mcard{padding:12px 14px 10px}
+  .mdone{margin-left:0}
+  .plead{font-size:14px}
+  .tgrid{grid-template-columns:1fr 1fr}
+  .tgrid svg{width:62px}
+  #terms .tgrid .w{grid-column:1 / -1}
+  #terms .tgrid .w svg{width:108px}
+  .tboard{padding:10px 10px}
+}
+tr.flash{animation:flashbg 1.8s ease-out}
+@keyframes flashbg{0%{background:var(--ex-bg)}100%{background:transparent}}
+.plot svg[width]{margin:0 auto}
+svg .mob{fill:color-mix(in srgb,var(--proof) 16%,var(--surface));stroke:color-mix(in srgb,var(--proof) 30%,transparent);stroke-width:.6}
+svg .gridk{stroke:color-mix(in srgb,var(--ok) 45%,transparent);stroke-width:.8;fill:none}
+svg .gridc{stroke:color-mix(in srgb,var(--cond) 45%,transparent);stroke-width:.8;fill:none}
+.st,.st>.stb{overflow-x:auto;overflow-y:hidden}
+svg .holeX{fill:var(--paper);stroke:var(--cond);stroke-width:1.6}
+#terms td.term{min-width:178px}
+#terms td.term b{white-space:nowrap}
+#terms .tgrid .w svg{width:128px}
+/* KaTeX 가 숨겨 두는 MathML 은 absolute 라, 옆으로 미는 칸(.sheetw) 안에 있어도 그 자리만큼 문서 폭을 넓힌다(폰에서 화면 전체가 옆으로 밀림) → 수식에 붙여 둔다 */
+.katex{position:relative}

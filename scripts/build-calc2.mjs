@@ -12,6 +12,7 @@
 //   flow.mjs     첫 화면 '개념의 흐름' 도식(<!--@flow-->)과 폰용 단원 목록(<!--@mlist-->)
 //   proofs.html  증명 모음. '<!--=== id | 제목 | 어디 | #자리 ===-->' 로 나눔.
 //                노트에서는 <!--@proof id--> 자리에 주황 상자로, '증명 암기' 화면(<!--@memo-->)에는 모두 카드로 들어감
+//                (노트에도 있는 증명은 카드에 다시 싣지 않고 app.js 가 노트의 상자에서 옮겨 옴 — 파일 크기)
 //   app.js       화면 스크립트 (그림 · 화면 전환 · 도식 재생 · 팝업 · 암기)
 // 수식 매크로: \F \T \n \x \r (굵은 글자) · \vi \vj \vk · \curl \div · \pd{f}{x} (편미분) · \dd{x}{t} (미분)
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -113,14 +114,17 @@ if (isMain) {
   const proofs = readProofs(read('proofs.html'));
   const byId = Object.fromEntries(proofs.map((p) => [p.id, p]));
   // 노트 안의 증명 상자
+  const inNote = new Set();
   const noteProof = (id) => {
     const p = byId[id]; if (!p) throw new Error('없는 증명: ' + id);
+    if (inNote.has(id)) throw new Error('증명을 노트에 두 번 넣음: ' + id);
+    inNote.add(id);
     return `<div class="nb pf pfx" id="pf-${p.id}"><div class="pfh"><span class="pfl">pf)</span><b>${p.title}</b><a class="pfm" href="#m-${p.id}">암기 카드 ▸</a></div>\n${p.body}\n</div>`;
   };
-  // 증명 암기 카드
+  // 증명 암기 카드. 노트에도 있는 증명은 내용을 두 번 싣지 않고(파일이 커짐) app.js 가 노트의 상자(#pf-id)에서 옮겨 온다
   const memoCard = (p, i) => `<article class="mcard" id="m-${p.id}" data-pf="${p.id}">
 <header><span class="mno">${String(i + 1).padStart(2, '0')}</span><h3>${p.title}</h3><a class="mwhere" href="${p.href}">${p.where} ▸</a><label class="mdone"><input type="checkbox" data-done="${p.id}"> 외웠다</label></header>
-${p.body}
+${inNote.has(p.id) ? `<div class="mclone" data-from="pf-${p.id}"></div>` : p.body}
 <div class="mctl"><button type="button" data-m="next">한 줄 보기</button><button type="button" data-m="all">모두 보기</button><button type="button" data-m="hide">다시 가리기</button></div>
 </article>`;
 

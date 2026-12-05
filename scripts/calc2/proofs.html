@@ -18,12 +18,12 @@
   <text class="t s proofT" x="24" y="86">A</text><text class="t s proofT" x="186" y="42">B</text><text class="t s proofT" x="96" y="14">C₂</text><text class="t s proofT" x="134" y="92">C₁</text>
 </svg></div>
 <div class="st"><span class="mk">조각으로 나눈다 · $-C$는 부호가 바뀐다</span>$\displaystyle\oint_{C_2\cup(-C_1)}\!\!\F\cdot d\r=\int_{C_2}\!\F\cdot d\r+\int_{-C_1}\!\!\F\cdot d\r=\int_{C_2}\!\F\cdot d\r-\int_{C_1}\!\F\cdot d\r$</div>
-<div class="st"><span class="mk">⟸</span>닫힌 경로 적분이 모두 0이면 좌변이 0이므로 $\displaystyle\int_{C_1}\!\F\cdot d\r=\int_{C_2}\!\F\cdot d\r$. 경로 독립이다.</div>
-<div class="st"><span class="mk">⟹</span>경로 독립이면 우변이 0. 임의의 닫힌 경로는 그 위의 두 점 A, B로 이렇게 나눌 수 있으므로 $\displaystyle\oint_C\F\cdot d\r=0$.</div>
+<div class="st"><span class="mk">⟸ 방향</span>닫힌 경로 적분이 모두 0이면 좌변이 0이므로 $\displaystyle\int_{C_1}\!\F\cdot d\r=\int_{C_2}\!\F\cdot d\r$. 경로 독립이다.</div>
+<div class="st"><span class="mk">⟹ 방향</span>경로 독립이면 우변이 0. 임의의 닫힌 경로는 그 위의 두 점 A, B로 이렇게 나눌 수 있으므로 $\displaystyle\oint_C\F\cdot d\r=0$.</div>
 
 <!--=== indep | 경로 독립 ⟹ conservative | 2쪽 · 판정 도식의 빨강 ← | #pf2 ===-->
 <div class="claim">$D$: open connected, $\displaystyle\int_C\F\cdot d\r$가 $D$에서 경로 독립 $\Longrightarrow$ $\nabla f=\F$인 $f$가 있다 <span class="cnd">$\F=P\,\vi+Q\,\vj$</span></div>
-<div class="st"><span class="mk">$f$를 직접 만든다</span>$D$의 한 점 $(a,b)$를 고정하고 $\displaystyle f(x,y)=\int_{(a,b)}^{(x,y)}\F\cdot d\r$ 로 둔다. <span class="why">connected라서 경로가 있고, 경로 독립이라 어느 경로로 가도 값이 같다. 그래서 잘 정의된다.</span></div>
+<div class="st"><span class="mk">$f$를 직접 만든다</span>$D$의 한 점 $(a,b)$를 고정하고 $\displaystyle f(x,y)=\int_{(a,b)}^{(x,y)}\F\cdot d\r$ 로 둔다. <span class="pnt">connected라서 경로가 있고, 경로 독립이라 어느 경로로 가도 값이 같다. 그래서 잘 정의된다.</span></div>
 <div class="st"><span class="mk">i) 수평 선분으로 도착</span>open이므로 $(x,y)$ 둘레의 작은 원판이 $D$ 안에 있다. 그 안에서 $(x_1,y)$를 잡고, $(a,b)\to(x_1,y)$인 $C_1$ 다음에 수평 선분 $C_2$로 간다.
 $$f(x,y)=\int_{(a,b)}^{(x_1,y)}\!\F\cdot d\r+\int_{C_2}\!\F\cdot d\r$$
 <svg viewBox="0 0 560 190" role="img" aria-label="증명 i, ii에서 잡는 경로" style="width:min(100%,430px)">
@@ -40,7 +40,7 @@ $$f(x,y)=\int_{(a,b)}^{(x_1,y)}\!\F\cdot d\r+\int_{C_2}\!\F\cdot d\r$$
 </svg></div>
 <div class="st"><span class="mk">첫 항은 $x$와 무관 · $C_2$ 위에서 $dy=0$ · 일변수 FTC</span>$\displaystyle\pd{f}{x}=0+\pd{}{x}\int_{C_2}\!P\,dx+Q\,dy=\pd{}{x}\int_{x_1}^{x}\!P(t,y)\,dt=P(x,y)$</div>
 <div class="st"><span class="mk">ii) 수직 선분으로 도착 · $dx=0$</span>$(x,y_1)$에서 수직 선분 $C_2$로 가면 $\displaystyle\pd{f}{y}=0+\pd{}{y}\int_{C_2}\!P\,dx+Q\,dy=\pd{}{y}\int_{y_1}^{y}\!Q(x,t)\,dt=Q(x,y)$</div>
-<div class="st"><span class="mk">결론</span>$\therefore\ \F=P\,\vi+Q\,\vj=\pd{f}{x}\,\vi+\pd{f}{y}\,\vj=\nabla f$ <span class="why">* open이기에 ▨ 영역(원판)을 항상 잡을 수 있다.</span></div>
+<div class="st"><span class="mk">결론</span>$\therefore\ \F=P\,\vi+Q\,\vj=\pd{f}{x}\,\vi+\pd{f}{y}\,\vj=\nabla f$ <span class="pnt">* open이기에 ▨ 영역(원판)을 항상 잡을 수 있다.</span></div>
 
 <!--=== clairaut | conservative ⟹ ∂P/∂y = ∂Q/∂x | 2쪽 · 판정 도식의 파랑 ↓ | #pf4 ===-->
 <div class="claim">$\F=P\,\vi+Q\,\vj$가 conservative $\Longrightarrow$ $\displaystyle\pd{P}{y}=\pd{Q}{x}$ <span class="cnd">$P$, $Q$의 1차 편미분 연속</span></div>
@@ -50,7 +50,7 @@ $$f(x,y)=\int_{(a,b)}^{(x_1,y)}\!\F\cdot d\r+\int_{C_2}\!\F\cdot d\r$$
 
 <!--=== green-conv | ∂P/∂y = ∂Q/∂x ⟹ conservative | 2쪽 · 판정 도식의 빨강 ↑ | #pf5 ===-->
 <div class="claim">$D$: open simply-connected, $\displaystyle\pd{P}{y}=\pd{Q}{x}$ $\Longrightarrow$ $\F=P\,\vi+Q\,\vj$는 conservative</div>
-<div class="st"><span class="mk">닫힌 경로를 하나 잡는다</span>$C$: $D$ 안의 임의의 simple closed path, $R$: $C$가 둘러싼 영역. <span class="why">simply-connected라서 $R$ 전체가 $D$ 안에 있다.</span></div>
+<div class="st"><span class="mk">닫힌 경로를 하나 잡는다</span>$C$: $D$ 안의 임의의 simple closed path, $R$: $C$가 둘러싼 영역. <span class="pnt">simply-connected라서 $R$ 전체가 $D$ 안에 있다.</span></div>
 <div class="st"><span class="mk">그린 정리</span>$\displaystyle\oint_C\F\cdot d\r=\oint_C P\,dx+Q\,dy=\iint_R\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA$</div>
 <div class="st"><span class="mk">가정 $\pd{Q}{x}-\pd{P}{y}=0$</span>$\displaystyle=\iint_R 0\,dA=0$</div>
 <div class="st"><span class="mk">도식의 가운데 줄로</span>모든 닫힌 경로에서 0 ⟺ 경로 독립 ⟹ conservative.</div>
@@ -58,7 +58,7 @@ $$f(x,y)=\int_{(a,b)}^{(x_1,y)}\!\F\cdot d\r+\int_{C_2}\!\F\cdot d\r$$
 <!--=== clr | curl(∇f) = 0 · div(curl F) = 0 | 2쪽 · Curl & divergence | #curl ===-->
 <div class="claim">$\curl(\nabla f)=\mathbf 0$, &nbsp; $\div(\curl\F)=0$ <span class="cnd">이계편미분 연속 (by Clairaut's Theorem)</span></div>
 <div class="st"><span class="mk">curl의 정의에 $\nabla f$를 넣는다</span>$\curl(\nabla f)=\begin{vmatrix}\vi&\vj&\vk\\[3pt]\pd{}{x}&\pd{}{y}&\pd{}{z}\\[5pt]f_x&f_y&f_z\end{vmatrix}=(f_{zy}-f_{yz})\,\vi+(f_{xz}-f_{zx})\,\vj+(f_{yx}-f_{xy})\,\vk$</div>
-<div class="st"><span class="mk">클레로: 미분 순서를 바꿔도 같다</span>세 성분이 모두 0. $\therefore\ \curl(\nabla f)=\mathbf 0$ <span class="why">그래서 conservative이면 $\curl\F=\mathbf 0$.</span></div>
+<div class="st"><span class="mk">클레로: 미분 순서를 바꿔도 같다</span>세 성분이 모두 0. $\therefore\ \curl(\nabla f)=\mathbf 0$ <span class="pnt">그래서 conservative이면 $\curl\F=\mathbf 0$.</span></div>
 <div class="st"><span class="mk">div의 정의에 $\curl\F$를 넣는다</span>$\displaystyle\div(\curl\F)=\pd{}{x}\Big(\pd{R}{y}-\pd{Q}{z}\Big)+\pd{}{y}\Big(\pd{P}{z}-\pd{R}{x}\Big)+\pd{}{z}\Big(\pd{Q}{x}-\pd{P}{y}\Big)$</div>
 <div class="st"><span class="mk">같은 것끼리 둘씩 상쇄 (클레로)</span>$=R_{yx}-Q_{zx}+P_{zy}-R_{xy}+Q_{xz}-P_{yz}=0$</div>
 
@@ -79,7 +79,7 @@ $$f(x,y)=\int_{(a,b)}^{(x_1,y)}\!\F\cdot d\r+\int_{C_2}\!\F\cdot d\r$$
 <div class="st"><span class="mk">② 선적분 쪽 · $C_3$: $y$가 $a\to b$</span>$\displaystyle\int_{C_3}Q\,dy=\int_a^b Q(h_2(y),y)\,dy$</div>
 <div class="st"><span class="mk">$C_1$: $y$가 $b\to a$라서 뒤집는다</span>$\displaystyle\int_{C_1}Q\,dy=-\int_{-C_1}Q\,dy=-\int_a^b Q(h_1(y),y)\,dy$</div>
 <div class="st"><span class="mk">$C_2$, $C_4$: 수평 선분</span>$y$가 일정하므로 $dy=0$. 적분은 0.</div>
-<div class="st"><span class="mk">네 조각을 더하면 ①과 같다</span>$\displaystyle\oint_C Q\,dy=\int_a^b\big[Q(h_2(y),y)-Q(h_1(y),y)\big]\,dy=\iint_D\pd{Q}{x}\,dA$ <span class="why">TYPE I과 달리 부호가 그대로다. 반시계로 돌 때 오른쪽 변은 위로($y$ 증가), 위쪽 변은 왼쪽으로($x$ 감소) 가기 때문이다.</span></div>
+<div class="st"><span class="mk">네 조각을 더하면 ①과 같다</span>$\displaystyle\oint_C Q\,dy=\int_a^b\big[Q(h_2(y),y)-Q(h_1(y),y)\big]\,dy=\iint_D\pd{Q}{x}\,dA$ <span class="pnt">TYPE I과 달리 부호가 그대로다. 반시계로 돌 때 오른쪽 변은 위로($y$ 증가), 위쪽 변은 왼쪽으로($x$ 감소) 가기 때문이다.</span></div>
 <div class="st"><span class="mk">(가) + (나)</span>$D$가 type I이면서 type II(simple 영역)이면 둘을 더해 $\displaystyle\oint_C P\,dx+Q\,dy=\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA$</div>
 
 <!--=== green-ext | 그린 정리 · 영역의 확장 | 2쪽 · 그린 정리 | #pf-green-ext ===-->
@@ -106,7 +106,7 @@ $\displaystyle\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA=\iint_{D_1}\Big(\pd{Q}{x}-\
   <text class="t s" x="112" y="34">D′</text><text class="t s" x="112" y="88">D″</text></g>
 </svg>
 $\displaystyle\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA=\iint_{D'}\!\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA+\iint_{D''}\!\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA=\int_{\partial D'}\!\!P\,dx+Q\,dy+\int_{\partial D''}\!\!P\,dx+Q\,dy$</div>
-<div class="st"><span class="mk">자른 선은 반대 방향으로 두 번 지나 상쇄</span>$\displaystyle=\int_{C_1}\!P\,dx+Q\,dy+\int_{C_2}\!P\,dx+Q\,dy=\oint_C P\,dx+Q\,dy\qquad(C=C_1\cup C_2)$ <span class="why">바깥 $C_1$은 반시계, 구멍 둘레 $C_2$는 시계 방향. 둘 다 $D$가 왼쪽이다. 상쇄되므로 유한 개로 나눌 때면 언제나 된다.</span></div>
+<div class="st"><span class="mk">자른 선은 반대 방향으로 두 번 지나 상쇄</span>$\displaystyle=\int_{C_1}\!P\,dx+Q\,dy+\int_{C_2}\!P\,dx+Q\,dy=\oint_C P\,dx+Q\,dy\qquad(C=C_1\cup C_2)$ <span class="pnt">바깥 $C_1$은 반시계, 구멍 둘레 $C_2$는 시계 방향. 둘 다 $D$가 왼쪽이다. 상쇄되므로 유한 개로 나눌 때면 언제나 된다.</span></div>
 
 <!--=== gvec-curl | 그린 정리의 curl형 (접선 성분) | 4쪽 · 그린 정리의 벡터형 | #pf-gvec-curl ===-->
 <div class="claim">$\F=P\,\vi+Q\,\vj$ 일 때 &nbsp;$\displaystyle\oint_C\F\cdot d\r=\oint_C\F\cdot\T\,ds=\iint_D(\curl\F)\cdot\vk\;dA$</div>
@@ -119,7 +119,7 @@ $\displaystyle\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA=\iint_{D'}\!\Big(\pd{Q}{x}-
 <div class="claim">$\F=P\,\vi+Q\,\vj$ 일 때 &nbsp;$\displaystyle\oint_C\F\cdot\n\,ds=\iint_D\div\F(x,y)\,dA$</div>
 <div class="st"><span class="mk">곡선과 두 단위벡터</span>$C$: $\r(t)=x(t)\,\vi+y(t)\,\vj\ \ (a\le t\le b)$
 $$\T(t)=\frac{x'(t)}{|\r'(t)|}\vi+\frac{y'(t)}{|\r'(t)|}\vj,\qquad\n(t)=\frac{y'(t)}{|\r'(t)|}\vi-\frac{x'(t)}{|\r'(t)|}\vj$$
-<span class="why">$\n$은 $\T$를 시계 방향으로 90° 돌린 것. 반시계로 도는 $C$에서 진행 방향의 오른쪽이 바깥이다 (outward unit normal).</span></div>
+<span class="pnt">$\n$은 $\T$를 시계 방향으로 90° 돌린 것. 반시계로 도는 $C$에서 진행 방향의 오른쪽이 바깥이다 (outward unit normal).</span></div>
 <div class="st"><span class="mk">$ds=|\r'(t)|\,dt$</span>$\displaystyle\oint_C\F\cdot\n\,ds=\int_a^b\langle P,\,Q\rangle\cdot\Big\langle\frac{y'(t)}{|\r'(t)|},\,-\frac{x'(t)}{|\r'(t)|}\Big\rangle\,|\r'(t)|\,dt$</div>
 <div class="st"><span class="mk">$|\r'|$이 약분된다</span>$\displaystyle=\int_a^b\big(P\,y'(t)-Q\,x'(t)\big)\,dt=\oint_C P\,dy-Q\,dx$</div>
 <div class="st"><span class="mk">그린 정리에서 $P$ 자리에 $-Q$, $Q$ 자리에 $P$</span>$\displaystyle=\oint_C(-Q)\,dx+P\,dy=\iint_D\Big(\pd{P}{x}-\pd{(-Q)}{y}\Big)dA=\iint_D\Big(\pd{P}{x}+\pd{Q}{y}\Big)dA$</div>
@@ -158,4 +158,4 @@ $$\iint_S\F\cdot\n\,dS=\iint_S P\,\vi\cdot\n\,dS+\iint_S Q\,\vj\cdot\n\,dS+\iint
 <div class="st"><span class="mk">$E$의 경계와 바깥 방향</span><div class="plot pfig-s" data-plot="shell" aria-label="S1이 S2 안에 있는 영역 E와 법선 n1, -n1, n2"></div>$E$의 경계는 $S=S_1\cup S_2$. $E$에서 밖으로 나가는 방향은 $S_2$에서는 $\n_2$, $S_1$에서는 구멍 쪽을 향하는 $-\n_1$이다.</div>
 <div class="st"><span class="mk">발산 정리</span>$\displaystyle\iiint_E\div\F\,dV=\iint_S\F\cdot d\mathbf S=\iint_S\F\cdot\n\,dS$</div>
 <div class="st"><span class="mk">두 곡면으로 나누고 법선을 넣는다</span>$\displaystyle=\iint_{S_1}\F\cdot(-\n_1)\,dS+\iint_{S_2}\F\cdot\n_2\,dS$</div>
-<div class="st"><span class="mk">각 곡면 자신의 바깥 방향 면적분으로</span>$\displaystyle=-\iint_{S_1}\F\cdot d\mathbf S+\iint_{S_2}\F\cdot d\mathbf S$ <span class="why">속이 빈 $E$는 simple solid가 아니지만, simple 조각으로 자르면 자른 면에서 두 조각의 법선이 $\n$과 $-\n$이라 그 면의 flux가 상쇄된다. 그래서 발산 정리를 그대로 쓸 수 있다 (그린 정리의 구멍 뚫린 영역과 같은 이유).</span></div>
+<div class="st"><span class="mk">각 곡면 자신의 바깥 방향 면적분으로</span>$\displaystyle=-\iint_{S_1}\F\cdot d\mathbf S+\iint_{S_2}\F\cdot d\mathbf S$ <span class="pnt">속이 빈 $E$는 simple solid가 아니지만, simple 조각으로 자르면 자른 면에서 두 조각의 법선이 $\n$과 $-\n$이라 그 면의 flux가 상쇄된다. 그래서 발산 정리를 그대로 쓸 수 있다 (그린 정리의 구멍 뚫린 영역과 같은 이유).</span></div>
