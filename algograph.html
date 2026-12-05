@@ -270,29 +270,31 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
 </section>
 
 <!-- ───────── 최단거리 ───────── -->
-<section class="view" id="v-sp" hidden>
-  <h2>최단거리 · 다익스트라 · 벨만포드</h2>
-  <div class="grid2">
-    <div class="card"><h3>다익스트라</h3><ul>
-      <li>간선이 <b>모두 0 이상</b>일 때 · 시작점 하나에서 모든 정점까지</li>
-      <li>아직 확정 안 된 정점 중 <code>dist</code> 가 가장 작은 x 를 확정(<code>check[x]=true</code>) → x 에서 나가는 간선으로 <code>dist</code> 갱신 · n−1 번</li>
-      <li>프린트 코드는 최솟값을 배열에서 찾아서 O(n²)</li>
-      <li>경로 출력: 갱신할 때 <code>from[y] = x</code> → end 에서 거꾸로 따라가며 stack 에 넣고 꺼냄</li>
-    </ul></div>
-    <div class="card"><h3>벨만포드</h3><ul>
+<section class="view" id="v-bf" hidden>
+  <h2>벨만포드 (음수 간선 · 음수 사이클)</h2>
+  <div class="card"><h3>벨만포드</h3><ul>
       <li><b>음수 간선</b>이 있어도 됨 · 모든 간선으로 갱신하기를 <b>n 번</b></li>
       <li>n−1 번이면 최단거리가 끝나야 하는데 <b>n 번째에도 갱신</b>되면 <b>음수 사이클</b></li>
       <li><code>dist[x] != inf</code> 인 간선만 씀 (아직 못 간 곳에서 출발 X)</li>
       <li>타임머신: 음수 사이클이면 -1 · 웜홀: 도로는 양방향, 웜홀은 <code>cost *= -1</code></li>
     </ul></div>
-  </div>
-  <div class="player" id="p-dij"></div>
   <div class="player" id="p-bf"></div>
 </section>
 
-<!-- ───────── 백트래킹 (프린트 33~40쪽) ───────── -->
-<section class="view" id="v-bt" hidden>
-  <h2>백트래킹 (분기한정 알고리즘)</h2>
+<section class="view" id="v-dij" hidden>
+  <h2>다익스트라</h2>
+  <div class="card"><h3>다익스트라</h3><ul>
+      <li>간선이 <b>모두 0 이상</b>일 때 · 시작점 하나에서 모든 정점까지</li>
+      <li>아직 확정 안 된 정점 중 <code>dist</code> 가 가장 작은 x 를 확정(<code>check[x]=true</code>) → x 에서 나가는 간선으로 <code>dist</code> 갱신 · n−1 번</li>
+      <li>프린트 코드는 최솟값을 배열에서 찾아서 O(n²)</li>
+      <li>경로 출력: 갱신할 때 <code>from[y] = x</code> → end 에서 거꾸로 따라가며 stack 에 넣고 꺼냄</li>
+    </ul></div>
+  <div class="player" id="p-dij"></div>
+</section>
+
+<!-- ───────── 백트래킹 (프린트 33~40쪽) — 코드마다 한 칸 ───────── -->
+<section class="view" id="v-dfs" hidden>
+  <h2>DFS와 BFS (1260) · 백트래킹의 바탕</h2>
   <div class="grid2">
     <div class="card"><h3>분기한정 알고리즘 설계 방법</h3><ul>
       <li>탐색의 효율을 높이기 위해 이득을 취할 수 있는 행위를 한다는 점에서 탐색 알고리즘과 비슷하지만, <b>정확한 근거</b>를 바탕으로 탐색을 제한하므로 항상 최적해를 보장</li>
@@ -309,25 +311,34 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
     </ul></div>
   </div>
   <div class="player" id="p-dfs"></div>
-  <div class="grid2">
-    <div class="card"><h3>N과 M (1) — 수열 고르기</h3><ul>
+  <div class="card exam"><h3>프린트에서 짚은 것</h3><ul>
+    <li>프린트 링크: 1260 DFS와 BFS · 15649~15652 N과 M (1)~(4) · 9663 N-Queen — 코드 빈칸 칸의 '백트래킹' 3문제</li>
+    <li>DFS 는 방문할 때 표시하고 재귀 · BFS 는 큐에 <b>넣을 때</b> 표시 (두 번 넣지 않게)</li>
+  </ul></div>
+</section>
+
+<section class="view" id="v-nm" hidden>
+  <h2>N과 M (1) (15649)</h2>
+  <div class="card"><h3>N과 M (1) — 수열 고르기</h3><ul>
       <li>1~n 중 <b>중복 없이</b> m 개를 고른 수열을 모두 출력 (15649 · 프린트 링크에 N과 M (2)~(4) 도 있음)</li>
       <li><code>visited[i]</code> 로 이미 고른 수를 표시, 고른 수는 <code>vec</code> 에 <code>push_back</code></li>
       <li><code>cnt == m</code> 이면 출력하고 return → 돌아와서 <code>pop_back</code> · <code>visited[i] = false</code> 로 <b>되돌림</b> (백트래킹)</li>
     </ul></div>
-    <div class="card"><h3>N-Queen</h3><ul>
+  <div class="player" id="p-nm"></div>
+</section>
+
+<section class="view" id="v-nq" hidden>
+  <h2>N-Queen (9663)</h2>
+  <div class="card"><h3>N-Queen</h3><ul>
       <li>N×N 체스판에 퀸 N 개를 서로 공격할 수 없게 놓는 방법의 수 (퀸은 행 · 열 · 대각선으로 이동)</li>
       <li>DFS 수행 → <b>유망한 노드 검토</b> → 서브 트리 이동 → 백트래킹 수행</li>
       <li>1차원 배열 <code>queen_col[row]</code> = row 행의 퀸이 놓인 열 — (0,2) (1,0) (2,3) (3,1) 이면 <b>(2, 0, 3, 1)</b> 로 충분 (2차원으로 받으면 시간 초과)</li>
       <li>유망하지 않음: 같은 열 <code>queen_col[row] == queen_col[i]</code> 또는 대각선 <code>row − i == abs(queen_col[row] − queen_col[i])</code> (행 차이 = 열 차이)</li>
     </ul></div>
-  </div>
-  <div class="player" id="p-nm"></div>
   <div class="player" id="p-nq"></div>
   <div class="card exam"><h3>프린트에서 짚은 것</h3><ul>
-    <li>프린트 링크: 1260 DFS와 BFS · 15649~15652 N과 M (1)~(4) · 9663 N-Queen — 코드 빈칸 칸의 '백트래킹' 3문제</li>
     <li>DFS 로만 탐색하면 첫 번째 퀸이 (1,1) 일 때 이미 안 되는 (2,1) · (2,2) 도 검사 → 가지치기로 줄임</li>
-    <li>상태 공간 트리: 현재 위치 · 지나온 길 · 유망한 자식 · 유망하지 않은 자식 (N-Queen 재생 화면의 오른쪽 표)</li>
+    <li>상태 공간 트리: 현재 위치 · 지나온 길 · 유망한 자식 · 유망하지 않은 자식 (재생 화면의 오른쪽 표)</li>
   </ul></div>
 </section>
 
@@ -1371,9 +1382,9 @@ for (const [key, list] of Object.entries(IO_EX)) {
 
 // ───────── 칸 고르기 (이 기기에 기억) ─────────
 {
-  const TABS = [['heap', '힙'], ['uf', 'Union-Find'], ['tree', '트리'], ['mst', 'MST'], ['topo', '위상정렬'], ['sp', '최단거리'], ['bt', '백트래킹'], ['sum', '한눈에']];
+  const TABS = [['heap', '힙'], ['uf', 'Union-Find'], ['tree', '트리'], ['mst', 'MST'], ['topo', '위상정렬'], ['bf', '벨만포드'], ['dij', '다익스트라'], ['dfs', 'DFS · BFS'], ['nm', 'N과 M'], ['nq', 'N-Queen'], ['sum', '한눈에']];
   let at = 'heap';
-  try { const s = localStorage.getItem('algograph-tab'); if (TABS.some((t) => t[0] === s)) at = s; } catch (e) {}
+  try { let s = localStorage.getItem('algograph-tab'); s = { sp: 'dij', bt: 'dfs' }[s] || s; if (TABS.some((t) => t[0] === s)) at = s; } catch (e) {}
   const nav = $('#nav');
   nav.innerHTML = TABS.map(([k, l]) => `<button data-t="${k}">${l}</button>`).join('');
   const open = (k) => {
@@ -1397,10 +1408,10 @@ for (const [key, list] of Object.entries(IO_EX)) {
     ['kruskal', 'mst', '크루스칼', 'O(E log E)', '정렬 + Union-Find', ['가벼운 간선부터, 사이클이 안 생기면 채택', '간선 n−1 개면 끝 (예제 합 31)']],
     ['prim', 'mst', '프림', 'O(n²)', '우선순위 큐 (−가중치)', ['트리에 맞닿은 가장 가벼운 간선으로 정점 추가', '이미 트리에 있는 정점이면 버림 (예제 합 31)']],
     ['topo', 'topo', '위상정렬 · 작업', 'O(V+E)', '진입 차수 + 큐', ['진입 차수 0 부터 꺼내고 다음 정점 차수 −1', 'd[y] = max(d[y], d[x] + work[y]) · 답 23 (시험!)']],
-    ['dij', 'sp', '다익스트라', 'O(n²)', 'dist · check', ['가장 가까운 미확정 정점을 확정하고 이웃 dist 갱신', '간선이 음수면 못 씀 · 경로는 from[]']],
-    ['bf', 'sp', '벨만포드', 'O(VE)', '간선 목록', ['모든 간선 갱신을 n 번', 'n 번째에도 바뀌면 음수 사이클 (타임머신 -1 · 웜홀 YES)']],
-    ['dfs', 'bt', 'DFS와 BFS', 'O(V+E)', '재귀 · 큐 + check', ['DFS: 갈 수 있으면 재귀로 끝까지 (1 2 4 3)', 'BFS: 큐로 가까운 것부터, 넣을 때 표시 (1 2 3 4)']],
-    ['nq', 'bt', 'N-Queen (백트래킹)', '가지치기', 'queen_col[row]', ['같은 열 · 대각선이면 유망하지 않음 → 다음 열로', 'n = 4 → 2가지 · n = 8 → 92가지']],
+    ['dij', 'dij', '다익스트라', 'O(n²)', 'dist · check', ['가장 가까운 미확정 정점을 확정하고 이웃 dist 갱신', '간선이 음수면 못 씀 · 경로는 from[]']],
+    ['bf', 'bf', '벨만포드', 'O(VE)', '간선 목록', ['모든 간선 갱신을 n 번', 'n 번째에도 바뀌면 음수 사이클 (타임머신 -1 · 웜홀 YES)']],
+    ['dfs', 'dfs', 'DFS와 BFS', 'O(V+E)', '재귀 · 큐 + check', ['DFS: 갈 수 있으면 재귀로 끝까지 (1 2 4 3)', 'BFS: 큐로 가까운 것부터, 넣을 때 표시 (1 2 3 4)']],
+    ['nq', 'nq', 'N-Queen (백트래킹)', '가지치기', 'queen_col[row]', ['같은 열 · 대각선이면 유망하지 않음 → 다음 열로', 'n = 4 → 2가지 · n = 8 → 92가지']],
   ];
   $('#sumSpeed').innerHTML = speedBtns();
   const grid = $('#sumGrid');
