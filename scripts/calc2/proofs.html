@@ -1,0 +1,161 @@
+<!-- 증명 모음. '===' 줄: id | 제목 | 어디(암기 카드에 보이는 자리 이름) | #노트 안의 자리
+     .claim = 무엇을 보이는가 (암기 카드에서 늘 보임) · .st = 한 줄(단계. 암기 카드에서 하나씩 가려짐) · .mk = 그 줄의 까닭
+     같은 내용이 노트와 암기 카드에 두 번 들어가므로 이 안에는 id 를 쓰지 않는다. -->
+
+<!--=== ftc | 선적분의 FTC | 2쪽 · 선적분의 FTC | #ftc ===-->
+<div class="claim">$\displaystyle\int_C\nabla f\cdot d\r=f(\r(b))-f(\r(a))$ <span class="cnd">① $C$: smooth curve $\r(t)$, $a\le t\le b$ &nbsp;② $f$는 미분 가능 &nbsp;③ $\nabla f$는 $C$에서 연속</span></div>
+<div class="st"><span class="mk">벡터장 선적분의 정의</span>$\displaystyle\int_C\nabla f\cdot d\r=\int_a^b\nabla f(\r(t))\cdot\r'(t)\,dt$</div>
+<div class="st"><span class="mk">내적을 풀어 쓴다</span>$\displaystyle=\int_a^b\Big(\pd{f}{x}\dd{x}{t}+\pd{f}{y}\dd{y}{t}+\pd{f}{z}\dd{z}{t}\Big)dt$</div>
+<div class="st"><span class="mk">chain rule을 거꾸로</span>$\displaystyle=\int_a^b\dd{}{t}f(\r(t))\,dt$</div>
+<div class="st"><span class="mk">일변수 FTC</span>$\displaystyle=f(\r(b))-f(\r(a))$</div>
+
+<!--=== closed | 경로 독립 ⟺ 닫힌 경로 적분 0 | 2쪽 · 판정 도식의 ⟺ | #pf3 ===-->
+<div class="claim">$\displaystyle\int_C\F\cdot d\r$가 $D$에서 경로 독립 $\iff$ $D$ 안의 모든 closed path $C$에서 $\displaystyle\oint_C\F\cdot d\r=0$</div>
+<div class="st"><span class="mk">그림</span>A에서 B로 가는 두 경로 $C_1$, $C_2$. $C_2$로 갔다가 $C_1$을 거꾸로 돌아오면 닫힌 경로 $C_2\cup(-C_1)$이 된다.
+<svg viewBox="0 0 220 110" role="img" aria-label="A에서 B로 가는 두 경로" style="width:190px;margin:2px 0 0">
+  <path class="proof" d="M40,76 C40,20 130,0 180,40"/><path class="proof" d="M104,22 L92,26" marker-end="url(#m-proof)"/>
+  <path class="proof" d="M40,76 C70,112 160,106 180,40"/><path class="proof" d="M126,98 L114,100" marker-end="url(#m-proof)"/>
+  <text class="t s proofT" x="24" y="86">A</text><text class="t s proofT" x="186" y="42">B</text><text class="t s proofT" x="96" y="14">C₂</text><text class="t s proofT" x="134" y="92">C₁</text>
+</svg></div>
+<div class="st"><span class="mk">조각으로 나눈다 · $-C$는 부호가 바뀐다</span>$\displaystyle\oint_{C_2\cup(-C_1)}\!\!\F\cdot d\r=\int_{C_2}\!\F\cdot d\r+\int_{-C_1}\!\!\F\cdot d\r=\int_{C_2}\!\F\cdot d\r-\int_{C_1}\!\F\cdot d\r$</div>
+<div class="st"><span class="mk">⟸</span>닫힌 경로 적분이 모두 0이면 좌변이 0이므로 $\displaystyle\int_{C_1}\!\F\cdot d\r=\int_{C_2}\!\F\cdot d\r$. 경로 독립이다.</div>
+<div class="st"><span class="mk">⟹</span>경로 독립이면 우변이 0. 임의의 닫힌 경로는 그 위의 두 점 A, B로 이렇게 나눌 수 있으므로 $\displaystyle\oint_C\F\cdot d\r=0$.</div>
+
+<!--=== indep | 경로 독립 ⟹ conservative | 2쪽 · 판정 도식의 빨강 ← | #pf2 ===-->
+<div class="claim">$D$: open connected, $\displaystyle\int_C\F\cdot d\r$가 $D$에서 경로 독립 $\Longrightarrow$ $\nabla f=\F$인 $f$가 있다 <span class="cnd">$\F=P\,\vi+Q\,\vj$</span></div>
+<div class="st"><span class="mk">$f$를 직접 만든다</span>$D$의 한 점 $(a,b)$를 고정하고 $\displaystyle f(x,y)=\int_{(a,b)}^{(x,y)}\F\cdot d\r$ 로 둔다. <span class="why">connected라서 경로가 있고, 경로 독립이라 어느 경로로 가도 값이 같다. 그래서 잘 정의된다.</span></div>
+<div class="st"><span class="mk">i) 수평 선분으로 도착</span>open이므로 $(x,y)$ 둘레의 작은 원판이 $D$ 안에 있다. 그 안에서 $(x_1,y)$를 잡고, $(a,b)\to(x_1,y)$인 $C_1$ 다음에 수평 선분 $C_2$로 간다.
+$$f(x,y)=\int_{(a,b)}^{(x_1,y)}\!\F\cdot d\r+\int_{C_2}\!\F\cdot d\r$$
+<svg viewBox="0 0 560 190" role="img" aria-label="증명 i, ii에서 잡는 경로" style="width:min(100%,430px)">
+  <g><path class="ax" d="M14,172 L262,172 M24,12 L24,180"/><path class="ink" d="M52,96 C46,40 110,20 150,34 C200,14 252,52 244,100 C240,150 180,166 140,146 C120,176 60,150 52,96 Z"/>
+  <circle class="tintp" cx="188" cy="62" r="26"/><circle class="proof dash" cx="188" cy="62" r="26"/>
+  <path class="cond thick" d="M96,132 C110,96 138,70 170,62" marker-end="url(#m-cond)"/><path class="def thick" d="M170,62 L200,62" marker-end="url(#m-def)"/>
+  <circle class="ink fillc" cx="96" cy="132" r="3"/><circle class="ink fillc" cx="170" cy="62" r="3"/><circle class="ink fillc" cx="202" cy="62" r="3"/>
+  <text class="t s" x="100" y="146">(a, b)</text><text class="t s" x="120" y="56">(x₁, y)</text><text class="t s" x="206" y="58">(x, y)</text><text class="t s condT" x="112" y="96">C₁</text><text class="t s defT" x="178" y="78">C₂</text><text class="t s" x="214" y="136">D</text><text class="t s muteT" x="130" y="186">i)</text></g>
+  <g transform="translate(284,0)"><path class="ax" d="M14,172 L262,172 M24,12 L24,180"/><path class="ink" d="M52,96 C46,40 110,20 150,34 C200,14 252,52 244,100 C240,150 180,166 140,146 C120,176 60,150 52,96 Z"/>
+  <circle class="tintp" cx="188" cy="62" r="26"/><circle class="proof dash" cx="188" cy="62" r="26"/>
+  <path class="cond thick" d="M96,132 C120,112 160,92 188,80" marker-end="url(#m-cond)"/><path class="def thick" d="M188,80 L188,54" marker-end="url(#m-def)"/>
+  <circle class="ink fillc" cx="96" cy="132" r="3"/><circle class="ink fillc" cx="188" cy="80" r="3"/><circle class="ink fillc" cx="188" cy="52" r="3"/>
+  <text class="t s" x="100" y="146">(a, b)</text><text class="t s" x="196" y="92">(x, y₁)</text><text class="t s" x="194" y="48">(x, y)</text><text class="t s condT" x="124" y="100">C₁</text><text class="t s defT" x="168" y="70">C₂</text><text class="t s" x="214" y="136">D</text><text class="t s muteT" x="130" y="186">ii)</text></g>
+</svg></div>
+<div class="st"><span class="mk">첫 항은 $x$와 무관 · $C_2$ 위에서 $dy=0$ · 일변수 FTC</span>$\displaystyle\pd{f}{x}=0+\pd{}{x}\int_{C_2}\!P\,dx+Q\,dy=\pd{}{x}\int_{x_1}^{x}\!P(t,y)\,dt=P(x,y)$</div>
+<div class="st"><span class="mk">ii) 수직 선분으로 도착 · $dx=0$</span>$(x,y_1)$에서 수직 선분 $C_2$로 가면 $\displaystyle\pd{f}{y}=0+\pd{}{y}\int_{C_2}\!P\,dx+Q\,dy=\pd{}{y}\int_{y_1}^{y}\!Q(x,t)\,dt=Q(x,y)$</div>
+<div class="st"><span class="mk">결론</span>$\therefore\ \F=P\,\vi+Q\,\vj=\pd{f}{x}\,\vi+\pd{f}{y}\,\vj=\nabla f$ <span class="why">* open이기에 ▨ 영역(원판)을 항상 잡을 수 있다.</span></div>
+
+<!--=== clairaut | conservative ⟹ ∂P/∂y = ∂Q/∂x | 2쪽 · 판정 도식의 파랑 ↓ | #pf4 ===-->
+<div class="claim">$\F=P\,\vi+Q\,\vj$가 conservative $\Longrightarrow$ $\displaystyle\pd{P}{y}=\pd{Q}{x}$ <span class="cnd">$P$, $Q$의 1차 편미분 연속</span></div>
+<div class="st"><span class="mk">conservative의 뜻</span>$\F=\nabla f$이므로 $P=\pd{f}{x},\ \ Q=\pd{f}{y}$</div>
+<div class="st"><span class="mk">한 번씩 더 미분</span>$\pd{P}{y}=f_{xy},\qquad \pd{Q}{x}=f_{yx}$</div>
+<div class="st"><span class="mk">클레로의 정리 $f_{xy}=f_{yx}$</span>$\therefore\ \pd{P}{y}=\pd{Q}{x}$</div>
+
+<!--=== green-conv | ∂P/∂y = ∂Q/∂x ⟹ conservative | 2쪽 · 판정 도식의 빨강 ↑ | #pf5 ===-->
+<div class="claim">$D$: open simply-connected, $\displaystyle\pd{P}{y}=\pd{Q}{x}$ $\Longrightarrow$ $\F=P\,\vi+Q\,\vj$는 conservative</div>
+<div class="st"><span class="mk">닫힌 경로를 하나 잡는다</span>$C$: $D$ 안의 임의의 simple closed path, $R$: $C$가 둘러싼 영역. <span class="why">simply-connected라서 $R$ 전체가 $D$ 안에 있다.</span></div>
+<div class="st"><span class="mk">그린 정리</span>$\displaystyle\oint_C\F\cdot d\r=\oint_C P\,dx+Q\,dy=\iint_R\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA$</div>
+<div class="st"><span class="mk">가정 $\pd{Q}{x}-\pd{P}{y}=0$</span>$\displaystyle=\iint_R 0\,dA=0$</div>
+<div class="st"><span class="mk">도식의 가운데 줄로</span>모든 닫힌 경로에서 0 ⟺ 경로 독립 ⟹ conservative.</div>
+
+<!--=== clr | curl(∇f) = 0 · div(curl F) = 0 | 2쪽 · Curl & divergence | #curl ===-->
+<div class="claim">$\curl(\nabla f)=\mathbf 0$, &nbsp; $\div(\curl\F)=0$ <span class="cnd">이계편미분 연속 (by Clairaut's Theorem)</span></div>
+<div class="st"><span class="mk">curl의 정의에 $\nabla f$를 넣는다</span>$\curl(\nabla f)=\begin{vmatrix}\vi&\vj&\vk\\[3pt]\pd{}{x}&\pd{}{y}&\pd{}{z}\\[5pt]f_x&f_y&f_z\end{vmatrix}=(f_{zy}-f_{yz})\,\vi+(f_{xz}-f_{zx})\,\vj+(f_{yx}-f_{xy})\,\vk$</div>
+<div class="st"><span class="mk">클레로: 미분 순서를 바꿔도 같다</span>세 성분이 모두 0. $\therefore\ \curl(\nabla f)=\mathbf 0$ <span class="why">그래서 conservative이면 $\curl\F=\mathbf 0$.</span></div>
+<div class="st"><span class="mk">div의 정의에 $\curl\F$를 넣는다</span>$\displaystyle\div(\curl\F)=\pd{}{x}\Big(\pd{R}{y}-\pd{Q}{z}\Big)+\pd{}{y}\Big(\pd{P}{z}-\pd{R}{x}\Big)+\pd{}{z}\Big(\pd{Q}{x}-\pd{P}{y}\Big)$</div>
+<div class="st"><span class="mk">같은 것끼리 둘씩 상쇄 (클레로)</span>$=R_{yx}-Q_{zx}+P_{zy}-R_{xy}+Q_{xz}-P_{yz}=0$</div>
+
+<!--=== green1 | 그린 정리 · TYPE I | 2쪽 · 그린 정리 | #pf-green1 ===-->
+<div class="claim">그린 정리는 &nbsp;(가) $\displaystyle\oint_C P\,dx=-\iint_D\pd{P}{y}\,dA$ &nbsp;와&nbsp; (나) $\displaystyle\oint_C Q\,dy=\iint_D\pd{Q}{x}\,dA$ &nbsp;를 더한 것이다. 여기서는 <b>(가)</b>를 보인다. <span class="cnd">$D$: type I 영역 $=\{(x,y)\mid a\le x\le b,\ g_1(x)\le y\le g_2(x)\}$</span></div>
+<div class="st"><span class="mk">그림</span><div class="plot pfig-s" data-plot="type1" aria-label="type I 영역과 네 조각 경계 C1, C2, C3, C4"></div>경계 $C$는 아래 $C_1$ ($y=g_1(x)$, →), 오른쪽 $C_2$ (↑), 위 $C_3$ ($y=g_2(x)$, ←), 왼쪽 $C_4$ (↓).</div>
+<div class="st"><span class="mk">① 이중적분 쪽: $y$로 먼저 적분 (FTC)</span>$\displaystyle\iint_D\pd{P}{y}\,dA=\int_a^b\!\!\int_{g_1(x)}^{g_2(x)}\pd{P}{y}\,dy\,dx=\int_a^b\big[P(x,g_2(x))-P(x,g_1(x))\big]\,dx$</div>
+<div class="st"><span class="mk">② 선적분 쪽 · $C_1$: $x$가 $a\to b$</span>$\displaystyle\int_{C_1}P\,dx=\int_a^b P(x,g_1(x))\,dx$</div>
+<div class="st"><span class="mk">$C_3$: $x$가 $b\to a$라서 뒤집는다</span>$\displaystyle\int_{C_3}P\,dx=-\int_{-C_3}P\,dx=-\int_a^b P(x,g_2(x))\,dx$</div>
+<div class="st"><span class="mk">$C_2$, $C_4$: 수직 선분</span>$x$가 일정하므로 $dx=0$. 적분은 0.</div>
+<div class="st"><span class="mk">네 조각을 더한다</span>$\displaystyle\oint_C P\,dx=\int_a^b\big[P(x,g_1(x))-P(x,g_2(x))\big]\,dx$</div>
+<div class="st"><span class="mk">①과 부호만 반대</span>$\displaystyle\therefore\ \oint_C P\,dx=-\iint_D\pd{P}{y}\,dA$</div>
+
+<!--=== green2 | 그린 정리 · TYPE II | 2쪽 · 그린 정리 | #pf-green2 ===-->
+<div class="claim"><b>(나)</b> $\displaystyle\oint_C Q\,dy=\iint_D\pd{Q}{x}\,dA$ &nbsp;를 보인다. <span class="cnd">$D$: type II 영역 $=\{(x,y)\mid a\le y\le b,\ h_1(y)\le x\le h_2(y)\}$</span></div>
+<div class="st"><span class="mk">그림</span><div class="plot pfig-s" data-plot="type2" aria-label="type II 영역과 네 조각 경계 C1, C2, C3, C4"></div>경계 $C$는 왼쪽 $C_1$ ($x=h_1(y)$, ↓), 아래 $C_2$ (→), 오른쪽 $C_3$ ($x=h_2(y)$, ↑), 위 $C_4$ (←). TYPE I에서 $x$와 $y$의 역할을 바꾼 것이다.</div>
+<div class="st"><span class="mk">① 이중적분 쪽: $x$로 먼저 적분 (FTC)</span>$\displaystyle\iint_D\pd{Q}{x}\,dA=\int_a^b\!\!\int_{h_1(y)}^{h_2(y)}\pd{Q}{x}\,dx\,dy=\int_a^b\big[Q(h_2(y),y)-Q(h_1(y),y)\big]\,dy$</div>
+<div class="st"><span class="mk">② 선적분 쪽 · $C_3$: $y$가 $a\to b$</span>$\displaystyle\int_{C_3}Q\,dy=\int_a^b Q(h_2(y),y)\,dy$</div>
+<div class="st"><span class="mk">$C_1$: $y$가 $b\to a$라서 뒤집는다</span>$\displaystyle\int_{C_1}Q\,dy=-\int_{-C_1}Q\,dy=-\int_a^b Q(h_1(y),y)\,dy$</div>
+<div class="st"><span class="mk">$C_2$, $C_4$: 수평 선분</span>$y$가 일정하므로 $dy=0$. 적분은 0.</div>
+<div class="st"><span class="mk">네 조각을 더하면 ①과 같다</span>$\displaystyle\oint_C Q\,dy=\int_a^b\big[Q(h_2(y),y)-Q(h_1(y),y)\big]\,dy=\iint_D\pd{Q}{x}\,dA$ <span class="why">TYPE I과 달리 부호가 그대로다. 반시계로 돌 때 오른쪽 변은 위로($y$ 증가), 위쪽 변은 왼쪽으로($x$ 감소) 가기 때문이다.</span></div>
+<div class="st"><span class="mk">(가) + (나)</span>$D$가 type I이면서 type II(simple 영역)이면 둘을 더해 $\displaystyle\oint_C P\,dx+Q\,dy=\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA$</div>
+
+<!--=== green-ext | 그린 정리 · 영역의 확장 | 2쪽 · 그린 정리 | #pf-green-ext ===-->
+<div class="claim">그린 정리는 simple 영역 유한 개로 나눌 수 있는 영역에서도 성립한다. 구멍 뚫린 영역도 된다. <span class="cnd">자른 선 위의 적분이 상쇄된다</span></div>
+<div class="st"><span class="mk">선 $C_3$로 잘라 $D=D_1\cup D_2$</span>
+<svg viewBox="0 0 260 150" role="img" aria-label="D1과 D2로 나눈 영역" style="width:210px">
+  <path class="cond thick" d="M130,56 C110,14 50,6 30,40 C10,90 80,134 130,134"/><path class="cond thick" d="M130,134 C180,134 250,90 230,40 C210,6 150,14 130,56"/>
+  <path class="cond thick" d="M27,62 L27,74" marker-end="url(#m-cond)"/><path class="cond thick" d="M234,70 L234,58" marker-end="url(#m-cond)"/>
+  <path class="def thick" d="M130,134 L130,56"/><path class="ink" d="M122,112 L122,84" marker-end="url(#m-ink)"/><path class="ink" d="M138,84 L138,112" marker-end="url(#m-ink)"/>
+  <text class="t s" x="72" y="76">D₁</text><text class="t s" x="176" y="76">D₂</text><text class="t s" x="6" y="46">C₁</text><text class="t s" x="240" y="46">C₂</text><text class="t s" x="100" y="102">C₃</text><text class="t s" x="144" y="102">−C₃</text>
+</svg>
+$\displaystyle\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA=\iint_{D_1}\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA+\iint_{D_2}\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA$</div>
+<div class="st"><span class="mk">조각마다 그린 정리</span>$\displaystyle=\int_{\partial D_1}\!P\,dx+Q\,dy+\int_{\partial D_2}\!P\,dx+Q\,dy=\int_{C_1\cup C_3}\!\!P\,dx+Q\,dy+\int_{C_2\cup(-C_3)}\!\!P\,dx+Q\,dy$</div>
+<div class="st"><span class="mk">$C_3$와 $-C_3$가 상쇄</span>$\displaystyle=\int_{C_1\cup C_2}\!\!P\,dx+Q\,dy=\oint_C P\,dx+Q\,dy$</div>
+<div class="st"><span class="mk">구멍 뚫린 영역: 구멍을 지나는 선으로 $D'$, $D''$</span>
+<svg viewBox="0 0 540 110" role="img" aria-label="구멍이 있는 영역을 두 조각으로 자름" style="width:min(100%,430px)">
+  <g><path class="tint" d="M30,56 C24,18 90,8 130,20 C190,8 236,30 226,62 C216,100 150,104 120,94 C80,104 36,92 30,56 Z"/><path class="def thick" d="M30,56 C24,18 90,8 130,20 C190,8 236,30 226,62 C216,100 150,104 120,94 C80,104 36,92 30,56 Z"/>
+  <ellipse class="hole" cx="120" cy="56" rx="30" ry="14"/><ellipse class="def thick" cx="120" cy="56" rx="30" ry="14"/>
+  <path class="def thick" d="M84,98 L98,99" marker-end="url(#m-def)"/><path class="def thick" d="M112,42 L126,42" marker-end="url(#m-def)"/>
+  <text class="t s" x="184" y="60">D</text><text class="t s" x="38" y="104">C₁</text><text class="t s" x="112" y="60">C₂</text></g>
+  <g transform="translate(280,0)"><path class="tint" d="M30,56 C24,18 90,8 130,20 C190,8 236,30 226,62 C216,100 150,104 120,94 C80,104 36,92 30,56 Z"/><path class="def thick" d="M30,56 C24,18 90,8 130,20 C190,8 236,30 226,62 C216,100 150,104 120,94 C80,104 36,92 30,56 Z"/>
+  <ellipse class="hole" cx="120" cy="56" rx="30" ry="14"/><ellipse class="def thick" cx="120" cy="56" rx="30" ry="14"/><path class="def" d="M30,56 L90,56 M150,56 L226,58"/>
+  <path class="ink" d="M48,50 L70,50" marker-end="url(#m-ink)"/><path class="ink" d="M70,62 L48,62" marker-end="url(#m-ink)"/><path class="ink" d="M170,50 L196,50" marker-end="url(#m-ink)"/><path class="ink" d="M196,64 L170,64" marker-end="url(#m-ink)"/>
+  <text class="t s" x="112" y="34">D′</text><text class="t s" x="112" y="88">D″</text></g>
+</svg>
+$\displaystyle\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA=\iint_{D'}\!\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA+\iint_{D''}\!\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA=\int_{\partial D'}\!\!P\,dx+Q\,dy+\int_{\partial D''}\!\!P\,dx+Q\,dy$</div>
+<div class="st"><span class="mk">자른 선은 반대 방향으로 두 번 지나 상쇄</span>$\displaystyle=\int_{C_1}\!P\,dx+Q\,dy+\int_{C_2}\!P\,dx+Q\,dy=\oint_C P\,dx+Q\,dy\qquad(C=C_1\cup C_2)$ <span class="why">바깥 $C_1$은 반시계, 구멍 둘레 $C_2$는 시계 방향. 둘 다 $D$가 왼쪽이다. 상쇄되므로 유한 개로 나눌 때면 언제나 된다.</span></div>
+
+<!--=== gvec-curl | 그린 정리의 curl형 (접선 성분) | 4쪽 · 그린 정리의 벡터형 | #pf-gvec-curl ===-->
+<div class="claim">$\F=P\,\vi+Q\,\vj$ 일 때 &nbsp;$\displaystyle\oint_C\F\cdot d\r=\oint_C\F\cdot\T\,ds=\iint_D(\curl\F)\cdot\vk\;dA$</div>
+<div class="st"><span class="mk">$\F$를 $z$ 성분이 0인 공간 벡터장으로 본다</span>$\curl\F=\begin{vmatrix}\vi&\vj&\vk\\[2pt]\pd{}{x}&\pd{}{y}&\pd{}{z}\\[4pt]P(x,y)&Q(x,y)&0\end{vmatrix}=\Big(\pd{Q}{x}-\pd{P}{y}\Big)\vk$</div>
+<div class="st"><span class="mk">$\vk$와 내적해 크기만 꺼낸다</span>$(\curl\F)\cdot\vk=\pd{Q}{x}-\pd{P}{y}$</div>
+<div class="st"><span class="mk">그린 정리</span>$\displaystyle\oint_C\F\cdot d\r=\oint_C P\,dx+Q\,dy=\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA$</div>
+<div class="st"><span class="mk">피적분함수를 바꿔 쓴다 · $d\r=\T\,ds$</span>$\displaystyle\therefore\ \oint_C\F\cdot\T\,ds=\iint_D(\curl\F)\cdot\vk\;dA$</div>
+
+<!--=== gvec-div | 그린 정리의 div형 (법선 성분) | 4쪽 · 그린 정리의 벡터형 | #pf-gvec-div ===-->
+<div class="claim">$\F=P\,\vi+Q\,\vj$ 일 때 &nbsp;$\displaystyle\oint_C\F\cdot\n\,ds=\iint_D\div\F(x,y)\,dA$</div>
+<div class="st"><span class="mk">곡선과 두 단위벡터</span>$C$: $\r(t)=x(t)\,\vi+y(t)\,\vj\ \ (a\le t\le b)$
+$$\T(t)=\frac{x'(t)}{|\r'(t)|}\vi+\frac{y'(t)}{|\r'(t)|}\vj,\qquad\n(t)=\frac{y'(t)}{|\r'(t)|}\vi-\frac{x'(t)}{|\r'(t)|}\vj$$
+<span class="why">$\n$은 $\T$를 시계 방향으로 90° 돌린 것. 반시계로 도는 $C$에서 진행 방향의 오른쪽이 바깥이다 (outward unit normal).</span></div>
+<div class="st"><span class="mk">$ds=|\r'(t)|\,dt$</span>$\displaystyle\oint_C\F\cdot\n\,ds=\int_a^b\langle P,\,Q\rangle\cdot\Big\langle\frac{y'(t)}{|\r'(t)|},\,-\frac{x'(t)}{|\r'(t)|}\Big\rangle\,|\r'(t)|\,dt$</div>
+<div class="st"><span class="mk">$|\r'|$이 약분된다</span>$\displaystyle=\int_a^b\big(P\,y'(t)-Q\,x'(t)\big)\,dt=\oint_C P\,dy-Q\,dx$</div>
+<div class="st"><span class="mk">그린 정리에서 $P$ 자리에 $-Q$, $Q$ 자리에 $P$</span>$\displaystyle=\oint_C(-Q)\,dx+P\,dy=\iint_D\Big(\pd{P}{x}-\pd{(-Q)}{y}\Big)dA=\iint_D\Big(\pd{P}{x}+\pd{Q}{y}\Big)dA$</div>
+<div class="st"><span class="mk">div의 정의</span>$\displaystyle=\iint_D\div\F(x,y)\,dA$</div>
+
+<!--=== stokes | 스토크스 정리 | 4쪽 · 스토크스 정리 | #pf-stokes ===-->
+<div class="claim">$\displaystyle\oint_C\F\cdot d\r=\iint_S\curl\F\cdot d\mathbf S$ &nbsp;를 <b>$S$가 그래프 $z=g(x,y)$인 경우</b>에 보인다. <span class="cnd">$S$: $z=g(x,y)$, $(x,y)\in D$, 위쪽 방향 · $g$의 이계편미분 연속 · $D$의 경계 $C_1$(반시계)을 곡면 위로 올린 것이 $C$ · $\F=P\,\vi+Q\,\vj+R\,\vk$</span></div>
+<div class="st"><span class="mk">그림</span><div class="plot pfig-s" data-plot="pfstokes" aria-label="곡면 S와 경계 C, 아래 평면의 영역 D와 경계 C1"></div>두 변을 모두 $D$ 위의 이중적분으로 바꿔서 같은지 본다.</div>
+<div class="st"><span class="mk">① 우변: 벡터 면적분의 $[x,y]$ 공식에 $\curl\F$를 넣는다</span>$\displaystyle\iint_S\mathbf G\cdot d\mathbf S=\iint_D\Big(-G_1\pd{z}{x}-G_2\pd{z}{y}+G_3\Big)dA$ 에서 $\mathbf G=\curl\F$:
+$$\iint_S\curl\F\cdot d\mathbf S=\iint_D\Big[-\Big(\pd{R}{y}-\pd{Q}{z}\Big)\pd{z}{x}-\Big(\pd{P}{z}-\pd{R}{x}\Big)\pd{z}{y}+\Big(\pd{Q}{x}-\pd{P}{y}\Big)\Big]dA\quad\cdots(\ast)$$</div>
+<div class="st"><span class="mk">② 좌변: $C$를 $C_1$의 매개변수로 쓴다</span>$C_1$: $x=x(t),\ y=y(t)\ \ (a\le t\le b)$ 이면 $C$: $x=x(t),\ y=y(t),\ z=g(x(t),y(t))$.
+$$\oint_C\F\cdot d\r=\int_a^b\Big(P\dd{x}{t}+Q\dd{y}{t}+R\dd{z}{t}\Big)dt$$</div>
+<div class="st"><span class="mk">chain rule: $\dd{z}{t}=\pd{z}{x}\dd{x}{t}+\pd{z}{y}\dd{y}{t}$</span>$\displaystyle=\int_a^b\Big[\Big(P+R\pd{z}{x}\Big)\dd{x}{t}+\Big(Q+R\pd{z}{y}\Big)\dd{y}{t}\Big]dt=\oint_{C_1}\Big(P+R\pd{z}{x}\Big)dx+\Big(Q+R\pd{z}{y}\Big)dy$</div>
+<div class="st"><span class="mk">☆ 그린 정리: 평면 곡선 $C_1$ 위의 선적분이 됐다</span>$\displaystyle=\iint_D\Big[\pd{}{x}\Big(Q+R\pd{z}{y}\Big)-\pd{}{y}\Big(P+R\pd{z}{x}\Big)\Big]dA$</div>
+<div class="st"><span class="mk">곱의 미분 + chain rule ($P,Q,R$는 $(x,y,g(x,y))$에서의 값)</span>
+$$\begin{aligned}\pd{}{x}\Big(Q+R\pd{z}{y}\Big)&=\pd{Q}{x}+\pd{Q}{z}\pd{z}{x}+\pd{R}{x}\pd{z}{y}+\htmlClass{c-cond}{\pd{R}{z}\pd{z}{x}\pd{z}{y}}+\htmlClass{c-def}{R\,\frac{\partial^2z}{\partial x\,\partial y}}\\[4pt]\pd{}{y}\Big(P+R\pd{z}{x}\Big)&=\pd{P}{y}+\pd{P}{z}\pd{z}{y}+\pd{R}{y}\pd{z}{x}+\htmlClass{c-cond}{\pd{R}{z}\pd{z}{y}\pd{z}{x}}+\htmlClass{c-def}{R\,\frac{\partial^2z}{\partial y\,\partial x}}\end{aligned}$$</div>
+<div class="st"><span class="mk">빼면 <span class="c-cond">빨강</span>끼리, <span class="c-def">파랑</span>끼리(클레로) 네 항이 상쇄되고 여섯 항이 남는다</span>$\displaystyle=\iint_D\Big[\Big(\pd{Q}{x}-\pd{P}{y}\Big)+\Big(\pd{Q}{z}-\pd{R}{y}\Big)\pd{z}{x}+\Big(\pd{R}{x}-\pd{P}{z}\Big)\pd{z}{y}\Big]dA$</div>
+<div class="st"><span class="mk">$(\ast)$과 같은 식</span>$\displaystyle\therefore\ \oint_C\F\cdot d\r=\iint_S\curl\F\cdot d\mathbf S$</div>
+
+<!--=== divthm | 발산 정리 | 4쪽 · 발산 정리 | #pf-divthm ===-->
+<div class="claim">$\displaystyle\iint_S\F\cdot d\mathbf S=\iiint_E\div\F\,dV$ <span class="cnd">$E$: simple solid region (type 1, 2, 3 모두) · $S$: $E$의 경계, 바깥 방향 · $\F=P\,\vi+Q\,\vj+R\,\vk$의 1차 편미분 연속</span></div>
+<div class="st"><span class="mk">양변을 성분 셋으로 나눈다</span>
+$$\iiint_E\div\F\,dV=\iiint_E\pd{P}{x}\,dV+\iiint_E\pd{Q}{y}\,dV+\iiint_E\pd{R}{z}\,dV$$
+$$\iint_S\F\cdot\n\,dS=\iint_S P\,\vi\cdot\n\,dS+\iint_S Q\,\vj\cdot\n\,dS+\iint_S R\,\vk\cdot\n\,dS$$
+같은 자리끼리 같음을 보이면 된다. 셋째 $\displaystyle\iint_S R\,\vk\cdot\n\,dS=\iiint_E\pd{R}{z}\,dV$ 를 보인다.</div>
+<div class="st"><span class="mk">$E$를 type 1로: 바닥 $S_1$, 뚜껑 $S_2$, 옆면 $S_3$</span><div class="plot pfig-s" data-plot="pfdiv" aria-label="type 1 입체: 바닥 S1, 뚜껑 S2, 옆면 S3와 아래의 영역 D"></div>$E=\{(x,y,z)\mid(x,y)\in D,\ u_1(x,y)\le z\le u_2(x,y)\}$</div>
+<div class="st"><span class="mk">① 부피 쪽: $z$로 먼저 적분 (FTC)</span>$\displaystyle\iiint_E\pd{R}{z}\,dV=\iint_D\Big[\int_{u_1(x,y)}^{u_2(x,y)}\pd{R}{z}\,dz\Big]dA=\iint_D\big[R(x,y,u_2(x,y))-R(x,y,u_1(x,y))\big]\,dA$</div>
+<div class="st"><span class="mk">② 면 쪽 · 옆면 $S_3$: $\n$이 수평</span>$\vk\cdot\n=0$ 이므로 $\displaystyle\iint_{S_3}R\,\vk\cdot\n\,dS=0$</div>
+<div class="st"><span class="mk">뚜껑 $S_2$: $z=u_2(x,y)$, $\n$이 위쪽 → $[x,y]$ 공식에 $\F=R\,\vk$</span>$\displaystyle\iint_{S_2}R\,\vk\cdot\n\,dS=\iint_D R(x,y,u_2(x,y))\,dA$</div>
+<div class="st"><span class="mk">바닥 $S_1$: $z=u_1(x,y)$, 바깥이 아래쪽이라 부호가 반대</span>$\displaystyle\iint_{S_1}R\,\vk\cdot\n\,dS=-\iint_D R(x,y,u_1(x,y))\,dA$</div>
+<div class="st"><span class="mk">세 면을 더하면 ①과 같다</span>$\displaystyle\iint_S R\,\vk\cdot\n\,dS=\iint_D\big[R(x,y,u_2(x,y))-R(x,y,u_1(x,y))\big]\,dA=\iiint_E\pd{R}{z}\,dV$</div>
+<div class="st"><span class="mk">나머지 둘도 같은 방법</span>$P$는 $E$를 type 2($x$ 방향으로 앞뒤 면), $Q$는 type 3($y$ 방향으로 좌우 면)으로 보고 되풀이한다. 세 식을 더하면 $\displaystyle\iint_S\F\cdot d\mathbf S=\iiint_E\div\F\,dV$.</div>
+
+<!--=== shell | S₁과 S₂ 사이 영역의 발산 정리 | 4쪽 · S₁과 S₂ 사이 영역 | #pf-shell ===-->
+<div class="claim">닫힌 곡면 $S_1$이 닫힌 곡면 $S_2$ 안에 있고, $E$는 그 사이 영역일 때 &nbsp;$\displaystyle\iiint_E\div\F\,dV=-\iint_{S_1}\F\cdot d\mathbf S+\iint_{S_2}\F\cdot d\mathbf S$ <span class="cnd">$\n_1$, $\n_2$: $S_1$, $S_2$ 각각의 바깥 방향 단위법선</span></div>
+<div class="st"><span class="mk">$E$의 경계와 바깥 방향</span><div class="plot pfig-s" data-plot="shell" aria-label="S1이 S2 안에 있는 영역 E와 법선 n1, -n1, n2"></div>$E$의 경계는 $S=S_1\cup S_2$. $E$에서 밖으로 나가는 방향은 $S_2$에서는 $\n_2$, $S_1$에서는 구멍 쪽을 향하는 $-\n_1$이다.</div>
+<div class="st"><span class="mk">발산 정리</span>$\displaystyle\iiint_E\div\F\,dV=\iint_S\F\cdot d\mathbf S=\iint_S\F\cdot\n\,dS$</div>
+<div class="st"><span class="mk">두 곡면으로 나누고 법선을 넣는다</span>$\displaystyle=\iint_{S_1}\F\cdot(-\n_1)\,dS+\iint_{S_2}\F\cdot\n_2\,dS$</div>
+<div class="st"><span class="mk">각 곡면 자신의 바깥 방향 면적분으로</span>$\displaystyle=-\iint_{S_1}\F\cdot d\mathbf S+\iint_{S_2}\F\cdot d\mathbf S$ <span class="why">속이 빈 $E$는 simple solid가 아니지만, simple 조각으로 자르면 자른 면에서 두 조각의 법선이 $\n$과 $-\n$이라 그 면의 flux가 상쇄된다. 그래서 발산 정리를 그대로 쓸 수 있다 (그린 정리의 구멍 뚫린 영역과 같은 이유).</span></div>

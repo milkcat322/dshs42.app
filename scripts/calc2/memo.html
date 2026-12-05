@@ -1,0 +1,16 @@
+
+<!-- ═════════ 증명 암기: 필기에 pf)로 적힌 것 전부 (proofs.html 에서 채움) ═════════ -->
+<section class="view" id="v-memo" hidden>
+  <h2>증명 암기</h2>
+  <p class="plead">필기에 <b class="c-proof">pf)</b>로 적힌 증명을 한곳에 모았다. '무엇을 보이는가'만 보이고 증명은 줄마다 가려져 있다. 다음 줄을 머릿속으로 떠올린 다음 <b>한 줄 보기</b>(또는 가려진 줄)를 눌러 확인한다.</p>
+  <div class="mbar" id="mbar">
+    <span class="mcount" id="m-count"></span>
+    <button type="button" data-mall="show">모두 펼치기</button><button type="button" data-mall="hide">모두 가리기</button>
+    <label><input type="checkbox" id="m-hint" checked> 줄마다 힌트 보이기</label>
+    <label><input type="checkbox" id="m-todo"> 안 외운 것만</label>
+  </div>
+  <nav class="mtoc" id="mtoc" aria-label="증명 목록"><!--@mtoc--></nav>
+  <div id="mcards">
+<!--@memo-->
+  </div>
+</section>

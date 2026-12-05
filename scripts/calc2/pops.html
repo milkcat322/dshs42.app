@@ -1,0 +1,113 @@
+
+<!-- ═════════ 참조 팝오버 ═════════ -->
+<template id="pop-green"><h4>Green 정리</h4>
+<div class="eqn">$$\oint_C P\,dx+Q\,dy=\iint_D\left(\pd{Q}{x}-\pd{P}{y}\right)dA$$</div>
+<p><span class="c-cond">조건</span> $C$: ① positively oriented ② piecewise-smooth ③ simple closed curve. $P, Q$는 1차 편미분 연속.</p><p><a href="#green">2쪽 · 그린 정리 칸 열기</a></p></template>
+<template id="pop-clairaut"><h4>클레로의 정리 (Clairaut's Theorem)</h4>
+<div class="eqn">$$f_{xy}=f_{yx}$$</div>
+<p>이계편도함수 $f_{xy}, f_{yx}$가 연속이면 미분 순서를 바꿔도 값이 같다.</p>
+</template>
+<template id="pop-ftc"><h4>선적분의 FTC</h4>
+<div class="eqn">$$\int_C \nabla f\cdot d\r=f(\r(b))-f(\r(a))$$</div>
+<p><span class="c-cond">조건</span> ① $C$: smooth curve $\r(t)$ ② $f$는 미분 가능 ③ $\nabla f$는 $C$에서 연속</p><p><a href="#ftc">도식에서 보기</a></p></template>
+<template id="pop-ftc1"><h4>일변수 FTC</h4>
+<div class="eqn">$$\dd{}{x}\int_a^x g(t)\,dt=g(x),\qquad\int_a^b F'(x)\,dx=F(b)-F(a)$$</div></template>
+<template id="pop-curl"><h4>curl</h4>
+<div class="eqn">$$\curl\F=\nabla\times\F=\left(\pd{R}{y}-\pd{Q}{z}\right)\vi+\left(\pd{P}{z}-\pd{R}{x}\right)\vj+\left(\pd{Q}{x}-\pd{P}{y}\right)\vk$$</div>
+<p>벡터장의 각각의 점에서 국소적으로 회전하는 양.</p><p><a href="#curl">2쪽 · Curl &amp; divergence 칸 열기</a></p></template>
+<template id="pop-t-open"><h4>open (열린 영역)</h4>
+<svg viewBox="0 0 120 72" class="tpic"><path class="ink dash" d="M20,36 C18,16 45,8 62,14 C82,6 104,18 100,38 C104,58 78,66 60,60 C40,68 22,56 20,36 Z"/><circle class="proof dash" cx="84" cy="28" r="9"/><circle class="proof fillc" cx="84" cy="28" r="2.2"/></svg>
+<p>$D$의 모든 점에서, 그 점을 중심으로 하는 작은 원판이 $D$ 안에 통째로 들어간다.</p><p><a href="#term-open">용어 쪽에서 보기</a></p></template>
+<template id="pop-t-conn"><h4>connected (연결 영역)</h4>
+<svg viewBox="0 0 120 72" class="tpic"><path class="ink dash" d="M20,36 C18,16 45,8 62,14 C82,6 104,18 100,38 C104,58 78,66 60,60 C40,68 22,56 20,36 Z"/><path class="ink" d="M40,42 C52,24 70,26 82,40"/><circle class="ink fillc" cx="40" cy="42" r="2.4"/><circle class="ink fillc" cx="82" cy="40" r="2.4"/></svg>
+<p>$D$의 임의의 두 점을 $D$ 안에 있는 경로로 이을 수 있다.</p><p><a href="#term-conn">용어 쪽에서 보기</a></p></template>
+<template id="pop-t-simply"><h4>simply-connected (단순연결 영역)</h4>
+<svg viewBox="0 0 120 72" class="tpic"><path class="proof dash" d="M4,36 C3,18 18,10 30,14 C44,8 58,18 56,36 C58,54 42,62 30,58 C16,64 5,54 4,36 Z"/><circle class="proof" cx="30" cy="36" r="13"/><circle class="proof" cx="30" cy="36" r="7"/><circle class="proof fillc" cx="30" cy="36" r="1.8"/><path class="proof dash" d="M66,36 C65,18 80,10 92,14 C106,8 118,18 116,36 C118,54 104,62 92,58 C78,64 67,54 66,36 Z"/><circle class="proof" cx="91" cy="36" r="13"/><circle class="cond" cx="91" cy="36" r="5"/></svg>
+<p>connected이면서 구멍이 없다. $D$ 안의 닫힌 곡선 ○를 줄여 한 점으로 보낼 수 있어야 한다. 오른쪽처럼 구멍을 둘러싼 ○는 줄일 수 없다.</p><p><a href="#term-simply">용어 쪽에서 보기</a></p></template>
+<template id="pop-t-simple"><h4>simple / closed</h4>
+<p><strong>simple</strong>: 끝점 말고는 자기 자신과 만나지 않는다.<br><strong>closed</strong>: 시작점과 끝점이 같다.</p>
+<p>두 성질은 서로 독립이라 네 조합이 모두 있다. simple closed curve는 내부 영역이 하나로 정해진다.</p><p><a href="#term-simple">용어 쪽에서 보기</a></p></template>
+<template id="pop-t-smooth"><h4>smooth curve</h4>
+<svg viewBox="0 0 120 72" class="tpic"><path class="ink thick" d="M12,52 C36,10 60,66 84,30 C92,18 102,18 110,24"/></svg>
+<p>$\r'(t)$가 연속이고 $\r'(t)\ne\mathbf 0$. 꺾인 점이 없다.</p><p><a href="#term-smooth">용어 쪽에서 보기</a></p></template>
+<template id="pop-t-pw"><h4>piecewise-smooth</h4>
+<svg viewBox="0 0 120 72" class="tpic"><path class="ink thick" d="M12,56 L44,22 C60,6 84,14 78,34 C74,48 88,56 108,50"/><circle class="cond fillc" cx="44" cy="22" r="2.6"/></svg>
+<p>smooth 곡선 유한 개를 끝점끼리 이어 붙인 것. 꺾인 점을 허용하고, 적분은 조각별로 계산해 더한다.</p><p><a href="#term-pw">용어 쪽에서 보기</a></p></template>
+<template id="pop-t-pos"><h4>positively oriented</h4>
+<svg viewBox="0 0 120 72" class="tpic"><path class="tint" d="M20,36 C18,16 45,8 62,14 C82,6 104,18 100,38 C104,58 78,66 60,60 C40,68 22,56 20,36 Z"/><path class="cond" d="M20,36 C18,16 45,8 62,14 C82,6 104,18 100,38 C104,58 78,66 60,60 C40,68 22,56 20,36 Z"/><path class="cond" d="M52,62 L64,61" marker-end="url(#m-cond)"/><path class="cond" d="M70,13 L58,13" marker-end="url(#m-cond)"/></svg>
+<p>$C$를 따라갈 때 $D$가 항상 왼쪽. 바깥 경계는 반시계 방향이고, 이렇게 방향을 준 경계를 $\partial D$로 쓴다.</p><p><a href="#term-pos">용어 쪽에서 보기</a></p></template>
+
+<!-- ═════════ 해설 (필기에 없는 덧붙임) ═════════ -->
+<template id="pop-n-ftcx"><h4>FTC의 확장으로 보기</h4>
+<p>다섯 정리 모두 같은 모양이다. 안쪽에서 미분한 것을 적분하면 경계에서의 값만 남는다.</p>
+<div class="tw"><table><thead><tr><th>정리</th><th>안쪽</th><th>경계</th></tr></thead><tbody>
+<tr><td>FTC</td><td>$\int_a^b F'(x)\,dx$</td><td>$F(b)-F(a)$</td></tr>
+<tr><td>선적분의 FTC</td><td>$\int_C\nabla f\cdot d\r$</td><td>$f(\r(b))-f(\r(a))$</td></tr>
+<tr><td>그린</td><td>$\iint_D\big(\pd{Q}{x}-\pd{P}{y}\big)dA$</td><td>$\oint_{\partial D}P\,dx+Q\,dy$</td></tr>
+<tr><td>스토크스</td><td>$\iint_S\curl\F\cdot d\mathbf S$</td><td>$\oint_{\partial S}\F\cdot d\r$</td></tr>
+<tr><td>발산</td><td>$\iiint_E\div\F\,dV$</td><td>$\iint_{\partial E}\F\cdot d\mathbf S$</td></tr>
+</tbody></table></div>
+<p>1 · 2쪽이 앞의 셋, 3쪽이 뒤의 둘에 필요한 면적분, 4쪽이 그린 정리를 공간으로 올린 스토크스 · 발산 정리다. <a href="#v-p4">4쪽 열기</a></p></template>
+<template id="pop-n-vf"><h4>해설 · 벡터장</h4><p>정의역의 점마다 벡터 하나를 대응시키는 함수다. 성분 $P, Q, R$는 각각 스칼라 함수라서, 벡터장에 대한 성질(연속 등)은 성분 함수의 성질로 바꿔 확인한다. 평면에서는 $\F(x,y)=P\,\vi+Q\,\vj$.</p></template>
+<template id="pop-n-grav"><h4>해설 · 중력장</h4><p>$-\x$ 방향이라 모든 화살표가 원점을 향하고, 크기는 $\dfrac{mMG}{|\x|^2}$이라 멀수록 작다. 위 식을 성분으로 풀어 쓴 것이 아래 식이고, 세 분수가 각각 $P, Q, R$다.</p><p>$f=\dfrac{mMG}{\sqrt{x^2+y^2+z^2}}$로 두면 $\nabla f=\F$. 중력장은 <a href="#cons">conservative</a>의 대표 예다.</p></template>
+<template id="pop-n-grad"><h4>해설 · gradient</h4><p>스칼라 함수 하나에서 벡터장 하나가 나온다. level curve 위에서는 $f$가 변하지 않고, $\nabla f$는 $f$가 가장 빠르게 커지는 방향이라 둘은 수직이다. 그림의 빨간 곡선이 level curve, 화살표가 $\nabla f$.</p></template>
+<template id="pop-n-why"><h4>해설 · 왜 중요할까</h4><p>일변수에서 원함수 $F$를 알면 적분이 끝값 계산 $F(b)-F(a)$가 됐다 (이 식의 $F$는 $f$의 원함수). $\F=\nabla f$에서는 potential function $f$가 그 원함수 역할을 한다.</p><p>이것을 정리로 만든 것이 <a href="#ftc">선적분의 FTC</a>다.</p></template>
+<template id="pop-n-ds"><h4>해설 · 선적분의 정의</h4><p>왼쪽: $C$를 점 $P_0,\dots,P_n$으로 잘게 나누고, 각 호에서 $f(x_i^*,y_i^*)\,\Delta s_i$를 더한 극한이 $\int_C f\,ds$다. 오른쪽: $f\ge0$이면 $C$ 위에 높이 $f(x,y)$로 세운 커튼의 넓이.</p><p>$ds=|\r'(t)|\,dt$는 호의 길이라 항상 양수다.</p></template>
+<template id="pop-n-cm"><h4>해설 · C.M</h4><p>밀도가 $\rho(x,y)$인 철사 $C$의 질량과 질량중심. 작은 호의 질량이 $\rho\,\Delta s$이므로 정의의 $f$ 자리에 $\rho$, $x\rho$, $y\rho$를 넣은 것이다. 방향과 무관한 양이라 $ds$ 선적분을 쓴다.</p></template>
+<template id="pop-n-xy"><h4>해설 · 방향과 부호</h4><p>$dx=x'(t)\,dt$는 $x$의 변화량이라 진행 방향이 반대면 부호가 바뀐다. $ds$는 길이라 방향을 뒤집어도 그대로다.</p><p>그래서 $\int_C\F\cdot d\r=\int_C P\,dx+Q\,dy$는 방향에 따라 부호가 바뀐다.</p></template>
+<template id="pop-n-work"><h4>해설 · 일에서 벡터장 선적분으로</h4><p>일정한 힘·같은 방향 → 일정한 힘·비스듬한 변위(내적) → 직선 위에서 변하는 힘 → 곡선 위에서 변하는 힘. 일의 정의를 한 단계씩 일반화하면 $\int_C\F\cdot d\r$에 도착한다.</p><p>마지막 줄에서 $dx, dy$ 선적분과 만난다. $\int_C P\,dx+Q\,dy+R\,dz$와 $\int_C\F\cdot d\r$는 같은 것의 두 표기다. 또 $d\r=\T\,ds$이므로 $\F$의 접선 성분을 $ds$로 더한 것이기도 하다.</p></template>
+<template id="pop-n-teacher"><h4>해설 · 선생님 예시</h4>
+<div class="plot" data-plot="teacher" aria-label="level curve 위의 두 경로와 gradient 벡터"></div>
+<ul><li>$C_1$은 level curve $f=1$ 자체다. $\nabla f\perp\r_1'(t)$라서 피적분함수가 모든 $t$에서 0.</li>
+<li>$C_2$에서는 $f$가 $1\to4\to1$로 오르내린다. $3=f(0,2)-f(1,0)$, $-3=f(-1,0)-f(0,2)$.</li>
+<li>경로가 다른데 결과가 같다. 두 경로 모두 $f(B)-f(A)=1-1=0$. <a href="#ftc">선적분의 FTC</a>와 경로 독립.</li></ul></template>
+<template id="pop-n-ftcpf"><h4>해설 · 증명의 각 줄</h4><p>1줄: 벡터장 선적분의 정의. 2줄: 내적 계산. 3줄: chain rule을 거꾸로. 4줄: 일변수 FTC.</p><p>조건이 쓰이는 자리: ①은 $\r'(t)$가 있어야 하므로, ②는 chain rule에, ③은 마지막 줄에서 피적분함수가 연속이어야 하므로.</p><p>값이 끝점만으로 정해지므로 conservative ⟹ 경로 독립이 조건 없이 나온다: $\int_{C_1}\F\cdot d\r=f(B)-f(A)=\int_{C_2}\F\cdot d\r$.</p></template>
+<template id="pop-n-A"><h4>해설 · conservative</h4><p>$\F=\nabla f$인 potential function $f$가 있다는 뜻. 원함수가 있으면 적분이 끝값 계산으로 바뀐다는 것이 이 도식 전체의 출발점이다.</p><p><a href="#cons">보존 벡터장 정의 보기</a></p></template>
+<template id="pop-n-B"><h4>해설 · 경로 독립</h4><p>$D$ 안에서 시작점과 끝점이 같은 임의의 두 경로 $C_1, C_2$에 대해 값이 같다. 선적분의 값이 끝점만으로 정해진다는 뜻이다.</p></template>
+<template id="pop-n-C"><h4>해설 · 닫힌 경로 0</h4><p>$D$ 안의 closed path 하나가 아니라 <strong>모든</strong> closed path에 대해 0이어야 한다. 그래서 0이 아닌 닫힌 곡선을 하나만 찾아도 보존이 아님을 알 수 있다.</p></template>
+<template id="pop-n-D"><h4>해설 · 계산으로 확인하는 조건</h4><p>위 줄의 세 박스는 적분으로 쓰여 있어 직접 확인하기 어렵다. 이 조건은 편미분만 하면 되므로 실제 판정에 쓴다.</p>
+<ul><li><span class="c-def">파랑 ↓</span>: 조건 없이 성립. 대우로 쓰면 $\pd{P}{y}\ne\pd{Q}{x}$이면 conservative가 아니다.</li><li><span class="c-cond">빨강 ↑</span>: $D$가 open simply-connected일 때만.</li><li><span class="c-ext">보라</span>: 공간에서, $D=\mathbb{R}^3$이고 $P,Q,R$의 이계편미분이 연속일 때.</li></ul>
+<p>①은 $\curl\F$의 $\vk$ 성분이 0이라는 것이므로 ②의 평면 버전이다.</p></template>
+<template id="pop-n-pf2"><h4>해설 · f를 직접 만드는 증명</h4><p>connected라서 $(a,b)$에서 $(x,y)$까지 경로가 있고, 경로 독립이라서 어떤 경로를 골라도 값이 같다. 그래서 $f$가 잘 정의된다.</p><p>i) $C_2$를 수평 선분으로 잡는다. 첫 항은 $x$와 무관해서 0. $C_2$ 위에서 $dy=0$이라 $Q\,dy$가 사라지고, 남은 $\pd{}{x}\int_{x_1}^{x}P(t,y)\,dt$는 <a class="ref" data-pop="ftc1" href="#">일변수 FTC</a>로 $P(x,y)$.</p><p>ii) $C_2$를 수직 선분으로 잡으면 $dx=0$. 따라서 $\nabla f=P\,\vi+Q\,\vj=\F$.</p><p>open은 $(x,y)$ 둘레의 원판 안에서 $C_2$를 그리기 위해 필요하다.</p></template>
+<template id="pop-n-pf3"><h4>해설 · 양쪽으로 읽기</h4><p>닫힌 경로 적분이 0이면 $\int_{C_1}=\int_{C_2}$ (⟸). 반대로 경로 독립이면, 임의의 닫힌 경로 위에 두 점 A, B를 잡아 $C_2$와 $-C_1$로 나누면 합이 0이다 (⟹).</p><p>$-C_1$에서 부호가 바뀌는 것은 <a href="#li-xy">방향을 뒤집은 곡선의 성질</a>이다.</p></template>
+<template id="pop-n-pf4"><h4>해설 · Clairaut</h4><p>$\pd{P}{y}=f_{xy}$, $\pd{Q}{x}=f_{yx}$. 이계편도함수가 연속이면 둘이 같다. 영역 조건 없이 성립하므로 $\pd{P}{y}\ne\pd{Q}{x}$이면 conservative가 아니라고 바로 말할 수 있다.</p></template>
+<template id="pop-n-pf5"><h4>해설 · simply-connected가 쓰이는 곳</h4><p>가운데 줄에서 쓰인다. 구멍이 없어야 $R$ 전체가 $D$에 들어 있고, 그래야 $R$의 모든 점에서 $\pd{Q}{x}-\pd{P}{y}=0$을 쓸 수 있다.</p><p>닫힌 경로 적분이 0이니 경로 독립, 다시 conservative. Green 정리가 이 단원에서 꼭 필요한 이유가 이 증명이다.</p></template>
+<template id="pop-n-pf6"><h4>해설 · 공간에서의 판정</h4><div class="eqn">$$\F\ \text{conservative}\iff\curl(\F)=\mathbf 0$$</div><p><span class="c-ext">조건: $D=\mathbb{R}^3$, $P,Q,R$의 이계편미분 연속.</span></p><p>아래 방향은 $\curl(\nabla f)=\mathbf 0$ (Clairaut's Theorem). 평면의 $\pd{P}{y}=\pd{Q}{x}$는 $\curl\F$의 $\vk$ 성분이 0이라는 것과 같다.</p></template>
+<template id="pop-n-nc"><h4>해설 · 그림으로 판단하기</h4><p>닫힌 곡선을 따라 한 바퀴 도는 동안 벡터장이 줄곧 진행 방향 쪽을 향한다. $\F\cdot d\r>0$만 쌓이므로 $\oint_C\F\cdot d\r>0$.</p><p>닫힌 경로 적분이 0이 아니므로 경로 독립이 아니고, 따라서 conservative가 아니다.</p></template>
+<template id="pop-n-cd"><h4>해설 · 세 가지 미분</h4>
+<div class="tw"><table><thead><tr><th>연산</th><th>쓰는 법</th><th>입력 → 출력</th></tr></thead><tbody><tr><td>gradient</td><td>$\nabla f$</td><td>스칼라 → 벡터장</td></tr><tr><td>curl</td><td>$\nabla\times\F$</td><td>벡터장 → 벡터장</td></tr><tr><td>divergence</td><td>$\nabla\cdot\F$</td><td>벡터장 → 스칼라</td></tr></tbody></table></div>
+<p>$\curl\F=\big(\pd{R}{y}-\pd{Q}{z}\big)\vi+\big(\pd{P}{z}-\pd{R}{x}\big)\vj+\big(\pd{Q}{x}-\pd{P}{y}\big)\vk$, &nbsp;$\div\F=\pd{P}{x}+\pd{Q}{y}+\pd{R}{z}$.</p>
+<p>grad 다음 curl은 0, curl 다음 div도 0. 전개하면 $f_{xy}-f_{yx}$처럼 미분 순서만 다른 항이 짝지어 상쇄된다.</p></template>
+<template id="pop-n-curlex"><h4>해설 · curl 예시</h4><p>(a) $P_1$ 근처는 반시계로 돌아 $\vk$ 방향, $P_2$ 근처는 시계로 돌아 $-\vk$ 방향. $\curl\F\ne\mathbf 0$이므로 conservative가 아니다.</p><p>(b) 화살표가 휘어 보여도 어느 점에 작은 바람개비를 놓든 돌지 않는다. 평면 전체에서 $\curl\F=\mathbf 0$이므로 conservative이고, $f=x^2y+\tfrac12y^2$이 potential function.</p></template>
+<template id="pop-n-divex"><h4>해설 · div 예시</h4><p>(a) $\div\F=2x+1$의 부호가 바뀌는 곳은 $x=-\tfrac12$. $P_1$은 그 왼쪽, $P_2$는 오른쪽.</p><p>(b) $x$ 방향으로 모여드는 만큼 $y$ 방향으로 빠져나간다.</p></template>
+<template id="pop-n-green"><h4>해설 · Green 정리</h4><p>앞의 두 등호는 벡터장 선적분의 정의이고, 빨간 박스가 Green 정리다. 닫힌 곡선 위의 선적분을 그 내부의 이중적분으로 바꾼다.</p><p>경계 $\partial D$에서의 값 = 내부 $D$에서 미분한 것의 적분이라는 점에서 FTC의 2차원 버전이다. 방향이 반대면 부호가 바뀐다.</p></template>
+<template id="pop-n-area"><h4>해설 · 넓이</h4><p>$\pd{Q}{x}-\pd{P}{y}=1$이 되도록 고르면 이중적분이 넓이가 된다. 차례로 $(P,Q)=(0,x),\ (-y,0),\ \left(-\tfrac{y}{2},\tfrac{x}{2}\right)$. 넓이를 경계만 돌아서 구한다.</p></template>
+<template id="pop-n-ext"><h4>해설 · 영역의 확장</h4><p>자른 선 $C_3$는 $D_1$ 쪽에서 한 번, $D_2$ 쪽에서 반대 방향으로 한 번 지나 상쇄된다. 남는 것은 바깥 경계뿐이다.</p><p>구멍 뚫린 영역도 구멍을 지나는 선으로 $D'$, $D''$로 자르면 각각 구멍 없는 영역이다. $D$가 왼쪽에 오려면 바깥 $C_1$은 반시계, 안쪽 $C_2$는 시계 방향.</p></template>
+<template id="pop-n-vec"><h4>해설 · 벡터형</h4><p>왼쪽: $C$를 따라 $\F$의 <strong>접선 성분</strong>을 더한 값 = $D$에서 $\curl\F$의 수직 성분을 더한 값. 공간의 곡면으로 올리면 스토크스 정리.</p><p>오른쪽: $\F$의 <strong>법선 성분</strong>을 더한 값 = $D$에서 $\div\F$를 더한 값. 공간의 입체로 올리면 발산 정리. $\n$은 $\T$를 시계 방향으로 90° 돌린 것이고, $C$가 반시계라 그쪽이 바깥이다.</p><p>유도의 마지막 등호는 $\oint_C(-Q)\,dx+P\,dy$로 보고 Green 정리를 쓴 것이다.</p></template>
+
+<!-- ═════════ 용어 팝업 (곡면 · 입체) ═════════ -->
+<template id="pop-t-oriented"><h4>oriented surface</h4>
+<svg viewBox="0 0 120 72" class="tpic"><path class="tint" d="M10,52 C36,38 76,38 108,48 L98,66 C70,56 44,56 22,68 Z"/><path class="ink" d="M10,52 C36,38 76,38 108,48 L98,66 C70,56 44,56 22,68 Z"/><path class="def" d="M36,54 L30,26" marker-end="url(#m-def)"/><path class="def" d="M60,50 L60,20" marker-end="url(#m-def)"/><path class="def" d="M84,53 L90,26" marker-end="url(#m-def)"/></svg>
+<p>앞뒤가 구별되는 곡면. 모든 점에서 단위법선벡터 $\n$을 연속적으로 고를 수 있다. $\n$과 $-\n$ 중 하나를 정한 것이 orientation. 뫼비우스 띠는 안 된다.</p><p><a href="#term-oriented">용어 쪽에서 보기</a></p></template>
+<template id="pop-t-posS"><h4>positive orientation (닫힌 곡면)</h4>
+<svg viewBox="0 0 120 72" class="tpic"><circle class="tint" cx="60" cy="36" r="19"/><circle class="ink" cx="60" cy="36" r="19"/><ellipse class="ink dash" cx="60" cy="36" rx="19" ry="6"/><path class="def" d="M60,17 V3" marker-end="url(#m-def)"/><path class="def" d="M79,36 H95" marker-end="url(#m-def)"/><path class="def" d="M41,36 H25" marker-end="url(#m-def)"/><path class="def" d="M60,55 V69" marker-end="url(#m-def)"/></svg>
+<p>닫힌 곡면에서 법선벡터 $\n$이 곡면 바깥으로 나오는 방향.</p><p><a href="#term-posS">용어 쪽에서 보기</a></p></template>
+<template id="pop-t-posC"><h4>곡면 경계 곡선의 양의 방향</h4>
+<svg viewBox="0 0 120 72" class="tpic"><path class="tint" d="M20,52 C20,8 100,8 100,52 C100,60 20,60 20,52 Z"/><path class="ink" d="M20,52 C20,8 100,8 100,52"/><ellipse class="cond" cx="60" cy="52" rx="40" ry="9"/><path class="cond thick" d="M50,61 L68,61" marker-end="url(#m-cond)"/><path class="def" d="M60,20 V2" marker-end="url(#m-def)"/></svg>
+<p>$\n$을 머리 쪽으로 하고 경계 $C$를 따라 걸을 때 곡면이 항상 왼쪽. $\n$이 위를 향하면 위에서 볼 때 반시계 방향이다.</p><p><a href="#term-posC">용어 쪽에서 보기</a></p></template>
+<template id="pop-t-closedS"><h4>closed surface (닫힌 곡면)</h4>
+<p>입체를 빈틈없이 둘러싼 곡면. 경계 곡선이 없다 (구면, 상자의 겉면).</p><p><a href="#term-closedS">용어 쪽에서 보기</a></p></template>
+<template id="pop-t-solid"><h4>simple solid region</h4>
+<svg viewBox="0 0 120 72" class="tpic"><path class="tint" d="M26,20 C46,8 78,8 96,20 L96,44 C78,56 46,56 26,44 Z"/><path class="ink" d="M26,20 C46,8 78,8 96,20 C78,30 46,30 26,20 Z"/><path class="ink" d="M26,20 V44 C46,56 78,56 96,44 V20"/><ellipse class="def dash" cx="61" cy="65" rx="35" ry="5"/></svg>
+<p>type 1 ($z$ 방향으로 위아래가 그래프), type 2, type 3 모두에 해당하는 입체. 공, 타원체, 상자 등.</p><p><a href="#term-solid">용어 쪽에서 보기</a></p></template>
+
+<!-- ═════════ 첫 화면 도식의 '왜' ═════════ -->
+<template id="why-0">벡터장 중에는 스칼라 함수 $f$의 gradient로 쓸 수 있는 것이 따로 있다. 이것이 gradient field이고, conservative의 정의가 된다.</template>
+<template id="why-1">벡터장을 곡선을 따라 더하고 싶다. 힘 $\F$가 경로 $C$를 따라 한 일이 대표적이다. 구간 $[a,b]$ 대신 곡선 $C$ 위에서 적분한다.</template>
+<template id="why-2">$\F=\nabla f$이면 $f$가 원함수 역할을 해서 선적분이 끝점만으로 정해진다 (선적분의 FTC). 그러면 어떤 $\F$가 $\nabla f$ 꼴인지, $f$를 모를 때 어떻게 알아보는지가 문제가 된다. 2쪽의 판정 도식이 그 답이다.</template>
+<template id="why-3"><b>끼어드는 개념.</b> 판정식에 나온 $\pd{Q}{x}-\pd{P}{y}$가 무엇을 재는 양인지 알아야 한다. 이것이 curl의 $\vk$ 성분이고, 공간에서는 판정이 $\curl\F=\mathbf 0$으로 바뀐다 (도식의 ②).</template>
+<template id="why-4"><b>끼어드는 개념.</b> 판정의 역방향 ($\pd{P}{y}=\pd{Q}{x}$ ⟹ conservative) 증명에는 닫힌 곡선 적분을 내부의 이중적분으로 바꾸는 도구가 필요하다. 그것이 그린 정리다.</template>
+<template id="why-5">지금까지는 곡선 위에서 적분했다. 같은 일을 곡면 위에서 한다: $ds\to dS$, 접선 $\T\to$ 법선 $\n$. 스토크스 · 발산 정리는 면적분으로 쓰여 있어서 3쪽이 먼저 필요하다.</template>
+<template id="why-6">$dS$는 조각의 넓이(크기)만 가진다. 벡터장이 곡면을 얼마나 지나가는지 재려면 조각이 어느 쪽을 보는지도 필요하다. 그래서 단위법선 $\n$을 곱해 $d\mathbf S=\n\,dS$로 만든다. 위 줄(스칼라)과 아래 줄(벡터)이 같은 모양으로 나란히 간다.</template>
+<template id="why-7">벡터 함수 면적분 $\iint_S\F\cdot d\mathbf S$가 있어야 스토크스 정리의 우변 $\iint_S\curl\F\cdot d\mathbf S$와 발산 정리의 좌변 $\iint_S\F\cdot d\mathbf S$를 쓸 수 있다. 증명에서도 $[x,y]$ 공식이 그대로 쓰인다.</template>
+<template id="why-8"><b>4쪽의 출발점.</b> 그린 정리를 $\F\cdot\T$ (접선 성분 → curl), $\F\cdot\n$ (법선 성분 → div) 꼴로 고쳐 쓰고, 그것을 공간으로 올리면 스토크스 정리와 발산 정리가 된다.</template>

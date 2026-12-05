@@ -1,0 +1,262 @@
+
+<!-- ═════════ 2쪽: 보존장 판정 (도식 + 끼어드는 개념 셋) ═════════ -->
+<section class="view" id="v-p2" hidden>
+  <h2>2 · 보존장 판정</h2>
+  <p class="plead">가운데 줄이 <b>보존장 판정 도식</b>이다. 위의 <b>선적분의 FTC</b>, 아래의 <b>Curl &amp; divergence</b>와 <b>그린 정리</b>가 도식의 화살표 하나씩에 끼어든다 (<span class="feedkey">굵은 색 화살표</span>). 도식의 화살표를 누르면 그 증명이 나타난다.</p>
+  <div class="player">
+    <button type="button" id="pl-play" class="main">▶ 흐름 재생</button>
+    <button type="button" id="pl-prev" aria-label="이전 단계">◀</button>
+    <button type="button" id="pl-next" aria-label="다음 단계">▶</button>
+    <button type="button" id="pl-all">처음 상태로</button>
+    <div class="prog" aria-hidden="true"><i id="pl-bar"></i></div>
+  </div>
+  <p class="pcap" id="pl-cap" aria-live="polite"></p>
+  <div class="cvw" id="cvw"><div class="cv" id="cv">
+    <svg class="ov" viewBox="0 0 1180 1060" aria-hidden="false">
+      <!-- 가로 화살표 -->
+      <g class="hit" data-rv="pfx-ftc" data-step="3" tabindex="0" role="button" aria-label="conservative이면 경로 독립: 증명 보기"><path class="fat" d="M372,462 L540,462"/><path class="ink thick" d="M376,462 L536,462" marker-end="url(#m-ink)"/></g>
+      <g class="hit" data-rv="pf2" data-step="6" tabindex="0" role="button" aria-label="경로 독립이면 conservative: 증명 보기"><path class="fat" d="M372,490 L540,490"/><path class="cond thick" d="M536,490 L376,490" marker-end="url(#m-cond)"/></g>
+      <!-- 세로 화살표 -->
+      <g class="hit" data-rv="pf5" data-step="8" tabindex="0" role="button" aria-label="편미분 조건이면 conservative: 증명 보기"><path class="fat" d="M250,770 L250,530"/><path class="cond thick" d="M250,770 L250,530" marker-end="url(#m-cond)"/></g>
+      <g class="hit" data-rv="pf4" data-step="7" tabindex="0" role="button" aria-label="conservative이면 편미분 조건: 증명 보기"><path class="fat" d="M276,526 L276,762"/><path class="def thick" d="M276,526 L276,762" marker-end="url(#m-def)"/></g>
+      <!-- 보라 호 -->
+      <g class="hit" data-pop="n-pf6" data-step="9" tabindex="0" role="button" aria-label="공간에서의 판정: 해설"><path class="fat" d="M184,840 C126,770 134,590 184,526"/><path class="ext thick" d="M184,840 C126,770 134,590 184,526" marker-end="url(#m-ext)"/><path class="fat" d="M322,526 C354,620 358,740 342,826"/><path class="ext thick" d="M322,526 C354,620 358,740 342,826" marker-end="url(#m-ext)"/></g>
+      <!-- 주황 연결선: 증명 박스가 나타날 때 함께 -->
+      <!-- 끼어드는 개념 → 도식 (늘 보임) -->
+      <g class="feed" data-step="2"><path d="M470,238 C470,330 456,392 456,450" marker-end="url(#m-acc)"/></g>
+      <g class="feed" data-step="9"><path d="M60,1120 V880 C60,856 76,843 104,843 H180" marker-end="url(#m-acc)"/></g>
+      <g class="feed" data-step="8"><path d="M660,1120 C660,1076 628,1050 580,1048" marker-end="url(#m-acc)"/></g>
+      <path class="proof rv" data-with="pf3" d="M860,392 L860,444" marker-end="url(#m-proof)"/>
+      <path class="proof rv" data-with="pf2" d="M572,596 C536,580 500,560 478,536" marker-end="url(#m-proof)"/>
+      <path class="proof rv" data-with="pf4" d="M360,660 L288,644" marker-end="url(#m-proof)"/>
+      <path class="proof rv" data-with="pf5" d="M346,908 C346,820 332,748 262,716" marker-end="url(#m-proof)"/>
+    </svg>
+
+    <!-- 선적분의 FTC -->
+    <div class="slot inter" id="ftc" data-step="2" style="left:20px;top:14px;width:696px">
+      <div class="nb" style="padding:12px 14px">
+        <div class="ftcg">
+          <div>
+            <div class="big">$\displaystyle\int_C\nabla f\cdot d\r=f(\r(b))-f(\r(a))$</div>
+            <ol style="font-size:14px;margin-top:8px;list-style:none;padding-left:6px;border-left:1.6px solid var(--ink)">
+              <li>① $C$: <a class="ref" data-pop="t-smooth" href="#term-smooth">smooth curve</a> $\r(t)$</li><li>② $f$는 미분 가능</li><li>③ $\nabla f$는 $C$에서 연속</li>
+            </ol>
+          </div>
+          <svg viewBox="0 0 104 120" role="img" aria-label="A에서 B로 가는 곡선">
+            <path class="ax" d="M4,44 L100,44 M30,6 L30,56"/><path class="cond" d="M14,22 C30,60 50,58 62,34 C70,18 84,14 92,22" marker-end="url(#m-cond)"/><text class="t s" x="4" y="16">A</text><text class="t s" x="86" y="14">B</text>
+            <path class="ax" d="M30,108 L100,100 M30,108 L30,66 M30,108 L10,118"/><path class="cond" d="M12,86 C30,112 52,60 70,72 C82,80 70,92 60,86" marker-end="url(#m-cond)"/><text class="t s" x="2" y="80">A</text><text class="t s" x="74" y="68">C</text>
+          </svg>
+          <p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-t1">중력장이 한 일</a><a class="qtag" href="#prob-t3">potential로 계산</a></p>
+          <div>
+            <div class="nb pf rv" id="pfx-ftc" style="padding:8px 10px;font-size:12.5px">
+              <span class="pfl">pf)</span>
+              <div class="eqn">$$\begin{aligned}\int_C\nabla f\cdot d\r&=\int_a^b\nabla f(\r(t))\cdot\r'(t)\,dt\\&=\int_a^b\Big(\pd{f}{x}\dd{x}{t}+\pd{f}{y}\dd{y}{t}+\pd{f}{z}\dd{z}{t}\Big)dt\\&=\int_a^b\dd{}{t}f(\r(t))\,dt\\&=f(\r(b))-f(\r(a))\end{aligned}$$</div>
+              <button type="button" class="hx" data-pop="n-ftcpf">해설</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">선적분의 FTC</div>
+    </div>
+
+    <!-- pf: 경로 독립 ⟺ 닫힌 경로 0 -->
+    <div class="nb pf rv" id="pf3" style="left:770px;top:150px;width:330px">
+      <span class="pfl">pf)</span>$\displaystyle 0=\int_{C_2\cup(-C_1)}\!\!\F\cdot d\r=\int_{C_2}\!\F\cdot d\r+\int_{-C_1}\!\!\F\cdot d\r$
+      <div class="eqn">$$=\int_{C_2}\!\F\cdot d\r-\int_{C_1}\!\F\cdot d\r$$</div>
+      <svg viewBox="0 0 220 110" role="img" aria-label="A에서 B로 가는 두 경로" style="width:190px;margin:0 auto">
+        <path class="proof" d="M40,76 C40,20 130,0 180,40"/><path class="proof" d="M104,22 L92,26" marker-end="url(#m-proof)"/>
+        <path class="proof" d="M40,76 C70,112 160,106 180,40"/><path class="proof" d="M126,98 L114,100" marker-end="url(#m-proof)"/>
+        <text class="t s proofT" x="24" y="86">A</text><text class="t s proofT" x="186" y="42">B</text><text class="t s proofT" x="96" y="14">C₂</text><text class="t s proofT" x="134" y="92">C₁</text>
+      </svg>
+      <button type="button" class="hx" data-pop="n-pf3">해설</button>
+    </div>
+
+    <!-- 예시: 보존이 아닌 경우 -->
+    <div class="slot hide" id="ex-nc" data-step="5" style="left:120px;top:246px;width:290px">
+      <div class="fold"><div class="in"><div class="nb sm" style="padding:6px">
+        <div class="cols" style="grid-template-columns:112px 1fr;gap:10px">
+          <div class="plot" data-plot="nc" aria-label="회전하는 벡터장과 닫힌 곡선"></div>
+          <div style="font-size:13.5px;line-height:1.5;padding-right:26px">이런 게 보존이<br>아닌 걸 그림상<br>알 수 있다</div>
+        </div>
+        <button type="button" class="hx" data-pop="n-nc">해설</button>
+      </div></div></div>
+      <button type="button" class="cap" style="font-size:13px;padding:3px 10px">예시 · 보존이 아닌 경우</button>
+    </div>
+
+    <!-- 가운데 줄 -->
+    <div class="anchor" id="v-test" style="left:150px;top:420px;width:974px;height:118px"></div>
+    <button type="button" class="node" data-pop="n-A" data-step="1" style="left:160px;top:436px;width:206px">$\F$: conservative<br>$\iff\ \exists f\ \ \text{s.t.}\ \ \nabla f=\F$</button>
+    <div class="lbl c-cond" data-step="6" style="left:372px;top:502px;width:168px;text-align:center">$D$: <a class="ref" data-pop="t-open" href="#term-open" style="color:inherit;border-color:currentColor">open</a> <a class="ref" data-pop="t-conn" href="#term-conn" style="color:inherit;border-color:currentColor">connected</a></div>
+    <button type="button" class="node" data-pop="n-B" data-step="3" style="left:546px;top:432px;width:262px;font-size:14.5px;padding:10px 8px"><span class="cols" style="grid-template-columns:auto 1fr;gap:6px;text-align:left"><span style="font-size:13px;line-height:1.35">경로 독립<br>independent<br>of path</span><span>$\displaystyle\int_{C_1}\!\!\F\cdot d\r=\int_{C_2}\!\!\F\cdot d\r$</span></span></button>
+    <button type="button" class="dbl" data-rv="pf3" data-step="4" style="left:818px;top:444px" aria-label="경로 독립과 닫힌 경로 0의 동치: 증명 보기">⟺</button>
+    <button type="button" class="node" data-pop="n-C" data-step="4" style="left:914px;top:434px;width:200px">$\displaystyle\oint_C\F\cdot d\r=0$<br><span style="font-size:13.5px">($C$: closed path in $D$)</span></button>
+
+    <!-- 세로 조건 -->
+    <div class="lbl c-ext" data-step="9" style="left:22px;top:606px;width:112px;text-align:center">$D=\mathbb{R}^3$<br>$P,Q,R$의<br>이계편미분<br>연속</div>
+    <div class="lbl c-cond" data-step="8" style="left:160px;top:606px;width:82px;text-align:right">$D$: <a class="ref" data-pop="t-open" href="#term-open" style="color:inherit;border-color:currentColor">open</a><br><a class="ref" data-pop="t-simply" href="#term-simply" style="color:inherit;border-color:currentColor">simply-<br>connected</a></div>
+    <button type="button" class="lbl big c-def" data-pop="n-D" data-step="7" style="left:190px;top:778px;font-size:15.5px;background:none;border:0;cursor:pointer;padding:0">① $\displaystyle\pd{P}{y}=\pd{Q}{x}$</button>
+    <a class="qtag solo" data-step="7" href="#prob-t2" style="left:362px;top:834px">문제 · ∂P/∂y = ∂Q/∂x 판정</a>
+    <button type="button" class="lbl big c-ext" data-pop="n-D" data-step="9" style="left:190px;top:828px;font-size:15.5px;background:none;border:0;cursor:pointer;padding:0">② $\curl(\F)=\mathbf 0$</button>
+
+    <!-- pf: Clairaut -->
+    <div class="nb pf rv" id="pf4" style="left:360px;top:606px;width:186px">
+      <span class="pfl">pf)</span>$P=\pd{f}{x},\ \ Q=\pd{f}{y}$
+      <div class="eqn">$$\therefore\ \pd{P}{y}=\pd{Q}{x}$$</div>
+      <p style="margin:0">(by <a class="ref" data-pop="clairaut" href="#curl">클레로의 정리</a>)</p>
+      <button type="button" class="hx" data-pop="n-pf4">해설</button>
+    </div>
+
+    <!-- pf: 경로 독립 ⟹ conservative -->
+    <div class="nb pf rv" id="pf2" style="left:572px;top:580px;width:588px">
+      <span class="pfl">pf)</span>let $\displaystyle f(x,y)=\int_{(a,b)}^{(x,y)}\F\cdot d\r$
+      <div class="eqn">$$\text{i)}\ \ f(x,y)=\int_{C_1}\!\F\cdot d\r+\int_{C_2}\!\F\cdot d\r=\int_{(a,b)}^{(x_1,y)}\!\F\cdot d\r+\int_{C_2}\!\F\cdot d\r$$</div>
+      <div class="eqn">$$\pd{f}{x}=0+\pd{}{x}\int_{C_2}\!P\,dx+Q\,dy=\pd{}{x}\int_{x_1}^{x}\!P(t,y)\,dt=P(x,y)$$</div>
+      <div class="eqn">$$\text{ii)}\ \ f(x,y)=\int_{C_1}\!\F\cdot d\r+\int_{C_2}\!\F\cdot d\r=\int_{(a,b)}^{(x,y_1)}\!\F\cdot d\r+\int_{C_2}\!\F\cdot d\r$$</div>
+      <div class="eqn">$$\pd{f}{y}=0+\pd{}{y}\int_{C_2}\!P\,dx+Q\,dy=\pd{}{y}\int_{y_1}^{y}\!Q(x,t)\,dt=Q(x,y)$$</div>
+      <div class="cols" style="grid-template-columns:1fr 132px">
+        <svg viewBox="0 0 560 190" role="img" aria-label="증명 i, ii에서 잡는 경로">
+          <g><path class="ax" d="M14,172 L262,172 M24,12 L24,180"/><path class="ink" d="M52,96 C46,40 110,20 150,34 C200,14 252,52 244,100 C240,150 180,166 140,146 C120,176 60,150 52,96 Z"/>
+          <circle class="tintp" cx="188" cy="62" r="26"/><circle class="proof dash" cx="188" cy="62" r="26"/>
+          <path class="cond thick" d="M96,132 C110,96 138,70 170,62" marker-end="url(#m-cond)"/><path class="def thick" d="M170,62 L200,62" marker-end="url(#m-def)"/>
+          <circle class="ink fillc" cx="96" cy="132" r="3"/><circle class="ink fillc" cx="170" cy="62" r="3"/><circle class="ink fillc" cx="202" cy="62" r="3"/>
+          <text class="t s" x="100" y="146">(a, b)</text><text class="t s" x="120" y="56">(x₁, y)</text><text class="t s" x="206" y="58">(x, y)</text><text class="t s condT" x="112" y="96">C₁</text><text class="t s defT" x="178" y="78">C₂</text><text class="t s" x="214" y="136">D</text><text class="t s muteT" x="130" y="186">i)</text></g>
+          <g transform="translate(284,0)"><path class="ax" d="M14,172 L262,172 M24,12 L24,180"/><path class="ink" d="M52,96 C46,40 110,20 150,34 C200,14 252,52 244,100 C240,150 180,166 140,146 C120,176 60,150 52,96 Z"/>
+          <circle class="tintp" cx="188" cy="62" r="26"/><circle class="proof dash" cx="188" cy="62" r="26"/>
+          <path class="cond thick" d="M96,132 C120,112 160,92 188,80" marker-end="url(#m-cond)"/><path class="def thick" d="M188,80 L188,54" marker-end="url(#m-def)"/>
+          <circle class="ink fillc" cx="96" cy="132" r="3"/><circle class="ink fillc" cx="188" cy="80" r="3"/><circle class="ink fillc" cx="188" cy="52" r="3"/>
+          <text class="t s" x="100" y="146">(a, b)</text><text class="t s" x="196" y="92">(x, y₁)</text><text class="t s" x="194" y="48">(x, y)</text><text class="t s condT" x="124" y="100">C₁</text><text class="t s defT" x="168" y="70">C₂</text><text class="t s" x="214" y="136">D</text><text class="t s muteT" x="130" y="186">ii)</text></g>
+        </svg>
+        <div class="c-proof" style="font-size:13px">$\therefore\ \F=P\,\vi+Q\,\vj=\nabla f$<br><br>* open이기에<br>▨ 영역을 항상<br>잡을 수 있음.</div>
+      </div>
+      <button type="button" class="hx" data-pop="n-pf2">해설</button>
+    </div>
+
+    <!-- pf: 편미분 조건 ⟹ conservative (Green) -->
+    <button type="button" class="stub" data-rv="pf5" data-step="8" style="left:150px;top:1034px">pf) ① ⟹ conservative ▸</button>
+    <div class="nb pf rv" id="pf5" style="left:150px;top:910px;width:426px">
+      <span class="pfl">pf)</span>$C$: 임의의 <a class="ref" data-pop="t-simple" href="#term-simple">simple closed path</a> in $D$
+      <div class="cols" style="grid-template-columns:96px 1fr">
+        <svg viewBox="0 0 110 80" role="img" aria-label="곡선 C와 내부 R"><path class="proof thick" d="M14,42 C8,14 52,6 70,18 C96,14 104,44 90,58 C74,74 52,60 40,66 C24,72 16,60 14,42 Z"/><text class="t proofT" x="46" y="44">R</text><text class="t s proofT" x="94" y="72">C</text></svg>
+        <div><div class="eqn">$$\begin{aligned}\oint_C\F\cdot d\r&=\oint_C P\,dx+Q\,dy\\&=\iint_R\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA\quad(\htmlData{pop=green}{\text{by 그린 정리}})\\&=\iint_R 0\,dA=0\end{aligned}$$</div></div>
+      </div>
+      <button type="button" class="hx" data-pop="n-pf5">해설</button>
+    </div>
+
+    <!-- ───── 끼어드는 개념: Curl & divergence → 도식의 ② ───── -->
+    <div class="slot inter" id="cd" data-step="9" style="left:20px;top:1120px;width:560px">
+      <div class="nb">
+        <div class="ih">Curl &amp; divergence <span>→ 도식의 ② <b>curl</b></span></div>
+        <p>$\nabla\ (\text{del}):\ \left\langle\pd{}{x},\ \pd{}{y},\ \pd{}{z}\right\rangle$ &nbsp; <span class="ann c-proof">각각의 성분을 미분하라는 명령어</span></p>
+
+        <div id="curl">
+          <div class="cols" style="grid-template-columns:auto 1fr">
+            <div>① $\curl\F=\nabla\times\F\ =$</div>
+            <div>$\begin{vmatrix}\vi&\vj&\vk\\[3pt]\pd{}{x}&\pd{}{y}&\pd{}{z}\\[5pt]P&Q&R\end{vmatrix}$</div>
+          </div>
+          <p class="ann c-cond">벡터장의 각각의 점에서 국소적으로 회전하는 양</p>
+          <p>$\ast\ \curl(\nabla f)=\mathbf 0\quad(\htmlData{pop=clairaut}{\text{by Clairaut's Theorem}})$ <a class="pfm" href="#m-clr">암기 카드 ▸</a></p>
+          <p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-curl">curl로 보존장 판정</a></p>
+        </div>
+        <div class="slot hide" id="ex-curl">
+          <div class="fold"><div class="in"><div class="nb sm" style="padding:8px">
+            <div class="plots">
+              <figure><div class="plot" data-plot="curla" aria-label="F = sin y i + cos x j"></div><figcaption>(a) $\F=\sin y\,\vi+\cos x\,\vj$<br>$\curl\F=-(\sin x+\cos y)\,\vk$<br><span class="c-ext">$P_1$: $\vk$ 방향 curl F · $P_2$: $-\vk$ 방향 curl F</span></figcaption></figure>
+              <figure><div class="plot" data-plot="curlb" aria-label="F = 2xy i + (x^2 + y) j"></div><figcaption>(b) $\F=2xy\,\vi+(x^2+y)\,\vj$<br>$\curl\F=\mathbf 0$<br><span class="c-ext">curl F = 0 for 전체</span></figcaption></figure>
+            </div>
+            <button type="button" class="hx" style="top:auto;bottom:2px" data-pop="n-curlex">해설</button>
+          </div></div></div>
+          <button type="button" class="cap">예시 · curl 읽기</button>
+        </div>
+
+        <div id="div" class="cdsep">
+          <p>② $\div\F=\nabla\cdot\F=\left\langle\pd{}{x},\ \pd{}{y},\ \pd{}{z}\right\rangle\cdot\langle P,\ Q,\ R\rangle$</p>
+          <div class="cols" style="grid-template-columns:120px 1fr">
+            <svg viewBox="0 0 150 110" role="img" aria-label="작은 상자를 드나드는 흐름">
+              <rect class="cond" x="56" y="36" width="38" height="38"/><circle class="cond fillc" cx="75" cy="55" r="2"/>
+              <path class="cond" d="M20,48 L50,48" marker-end="url(#m-cond)"/><path class="cond" d="M20,62 L50,62" marker-end="url(#m-cond)"/><path class="cond" d="M98,48 L134,48" marker-end="url(#m-cond)"/><path class="cond" d="M98,62 L134,62" marker-end="url(#m-cond)"/>
+              <path class="cond" d="M68,32 L68,6" marker-end="url(#m-cond)"/><path class="cond" d="M82,32 L82,6" marker-end="url(#m-cond)"/><path class="cond" d="M68,104 L68,80" marker-end="url(#m-cond)"/><path class="cond" d="M82,104 L82,80" marker-end="url(#m-cond)"/>
+            </svg>
+            <div class="ann c-cond">유출되는 알짜 / 부피의 양<br>빠져나가면 (+)<br>들어오면 (−)</div>
+          </div>
+          <p>$\ast\ \div\curl\F=0\quad(\htmlData{pop=clairaut}{\text{by Clairaut's Theorem}})$</p>
+          <p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-divcurl">div curl F = 0 활용</a></p>
+        </div>
+        <div class="slot hide" id="ex-div">
+          <div class="fold"><div class="in"><div class="nb sm" style="padding:8px">
+            <div class="plots">
+              <figure><div class="plot" data-plot="diva" aria-label="F = (1 + x^2) i + y j"></div><figcaption>(a) $\F=(1+x^2)\,\vi+y\,\vj$<br>$\div\F=2x+1$<br><span class="c-ext">$P_1$: 들어오는 게 더 많아 div F &lt; 0 · $P_2$: 나가는 게 더 많아 div F &gt; 0</span></figcaption></figure>
+              <figure><div class="plot" data-plot="divb" aria-label="F = -x i + y j"></div><figcaption>(b) $\F=-x\,\vi+y\,\vj$<br>$\div\F=0$<br><span class="c-ext">유입 = 유출, div F = 0</span></figcaption></figure>
+            </div>
+            <button type="button" class="hx" style="top:auto;bottom:2px" data-pop="n-divex">해설</button>
+          </div></div></div>
+          <button type="button" class="cap">예시 · div 읽기</button>
+        </div>
+        <details class="exp"><summary>설명</summary><div class="expb"><p><b>도식에 끼어드는 자리</b>: 평면의 $\F=P\,\vi+Q\,\vj$를 $z$ 성분이 0인 공간 벡터장으로 보면 $\curl\F=\big(\pd{Q}{x}-\pd{P}{y}\big)\vk$. 그래서 도식의 ① $\pd{P}{y}=\pd{Q}{x}$는 "$\curl\F$의 $\vk$ 성분이 0"이고, 공간으로 올린 것이 ② $\curl\F=\mathbf 0$이다.</p><p>$\ast\ \curl(\nabla f)=\mathbf 0$ 이 도식의 "conservative ⟹ ②" 방향이다. div는 판정에는 쓰이지 않지만 curl과 짝으로 <a href="#why-cd">4쪽</a>에서 다시 나온다.</p></div></details>
+        <button type="button" class="hx" data-pop="n-cd">해설</button>
+      </div>
+    </div>
+
+    <!-- ───── 끼어드는 개념: 그린 정리 → 빨강 ↑ 의 증명 ───── -->
+    <div class="slot inter" id="green" data-step="8" style="left:600px;top:1120px;width:560px">
+      <div class="nb">
+        <div class="ih">그린 정리 <span>→ ① ⟹ conservative 의 <b>증명</b></span></div>
+        <div style="font-size:.92em">
+        <div class="eqn">$$\begin{aligned}\int_C\F\cdot d\r&=\int_a^b\F(\r(t))\cdot\r'(t)\,dt\\[2pt]&=\ \htmlClass{c-cond}{\boxed{\htmlClass{c-ink}{\ \oint_C P\,dx+Q\,dy=\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA\ }}}\end{aligned}$$</div>
+        </div>
+        <div class="cols" style="grid-template-columns:1fr 1fr;align-items:start;gap:6px 14px">
+          <div>
+            <p style="font-size:15px;margin-top:0">$C$: &nbsp;① <a class="ref" data-pop="t-pos" href="#term-pos">positively oriented</a><br>&emsp;&ensp; ② <a class="ref" data-pop="t-pw" href="#term-pw">piecewise-smooth</a><br>&emsp;&ensp; ③ <a class="ref" data-pop="t-simple" href="#term-simple">simple closed</a> curve</p>
+            <p class="ann c-proof" style="margin:0">$P,\ Q$: 1차 편미분 연속</p>
+            <svg viewBox="0 0 260 110" role="img" aria-label="구멍이 있는 영역을 D′, D″로 자름" style="margin-top:10px">
+              <path class="tint" d="M30,56 C24,18 90,8 130,20 C190,8 236,30 226,62 C216,100 150,104 120,94 C80,104 36,92 30,56 Z"/><path class="def thick" d="M30,56 C24,18 90,8 130,20 C190,8 236,30 226,62 C216,100 150,104 120,94 C80,104 36,92 30,56 Z"/>
+              <ellipse class="hole" cx="120" cy="56" rx="30" ry="14"/><ellipse class="def thick" cx="120" cy="56" rx="30" ry="14"/><path class="def" d="M30,56 L90,56 M150,56 L226,58"/>
+              <path class="ink" d="M48,50 L70,50" marker-end="url(#m-ink)"/><path class="ink" d="M70,62 L48,62" marker-end="url(#m-ink)"/><path class="ink" d="M170,50 L196,50" marker-end="url(#m-ink)"/><path class="ink" d="M196,64 L170,64" marker-end="url(#m-ink)"/>
+              <text class="t s" x="112" y="34">D′</text><text class="t s" x="112" y="88">D″</text>
+            </svg>
+            <p class="ann c-def" style="margin:2px 0 0">상쇄됨. 유한 개 분할 시 가능.</p>
+          </div>
+        <svg viewBox="0 0 300 180" role="img" aria-label="영역 D와 양의 방향 경계 C">
+          <path class="ax" d="M14,166 L290,166 M30,10 L30,176"/>
+          <path class="tint" d="M60,90 C50,40 130,24 180,40 C240,30 276,80 256,118 C240,150 200,150 170,138 C140,128 130,150 100,144 C76,138 64,116 60,90 Z"/>
+          <path class="ink thick" d="M60,90 C50,40 130,24 180,40 C240,30 276,80 256,118 C240,150 200,150 170,138 C140,128 130,150 100,144 C76,138 64,116 60,90 Z"/>
+          <path class="cond thick" d="M170,138 C186,144 204,148 222,144" marker-end="url(#m-cond)"/>
+          <g class="cond"><path d="M184,140 L184,116"/><path d="M194,144 L194,118"/><path d="M204,146 L204,120"/><path d="M214,145 L214,122"/></g>
+          <text class="t" x="140" y="90">D</text><text class="t" x="66" y="38">C</text><text class="t s condT" x="222" y="116">left</text><text class="t s condT" x="150" y="162">positively oriented ⇒ ∂D</text>
+        </svg>
+        </div>
+<details class="exp"><summary>설명</summary><div class="expb"><p>닫힌 곡선 $C$를 한 바퀴 도는 선적분을, $C$가 둘러싼 영역 $D$ 위의 이중적분으로 바꾼다.</p><ul><li><b>계산</b>: 둘 중 쉬운 쪽으로 바꿔 계산한다. 조각이 여러 개인 경계의 선적분이 이중적분 하나가 된다.</li><li><b>FTC의 2차원판</b>: 경계 $\partial D$에서의 값 = 내부에서 미분한 것 $\pd{Q}{x}-\pd{P}{y}$의 적분.</li><li><b>뜻</b>: $\pd{Q}{x}-\pd{P}{y}$는 각 점에서의 국소 회전 ($\curl\F$의 $\vk$ 성분)이다. 내부의 작은 회전을 모두 더하면 이웃끼리 맞닿은 부분은 상쇄되고 경계를 따라 도는 양만 남는다.</li><li><b>쓰임</b>: $\pd{P}{y}=\pd{Q}{x}$ ⟹ conservative 증명 (<a href="#pf5">도식의 빨강 ↑</a>).</li></ul><p>$C$를 반대 방향으로 돌면 부호가 바뀐다.</p></div></details><p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-g1">Green 정리로 선적분 계산</a><a class="qtag" href="#prob-hole">구멍이 있는 영역의 Green 정리</a></p>
+
+        <div class="slot hide pfs" id="green-pf1">
+          <div class="fold"><div class="in"><!--@proof green1--></div></div>
+          <button type="button" class="cap">pf) TYPE I &nbsp;$\oint_C P\,dx=-\iint_D\pd{P}{y}\,dA$</button>
+        </div>
+        <div class="slot hide pfs" id="green-pf2">
+          <div class="fold"><div class="in"><!--@proof green2--></div></div>
+          <button type="button" class="cap">pf) TYPE II &nbsp;$\oint_C Q\,dy=\iint_D\pd{Q}{x}\,dA$ &nbsp;<span class="c-cond">☆ TYPE 2도 증명 가능 ☆</span></button>
+        </div>
+        <div class="slot hide pfs" id="green-ext">
+          <div class="fold"><div class="in"><!--@proof green-ext--></div></div>
+          <button type="button" class="cap">pf) 영역의 확장 · 구멍 뚫린 영역</button>
+        </div>
+
+        <div id="green-area" class="cdsep">
+          <p><b>넓이 구하기</b></p>
+          <p>$\displaystyle A(D)=\iint_D 1\,dA\ \htmlClass{c-def}{=\oint_C P\,dx+Q\,dy}$ &nbsp;&nbsp; <span class="c-cond">$\pd{Q}{x}-\pd{P}{y}=1$</span></p>
+          <p class="c-def">$\displaystyle=\oint_C x\,dy=-\oint_C y\,dx=\frac12\oint_C x\,dy-y\,dx$</p>
+          <p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-g2">넓이 구하기 · 타원</a></p>
+          <button type="button" class="hx" style="top:auto;bottom:6px" data-pop="n-area">해설</button>
+        </div>
+      </div>
+    </div>
+  </div></div>
+
+<div class="probs">
+  <div class="probs-h">문제 <small>제목을 누르면 펼쳐진다</small></div>
+  <div class="probs-g">선적분의 FTC · 판정</div>
+<!--@inc probs-test.html-->
+  <div class="probs-g">Curl &amp; divergence</div>
+<!--@inc probs-cd.html-->
+  <div class="probs-g">그린 정리</div>
+<!--@inc probs-green.html-->
+</div>
+</section>

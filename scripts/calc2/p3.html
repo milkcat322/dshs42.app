@@ -1,0 +1,143 @@
+
+<!-- ═════════ 3쪽: 면적분 (미소 면적 → 스칼라 면적분 ∥ 미소 면적 벡터 → 벡터 면적분) ═════════ -->
+<section class="view" id="v-p3" hidden>
+  <h2>3 · 면적분</h2>
+  <p class="plead">곡선 위에서 하던 적분을 곡면 위로 옮긴다. <b>미소 면적 $dS$</b>에서 <b>스칼라 함수 면적분</b>이 나오고, 여기에 방향 $\n$을 준 <b>미소 면적 벡터 $d\mathbf S$</b>에서 <b>벡터 함수 면적분</b>이 나온다. 두 줄이 같은 모양으로 나란히 간다.</p>
+
+  <!-- [u,v] 와 [x,y] -->
+  <div class="uvxy" id="sf-uvxy">
+    <div class="uvxy-h">칸마다 식이 두 줄씩 있다</div>
+    <div class="uvxy-g">
+      <div class="uvrow"><span class="tg uv">[u, v]</span><div><b>일반적인 매개화</b> &nbsp;$\r(u,v)=x(u,v)\,\vi+y(u,v)\,\vj+z(u,v)\,\vk$<br><span class="dimx">어떤 곡면이든 이 줄로 계산할 수 있다.</span></div></div>
+      <div class="uvrow xy"><span class="tg xy">[x, y]</span><div><b>그래프 $z=g(x,y)$</b> &nbsp;$x=x,\ \ y=y,\ \ z=g(x,y)$ &nbsp;곧&nbsp; $\r(x,y)=x\,\vi+y\,\vj+g(x,y)\,\vk$<br><span class="dimx">$u=x,\ v=y$로 둔 것이라 <b>사실 $[u,v]$에 포함된다.</b> 문제에 $z=g(x,y)$ 꼴이 많이 나와서, 미리 계산한 결과를 따로 적어 둔 것이다.</span></div></div>
+    </div>
+    <div class="uvxy-d">
+      <span class="lab">[u, v] → [x, y] 로 바꾸는 계산 (한 번만 해 두면 된다)</span>
+      <div class="eqn">$$\r_x=\Big\langle1,\ 0,\ \pd{g}{x}\Big\rangle,\quad\r_y=\Big\langle0,\ 1,\ \pd{g}{y}\Big\rangle\ \Longrightarrow\ \r_x\times\r_y=\begin{vmatrix}\vi&\vj&\vk\\[2pt]1&0&\pd{g}{x}\\[4pt]0&1&\pd{g}{y}\end{vmatrix}=\Big\langle-\pd{g}{x},\ -\pd{g}{y},\ 1\Big\rangle,\qquad|\r_x\times\r_y|=\sqrt{\Big(\pd{g}{x}\Big)^{2}+\Big(\pd{g}{y}\Big)^{2}+1}$$</div>
+      <p class="dimx" style="margin:0">아래 칸들의 $[x,y]$ 줄은 전부 $[u,v]$ 줄의 $\r_u\times\r_v$ 자리에 이것을 넣은 것이다.</p>
+    </div>
+  </div>
+
+  <h3 class="sech">곡면의 매개화</h3>
+  <div class="sheetw"><div class="g12">
+    <div class="slot" id="sf-param" style="grid-column:1 / span 12">
+      <div class="nb">
+        <div class="cols" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px 30px;align-items:start">
+          <div>
+            <div class="uvrow"><span class="tg uv">[u, v]</span><div>$\r(u,v)=x(u,v)\,\vi+y(u,v)\,\vj+z(u,v)\,\vk\qquad(u,v)\in D$</div></div>
+            <div class="plot" data-plot="param" aria-label="uv평면의 영역 D가 r에 의해 곡면 S로 옮겨지는 그림. 격자 곡선 C1, C2와 접선벡터 r_u, r_v"></div>
+            <div class="eqn">$$\r_u=\pd{x}{u}\,\vi+\pd{y}{u}\,\vj+\pd{z}{u}\,\vk\qquad\r_v=\pd{x}{v}\,\vi+\pd{y}{v}\,\vj+\pd{z}{v}\,\vk$$</div>
+          </div>
+          <div class="xycol">
+            <div class="uvrow xy"><span class="tg xy">[x, y]</span><div>$\r(x,y)=x\,\vi+y\,\vj+\htmlClass{c-def}{\underbrace{\htmlClass{c-ink}{g(x,y)}}_{z}}\,\vk\qquad(x,y)\in D$</div></div>
+            <div class="plot" data-plot="graph" aria-label="xy평면의 영역 D 위에 놓인 곡면 z = g(x, y)"></div>
+          </div>
+        </div>
+        <details class="exp"><summary>설명</summary><div class="expb"><p>곡선은 매개변수 하나 $\r(t)$로 썼다. 곡면은 넓이가 있으므로 매개변수가 둘 필요하다. $uv$평면의 점 $(u,v)$ 하나가 곡면 위의 점 $\r(u,v)$ 하나에 대응한다.</p><p>$v=v_0$로 묶고 $u$만 움직이면 곡면 위의 곡선 $C_1$이 생기고, 그 접선벡터가 $\r_u$다. $u=u_0$로 묶으면 $C_2$와 $\r_v$. 두 벡터가 그 점에서 접평면을 만든다.</p><p>$[x,y]$는 매개변수로 $x, y$ 자신을 쓴 경우다. 이때 $D$는 곡면을 $xy$평면에 내린 그림자다.</p></div></details>
+      </div>
+      <div class="cap">곡면 이변수 매개화</div>
+    </div>
+  </div></div>
+
+  <h3 class="sech">미소 면적에서 면적분으로 <small>위 줄은 크기만, 아래 줄은 방향까지</small></h3>
+  <div class="sheetw"><div class="par2">
+    <div class="ph">재료 <small>곡면의 작은 조각 하나</small></div><div></div><div class="ph">면적분 <small>조각마다 곱해서 더한다</small></div>
+
+    <!-- ── 위 줄: 스칼라 ── -->
+    <div class="slot" id="sf-ds">
+      <div class="nb">
+        <div class="ih2">미소 면적 $dS$</div>
+        <div class="cols" style="grid-template-columns:minmax(0,210px) 1fr;gap:8px 16px">
+          <div class="plot" data-plot="patch" aria-label="곡면의 작은 조각과 접평면 위의 평행사변형. 두 변은 Δu r_u, Δv r_v"></div>
+          <div>
+            <p style="margin-top:0">매우 작은 면적에서<br>⇒ <span class="c-ok">$dA$</span>와 <span class="c-def">$dS$</span> 넓이 같다</p>
+            <p class="dimx"><span class="c-def">파랑</span>: 곡면 조각 &nbsp;<span class="c-ok">초록</span>: 접평면 위의 평행사변형. 두 변이 $\Delta u\,\r_u$, $\Delta v\,\r_v$라서 넓이는 $|\r_u\times\r_v|\,\Delta u\,\Delta v$.</p>
+          </div>
+        </div>
+        <div class="uvrow"><span class="tg uv">[u, v]</span><div><span class="core">$dS=|\r_u\times\r_v|\,du\,dv=|\r_u\times\r_v|\,dA$</span></div></div>
+        <div class="uvrow xy"><span class="tg xy">[x, y]</span><div>$\r_x\times\r_y=\Big\langle-\pd{g}{x},\ -\pd{g}{y},\ 1\Big\rangle$
+          <div class="eqn">$$dS=\sqrt{\Big(\pd{g}{x}\Big)^{2}+\Big(\pd{g}{y}\Big)^{2}+1}\ \,dA$$</div></div></div>
+        <details class="exp"><summary>설명</summary><div class="expb"><p>$uv$평면의 작은 직사각형 $\Delta u\times\Delta v$가 곡면 위의 작은 조각으로 옮겨진다. 조각은 휘어 있지만 충분히 작으면 접평면 위의 평행사변형과 구별되지 않는다.</p><p>평행사변형의 넓이는 두 변의 외적의 크기다. 그래서 $|\r_u\times\r_v|$가 "$uv$평면의 넓이 $dA=du\,dv$가 곡면에서 몇 배로 늘어나는가"를 알려 주는 배율이 된다. 선적분에서 $ds=|\r'(t)|\,dt$였던 것과 같은 자리다.</p><p>식의 $dA$는 $D$(매개변수 평면)의 미소 넓이 $du\,dv$ 또는 $dx\,dy$다.</p></div></details>
+      </div>
+      <div class="cap">곡면의 미소 면적 dS</div>
+    </div>
+    <div class="parr" aria-hidden="true"><svg viewBox="0 0 44 120"><path class="ink thick" d="M4,60 H36" marker-end="url(#m-ink)"/></svg><span>$f$를 곱해<br>더한다</span></div>
+    <div class="slot" id="sf-scalar">
+      <div class="nb">
+        <div class="ih2">스칼라 함수 면적분 &nbsp;$\displaystyle\iint_S f\,dS$</div>
+        <div class="cols" style="grid-template-columns:minmax(0,230px) 1fr;gap:8px 16px">
+          <div class="plot" data-plot="sint" aria-label="영역 D 위의 곡면 S, 작은 조각 S_ij와 그 위의 점 P_ij*"></div>
+          <div>
+            <div class="eqn">$$\iint_S f(x,y,z)\,dS=\lim\sum_{i,j}f(P_{ij}^{*})\,\Delta S_{ij}$$</div>
+            <p class="dimx">조각 $S_{ij}$마다 (그 위의 함숫값) × (조각의 넓이)를 더한 극한.</p>
+          </div>
+        </div>
+        <div class="uvrow"><span class="tg uv">[u, v]</span><div>
+          <div class="eqn">$$\iint_{\htmlClass{c-def}{\underbrace{\htmlClass{c-ink}{S}}_{\text{곡면}}}}f\,dS=\iint_{\htmlClass{c-def}{\underbrace{\htmlClass{c-ink}{D}}_{u,v\text{평면}}}}f(\r(u,v))\,|\r_u\times\r_v|\,dA$$</div>
+          <p style="margin:0">$\displaystyle A(S)=\iint_D|\r_u\times\r_v|\,dA$ <span class="dimx">($f=1$)</span></p></div></div>
+        <div class="uvrow xy"><span class="tg xy">[x, y]</span><div>
+          <div class="eqn">$$\iint_{\htmlClass{c-def}{\underbrace{\htmlClass{c-ink}{S}}_{\text{곡면}}}}f\,dS=\iint_{\htmlClass{c-def}{\underbrace{\htmlClass{c-ink}{D}}_{xy\text{평면}}}}f(x,y,g(x,y))\sqrt{\Big(\pd{g}{x}\Big)^{2}+\Big(\pd{g}{y}\Big)^{2}+1}\ \,dA$$</div>
+          <p style="margin:0">$\displaystyle A(S)=\iint_D\sqrt{\Big(\pd{g}{x}\Big)^{2}+\Big(\pd{g}{y}\Big)^{2}+1}\ \,dA$</p></div></div>
+        <details class="exp"><summary>설명</summary><div class="expb"><p>선적분 $\int_C f\,ds$의 곡면판이다. 곡면을 조각내고 (함숫값) × (조각의 넓이)를 더한다. $f$가 면밀도면 질량, $f=1$이면 곡면의 넓이가 나온다.</p><p>계산은 항상 같은 순서다. ① 곡면을 매개화한다 ② $f$에 $\r(u,v)$를 넣는다 ③ $dS$를 $|\r_u\times\r_v|\,dA$로 바꾼다 ④ $D$ 위의 이중적분을 계산한다. 곡면 $S$ 위의 적분이 평면 영역 $D$ 위의 적분으로 바뀐다.</p></div></details>
+      </div>
+      <div class="cap">스칼라 함수 면적분</div>
+    </div>
+
+    <!-- ── 두 줄 사이 ── -->
+    <div class="pdown"><svg viewBox="0 0 30 40" aria-hidden="true"><path class="cond thick" d="M15,2 V30" marker-end="url(#m-cond)"/></svg><span><b class="c-cond">방향을 준다</b> &nbsp;단위법선벡터 $\n$을 곱한다: &nbsp;$d\mathbf S=\n\,dS$</span></div><div></div>
+    <div class="pdown"><svg viewBox="0 0 30 40" aria-hidden="true"><path class="cond thick" d="M15,2 V30" marker-end="url(#m-cond)"/></svg><span>$f$ 자리에 <b class="c-cond">$\F\cdot\n$</b> &nbsp;(곡면을 수직으로 지나는 성분)</span></div>
+
+    <!-- ── 아래 줄: 벡터 ── -->
+    <div class="slot" id="sf-dsv">
+      <div class="nb">
+        <div class="ih2">미소 면적 벡터 $d\mathbf S$</div>
+        <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 16px;align-items:start">
+          <div>
+            <div class="plot" data-plot="normals" aria-label="곡면 위 여러 점의 단위법선벡터 n과 구면의 바깥쪽 법선"></div>
+            <p style="margin:4px 0 0"><span class="c-cond">☆</span> 법선벡터 $\n$의 방향이 곡면 바깥으로 나올 때 → <a class="ref" data-pop="t-posS" href="#term-posS">positive orientation</a>으로 정의.</p>
+          </div>
+          <div class="obox">
+            <p style="margin:0"><b>* <a class="ref" data-pop="t-oriented" href="#term-oriented" style="color:inherit;border-color:currentColor">oriented surface</a>만 다룸.</b></p>
+            <div class="plot" data-plot="mobius" aria-label="뫼비우스 띠"></div>
+            <p style="margin:0">← 이런 거 말고 앞뒤가 있는 면.</p>
+          </div>
+        </div>
+        <div class="uvrow"><span class="tg uv">[u, v]</span><div>$\n=\dfrac{\r_u\times\r_v}{|\r_u\times\r_v|}$</div></div>
+        <div class="uvrow xy"><span class="tg xy">[x, y]</span><div>$\n=\dfrac{-\pd{g}{x}\,\vi-\pd{g}{y}\,\vj+\vk}{\sqrt{1+\big(\pd{g}{x}\big)^{2}+\big(\pd{g}{y}\big)^{2}}}$ <span class="dimx">($\vk$ 성분이 양수: 위쪽 방향)</span></div></div>
+        <p style="text-align:center;margin:12px 0 8px"><span class="core" style="padding:4px 14px;font-size:1.08em">$d\mathbf S\equiv\n\,dS$</span> &nbsp;<span class="ann c-cond">미소 면적 벡터 정의</span></p>
+        <div class="uvrow"><span class="tg uv">[u, v]</span><div>$d\mathbf S=\dfrac{\r_u\times\r_v}{|\r_u\times\r_v|}\cdot|\r_u\times\r_v|\,dA=(\r_u\times\r_v)\,dA$</div></div>
+        <div class="uvrow xy"><span class="tg xy">[x, y]</span><div>$d\mathbf S=\Big\langle-\pd{g}{x},\ -\pd{g}{y},\ 1\Big\rangle\,dA$</div></div>
+        <details class="exp"><summary>설명</summary><div class="expb"><p>$dS$는 조각의 <b>넓이</b>(크기)만 가진다. 벡터장이 곡면을 "얼마나 지나가는지"를 재려면 조각이 어느 쪽을 보고 있는지도 필요하다. 그래서 조각에 수직인 단위벡터 $\n$을 곱해 크기 $dS$, 방향 $\n$인 벡터 $d\mathbf S$로 만든다.</p><p>곡면의 한 점에서 수직인 방향은 둘($\n$과 $-\n$)이다. 곡면 전체에서 한쪽을 일관되게 고를 수 있어야 하고, 그런 곡면이 oriented surface다. 뫼비우스 띠는 한 바퀴 돌면 $\n$이 뒤집혀 돌아오므로 고를 수 없다.</p><p>$[u,v]$에서 $|\r_u\times\r_v|$가 약분되어 $d\mathbf S=(\r_u\times\r_v)\,dA$가 된다. 크기를 따로 구할 필요가 없어서 벡터 면적분의 계산이 오히려 간단하다. 방향이 문제의 orientation과 반대면 부호를 바꾼다.</p></div></details>
+      </div>
+      <div class="cap">미소 면적 벡터 dS</div>
+    </div>
+    <div class="parr" aria-hidden="true"><svg viewBox="0 0 44 120"><path class="ink thick" d="M4,60 H36" marker-end="url(#m-ink)"/></svg><span>$\F$와 내적해<br>더한다</span></div>
+    <div class="slot" id="sf-flux">
+      <div class="nb">
+        <div class="ih2">벡터 함수 면적분 &nbsp;$\displaystyle\iint_S\F\cdot d\mathbf S$</div>
+        <div class="cols" style="grid-template-columns:minmax(0,230px) 1fr;gap:8px 16px">
+          <div class="plot" data-plot="flux" aria-label="곡면 S의 작은 조각 S_ij를 지나는 벡터장 F와 법선 n"></div>
+          <div>
+            <p class="c-def" style="margin-top:0;font-weight:600">($\F\cdot\n$ 내적한 값) × $dS$ = flux</p>
+            <div class="eqn">$$\text{flux}\ \equiv\ \iint_S\F\cdot d\mathbf S=\iint_S(\F\cdot\n)\,dS$$</div>
+          </div>
+        </div>
+        <div class="uvrow"><span class="tg uv">[u, v]</span><div><div class="eqn">$$\iint_S\F\cdot d\mathbf S=\iint_D\F\cdot(\r_u\times\r_v)\,dA$$</div></div></div>
+        <div class="uvrow xy"><span class="tg xy">[x, y]</span><div><div class="eqn">$$\begin{aligned}\iint_S\F\cdot d\mathbf S&=\iint_D\F\cdot\Big\langle-\pd{g}{x},\ -\pd{g}{y},\ 1\Big\rangle\,dA\\&=\iint_D\Big(-P\pd{g}{x}-Q\pd{g}{y}+R\Big)\,dA\end{aligned}$$</div></div></div>
+        <details class="exp"><summary>설명</summary><div class="expb"><p>$\F$를 물의 속도라고 하면 $\F\cdot\n$은 곡면을 수직으로 뚫고 지나가는 성분이다. 곡면과 나란히 흐르는 성분은 곡면을 지나가지 않는다. $(\F\cdot\n)\,dS$를 다 더한 것이 단위 시간에 곡면을 통과하는 양, flux다.</p><p>선적분과 나란히 놓으면: $\int_C\F\cdot d\r=\int_C\F\cdot\T\,ds$는 곡선을 <b>따라가는</b> 성분($\T$)을, $\iint_S\F\cdot d\mathbf S=\iint_S\F\cdot\n\,dS$는 곡면을 <b>가로지르는</b> 성분($\n$)을 더한다.</p><p>$[x,y]$의 마지막 식 $\iint_D(-P\,g_x-Q\,g_y+R)\,dA$는 <a href="#pf-stokes">스토크스 정리</a>와 <a href="#pf-divthm">발산 정리</a>의 증명에서 그대로 쓰인다.</p></div></details>
+      </div>
+      <div class="cap">벡터 함수 면적분</div>
+    </div>
+  </div></div>
+
+  <h3 class="sech">한눈에 <small>선적분과 나란히</small></h3>
+  <div class="tw"><table class="sum3">
+    <thead><tr><th></th><th>선적분 (1쪽)</th><th>면적분 <span class="tg uv">[u, v]</span></th><th>면적분 <span class="tg xy">[x, y]</span> &nbsp;$z=g(x,y)$</th></tr></thead>
+    <tbody>
+      <tr><td class="term"><b>미소량</b><span>크기</span></td><td>$ds=|\r'(t)|\,dt$</td><td>$dS=|\r_u\times\r_v|\,dA$</td><td>$dS=\sqrt{g_x^{2}+g_y^{2}+1}\,dA$</td></tr>
+      <tr><td class="term"><b>스칼라 함수</b></td><td>$\displaystyle\int_C f\,ds=\int_a^b f(\r(t))\,|\r'(t)|\,dt$</td><td>$\displaystyle\iint_S f\,dS=\iint_D f(\r(u,v))\,|\r_u\times\r_v|\,dA$</td><td>$\displaystyle\iint_D f(x,y,g)\sqrt{g_x^{2}+g_y^{2}+1}\,dA$</td></tr>
+      <tr><td class="term"><b>미소량</b><span>방향까지</span></td><td>$d\r=\T\,ds=\r'(t)\,dt$</td><td>$d\mathbf S=\n\,dS=(\r_u\times\r_v)\,dA$</td><td>$d\mathbf S=\langle-g_x,\ -g_y,\ 1\rangle\,dA$</td></tr>
+      <tr><td class="term"><b>벡터 함수</b></td><td>$\displaystyle\int_C\F\cdot d\r=\int_a^b\F(\r(t))\cdot\r'(t)\,dt$</td><td>$\displaystyle\iint_S\F\cdot d\mathbf S=\iint_D\F\cdot(\r_u\times\r_v)\,dA$</td><td>$\displaystyle\iint_D(-P\,g_x-Q\,g_y+R)\,dA$</td></tr>
+    </tbody>
+  </table></div>
+</section>

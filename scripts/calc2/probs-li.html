@@ -1,0 +1,57 @@
+  <details class="prob" id="prob-li1">
+    <summary><span class="ptag">선적분 기본 예제</span><span class="pprev">$\int_C(2+x^2y)\,ds$, 단위원의 위쪽 절반</span></summary>
+    <div class="pbody"><div class="chips"><span>쓰는 개념</span><a href="#li-ds">선적분 정의</a><button type="button" data-pop="t-pw">piecewise-smooth</button></div><div class="pstate">$C$가 단위원 $x^2+y^2=1$의 위쪽 절반일 때 $\displaystyle\int_C(2+x^2y)\,ds$를 구하라.</div><details class="sub"><summary>풀이</summary><div class="sbody"><ol class="psteps">
+ <li><b>매개화.</b> $x=\cos t,\ y=\sin t$. 위쪽 절반이므로 $0\le t\le\pi$.</li>
+ <li><b>$ds$ 계산.</b> $ds=\sqrt{\big(\tfrac{dx}{dt}\big)^2+\big(\tfrac{dy}{dt}\big)^2}\,dt=\sqrt{\sin^2t+\cos^2t}\,dt=dt$. 단위원은 속력이 1이라 $ds=dt$가 된다 (<a href="#li-ds">선적분 정의</a>).</li>
+ <li><b>적분.</b> $\cos^2t\sin t$는 $u=\cos t$로 치환하면 $-\tfrac{u^3}{3}$.
+ <div class="eqn">$$\int_C(2+x^2y)\,ds=\int_0^{\pi}(2+\cos^2t\,\sin t)\,dt=\Big[2t-\frac{\cos^3t}{3}\Big]_0^{\pi}=\Big(2\pi+\frac13\Big)-\Big(-\frac13\Big)=2\pi+\frac23$$</div></li>
+ </ol>
+ <div class="pnote">$C$가 <a class="ref" data-pop="t-pw" href="#terms">piecewise-smooth</a>이면, 곧 smooth 곡선 $C_1,\dots,C_n$을 이어 붙인 것이면 조각마다 계산해 더한다.
+ <div class="eqn">$$\int_C f\,ds=\int_{C_1}f\,ds+\int_{C_2}f\,ds+\cdots+\int_{C_n}f\,ds$$</div></div></div></details><details class="sub ans"><summary>답</summary><div class="sbody">$2\pi+\dfrac23$</div></details></div>
+  </details>
+  <details class="prob" id="prob-li2">
+    <summary><span class="ptag">C.M 구하기</span><span class="pprev">반원 철사, 밀도 $\propto$ 직선 $y=1$까지의 거리</span></summary>
+    <div class="pbody"><div class="chips"><span>쓰는 개념</span><a href="#li-cm">C.M 구하기</a><a href="#li-ds">선적분 정의</a></div><div class="pstate">반원 $x^2+y^2=1,\ y\ge0$ 모양의 철사가 있다. 각 점의 선밀도는 그 점에서 직선 $y=1$까지의 거리에 비례한다 (그래서 아래쪽이 더 두껍다). 철사의 질량중심을 구하라.</div><details class="sub"><summary>풀이</summary><div class="sbody"><ol class="psteps">
+ <li><b>밀도.</b> 반원 위에서는 $y\le1$이므로 $y=1$까지의 거리는 $1-y$. 비례상수를 $k$라 하면 $\rho(x,y)=k(1-y)$.</li>
+ <li><b>매개화.</b> $x=\cos t,\ y=\sin t,\ 0\le t\le\pi$. <a href="#prob-li1">앞 문제</a>와 같이 $ds=dt$.</li>
+ <li><b>질량</b> (<a href="#li-cm">C.M 공식</a>의 첫 줄).
+ <div class="eqn">$$m=\int_C k(1-y)\,ds=k\int_0^{\pi}(1-\sin t)\,dt=k\big[t+\cos t\big]_0^{\pi}=k(\pi-2)$$</div></li>
+ <li><b>$\bar x$.</b> 반원도 $y$축 대칭이고 밀도도 $y$만의 함수라 대칭이다. 따라서 $\bar x=0$.</li>
+ <li><b>$\bar y$.</b> $\int_0^{\pi}\sin t\,dt=2$, $\int_0^{\pi}\sin^2t\,dt=\frac{\pi}{2}$ ($\sin^2t=\frac{1-\cos2t}{2}$).
+ <div class="eqn">$$\bar y=\frac1m\int_C y\,\rho\,ds=\frac{1}{k(\pi-2)}\int_0^{\pi}k(\sin t-\sin^2t)\,dt=\frac{2-\frac{\pi}{2}}{\pi-2}=\frac{4-\pi}{2(\pi-2)}$$</div></li>
+ </ol>
+ <figure class="pfig1"><svg viewBox="0 0 260 162" role="img" aria-label="반원 철사와 질량중심"><path class="axs" d="M14,140 L248,140 M130,158 L130,18"/><path class="ink fillc" style="stroke:none" d="M252,140 l-9,-4v8Z M130,14 l-4,9h8Z"/><path class="mute dash" d="M20,40 L240,40"/><text class="t s muteT" x="196" y="34">y = 1</text><path class="def" style="stroke-width:6.15;stroke-linecap:butt" d="M230.0,140.0 A100,100 0 0,0 228.5,122.6"/><path class="def" style="stroke-width:5.25;stroke-linecap:butt" d="M228.5,122.6 A100,100 0 0,0 224.0,105.8"/><path class="def" style="stroke-width:4.40;stroke-linecap:butt" d="M224.0,105.8 A100,100 0 0,0 216.6,90.0"/><path class="def" style="stroke-width:3.62;stroke-linecap:butt" d="M216.6,90.0 A100,100 0 0,0 206.6,75.7"/><path class="def" style="stroke-width:2.92;stroke-linecap:butt" d="M206.6,75.7 A100,100 0 0,0 194.3,63.4"/><path class="def" style="stroke-width:2.34;stroke-linecap:butt" d="M194.3,63.4 A100,100 0 0,0 180.0,53.4"/><path class="def" style="stroke-width:1.89;stroke-linecap:butt" d="M180.0,53.4 A100,100 0 0,0 164.2,46.0"/><path class="def" style="stroke-width:1.58;stroke-linecap:butt" d="M164.2,46.0 A100,100 0 0,0 147.4,41.5"/><path class="def" style="stroke-width:1.42;stroke-linecap:butt" d="M147.4,41.5 A100,100 0 0,0 130.0,40.0"/><path class="def" style="stroke-width:1.42;stroke-linecap:butt" d="M130.0,40.0 A100,100 0 0,0 112.6,41.5"/><path class="def" style="stroke-width:1.58;stroke-linecap:butt" d="M112.6,41.5 A100,100 0 0,0 95.8,46.0"/><path class="def" style="stroke-width:1.89;stroke-linecap:butt" d="M95.8,46.0 A100,100 0 0,0 80.0,53.4"/><path class="def" style="stroke-width:2.34;stroke-linecap:butt" d="M80.0,53.4 A100,100 0 0,0 65.7,63.4"/><path class="def" style="stroke-width:2.92;stroke-linecap:butt" d="M65.7,63.4 A100,100 0 0,0 53.4,75.7"/><path class="def" style="stroke-width:3.62;stroke-linecap:butt" d="M53.4,75.7 A100,100 0 0,0 43.4,90.0"/><path class="def" style="stroke-width:4.40;stroke-linecap:butt" d="M43.4,90.0 A100,100 0 0,0 36.0,105.8"/><path class="def" style="stroke-width:5.25;stroke-linecap:butt" d="M36.0,105.8 A100,100 0 0,0 31.5,122.6"/><path class="def" style="stroke-width:6.15;stroke-linecap:butt" d="M31.5,122.6 A100,100 0 0,0 30.0,140.0"/><circle cx="130" cy="76.3" r="3.6" class="mute" style="fill:var(--surface)"/><text class="t s muteT" text-anchor="end" x="121" y="80.3">균일 밀도라면 0.64</text><circle class="cond fillc" cx="130" cy="102.4" r="4.4"/><text class="t s condT" text-anchor="end" x="121" y="106.4">질량중심 0.38</text><text class="t s" x="24" y="155">−1</text><text class="t s" x="226" y="155">1</text><text class="t s" x="118" y="155">0</text></svg><figcaption>선 굵기가 밀도. 균일한 반원 철사라면 $\bar y=\frac{2}{\pi}\approx0.64$인데, 아래쪽이 무거워 0.38까지 내려왔다. 질량중심이 철사 위가 아니라 안쪽 빈 공간에 있다는 점도 볼 것.</figcaption></figure></div></details><details class="sub ans"><summary>답</summary><div class="sbody">$\Big(0,\ \dfrac{4-\pi}{2(\pi-2)}\Big)\approx(0,\ 0.38)$</div></details></div>
+  </details>
+  <details class="prob" id="prob-li3">
+    <summary><span class="ptag">x, y에 대한 선적분</span><span class="pprev">$\int_C y^2\,dx+x\,dy$, 두 경로 비교</span></summary>
+    <div class="pbody"><div class="chips"><span>쓰는 개념</span><a href="#li-xy">x, y에 대한 선적분</a><button type="button" data-pop="n-B">경로 독립</button><a href="#pf4">판정 ④</a></div><div class="pstate">$\displaystyle\int_C y^2\,dx+x\,dy$를 두 경로에 대해 구하라.<br>(a) $C=C_1$: $(-5,-3)$에서 $(0,2)$까지의 선분<br>(b) $C=C_2$: 포물선 $x=4-y^2$ 위에서 $(-5,-3)$에서 $(0,2)$까지</div><figure class="pfig1"><svg viewBox="0 0 330 236" role="img" aria-label="두 경로 C1(선분)과 C2(포물선)"><path class="axs" d="M24,108 L312,108 M184,226 L184,14"/><path class="ink fillc" style="stroke:none" d="M316,108 l-9,-4v8Z M184,10 l-4,9h8Z"/><text class="t s" x="306" y="124">x</text><text class="t s" x="192" y="16">y</text><text class="t s" x="172" y="124">0</text><text class="t s" x="284" y="124">4</text><path class="cond thick" d="M64,192 L184,52"/><path class="cond thick" d="M118.0,129.0 L127.0,118.5" marker-end="url(#m-cond)"/><path class="def thick" d="M64.0,192.0 L75.8,189.7 L87.3,187.3 L98.5,185.0 L109.3,182.7 L119.8,180.3 L130.0,178.0 L139.8,175.7 L149.3,173.3 L158.5,171.0 L167.3,168.7 L175.8,166.3 L184.0,164.0 L191.8,161.7 L199.3,159.3 L206.5,157.0 L213.3,154.7 L219.8,152.3 L226.0,150.0 L231.8,147.7 L237.3,145.3 L242.5,143.0 L247.3,140.7 L251.8,138.3 L256.0,136.0 L259.8,133.7 L263.3,131.3 L266.5,129.0 L269.3,126.7 L271.8,124.3 L274.0,122.0 L275.8,119.7 L277.3,117.3 L278.5,115.0 L279.3,112.7 L279.8,110.3 L280.0,108.0 L279.8,105.7 L279.3,103.3 L278.5,101.0 L277.3,98.7 L275.8,96.3 L274.0,94.0 L271.8,91.7 L269.3,89.3 L266.5,87.0 L263.3,84.7 L259.8,82.3 L256.0,80.0 L251.8,77.7 L247.3,75.3 L242.5,73.0 L237.3,70.7 L231.8,68.3 L226.0,66.0 L219.8,63.7 L213.3,61.3 L206.5,59.0 L199.3,56.7 L191.8,54.3 L184.0,52.0"/><path class="def thick" d="M239.4,144.4 L256.0,136.0" marker-end="url(#m-def)"/><circle class="ink fillc" cx="64" cy="192" r="3.4"/><circle class="ink fillc" cx="184" cy="52" r="3.4"/><text class="t s" x="56" y="210">(−5, −3)</text><text class="t s" x="191" y="46">(0, 2)</text><text class="t condT" x="102.4" y="96.8">C₁</text><text class="t defT" x="241.60000000000002" y="52.0">C₂</text><text class="t s defT" x="198.39999999999998" y="169.6">x = 4 − y²</text></svg></figure><details class="sub"><summary>풀이</summary><div class="sbody"><p><b>(a)</b></p><ol class="psteps">
+ <li><b>선분의 매개화.</b> 시작점 $\r_0$, 끝점 $\r_1$이면 $\r(t)=(1-t)\r_0+t\,\r_1,\ 0\le t\le1$. $\r_0=\langle-5,-3\rangle,\ \r_1=\langle0,2\rangle$를 넣으면 $x=5t-5,\ y=5t-3$.</li>
+ <li><b>$dx, dy$.</b> $dx=x'(t)\,dt=5\,dt,\ dy=y'(t)\,dt=5\,dt$ (<a href="#li-xy">x, y에 대한 선적분</a>).
+ <div class="eqn">$$\int_{C_1}y^2\,dx+x\,dy=\int_0^1\big[(5t-3)^2\cdot5+(5t-5)\cdot5\big]dt=5\int_0^1(25t^2-25t+4)\,dt=5\Big(\frac{25}{3}-\frac{25}{2}+4\Big)=-\frac56$$</div></li>
+ </ol>
+ <p><b>(b)</b></p><ol class="psteps">
+ <li><b>$y$를 매개변수로.</b> 포물선이 $x=(y\text{의 식})$ 꼴이므로 $x=4-y^2,\ y=y,\ -3\le y\le2$. 그러면 $dx=-2y\,dy$.
+ <div class="eqn">$$\int_{C_2}y^2\,dx+x\,dy=\int_{-3}^{2}\big[y^2(-2y)+(4-y^2)\big]dy=\Big[-\frac{y^4}{2}-\frac{y^3}{3}+4y\Big]_{-3}^{2}=-\frac83-\Big(-\frac{87}{2}\Big)=\frac{245}{6}$$</div></li>
+ </ol>
+ <div class="keybox"><b>같은 두 점을 잇는데 값이 다르다.</b> 이 선적분은 <a class="ref" data-pop="n-B" href="#v-test">경로 독립</a>이 아니므로, $\F=y^2\,\vi+x\,\vj$는 conservative가 아니다. 실제로 $\pd{P}{y}=2y$, $\pd{Q}{x}=1$로 서로 다르다 (<a href="#pf4">판정 ④</a>). 방향을 뒤집어 $(0,2)$에서 $(-5,-3)$으로 가면 $dx, dy$ 적분이라 부호가 바뀐다.</div></div></details><details class="sub ans"><summary>답</summary><div class="sbody">(a) $-\dfrac56$ &nbsp;&nbsp; (b) $\dfrac{245}{6}=40\tfrac56$</div></details></div>
+  </details>
+  <details class="prob" id="prob-li4">
+    <summary><span class="ptag">공간에서 선적분</span><span class="pprev">$\int_C y\sin z\,ds$, 원형 나선</span></summary>
+    <div class="pbody"><div class="chips"><span>쓰는 개념</span><a href="#li-space">공간에서 선적분</a></div><div class="pstate">$C$가 원형 나선 $x=\cos t,\ y=\sin t,\ z=t\ (0\le t\le2\pi)$일 때 $\displaystyle\int_C y\sin z\,ds$를 구하라.</div><details class="sub"><summary>풀이</summary><div class="sbody"><ol class="psteps">
+ <li><b>$ds$.</b> $\sqrt{\big(\tfrac{dx}{dt}\big)^2+\big(\tfrac{dy}{dt}\big)^2+\big(\tfrac{dz}{dt}\big)^2}=\sqrt{\sin^2t+\cos^2t+1}=\sqrt2$이므로 $ds=\sqrt2\,dt$ (<a href="#li-space">공간에서 선적분</a>).</li>
+ <li><b>피적분함수.</b> $y\sin z=\sin t\cdot\sin t=\sin^2t$.</li>
+ <li><b>적분.</b>
+ <div class="eqn">$$\int_C y\sin z\,ds=\sqrt2\int_0^{2\pi}\sin^2t\,dt=\sqrt2\int_0^{2\pi}\frac{1-\cos2t}{2}\,dt=\frac{\sqrt2}{2}\Big[t-\frac{\sin2t}{2}\Big]_0^{2\pi}=\sqrt2\,\pi$$</div></li>
+ </ol></div></details><details class="sub ans"><summary>답</summary><div class="sbody">$\sqrt2\,\pi$</div></details></div>
+  </details>
+  <details class="prob" id="prob-li5">
+    <summary><span class="ptag">벡터장의 선적분</span><span class="pprev">$\int_C\F\cdot d\r$, 꼬인 3차 곡선</span></summary>
+    <div class="pbody"><div class="chips"><span>쓰는 개념</span><a href="#li-work">벡터장의 선적분</a></div><div class="pstate">$\F(x,y,z)=xy\,\vi+yz\,\vj+zx\,\vk$이고 $C$가 꼬인 3차 곡선(twisted cubic) $x=t,\ y=t^2,\ z=t^3\ (0\le t\le1)$일 때 $\displaystyle\int_C\F\cdot d\r$를 구하라.</div><details class="sub"><summary>풀이</summary><div class="sbody"><p><a href="#li-work">벡터장 선적분의 정의</a> 첫 줄 $\int_a^b\F(\r(t))\cdot\r'(t)\,dt$를 그대로 쓴다.</p>
+ <ol class="psteps">
+ <li>$\r(t)=t\,\vi+t^2\,\vj+t^3\,\vk,\qquad\r'(t)=\vi+2t\,\vj+3t^2\,\vk$</li>
+ <li>$\F(\r(t))=(t)(t^2)\,\vi+(t^2)(t^3)\,\vj+(t^3)(t)\,\vk=t^3\,\vi+t^5\,\vj+t^4\,\vk$</li>
+ <li>$\F(\r(t))\cdot\r'(t)=t^3+2t^6+3t^6=t^3+5t^6$
+ <div class="eqn">$$\int_C\F\cdot d\r=\int_0^1(t^3+5t^6)\,dt=\Big[\frac{t^4}{4}+\frac{5t^7}{7}\Big]_0^1=\frac14+\frac57=\frac{27}{28}$$</div></li>
+ </ol>
+ <p>$\F$가 힘이라면 이 값은 입자가 $C$를 따라 움직이는 동안 $\F$가 한 일이다.</p></div></details><details class="sub ans"><summary>답</summary><div class="sbody">$\dfrac{27}{28}$</div></details></div>
+  </details>

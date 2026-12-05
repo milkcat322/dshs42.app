@@ -1,5 +1,7 @@
-// 미적분학Ⅱ 노트(공부 탭) 만들기: 원본 HTML 두 개 → calc.html(문세현T) · calc2.html(전경아T) · calc-fonts.css
-//   node scripts/build-calc.mjs <문세현T내용.html> <전경아T내용.html>
+// 미적분학Ⅱ 노트(공부 탭) 만들기: 문세현T 원본 HTML → calc.html · calc-fonts.css
+//   node scripts/build-calc.mjs <문세현T내용.html>
+// 전경아T(calc2.html)는 2026-12-05 부터 저장소 안의 scripts/calc2/ 조각으로 만든다 → node scripts/build-calc2.mjs
+//   (사이트 모양 CALC_CSS · 테마 HEAD_JS · 파트 줄 · 틀 맞추기 FIT_JS 는 이 파일의 것을 함께 씀)
 // 원본은 저장소 밖에 있다(혼자 열어 보는 필기 노트). 여기서 하는 일:
 //   · 수식 글꼴(KaTeX, base64 37만 자)을 calc-fonts.css 한 파일로 빼 두 파트가 함께 씀
 //   · 색 · 글꼴 · 모서리를 dshs42.app 에 맞춤 (CALC_CSS), 사이트 테마는 calc 페이지가 직접 읽음 (HEAD_JS)
@@ -7,17 +9,19 @@
 //   · 맨 위에 파트 고르기(.parts)를 넣음
 // 노트 내용을 고칠 때는 원본을 고쳐 다시 돌리거나, 작은 수정이면 calc*.html 을 바로 고친다.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXTRA_TOOLS, EXTRA_PILLS, EXTRA_HTML, FIXES, FIX_CSS } from './calc-extras.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const [, , srcA, srcB] = process.argv;
-if (!srcA || !srcB) { console.error('쓰는 법: node scripts/build-calc.mjs <문세현T내용.html> <전경아T내용.html>'); process.exit(1); }
+// build-calc2.mjs 가 이 파일의 상수를 가져다 쓰므로, 직접 실행했을 때만 변환한다
+const isMain = !!process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const srcA = isMain ? process.argv[2] : null;
+if (isMain && !srcA) { console.error('쓰는 법: node scripts/build-calc.mjs <문세현T내용.html>   (전경아T 는 node scripts/build-calc2.mjs)'); process.exit(1); }
 
 const PARTS = [
   { n: 1, file: 'calc.html', src: srcA, who: '문세현T', title: '미분에서 야코비안까지' },
-  { n: 2, file: 'calc2.html', src: srcB, who: '전경아T', title: '벡터장 미적분학' },
+  { n: 2, file: 'calc2.html', src: null, who: '전경아T', title: '벡터장 미적분학' },   // build-calc2.mjs
 ];
 
 // 화면을 그리기 전에: 공부 탭 안(?embed=1)이면 사이트 색을 그대로 읽어 오고, 따로 열면 마지막에 읽어 둔 색을 씁니다.
@@ -262,81 +266,6 @@ function recolor(html) {
     .replace(/color:#fff\b/g, 'color:var(--surface)');
 }
 
-// 전경아T 파트의 전체 구조를 문세현T 파트와 같게: 첫 화면 = 제목 + 한 줄 소개 + '개념의 흐름' 판(.board) + 색 안내, 단원마다 번호(1~6)
-function unify(body) {
-  const must = (re, to) => { if (!re.test(body)) throw new Error('전경아T 구조 맞추기: 못 찾음 ' + re); body = body.replace(re, to); };
-  // 로드맵(제목 · 1~4 목록 · 중괄호 · FTC 버튼) → 제목 + 한 줄
-  must(/<div class="road">[\s\S]*?<h1>([\s\S]*?)<\/h1>\s*<ol>([\s\S]*?)<\/ol>[\s\S]*?(<button type="button" class="ftcx"[\s\S]*?<\/button>)\s*<\/div>/, (m, h1, ol, btn) => {
-    const items = [...ol.matchAll(/<li><b>\d+<\/b>([\s\S]*?)<\/li>/g)].map((x) => x[1].trim());
-    return `<h1>${h1}</h1>\n  <p class="lead">${items.join(' → ')} &nbsp;${btn}</p>`;
-  });
-  // 한 줄짜리 흐름 상자 → 문세현T 와 같은 '개념의 흐름' 도식(FLOW2). 상자는 그 내용이 있는 자리로, 주황 화살표는 '왜 넘어가는지'(why-0~4)
-  must(/<div class="chain" id="chain">[\s\S]*?<\/div>\s*(<p class="why"[^>]*><\/p>)/, (m, why) => `<div class="board">${FLOW2}\n  <p class="dghint">주황 화살표(?)를 누르면 왜 다음 개념으로 넘어가는지가 나타난다.</p>\n  ${why}</div>`);
-  must(/<p class="homenote">[\s\S]*?<\/p>/, HOMENOTE('공간 확장'));
-  must(/<footer>[\s\S]*?<\/footer>/, `<footer>${FOOT}</footer>`);
-  let k = 0;
-  // 위쪽 줄 · 단원 제목에 번호 (도식의 1.1 · 2.1 … 의 앞 숫자)
-  // 위쪽 줄도 문세현T 와 같은 틀: 번호만 보이고(이름은 올려 두면 나옴) PART A | PART B 로 나눔, 핵심 단원에 ★
-  must(/<nav class="steps"[^>]*>[\s\S]*?<\/nav>/, (m) => {
-    const bs = [...m.matchAll(/<button type="button" data-view="([^"]+)">([\s\S]*?)<\/button>/g)];
-    if (bs.length !== 6) throw new Error('전경아T 위쪽 줄 단원이 6개가 아님: ' + bs.length);
-    return '<nav class="steps" aria-label="개념의 흐름">' + bs.map((b, i) =>
-      (i === 3 ? '<i class="sep">|</i>' : i ? '<i>→</i>' : '') + `<button type="button" data-view="${b[1]}" title="${b[2].trim()}"${b[1] === 'v-test' ? ' class="star"' : ''}>${++k}</button>`).join('') + '</nav>';
-  });
-  k = 0;
-  body = body.replace(/(<section class="view" id="v-[^"]+"[^>]*>\s*<h2>)/g, (x, a) => `${a}${++k} · `);
-  if (k !== 6) throw new Error('전경아T 단원이 6개가 아님: ' + k);
-  return body;
-}
-
-// 전경아T 첫 화면의 '개념의 흐름' 도식. 번호 = 단원(1~6).소단원, 상자의 href 는 노트 안의 그 자리(id).
-// 왼쪽 PART A = 벡터장 · 선적분(단원 1~3), 오른쪽 PART B = 판정 · 정리(단원 4~6). 좌표는 viewBox 1080 × 500 기준.
-const FLOW2 = (() => {
-  const H = 40;
-  const N = [ // [번호, 이름, 갈 곳, x, y, w, h?, ★?]
-    ['1.1', '벡터장 정의', '#vf', 150, 20, 220],
-    ['2.1', '그레디언트 벡터장', '#grad', 20, 110, 200],
-    ['2.2', '보존 벡터장', '#cons', 20, 200, 200],
-    ['3.1', '선적분 정의', '#li-ds', 270, 110, 230],
-    ['3.2', 'C.M 구하기', '#li-cm', 310, 180, 190],
-    ['3.3', 'x, y에 대한 선적분', '#li-xy', 310, 240, 190],
-    ['3.4', '공간에서 선적분', '#li-space', 310, 300, 190],
-    ['3.5', '일 · 벡터장의 선적분', '#li-work', 310, 360, 190],
-    ['4.1', '선적분의 FTC', '#ftc', 700, 20, 240],
-    ['4.2', '보존장 판정 도식', 'v-test', 680, 110, 280, 52, true],
-    ['5.1', 'curl', '#curl', 580, 230, 150],
-    ['5.2', 'div', '#div', 580, 310, 150],
-    ['6.1', '그린 정리', '#green', 800, 230, 240],
-    ['6.2', '넓이 구하기', '#green-area', 840, 300, 200],
-    ['6.3', '영역의 확장', '#green-ext', 840, 360, 200],
-    ['6.4', '그린 정리의 벡터형', '#green-vec', 840, 420, 200],
-  ];
-  const AR = [ // 그냥 흐름
-    'M120 150V198',                                   // 2.1 → 2.2
-    'M290 150V200H308', 'M290 200V260H308', 'M290 260V320H308', 'M290 320V380H308',   // 3.1 → 3.2 · 3.3 · 3.4 · 3.5
-    'M120 240V440C120 468 140 480 180 480H505C535 480 548 466 548 436V78C548 50 562 34 600 34H698',   // 2.2 → 4.1
-    'M820 60V108',                                    // 4.1 → 4.2
-    'M655 270V308',                                   // 5.1 → 5.2
-    'M820 270V320H838', 'M820 320V380H838', 'M820 380V440H838',   // 6.1 → 6.2 · 6.3 · 6.4
-    'M655 350C655 492 900 500 940 462',               // curl · div → 벡터형
-  ];
-  const WHY = [ // 눌러서 '왜'를 보는 화살표: [why 번호, 길, 물음표 자리]
-    [0, 'M200 60C160 72 120 84 120 108', 150, 78],            // 1.1 → 2.1
-    [1, 'M320 60C360 72 385 84 385 108', 362, 78],            // 1.1 → 3.1
-    [2, 'M500 380C520 380 528 372 528 352V84C528 62 544 48 584 48H698', 528, 215],   // 3.5 → 4.1
-    [3, 'M740 162C700 184 655 200 655 228', 690, 192],        // 4.2 → 5.1
-    [4, 'M880 162C900 184 920 200 920 228', 912, 192],        // 4.2 → 6.1
-  ];
-  const mk = (id, cls) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" class="${cls}"/></marker>`;
-  return `<svg class="flowmap" id="chain" viewBox="0 0 1080 500" role="img" aria-label="개념의 흐름 도식">
-<defs>${mk('fm2', 'fmh')}${mk('fm2w', 'fmw')}</defs>
-<g class="ar">${AR.map((d) => `<path d="${d}" marker-end="url(#fm2)"/>`).join('')}</g>
-${WHY.map(([n, d, x, y]) => `<g class="a" data-why="${n}" role="button" tabindex="0" aria-label="왜 다음 개념으로 가는가"><path class="fat" d="${d}"/><path class="v" d="${d}" marker-end="url(#fm2w)"/><circle cx="${x}" cy="${y}" r="9"/><text x="${x}" y="${y + 4}" text-anchor="middle">?</text></g>`).join('\n')}
-<text class="xl" x="700" y="486" text-anchor="middle">curl형 · div형</text><text class="pl" x="20" y="34">PART A</text><text class="pl" x="20" y="52">벡터장 · 선적분</text><text class="pl" x="1060" y="34" text-anchor="end">PART B</text><text class="pl" x="1060" y="52" text-anchor="end">판정 · 정리</text>
-${N.map(([no, name, to, x, y, w, h = H, star]) => `<a ${to[0] === '#' ? `href="${to}"` : `href="#${to}" data-view="${to}"`} class="nd"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/><text x="${x + 14}" y="${y + h / 2 + 5}"><tspan class="nn">${no}</tspan><tspan dx="9">${name}</tspan>${star ? '<tspan dx="8" class="stv">★</tspan>' : ''}</text></a>`).join('\n')}
-</svg>`;
-})();
-
 // 문세현T 파트에 전경아T 파트와 같은 '용어 표' · '예제 ↔ 개념' 서랍을 덧붙임 (내용은 calc-extras.mjs)
 function extras(body) {
   const must = (re, to) => { if (!re.test(body)) throw new Error('문세현T 서랍 붙이기: 못 찾음 ' + re); body = body.replace(re, to); };
@@ -409,8 +338,10 @@ const MLIST_JS = `<script>
 })();
 </script>`;
 
+export { PARTS, HEAD_JS, CALC_CSS, partsNav, FIT_JS, MLIST_JS, TRACK_TAG, FOOT };
+
 let fonts = null;
-for (const p of PARTS) {
+for (const p of PARTS.filter((x) => isMain && x.src)) {
   let html = readFileSync(p.src, 'utf8');
   // 1) 수식 글꼴 블록(<style> 한 덩어리)을 빼서 calc-fonts.css 로
   const m = html.match(/<style>\s*(@font-face\{[^\n]*)\s*<\/style>\s*/);
@@ -429,7 +360,6 @@ for (const p of PARTS) {
   // 원본의 :root 색 정의 줄(밝은 · 어두운 펜 색)은 그대로 두고 그 밖의 박힌 색만 바꿉니다
   const cut = style.indexOf('*{box-sizing');
   const styleOut = style.slice(0, cut) + recolor(style.slice(cut));
-  if (p.n === 2) body = unify(body);
   if (p.n === 1) body = extras(body);
   // 위쪽 줄 맨 앞 버튼: 노트 제목만 있으면 누르면 어디로 가는지 알 수 없어 '← 개념의 흐름'(첫 화면의 도식)으로 적음
   if (!/<button type="button" class="home" data-view="home">[^<]*<\/button>/.test(body)) throw new Error(p.src + ': 위쪽 줄의 처음으로 버튼을 못 찾음');
@@ -455,5 +385,7 @@ ${CALC_CSS}${p.n === 1 ? '\n' + FIX_CSS : ''}
   writeFileSync(join(ROOT, p.file), out);
   console.log(p.file, (out.length / 1024).toFixed(0) + ' KB');
 }
-writeFileSync(join(ROOT, 'calc-fonts.css'), '/* 미적분학Ⅱ 노트(calc.html · calc2.html)의 수식 글꼴 (KaTeX). scripts/build-calc.mjs 가 원본에서 빼 둠 */\n' + fonts + '\n');
-console.log('calc-fonts.css', (fonts.length / 1024).toFixed(0) + ' KB');
+if (isMain) {
+  writeFileSync(join(ROOT, 'calc-fonts.css'), '/* 미적분학Ⅱ 노트(calc.html · calc2.html)의 수식 글꼴 (KaTeX). scripts/build-calc.mjs 가 원본에서 빼 둠 */\n' + fonts + '\n');
+  console.log('calc-fonts.css', (fonts.length / 1024).toFixed(0) + ' KB');
+}

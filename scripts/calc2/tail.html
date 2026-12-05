@@ -1,0 +1,16 @@
+
+<footer><!--@foot--></footer>
+</div>
+
+<!-- ═════════ 서랍: 예제 ↔ 개념 ═════════ -->
+<div class="back" id="back" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="참고">
+  <div class="dbar"><strong id="dtitle"></strong><button type="button" id="dclose">닫기 ✕</button></div>
+  <section id="exmap" data-title="예제 ↔ 개념">
+    <p class="lead">필기에 나온 예제가 각각 어떤 개념을 쓰는지 연결했다. 예제나 개념을 누르면 연결된 선과 그 이유가 표시된다.</p>
+    <div class="map" id="map"><svg aria-hidden="true"></svg><div class="col col-ex"><div class="hd">예제</div></div><div class="col col-con"><div class="hd">개념</div></div></div>
+    <div class="mdet" id="map-detail" aria-live="polite"></div>
+  </section>
+</aside>
+<button type="button" class="backbtn" id="backbtn" hidden>← 문제로 돌아가기</button>
+<div class="pop" id="pop" hidden role="dialog" aria-label="참조"><button type="button" class="x" id="pop-x" aria-label="닫기">✕</button><div id="pop-body"></div></div>
