@@ -507,11 +507,13 @@
     return s;
   } };
 
+  renderPlots.n = 0;
   function renderPlots(root) {
     root.querySelectorAll('[data-plot]').forEach(function (el) {
       var c = PLOTS[el.dataset.plot]; if (!c || el.firstChild) return;
       var lab = ' role="img" aria-label="' + (el.getAttribute('aria-label') || '') + '">';
-      if (c.draw) { el.innerHTML = '<svg viewBox="0 0 ' + c.W + ' ' + c.H + '" width="' + c.W + '" height="' + c.H + '"' + lab + c.draw() + '</svg>'; return; }
+      /* 그림 안의 id(fx-…: 칠 · 따라 도는 길)는 그림마다 번호를 붙인다 — 같은 그림이 노트와 증명 상자에 함께 있어도 겹치지 않게 */
+      if (c.draw) { var n = ++renderPlots.n; el.innerHTML = '<svg viewBox="0 0 ' + c.W + ' ' + c.H + '" width="' + c.W + '" height="' + c.H + '"' + lab + c.draw().replace(/fx-[a-z0-9]+/g, function (m) { return m + '-' + n; }) + '</svg>'; return; }
       var f = frame(c), s = c.custom ? c.custom.call(c, f) : axes(f, c) + field(f, c) + (c.extra ? c.extra(f) : '');
       el.innerHTML = '<svg viewBox="0 0 ' + f.W + ' ' + f.H + '"' + lab + s + '</svg>';
     });
@@ -777,9 +779,17 @@
   // 노트에도 있는 증명은 그 상자의 내용을 옮겨 온다 (build-calc2.mjs 의 memoCard)
   mcards.querySelectorAll('.mclone').forEach(function (m) {
     var src = $(m.dataset.from);
-    if (src) [].forEach.call(src.children, function (ch) { if (!ch.classList.contains('pfh')) m.parentNode.insertBefore(ch.cloneNode(true), m); });
+    if (src) [].forEach.call(src.children, function (ch) {
+      if (ch.classList.contains('pfh')) return;
+      var cl = ch.cloneNode(true);
+      // 그림은 옮겨 온 것을 쓰지 않고 다시 그린다 (그림 안의 id 가 노트의 그림과 겹치지 않게)
+      [].forEach.call(cl.querySelectorAll('[data-plot]'), function (p) { p.innerHTML = ''; });
+      if (cl.matches('[data-plot]')) cl.innerHTML = '';
+      m.parentNode.insertBefore(cl, m);
+    });
     m.parentNode.removeChild(m);
   });
+  renderPlots(mcards);
   cards.forEach(function (c) {
     c.querySelectorAll('.st').forEach(function (st) {
       var b = document.createElement('div'), mk = st.querySelector('.mk'); b.className = 'stb';
