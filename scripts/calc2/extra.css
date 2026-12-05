@@ -82,29 +82,63 @@ p>.pfm{margin-left:8px}
 .tg{display:inline-block;font-family:var(--mono);font-size:12px;font-weight:600;border-radius:6px;padding:0 6px;white-space:nowrap;text-align:center;line-height:1.7}
 .tg.uv{color:var(--def);background:var(--t-def);border:1px solid color-mix(in srgb,var(--def) 40%,transparent)}
 .tg.xy{color:var(--ok);background:var(--t-ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
-.uvrow{display:grid;grid-template-columns:50px minmax(0,1fr);gap:10px;align-items:start;margin:8px 0;padding-left:8px;border-left:3px solid color-mix(in srgb,var(--def) 45%,transparent)}
-.uvrow.xy{border-left-color:color-mix(in srgb,var(--ok) 55%,transparent)}
-.uvrow>div{min-width:0}
-.uvrow .eqn .katex-display{margin:.2em 0;text-align:left}
-.uvrow .eqn .katex-display>.katex{text-align:left}
-.uvxy{background:var(--surface);border:1.6px solid var(--accent);border-radius:12px;padding:14px 18px 12px;margin:0 0 6px;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 9%,transparent)}
-.uvxy-h{font-weight:700;font-size:15.5px;margin-bottom:6px}
-.uvxy-d{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
-.uvxy-d .lab{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
-.uvxy-d .katex-display{margin:.5em 0}
-.xycol{border-left:1px dashed var(--line);padding-left:24px}
-.par2{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1.14fr);gap:10px 0;align-items:stretch;min-width:1120px}
-.par2>.slot>.nb{flex:1}
-.ph{font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--ink);font-weight:500;padding:0 4px}
-.ph small{color:var(--muted);margin-left:6px;letter-spacing:0}
-.parr{align-self:center;display:grid;justify-items:center;gap:2px;font-size:11.5px;color:var(--muted);text-align:center;line-height:1.4}
-.parr svg{width:44px;height:28px}
-.parr .katex{font-size:1em}
-.pdown{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:0 14px}
-.pdown svg{width:24px;flex:0 0 auto}
-.pdown .katex{font-size:1.02em}
-.obox{border:1.4px solid var(--cond);border-radius:10px;padding:8px 12px;font-size:13.5px;color:var(--cond)}
-.obox .plot{max-width:200px;margin:2px auto}
+/* 3쪽: 필기 배치 그대로. 줄(.sf) 하나 = 왼쪽 상자(.fr.l) → 오른쪽 상자(.fr.r), 그 안에 [u, v] 줄(.u) · [x, y] 줄(.x)의 칸(.cell)이 나란히.
+   상자는 칸 뒤에 깔리는 바탕이라(같은 격자 자리) 두 상자의 줄 높이가 저절로 맞는다 */
+.sfnote{display:flex;gap:8px;align-items:baseline;width:fit-content;max-width:100%;margin:0 0 18px;padding:8px 14px;border:1px dashed var(--muted);border-radius:10px;font-size:15px;line-height:1.9;background:var(--surface)}
+.sfnote small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
+.sfnote small .katex{font-size:1em}
+.sf{display:grid;min-width:1120px;margin:0 0 30px;font-size:15.5px}
+.sf.r1{grid-template-columns:32% 2.6% 25.4% 4% 36%}
+.sf.r2{grid-template-columns:25% 10% 25% 4% 36%}
+.sf>.ft{grid-row:1;text-align:center;font-weight:700;font-size:16.5px;margin:0 0 8px}
+.sf>.ft .katex{font-size:1.05em}
+.sf>.ft.l{grid-column:1 / 4}.sf>.ft.r{grid-column:5}
+.sf>.fr{grid-row:2 / 6;background:var(--surface);border:1px solid var(--line);border-radius:14px;scroll-margin-top:96px}
+.sf>.fr.l{grid-column:1 / 4}.sf>.fr.r{grid-column:5}
+.sf>.tp{grid-row:2;position:relative;display:grid;gap:6px 18px;align-items:center;justify-items:center;padding:14px 16px 4px;scroll-margin-top:96px}
+.sf.r1>.tp.l{grid-template-columns:1.74fr 1fr}
+.sf.r1>.tp.r{grid-template-columns:1.9fr 1fr}
+.sf.r2>.tp.l{grid-template-columns:1.22fr 1fr;align-items:start}
+.sf.r2>.tp.r{grid-template-columns:1.62fr 1fr}
+.sf>.tp>.plot,.sf .nfig,.sf .obox{width:100%;min-width:0}
+.sf>.tp .plot svg{width:100%;height:auto}
+.sf>.tp.l{grid-column:1 / 4}.sf>.tp.r{grid-column:5}
+.sf .plot{background:none}
+.sf>.tp>.full{grid-column:1 / -1}
+.sf>.tp .katex-display{margin:.3em 0}
+.sf .bigf .katex{font-size:1.5em}
+.sf>.cell{position:relative;min-width:0;border:1px solid var(--line);border-radius:10px;padding:15px 10px 8px;display:flex;flex-direction:column;justify-content:center}
+.sf>.cell.u{grid-row:3;margin-top:12px;background:color-mix(in srgb,var(--def) 4%,var(--surface));border-color:color-mix(in srgb,var(--def) 30%,var(--line))}
+.sf>.cell.x{grid-row:4;margin-top:14px;background:color-mix(in srgb,var(--ok) 4%,var(--surface));border-color:color-mix(in srgb,var(--ok) 34%,var(--line))}
+.sf>.a{grid-column:1;margin-left:14px}.sf>.b{grid-column:3;margin-right:14px}.sf>.c{grid-column:5;margin-left:14px;margin-right:14px}
+.sf>.cell>.tg{position:absolute;top:-10px;left:10px;line-height:1.55}
+.sf>.cell .katex{font-size:1em}
+.sf>.cell .katex-display{margin:.34em 0}
+.sf>.cell p{margin:2px 0 0;text-align:center;line-height:1.6}
+.sf>.cell.fx{flex-direction:row;align-items:center;justify-content:space-between;gap:4px}
+.sf>.cell.fx>div:first-of-type{flex:1 1 auto;min-width:0}
+.sf>.arr{display:flex;align-items:center;justify-content:center;position:relative}
+.sf>.arr.u{grid-row:3;margin-top:12px}.sf>.arr.x{grid-row:4;margin-top:14px}
+.sf>.arr.m{grid-column:2}.sf>.arr.g{grid-column:4}
+.sf>.arr.m svg{width:26px}.sf>.arr.g svg{width:40px}
+.sf>.defn{grid-column:2;grid-row:3 / 5;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-top:12px;font-size:12px;font-weight:600;text-align:center;line-height:1.35}
+.sf>.defn .core{padding:2px 6px;font-size:14.5px;background:var(--surface)}
+.sf>.defn .core .katex{font-size:1em}
+.sf>.defn svg{width:92%}
+.sf>.bt{grid-row:5;position:relative;padding:8px 16px 12px}
+.sf>.bt.l{grid-column:1 / 4}.sf>.bt.r{grid-column:5}
+.sf>.bt .caps{display:flex;justify-content:space-around;font-size:14.5px}
+.sf>.bt details.exp{margin-top:8px}
+.sf .nfig p{margin:2px 0 0;font-size:14.5px;line-height:1.6}
+.sf .nfig .katex,.sf .fxn .katex{font-size:1em}
+.sf .fxn{margin:0;font-weight:600;font-size:14.5px;line-height:1.7;max-width:150px}
+.circ{display:inline-block;border:1.5px solid currentColor;border-radius:50%;padding:0 9px}
+svg .shq{fill:color-mix(in srgb,var(--def) var(--k),var(--surface));stroke:color-mix(in srgb,var(--def) var(--k),var(--surface));stroke-width:.8;stroke-linejoin:round}
+svg tspan.sb{font-size:.74em}
+.obox{border:1.4px solid var(--proof);border-radius:10px;padding:8px 12px;font-size:13.5px;color:var(--proof)}
+.obox p{margin:0}
+.obox a.ref{color:inherit;border-color:currentColor}
+.obox .plot{margin:2px auto}
 .sum3{min-width:940px}
 .sum3 td{vertical-align:middle}
 .sum3 th .tg{font-size:11px}

@@ -126,6 +126,7 @@
   function pa(cls, d) { return '<path class="' + cls + '" d="' + d + '"/>'; }
   function v3(P, a, b, cls, hs) { var p = P(a[0], a[1], a[2]), q = P(b[0], b[1], b[2]); return arrow(p[0], p[1], q[0], q[1], cls, hs || 7); }
   function tx(x, y, s, cls, anc) { return '<text class="t ' + (cls || '') + '" x="' + (+x).toFixed(1) + '" y="' + (+y).toFixed(1) + '"' + (anc ? ' text-anchor="' + anc + '"' : '') + '>' + s + '</text>'; }
+  function sb(a, b, c) { return a + '<tspan class="sb" dy="3.5">' + b + '</tspan>' + (c ? '<tspan dy="-8">' + c + '</tspan>' : ''); }
   function t3(P, p, s, cls, dx, dy, anc) { var q = P(p[0], p[1], p[2]); return tx(q[0] + (dx || 0), q[1] + (dy || 0), s, cls, anc); }
   function d3(P, p, cls, r) { var q = P(p[0], p[1], p[2]); return '<circle class="' + cls + ' fillc" cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="' + (r || 3) + '"/>'; }
   function ax3(P, lx, ly, lz) { var o = [0, 0, 0]; return v3(P, o, [lx, 0, 0], 'ax3', 6) + v3(P, o, [0, ly, 0], 'ax3', 6) + v3(P, o, [0, 0, lz], 'ax3', 6) + t3(P, [lx, 0, 0], 'x', 's muteT', -11, 8) + t3(P, [0, ly, 0], 'y', 's muteT', 5, 4) + t3(P, [0, 0, lz], 'z', 's muteT', -4, -6); }
@@ -135,11 +136,23 @@
   function du(r, u, v) { var h = 1e-3, a = r(u + h, v), b = r(u - h, v); return [(a[0] - b[0]) / (2 * h), (a[1] - b[1]) / (2 * h), (a[2] - b[2]) / (2 * h)]; }
   function dv(r, u, v) { var h = 1e-3, a = r(u, v + h), b = r(u, v - h); return [(a[0] - b[0]) / (2 * h), (a[1] - b[1]) / (2 * h), (a[2] - b[2]) / (2 * h)]; }
   function nrm(r, u, v) { var n = unit(cross(du(r, u, v), dv(r, u, v))); return n[2] < 0 ? [-n[0], -n[1], -n[2]] : n; }
+  // 곡면을 잘게 나눠 칠한다: 먼 조각부터 그리고 빛을 덜 받는 조각을 진하게 → 휘어진 모양이 보인다
+  function shade(P, r, U, V, o) {
+    o = o === true ? {} : (o || {}); var nu = o.nu || 9, nv = o.nv || 9, lo = o.lo == null ? 8 : o.lo, hi = o.hi == null ? 40 : o.hi, Lg = unit([0.55, -0.4, 0.74]), q = [], i, j;
+    var at = function (a, b) { return r(U[0] + (U[1] - U[0]) * a / nu, V[0] + (V[1] - V[0]) * b / nv); };
+    for (i = 0; i < nu; i++) for (j = 0; j < nv; j++) {
+      var a = at(i, j), b = at(i + 1, j), c = at(i + 1, j + 1), d = at(i, j + 1), n = unit(cross(add(c, a, -1), add(d, b, -1)));
+      var lam = Math.abs(n[0] * Lg[0] + n[1] * Lg[1] + n[2] * Lg[2]);
+      q.push({ z: (a[0] + c[0]) / 2 + 0.46 * (a[1] + c[1]) / 2 + 0.34 * (a[2] + c[2]) / 2, k: Math.round(lo + (hi - lo) * Math.pow(1 - lam, 0.85)), d: poly([a, b, c, d].map(function (p) { return P(p[0], p[1], p[2]); })) });
+    }
+    q.sort(function (x, y) { return x.z - y.z; });
+    return q.map(function (g) { return '<path class="shq' + (o.col ? ' ' + o.col : '') + '" style="--k:' + g.k + '%" d="' + g.d + '"/>'; }).join('');
+  }
   // 곡면 조각 r(u, v): 테두리 채움 + 격자 + 테두리선
   function surf(P, r, U, V, o) {
     o = o || {}; var s = '', i;
     var bd = pl(P, function (t) { return r(t, V[0]); }, U[0], U[1]) + pl(P, function (t) { return r(U[1], t); }, V[0], V[1], 0, 1) + pl(P, function (t) { return r(t, V[1]); }, U[1], U[0], 0, 1) + pl(P, function (t) { return r(U[0], t); }, V[1], V[0], 0, 1) + 'Z';
-    s += pa(o.fill || 'tint', bd);
+    s += o.shade ? shade(P, r, U, V, o.shade) : pa(o.fill || 'tint', bd);
     for (i = 1; i < U[2]; i++) s += pa('gridl', pl(P, (function (u) { return function (t) { return r(u, t); }; })(U[0] + (U[1] - U[0]) * i / U[2]), V[0], V[1]));
     for (i = 1; i < V[2]; i++) s += pa('gridl', pl(P, (function (v) { return function (t) { return r(t, v); }; })(V[0] + (V[1] - V[0]) * i / V[2]), U[0], U[1]));
     return s + pa(o.edge || 'ink', bd);
@@ -157,7 +170,7 @@
     o = o || {}; var pts = [], i, j, s = '', n = o.spokes == null ? 8 : o.spokes;
     for (i = 0; i <= 10; i++) for (j = 0; j < 48; j++) { var q = r(i / 10, j / 48 * 2 * Math.PI); pts.push(P(q[0], q[1], q[2])); }
     var h = poly(hull(pts));
-    s += pa(o.fill || 'tint', h);
+    s += o.shade ? shade(P, r, [0, 1], [0, 2 * Math.PI], o.shade) : pa(o.fill || 'tint', h);
     (o.rings || [0.34, 0.67]).forEach(function (ro) { s += pa(o.grid || 'gridl', pl(P, function (t) { return r(ro, t); }, 0, 2 * Math.PI, 48)); });
     for (i = 0; i < n; i++) s += pa(o.grid || 'gridl', pl(P, (function (th) { return function (t) { return r(t, th); }; })(i / n * 2 * Math.PI), 0, 1, 12));
     return s + pa(o.edge || 'ink', h);
@@ -169,84 +182,102 @@
   function blob(cx, cy, sx, sy, a, b) { a = a == null ? 0.16 : a; b = b == null ? 0.09 : b; return function (t) { var r = 1 + a * Math.cos(2 * t + 0.7) + b * Math.sin(3 * t); return [cx + sx * r * Math.cos(t), cy - sy * r * Math.sin(t)]; }; }
   function ax2(x0, y0, x1, y1) { return arrow(x0 - 12, y0, x1, y0, 'ax3', 6) + arrow(x0, y0 + 12, x0, y1, 'ax3', 6) + tx(x1 - 4, y0 + 14, 'x', 's muteT') + tx(x0 - 12, y1 + 6, 'y', 's muteT'); }
 
-  /* 3쪽 ─ 곡면의 매개화: uv평면의 D → 곡면 S */
-  PLOTS.param = { W: 560, H: 262, draw: function () {
-    var s = arrow(22, 214, 204, 214, 'ax3', 6) + arrow(36, 226, 36, 34, 'ax3', 6) + tx(198, 230, 'u', 's muteT') + tx(22, 40, 'v', 's muteT') + tx(24, 228, '0', 's muteT');
-    var D = 'M62,82 C92,68 150,72 170,90 C182,122 178,164 160,186 C120,198 80,194 58,180 C48,144 50,108 62,82 Z';
-    s += pa('tint', D) + pa('ink', D) + pa('def dash', 'M54,136 H178') + pa('cond dash', 'M112,74 V194');
-    s += '<circle class="ink fillc" cx="112" cy="136" r="3.2"/>' + tx(118, 130, '(u₀, v₀)', 's') + tx(140, 151, 'v = v₀', 's defT') + tx(116, 90, 'u = u₀', 's condT') + tx(66, 176, 'D');
-    s += '<path class="ink" d="M206,112 C224,96 246,96 264,110" marker-end="url(#m-ink)"/>' + tx(230, 90, 'r', 'b');
-    var P = cam(318, 222, 74), r = function (a, b) { return [1.7 - 1.35 * a, 0.5 + 2.1 * b, 0.62 + 0.62 * a - 0.2 * a * a + 0.5 * Math.sin(Math.PI * (0.1 + 0.8 * b))]; };
-    s += ax3(P, 1.15, 3.05, 2.6) + surf(P, r, [0, 1, 4], [0, 1, 4]);
+  /* 3쪽 ─ 곡면의 매개화: uv평면의 D(격자) → 곡면 S(같은 격자) */
+  PLOTS.param = { W: 404, H: 214, draw: function () {
+    var s = arrow(14, 182, 150, 182, 'ax3', 6) + arrow(26, 194, 26, 26, 'ax3', 6) + tx(146, 198, 'u', 's muteT') + tx(12, 32, 'v', 's muteT') + tx(14, 196, '0', 's muteT'), i;
+    var x0 = 46, y0 = 58, w = 88;
+    s += '<rect class="tintd" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + w + '"/>';
+    for (i = 1; i < 4; i++) s += pa('gridl', 'M' + (x0 + w * i / 4) + ',' + y0 + 'V' + (y0 + w) + 'M' + x0 + ',' + (y0 + w * i / 4) + 'H' + (x0 + w));
+    s += '<rect class="ink" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + w + '"/>';
+    s += pa('def thick dash', 'M' + (x0 - 6) + ',' + (y0 + w / 2) + 'H' + (x0 + w + 6)) + pa('cond thick dash', 'M' + (x0 + w / 2) + ',' + (y0 - 6) + 'V' + (y0 + w + 6));
+    s += '<circle class="ink fillc" cx="' + (x0 + w / 2) + '" cy="' + (y0 + w / 2) + '" r="3.4"/>' + tx(x0 + w / 2 + 5, y0 + w / 2 - 7, '(u₀, v₀)', 's b') + tx(x0 + w + 2, y0 + w / 2 + 16, 'v = v₀', 's defT', 'end') + tx(x0 + w / 2, y0 - 10, 'u = u₀', 's condT', 'middle') + tx(x0 + 6, y0 + w - 7, 'D', 'b');
+    s += '<path class="ink thick" d="M146,88 C164,70 186,70 204,84" marker-end="url(#m-ink)"/>' + tx(175, 64, 'r', 'b', 'middle');
+    var P = cam(240, 184, 56), r = function (a, b) { return [1.7 - 1.35 * a, 0.5 + 2.1 * b, 0.62 + 0.62 * a - 0.2 * a * a + 0.5 * Math.sin(Math.PI * (0.1 + 0.8 * b))]; };
+    s += ax3(P, 1.15, 2.72, 2.55) + surf(P, r, [0, 1, 4], [0, 1, 4], { shade: true });
     s += pa('def thick', pl(P, function (t) { return r(t, 0.5); }, 0, 1)) + pa('cond thick', pl(P, function (t) { return r(0.5, t); }, 0, 1));
-    var p0 = r(0.5, 0.5), ru = unit(du(r, 0.5, 0.5), 0.95), rv = unit(dv(r, 0.5, 0.5), 0.8);
-    s += v3(P, p0, add(p0, ru), 'def thick', 9) + v3(P, p0, add(p0, rv), 'cond thick', 9) + d3(P, p0, 'ink', 3.2);
-    s += t3(P, add(p0, ru), 'rᵤ', 'defT b', -6, -8) + t3(P, add(p0, rv), 'rᵥ', 'condT b', 7, 5) + t3(P, p0, 'P₀', 's', -20, -6);
-    s += t3(P, r(0, 0.5), 'C₁', 's defT', -6, 17) + t3(P, r(0.5, 0), 'C₂', 's condT', -20, 6) + t3(P, r(1, 1), 'S', '', 8, 0);
+    var p0 = r(0.5, 0.5), ru = unit(du(r, 0.5, 0.5), 0.98), rv = unit(dv(r, 0.5, 0.5), 0.84);
+    s += v3(P, p0, add(p0, ru), 'def thick', 9) + v3(P, p0, add(p0, rv), 'cond thick', 9) + d3(P, p0, 'ink', 3.4);
+    s += t3(P, add(p0, ru), 'rᵤ', 'defT b', -8, -8) + t3(P, add(p0, rv), 'rᵥ', 'condT b', 7, 5) + t3(P, p0, '(x₀, y₀, z₀)', 's b', -14, -22, 'end');
+    s += t3(P, r(0, 0.5), 'C₁', 'defT b', -8, 18) + t3(P, r(0.5, 0), 'C₂', 'condT b', -22, 6) + t3(P, r(1, 1), 'S', 'b', 8, 0);
     return s;
   } };
-  /* 3쪽 ─ [x, y]: 그래프 z = g(x, y) */
-  PLOTS.graph = { W: 336, H: 262, draw: function () {
-    var P = cam(110, 214, 62), R = 0.95, cx = 1.2, cy = 1.5, g = function (x, y) { return 2.5 - 1.05 * ((x - cx) * (x - cx) + (y - cy) * (y - cy)); };
-    var r = function (ro, th) { var x = cx + R * ro * Math.cos(th), y = cy + R * ro * Math.sin(th); return [x, y, g(x, y)]; }, d0 = function (t) { return [cx + R * Math.cos(t), cy + R * Math.sin(t), 0]; };
-    var s = ax3(P, 1.7, 3.1, 3.0), ring = pl(P, d0, 0, 2 * Math.PI, 48) + 'Z';
-    s += pa('tintd', ring) + pa('def', ring);
-    [1.92, -1.22].forEach(function (t) { var a = d0(t); s += pa('mute dash', pl(P, function (k) { return [a[0], a[1], k * g(a[0], a[1])]; }, 0, 1, 2)); });
-    s += dome(P, r, { rings: [0.5], spokes: 6 }) + pa('ink thick', pl(P, function (t) { return r(1, t); }, 0, 2 * Math.PI, 48));
-    var q = [1.75, 1.95]; s += pa('def dash', pl(P, function (k) { return [q[0], q[1], k * g(q[0], q[1])]; }, 0, 1, 2)) + d3(P, [q[0], q[1], 0], 'def') + d3(P, [q[0], q[1], g(q[0], q[1])], 'def');
-    s += t3(P, [q[0], q[1], 0], '(x, y)', 's defT', 8, 4) + t3(P, [q[0], q[1], g(q[0], q[1])], '(x, y, g(x, y))', 's defT', 30, -16) + t3(P, [cx, cy, 0], 'D', 'defT', -30, 5) + t3(P, r(0.75, 3.6), 'S', '', -30, -14);
+  /* 3쪽 ─ [x, y]: 그래프 z = g(x, y) (그릇 모양). D 는 곡면을 xy평면에 내린 그림자 */
+  PLOTS.graph = { W: 170, H: 172, draw: function () {
+    var P = cam(52, 134, 31), R = 1.0, cx = 1.35, cy = 1.55, g = function (ro) { return 0.5 + 2.3 * ro * ro; };
+    var r = function (ro, th) { return [cx + R * ro * Math.cos(th), cy + R * ro * Math.sin(th), g(ro)]; }, d0 = function (t) { return [cx + R * Math.cos(t), cy + R * Math.sin(t), 0]; };
+    var s = ax3(P, 2.2, 3.3, 3.5), ring = pl(P, d0, 0, 2 * Math.PI, 48) + 'Z';
+    s += pa('tinto', ring) + pa('ok', ring);
+    [1.92, -1.22].forEach(function (t) { var a = d0(t); s += pa('mute dash', pl(P, function (k) { return [a[0], a[1], k * g(1)]; }, 0, 1, 2)); });
+    s += dome(P, r, { shade: { nu: 8, nv: 32 }, rings: [0.55], spokes: 0 }) + pa('ink thick', pl(P, function (t) { return r(1, t); }, 0, 2 * Math.PI, 48));
+    s += t3(P, [cx, cy, 0], 'D', 'okT b', -5, 5) + t3(P, [cx, cy + R, g(1)], 'S', 'b', 7, 0);
     return s;
   } };
   /* 3쪽 ─ 미소 면적: 곡면 조각(파랑)과 접평면 위의 평행사변형(초록) */
-  PLOTS.patch = { W: 210, H: 176, draw: function () {
-    var A = [44, 138], u = [106, 14], v = [34, -80], B = [A[0] + u[0], A[1] + u[1]], Dd = [A[0] + v[0], A[1] + v[1]], C = [B[0] + v[0], B[1] + v[1]];
-    var s = pa('tinto', poly([A, B, C, Dd])) + pa('ok', poly([A, B, C, Dd]));
-    var cv = 'M44,138 Q98,160 146,146 Q170,112 172,74 Q124,66 80,64 Q56,98 44,138 Z';
-    s += pa('tintd', cv) + pa('def thick', cv);
-    s += arrow(A[0], A[1], B[0], B[1], 'ink thick', 9) + arrow(A[0], A[1], Dd[0], Dd[1], 'ink thick', 9) + '<circle class="ink fillc" cx="44" cy="138" r="3.2"/>';
-    s += tx(84, 168, 'Δu rᵤ*', 's') + tx(8, 92, 'Δv rᵥ*', 's') + tx(98, 112, 'dS', 'defT b') + tx(168, 62, 'dA', 'okT b') + tx(28, 152, 'P₀', 's');
+  PLOTS.patch = { W: 224, H: 172, draw: function () {
+    var A = [50, 134], u = [112, 14], v = [34, -84], B = [A[0] + u[0], A[1] + u[1]], Dd = [A[0] + v[0], A[1] + v[1]], C = [B[0] + v[0], B[1] + v[1]];
+    var s = pa('tinto', poly([A, B, C, Dd])) + pa('ok thick', poly([A, B, C, Dd]));
+    var cv = 'M50,134 Q104,160 156,144 Q178,108 182,66 Q132,60 86,58 Q60,94 50,134 Z';
+    s += pa('tintd2', cv) + pa('def thick', cv);
+    s += arrow(A[0], A[1], B[0], B[1], 'ink thick', 9) + arrow(A[0], A[1], Dd[0], Dd[1], 'ink thick', 9) + '<circle class="ink fillc" cx="50" cy="134" r="3.4"/>';
+    s += tx(108, 166, 'Δu rᵤ', 'b', 'middle') + tx(54, 92, 'Δv rᵥ', 'b', 'end');
+    s += tx(108, 112, 'dS', 'defT b', 'middle') + tx(170, 46, 'dA', 'okT b');
     return s;
   } };
-  /* 3쪽 ─ 스칼라 함수 면적분: D 위의 곡면 S, 조각 Sᵢⱼ */
-  PLOTS.sint = { W: 264, H: 250, draw: function () {
-    var P = cam(98, 204, 56), r = function (a, b) { return [1.9 - 1.45 * a, 0.5 + 2.1 * b, 1.55 + 0.34 * Math.sin(2.4 * a + 0.4) + 0.3 * Math.sin(2.6 * b)]; };
-    var s = ax3(P, 1.85, 3.0, 2.9), D = pl(P, function (t) { return [1.9, 0.5 + 2.1 * t, 0]; }, 0, 1, 2) + pl(P, function (t) { return [1.9 - 1.45 * t, 2.6, 0]; }, 0, 1, 2, 1) + pl(P, function (t) { return [0.45, 2.6 - 2.1 * t, 0]; }, 0, 1, 2, 1) + 'Z';
-    s += pa('tintd', D) + pa('def dash', D);
+  /* 3쪽 ─ 스칼라 함수 면적분: D 위의 곡면 S, 조각 Sᵢⱼ 와 그 그림자. 곡면이 넓게 보이게 위에서 내려다본다 */
+  PLOTS.sint = { W: 248, H: 226, draw: function () {
+    var P = cam(76, 146, 50, 0.5, 0.6), r = function (a, b) { return [2.0 - 1.6 * a, 0.4 + 2.0 * b, 1.55 + 0.26 * Math.sin(2.6 * a + 0.3) + 0.24 * Math.sin(2.9 * b + 0.2)]; }, fl = function (a, b) { var p = r(a, b); return [p[0], p[1], 0]; };
+    var quad = function (g, U, V) { return pl(P, function (t) { return g(U[0], V[0] + (V[1] - V[0]) * t); }, 0, 1, 2) + pl(P, function (t) { return g(U[0] + (U[1] - U[0]) * t, V[1]); }, 0, 1, 2, 1) + pl(P, function (t) { return g(U[1], V[1] - (V[1] - V[0]) * t); }, 0, 1, 2, 1) + 'Z'; };
+    var s = ax3(P, 2.3, 3.0, 2.65), U = [0.25, 0.5], V = [0.4, 0.6], D = quad(fl, [0, 1], [0, 1]), Rij = quad(fl, U, V), i;
+    s += pa('tintd', D);
+    for (i = 1; i < 4; i++) s += pa('gridl', pl(P, (function (k) { return function (t) { return fl(k, t); }; })(i / 4), 0, 1, 2));
+    for (i = 1; i < 5; i++) s += pa('gridl', pl(P, (function (k) { return function (t) { return fl(t, k); }; })(i / 5), 0, 1, 2));
+    s += pa('def thick', D) + pa('tintd2', Rij) + pa('def', Rij);
     [[0, 0], [0, 1], [1, 1]].forEach(function (c) { var a = r(c[0], c[1]); s += pa('mute dash', pl(P, function (k) { return [a[0], a[1], k * a[2]]; }, 0, 1, 2)); });
-    s += surf(P, r, [0, 1, 4], [0, 1, 5]) + surf(P, r, [0.25, 0.5, 1], [0.4, 0.6, 1], { fill: 'tintd2', edge: 'def thick' });
-    var p = r(0.38, 0.5); s += d3(P, p, 'def', 2.6) + t3(P, r(0.5, 0.5), 'Pᵢⱼ*', 's defT', -10, -30) + t3(P, r(0.25, 0.6), 'Sᵢⱼ', 's defT', 8, 16) + t3(P, r(1, 1), 'S', '', 7, 0) + t3(P, [1.2, 1.55, 0], 'D', 'defT', 0, 5);
-    var lp = P(p[0], p[1], p[2]), ll = P(r(0.5, 0.5)[0], r(0.5, 0.5)[1], r(0.5, 0.5)[2]); s += pa('def', 'M' + lp[0].toFixed(1) + ',' + lp[1].toFixed(1) + 'L' + (ll[0] - 2).toFixed(1) + ',' + (ll[1] - 26).toFixed(1));
+    [[U[0], V[0]], [U[0], V[1]], [U[1], V[1]]].forEach(function (c) { var a = r(c[0], c[1]); s += pa('cond dash', pl(P, function (k) { return [a[0], a[1], k * a[2]]; }, 0, 1, 2)); });
+    s += surf(P, r, [0, 1, 4], [0, 1, 5], { shade: true }) + surf(P, r, [U[0], U[1], 1], [V[0], V[1], 1], { fill: 'tintc', edge: 'cond thick' });
+    var p = r(0.375, 0.5), q = P(p[0], p[1], p[2]);
+    s += d3(P, p, 'cond', 3) + pa('cond', 'M' + q[0].toFixed(1) + ',' + q[1].toFixed(1) + 'L' + (q[0] + 20).toFixed(1) + ',' + (q[1] - 44).toFixed(1)) + tx(q[0] + 23, q[1] - 46, sb('P', 'ij', '*'), 'condT b');
+    s += t3(P, r(U[0], V[1]), sb('S', 'ij'), 'condT b', 9, -3) + t3(P, r(1, 1), 'S', 'b', 8, 2) + t3(P, fl(0.06, 0.1), 'D', 'defT b', 6, -4);
     return s;
   } };
   /* 3쪽 ─ 단위법선벡터 n: 곡면 조각과 닫힌 곡면(바깥쪽) */
-  PLOTS.normals = { W: 322, H: 172, draw: function () {
-    var P = cam(70, 152, 58), r = function (a, b) { return [1.5 - 1.3 * a, 0.15 + 1.9 * b, 0.55 + 0.3 * Math.sin(Math.PI * a) + 0.32 * Math.sin(Math.PI * b)]; };
-    var s = surf(P, r, [0, 1, 4], [0, 1, 4]);
-    [[0.25, 0.3], [0.55, 0.62], [0.8, 0.3]].forEach(function (c, i) { var p = r(c[0], c[1]), n = nrm(r, c[0], c[1]); s += v3(P, p, add(p, n, 0.78), 'def thick', 8) + d3(P, p, 'def', 2.4); if (i === 1) s += t3(P, add(p, n, 0.78), 'n', 'defT b', 6, 4); });
-    var cx = 248, cy = 84, R = 46;
-    s += '<circle class="tint" cx="' + cx + '" cy="' + cy + '" r="' + R + '"/><circle class="ink" cx="' + cx + '" cy="' + cy + '" r="' + R + '"/><ellipse class="gridl" cx="' + cx + '" cy="' + cy + '" rx="' + R + '" ry="14"/>';
+  PLOTS.normals = { W: 330, H: 176, draw: function () {
+    var P = cam(70, 156, 58), r = function (a, b) { return [1.5 - 1.3 * a, 0.15 + 1.9 * b, 0.55 + 0.3 * Math.sin(Math.PI * a) + 0.32 * Math.sin(Math.PI * b)]; };
+    var s = surf(P, r, [0, 1, 4], [0, 1, 4], { shade: true });
+    [[0.22, 0.25], [0.5, 0.55], [0.78, 0.25], [0.3, 0.85], [0.8, 0.8]].forEach(function (c, i) { var p = r(c[0], c[1]), n = nrm(r, c[0], c[1]); s += v3(P, p, add(p, n, 0.8), 'def thick', 8) + d3(P, p, 'def', 2.4); if (i === 1) s += t3(P, add(p, n, 0.8), 'n', 'defT b', 6, 4); });
+    var cx = 256, cy = 92, R = 46, sp = function (ro, th) { var ph = ro * Math.PI; return [R / 58 * Math.sin(ph) * Math.cos(th), R / 58 * Math.sin(ph) * Math.sin(th), R / 58 * Math.cos(ph)]; }, Q = cam(cx, cy, 58, 0, 0);
+    s += shade(Q, function (a, b) { var p = sp(a, b); return [p[0], p[1], p[2]]; }, [0, 1], [-Math.PI / 2, Math.PI / 2], { nu: 22, nv: 22 });
+    s += '<circle class="ink" cx="' + cx + '" cy="' + cy + '" r="' + R + '"/><path class="gridl" d="M' + (cx - R) + ',' + cy + ' A' + R + ',13 0 0 0 ' + (cx + R) + ',' + cy + '"/><path class="gridl dash" d="M' + (cx - R) + ',' + cy + ' A' + R + ',13 0 0 1 ' + (cx + R) + ',' + cy + '"/>';
     [20, 70, 122, 170, 215, 262, 318].forEach(function (a) { var c = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180); s += arrow(cx + R * c, cy - R * sn, cx + (R + 24) * c, cy - (R + 24) * sn, 'def thick', 8); });
-    s += arrow(cx + 14, cy + 10, cx + 30, cy + 28, 'def thick', 8) + tx(cx + R * 0.34 + 30, cy - R * 0.94 - 22, 'n', 'defT b') + tx(cx, 166, '바깥쪽 = positive', 's muteT', 'middle');
+    s += arrow(cx + 14, cy + 10, cx + 32, cy + 30, 'def thick', 8) + '<circle class="def fillc" cx="' + (cx + 14) + '" cy="' + (cy + 10) + '" r="2.4"/>' + tx(cx + R * 0.34 + 30, cy - R * 0.94 - 20, 'n', 'defT b');
     return s;
   } };
-  /* 3쪽 ─ 뫼비우스 띠 (oriented 가 아닌 곡면): 띠 조각을 먼 것부터 칠한다 */
-  PLOTS.mobius = { W: 220, H: 132, draw: function () {
-    var P = cam(112, 62, 52, 0.5, 0.46), w = 0.4, N = 64, q = [], i;
-    var m = function (th, k) { var c = 1 + k * Math.cos(th / 2); return [c * Math.cos(th + 2.5), c * Math.sin(th + 2.5), k * Math.sin(th / 2)]; };
-    for (i = 0; i < N; i++) { var a = i / N * 2 * Math.PI, b = (i + 1) / N * 2 * Math.PI, A = m(a, -w), B = m(a, w), C = m(b, w), D = m(b, -w); q.push({ z: (A[0] + B[0] + C[0] + D[0]) / 4, d: poly([P(A[0], A[1], A[2]), P(B[0], B[1], B[2]), P(C[0], C[1], C[2]), P(D[0], D[1], D[2])]), e: 'M' + P(A[0], A[1], A[2]).map(function (v) { return v.toFixed(1); }).join(',') + 'L' + P(D[0], D[1], D[2]).map(function (v) { return v.toFixed(1); }).join(',') + 'M' + P(B[0], B[1], B[2]).map(function (v) { return v.toFixed(1); }).join(',') + 'L' + P(C[0], C[1], C[2]).map(function (v) { return v.toFixed(1); }).join(',') }); }
+  /* 3쪽 ─ 뫼비우스 띠 (oriented 가 아닌 곡면): 띠 조각을 먼 것부터 칠하고, 법선을 한 바퀴 돌리면 뒤집혀 돌아온다 */
+  PLOTS.mobius = { W: 232, H: 138, draw: function () {
+    var P = cam(118, 70, 56, 0.5, 0.46), w = 0.4, N = 64, q = [], i, ph = 2.5, s = '';
+    var m = function (th, k) { var c = 1 + k * Math.cos(th / 2); return [c * Math.cos(th + ph), c * Math.sin(th + ph), k * Math.sin(th / 2)]; };
+    var pt = function (p) { p = P(p[0], p[1], p[2]); return p[0].toFixed(1) + ',' + p[1].toFixed(1); };
+    for (i = 0; i < N; i++) { var a = i / N * 2 * Math.PI, b = (i + 1) / N * 2 * Math.PI, A = m(a, -w), B = m(a, w), C = m(b, w), D = m(b, -w); q.push({ z: (A[0] + B[0] + C[0] + D[0]) / 4, d: 'M' + pt(A) + 'L' + pt(B) + 'L' + pt(C) + 'L' + pt(D) + 'Z', e: 'M' + pt(A) + 'L' + pt(D) + 'M' + pt(B) + 'L' + pt(C) }); }
     q.sort(function (x, y) { return x.z - y.z; });
-    return q.map(function (o) { return '<path class="mob" d="' + o.d + '"/><path class="proof thick" d="' + o.e + '"/>'; }).join('');
+    s += q.map(function (o) { return '<path class="mob" d="' + o.d + '"/><path class="proof thick" d="' + o.e + '"/>'; }).join('');
+    // 가운데 선을 따라 간 법선: 처음(파랑)과 한 바퀴 돈 뒤(빨강)가 반대
+    var nn = function (th) { return [-Math.cos(th + ph) * Math.sin(th / 2), -Math.sin(th + ph) * Math.sin(th / 2), Math.cos(th / 2)]; }, K = 9;
+    for (i = 1; i < K; i++) { var th = i / K * 2 * Math.PI, c = m(th, 0); s += v3(P, c, add(c, nn(th), 0.34), 'ink', 5); }
+    var c0 = m(0, 0);
+    s += v3(P, c0, add(c0, nn(0), 0.5), 'def thick', 8) + v3(P, c0, add(c0, nn(2 * Math.PI - 1e-6), 0.5), 'cond thick', 8) + d3(P, c0, 'ink', 2.6);
+    s += t3(P, add(c0, nn(0), 0.5), 'n', 'defT b', 6, 2) + t3(P, add(c0, nn(2 * Math.PI - 1e-6), 0.5), '한 바퀴 뒤', 's condT b', 8, 8);
+    return s;
   } };
-  /* 3쪽 ─ flux: 조각 Sᵢⱼ 를 지나는 F 와 법선 n */
-  PLOTS.flux = { W: 264, H: 232, draw: function () {
-    var P = cam(60, 214, 62), r = function (a, b) { return [1.7 - 1.4 * a, 0.3 + 2.3 * b, 0.7 + 0.3 * Math.sin(Math.PI * a * 0.9) + 0.32 * Math.sin(Math.PI * b * 0.9 + 0.2)]; };
-    var s = surf(P, r, [0, 1, 4], [0, 1, 5]), c = r(0.375, 0.5), n = nrm(r, 0.375, 0.5), tv = unit(dv(r, 0.375, 0.5)), F = add(add([0, 0, 0], n, 1.0), tv, 0.8);
-    [[0.15, 0.1], [0.2, 0.9], [0.85, 0.12], [0.86, 0.88], [0.6, 0.3]].forEach(function (q) { var p = r(q[0], q[1]); s += v3(P, p, add(p, F, 0.58), 'vf', 5); });
+  /* 3쪽 ─ flux: 조각 Sᵢⱼ 를 지나는 F 와 법선 n, F 의 n 방향 성분(초록) */
+  PLOTS.flux = { W: 252, H: 214, draw: function () {
+    var P = cam(52, 198, 58), r = function (a, b) { return [1.7 - 1.4 * a, 0.3 + 2.3 * b, 0.62 + 0.3 * Math.sin(Math.PI * a * 0.9) + 0.32 * Math.sin(Math.PI * b * 0.9 + 0.2)]; };
+    var s = surf(P, r, [0, 1, 4], [0, 1, 5], { shade: true }), c = r(0.375, 0.5), n = nrm(r, 0.375, 0.5), tv = unit(dv(r, 0.375, 0.5)), F = add(add([0, 0, 0], n, 1.1), tv, 1.0);
+    [[0.18, 0.12], [0.85, 0.14], [0.8, 0.9]].forEach(function (q) { var p = r(q[0], q[1]); s += v3(P, p, add(p, F, 0.5), 'vf', 5); });
     s += surf(P, r, [0.25, 0.5, 1], [0.4, 0.6, 1], { fill: 'tintd2', edge: 'def thick' });
-    var tipF = add(c, F), foot = add(c, n, 1.0);
-    s += pa('proof dash', pl(P, function (k) { return add(tipF, add(foot, tipF, -1), k); }, 0, 1, 2));
-    s += v3(P, c, add(c, n, 1.35), 'def thick', 9) + v3(P, c, tipF, 'cond thick', 9) + d3(P, c, 'ink', 2.8);
-    s += t3(P, add(c, n, 1.35), 'n', 'defT b', -15, 6) + t3(P, tipF, 'F', 'condT b', 7, 4) + t3(P, foot, 'F·n', 's proofT', -34, 4) + t3(P, r(0.25, 0.6), 'Sᵢⱼ', 's defT', 6, 16) + t3(P, r(1, 1), 'S', '', 7, 2);
+    var tipF = add(c, F), foot = add(c, n, 1.1), off = add(c, tv, -0.1);
+    s += pa('ok dash', pl(P, function (k) { return add(tipF, add(foot, tipF, -1), k); }, 0, 1, 2));
+    s += v3(P, c, add(c, n, 1.62), 'def thick', 9) + pa('ok thick', pl(P, function (k) { return add(off, n, 1.1 * k); }, 0, 1, 2)) + v3(P, c, tipF, 'cond thick', 9) + d3(P, c, 'ink', 3);
+    s += t3(P, add(c, n, 1.62), 'n', 'defT b', -14, 8) + t3(P, tipF, 'F', 'condT b', 7, 5) + t3(P, add(off, n, 0.6), 'F·n', 'okT b', -7, 4, 'end') + t3(P, r(0.5, 0.6), sb('S', 'ij'), 'defT b', 6, 14) + t3(P, r(1, 1), 'S', 'b', 7, 2);
     return s;
   } };
 
