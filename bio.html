@@ -812,8 +812,8 @@ document.querySelectorAll('.seg [data-view]').forEach(b=>{b.classList.toggle('on
  document.querySelectorAll('.chs [data-ch]').forEach(b=>{b.classList.toggle('on',b.dataset.ch===curCh);b.setAttribute('aria-pressed',b.dataset.ch===curCh);});
 }
 let curView='step';try{if(localStorage.getItem(VIEW_KEY)==='org')curView='org';}catch(e){}
-let curCh='all';try{const v=localStorage.getItem('bio-ch');if(v==='mech')curCh=v;}catch(e){}   // 처음엔 전체 개념 (예전 값 mm · 17 · 18 도 전체 개념으로)
-document.querySelectorAll('.chs [data-ch]').forEach(b=>b.onclick=()=>{if(b.dataset.ch===curCh)return;curCh=b.dataset.ch;try{localStorage.setItem('bio-ch',curCh);}catch(e){}drawTree(curView);});
+let curCh='all';   // 열 때마다 전체 개념부터 (핵심 기작을 골랐어도 다음엔 전체 개념)
+document.querySelectorAll('.chs [data-ch]').forEach(b=>b.onclick=()=>{if(b.dataset.ch===curCh)return;curCh=b.dataset.ch;drawTree(curView);});
 document.querySelectorAll('.seg [data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view===curView)return;curView=b.dataset.view;try{localStorage.setItem(VIEW_KEY,curView);}catch(e){}drawTree(curView);});
 wide.addEventListener('change',()=>tree.querySelectorAll('.cols').forEach(fitCols));
 

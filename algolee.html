@@ -340,6 +340,16 @@ svg.flow-svg g.on text{font-weight:800}
 svg.flow-svg .fe{fill:none;stroke:var(--muted);stroke-width:1.4}
 svg.flow-svg marker path{fill:var(--muted)}
 svg.flow-svg .fl{fill:var(--muted);font-size:10.5px;font-weight:600}
+/* 코드 칸: 알고리즘(순서도) | 코드 골라 보기 — 기본 알고리즘, 고른 것은 기기에 algo-codeview */
+.vsw{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin:2px 0 6px}
+.vsw small{font-size:11.5px;color:var(--muted);font-weight:600;margin-left:4px}
+html[data-vw=flow] .vsw [data-vw=flow],html[data-vw=code] .vsw [data-vw=code]{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.vbox .vlab{display:none}
+.vbox:not(.hasflow) .vsw{display:none}.vbox:not(.hasflow) .vlab{display:block}
+html[data-vw=flow] .vbox.hasflow pre.code{display:none}
+html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
+.vbox .flowb{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card)}
+.vbox svg.flow-svg{min-width:600px}
 </style></head><body><div class="wrap">
 <a class="home" id="leeHome" href="./" hidden>← dshs+</a>
 <script>
@@ -892,6 +902,26 @@ const FLOWS = {
   ] },
 };
 
+
+// ───────── 코드 칸: 알고리즘 | 코드 (기본 알고리즘) ─────────
+const VW_SUBS = [];
+document.documentElement.dataset.vw = (() => { try { return localStorage.getItem('algo-codeview') === 'code' ? 'code' : 'flow'; } catch { return 'flow'; } })();
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-vw]'); if (!b) return;
+  document.documentElement.dataset.vw = b.dataset.vw;
+  try { localStorage.setItem('algo-codeview', b.dataset.vw); } catch {}
+  VW_SUBS.forEach((f) => f());
+});
+const VSW_HTML = '<div class="vsw"><button type="button" class="btn" data-vw="flow">알고리즘</button><button type="button" class="btn" data-vw="code">코드</button><small>— 지금 실행하는 단계가 칠해져요</small></div>';
+// 칠해진 상자가 순서도 칸 가운데 오게 (칸 안에서만 스크롤)
+function flowFocus(fb) {
+  if (!fb || !fb.offsetParent) return;
+  const g = fb.querySelector('g.on'); if (!g) return;
+  const r = g.getBoundingClientRect(), b = fb.getBoundingClientRect();
+  fb.scrollTop += (r.top + r.height / 2) - (b.top + b.height / 2);
+  fb.scrollLeft += (r.left + r.width / 2) - (b.left + b.width / 2);
+}
+
 // ───────── 단계 플레이어 (공통) ─────────
 // opt: { title, scens: ['이름'...], opsHtml(), onOps(el), frames(scen) → [{ ln, msg, ... }], code(scen) → slice, draw(frame, vis, panel, scen) }
 function makeSim(el, opt) {
@@ -899,12 +929,11 @@ function makeSim(el, opt) {
   el.className = 'sim player';
   el.innerHTML = `<div class="top"><b>${opt.title}</b><span class="scen">${opt.scens.map((s, i) => `<button class="btn${i ? '' : ' on'}" data-sc="${i}">${s}</button>`).join('')}</span></div>
     <div class="ops"></div>
-    <div class="simg"><div class="simv"><div class="vis"></div><div class="panel"></div></div><div class="simc"><div class="lab">코드 (지금 실행하는 줄)</div><pre class="code"></pre></div></div>
+    <div class="simg"><div class="simv"><div class="vis"></div><div class="panel"></div></div><div class="simc vbox">${VSW_HTML}<div class="lab vlab">코드 (지금 실행하는 줄)</div><pre class="code"></pre><div class="flowb"></div></div></div>
     <div class="msg"></div>
     <div class="ctrl"><button class="btn" data-a="first">⏮</button><button class="btn" data-a="prev">◀</button><button class="btn pri" data-a="play">▶ 재생</button><button class="btn" data-a="next">▶</button><button class="btn" data-a="last">⏭</button><input type="range" min="0" value="0"><span class="cnt"></span>
-      <span class="speed">${[[0.5, '느리게'], [1, '보통'], [2.5, '빠르게']].map(([v, l]) => `<button class="btn sp${v === 1 ? ' on' : ''}" data-sp="${v}">${l}</button>`).join('')}</span></div>
-    <div class="flowc" hidden><div class="lab">알고리즘 순서도 <small>— 지금 실행하는 단계가 칠해져요</small></div><div class="flowb"></div></div>`;
-  const flowC = $('.flowc', el), flowB = $('.flowb', el); let flowN = null;
+      <span class="speed">${[[0.5, '느리게'], [1, '보통'], [2.5, '빠르게']].map(([v, l]) => `<button class="btn sp${v === 1 ? ' on' : ''}" data-sp="${v}">${l}</button>`).join('')}</span></div>`;
+  const flowC = $('.vbox', el), flowB = $('.flowb', el); let flowN = null;
   const range = $('input[type=range]', el), playB = $('[data-a=play]', el), pre = $('pre.code', el);
   const show = () => {
     const f = F[at], sl = opt.code(scen, f);
@@ -913,12 +942,13 @@ function makeSim(el, opt) {
     opt.draw(f, $('.vis', el), $('.panel', el), scen);
     const m = $('.msg', el); m.innerHTML = f.msg; m.classList.remove('flash'); void m.offsetWidth; m.classList.add('flash');
     range.max = F.length - 1; range.value = at; $('.cnt', el).textContent = `${at + 1} / ${F.length}`;
-    if (flowN) flowMark(flowB, flowN, f);
+    if (flowN) { flowMark(flowB, flowN, f); flowFocus(flowB); }
   };
+  VW_SUBS.push(() => { flowFocus(flowB); const hl = $('.hl', pre); if (hl && pre.offsetParent) pre.scrollTop = Math.max(0, hl.offsetTop - pre.clientHeight / 2 + 10); });
   const stop = () => { clearInterval(timer); timer = null; playB.textContent = '▶ 재생'; };
   const go = (k) => { at = Math.max(0, Math.min(F.length - 1, k)); show(); if (at === F.length - 1) stop(); };
   const play = () => { clearInterval(timer); timer = setInterval(() => go(at + 1), 900 / speed); playB.textContent = '❚❚ 멈춤'; };
-  const build = () => { stop(); { const fs = opt.flow && opt.flow(scen); flowC.hidden = !fs; flowN = null; if (fs) { const r = flowSvg(fs); flowN = r.N; flowB.innerHTML = r.html; } } $('.ops', el).innerHTML = opt.opsHtml ? opt.opsHtml(scen) : ''; $('.ops', el).hidden = !opt.opsHtml; F = opt.frames(scen); at = 0; show(); };
+  const build = () => { stop(); { const fs = opt.flow && opt.flow(scen); flowC.classList.toggle('hasflow', !!fs); flowN = null; flowB.innerHTML = ''; if (fs) { const r = flowSvg(fs); flowN = r.N; flowB.innerHTML = r.html; } } $('.ops', el).innerHTML = opt.opsHtml ? opt.opsHtml(scen) : ''; $('.ops', el).hidden = !opt.opsHtml; F = opt.frames(scen); at = 0; show(); };
   el.addEventListener('click', (e) => {
     const sc = e.target.closest('[data-sc]'); if (sc) { scen = +sc.dataset.sc; el.querySelectorAll('[data-sc]').forEach((b) => b.classList.toggle('on', b === sc)); build(); return; }
     const sp = e.target.closest('[data-sp]'); if (sp) { speed = +sp.dataset.sp; el.querySelectorAll('[data-sp]').forEach((b) => b.classList.toggle('on', b === sp)); if (timer) play(); return; }
