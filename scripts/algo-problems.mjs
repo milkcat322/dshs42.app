@@ -1,6 +1,7 @@
 // 공부 탭 자료구조와 알고리즘(algo.html) 문제 원본 — 기말고사 프린트 코드.
 // node scripts/build-algo.mjs 가 각 테스트 입력을 정답 코드로 돌려(Compiler Explorer) 기대 출력을 만들고
 // algo.html 의 BUILTIN 에 넣는다. 문제를 고치면 이 파일을 고치고 다시 실행한다.
+// 2026-12-05: 박지훈T 프린트 33~40쪽 백트래킹(DFS와 BFS · N과 M(1) · N-Queen)과 이가연T 타일링(이분 매칭)을 더함.
 //
 // 빈칸 문법 (중간고사 웹과 같음)
 //   @@@begin            블록 빈칸: 다음 줄들 = 안내(영어, 한 줄에 하나), @@@code 뒤 = 정답 코드, @@@end
@@ -861,6 +862,207 @@ If an update happens in round \`n\`, set \`ok = true\` (negative cycle)
 `,
   },
 
+  // ───────── 백트래킹 (박지훈T 프린트 33~40쪽) ─────────
+  {
+    id: "dfs-bfs", cat: "백트래킹", level: 2, src: P, title: "DFS와 BFS (백준 1260)",
+    desc: "정점 n개 · 간선 m개인 무방향 그래프를 시작 정점에서 DFS 와 BFS 로 방문한 순서를 출력한다. 방문할 수 있는 정점이 여러 개면 번호가 작은 것부터 (그래서 인접 리스트를 정렬).\nDFS 는 재귀로 끝까지 들어가고, BFS 는 큐로 가까운 것부터 — 백트래킹의 바탕이 되는 완전 탐색\n입력: n m 시작 정점, 다음 m줄에 간선 / 출력: 첫 줄 DFS, 둘째 줄 BFS (수 뒤에 공백)",
+    tests: [{ in: "4 5 1\n1 2\n1 3\n1 4\n2 4\n3 4\n" }, { in: "5 5 3\n5 4\n5 2\n1 2\n3 4\n3 1\n" }, { in: "1000 1 1000\n999 1000\n" }],
+    code: `#include <iostream>
+#include <algorithm>
+#include <cstring>
+#include <vector>
+#include <queue>
+using namespace std;
+vector<int> a[1001];
+bool check[1001];
+void dfs(int node) {
+@@@fn! dfs
+Mark \`node\` as visited (\`check[node] = true\`) and print it followed by a space
+For each \`next\` in \`a[node]\`, if it is not visited yet, call \`dfs(next)\`
+@@@code
+    check[node] = true;
+    cout << node << ' ';
+    for (int i=0; i<a[node].size(); i++) {
+        int next = a[node][i];
+        if (check[next] == false) {
+            dfs(next);
+        }
+    }
+@@@end
+}
+void bfs(int start) {
+@@@fn! bfs
+Clear \`check\` (\`memset\`), mark \`start\` and push it into \`queue<int> q\`
+While \`q\` is not empty: take \`node\` from the front, pop it and print it followed by a space
+For each \`next\` in \`a[node]\` that is not visited, mark it and push it into \`q\` (mark when pushing)
+@@@code
+    queue<int> q;
+    memset(check,false,sizeof(check));
+    check[start] = true;
+    q.push(start);
+    while (!q.empty()) {
+        int node = q.front();
+        q.pop();
+        cout << node << ' ';
+        for (int i=0; i<a[node].size(); i++) {
+            int next = a[node][i];
+            if (check[next] == false) {
+                check[next] = true;
+                q.push(next);
+            }
+        }
+    }
+@@@end
+}
+int main() {
+    int n, m, start;
+    cin >> n >> m >> start;
+    for (int i=0; i<m; i++) {
+        int u,v;
+        cin >> u >> v;
+        a[u].push_back(v);
+        a[v].push_back(u);
+    }
+    for (int i=1; i<=n; i++) {
+        @@sort(a[i].begin(), a[i].end());@@
+    }
+    dfs(start);
+    cout << '\\n';
+    bfs(start);
+    cout << '\\n';
+    return 0;
+}
+`,
+  },
+  {
+    id: "n-m1", cat: "백트래킹", level: 2, src: P, title: "N과 M (1) (백준 15649)",
+    desc: "1부터 n까지 자연수 중에서 중복 없이 m개를 고른 수열을 모두 사전 순으로 출력한다. 고른 수를 visited 로 표시하고, m개를 다 고르면 출력한 뒤 되돌아가(pop_back · visited 해제) 다음 수를 고른다.\n입력: n m (1 ≤ m ≤ n ≤ 8) / 출력: 수열마다 한 줄 (수 뒤에 공백)",
+    tests: [{ in: "3 1\n" }, { in: "4 2\n" }, { in: "4 4\n" }],
+    code: `#include <iostream>
+#include <vector>
+#define MAX 8
+using namespace std;
+
+int arr[MAX];        // 1부터 N까지의 숫자가 저장
+bool visited[MAX];   // 이전에 출력된 숫자인지 확인을 위한 배열
+int n, m;
+vector<int> vec;     // 출력할 수열
+
+void Print() {
+    for (int i = 0; i < vec.size(); i++) {
+        cout << vec[i] << ' ';
+    }
+    cout << '\\n';
+}
+
+void DFS(int cnt) {
+@@@fn! DFS
+If \`cnt == m\`, print the sequence (\`Print()\`) and return
+Otherwise try every \`i\` from 0 to n-1 that is not \`visited\`: mark it, push \`arr[i]\` into \`vec\`, call \`DFS(cnt + 1)\`
+After the call, undo: \`vec.pop_back()\` and \`visited[i] = false\` (backtracking)
+@@@code
+    // cnt가 M이 되면(M개를 골랐으면) vec에 담긴 요소 출력
+    if (cnt == m) {
+        Print();
+        return;
+    }
+
+    for (int i = 0; i < n; i++) {
+        if (visited[i]) continue;   // 이미 방문한 경우 넘김
+
+        visited[i] = true;
+        vec.push_back(arr[i]);
+
+        DFS(cnt + 1);
+
+        vec.pop_back();
+        visited[i] = false;
+    }
+@@@end
+}
+
+int main() {
+    cin >> n >> m;
+
+    for (int i = 0; i < n; i++) {
+        arr[i] = @@i + 1@@;
+        visited[i] = false;
+    }
+
+    DFS(0);
+    return 0;
+}
+`,
+  },
+  {
+    id: "n-queen", cat: "백트래킹", level: 3, src: P, title: "N-Queen (백준 9663)",
+    desc: "n×n 체스판에 퀸 n개를 서로 공격할 수 없게 놓는 방법의 수를 구한다. queen_col[row] = row 행의 퀸이 놓인 열 (1차원 배열로 충분 — 한 행에 퀸은 하나).\n같은 열이거나 대각선(행 차이 = 열 차이)이면 유망하지 않음 → 가지치기하고 다음 열로 (백트래킹)\n입력: n / 출력: 방법의 수",
+    tests: [{ in: "4\n" }, { in: "8\n" }, { in: "6\n" }],
+    code: `#include <iostream>
+using namespace std;
+
+int n;
+int queen_col[15];   // 퀸이 놓일 열의 위치를 저장
+int cnt = 0;
+
+// 유망한지 판단하는 함수(해당 행, 열 위치가 퀸의 위치로 가능한지 확인)
+bool promising(int row) {
+@@@fn! promising
+For every earlier row \`i\` (0 to row-1), return \`false\` if the queen is in the same column (\`queen_col[row] == queen_col[i]\`)
+or on a diagonal: the row distance equals the column distance (\`row - i == abs(queen_col[row] - queen_col[i])\`)
+Return \`true\` if no earlier queen attacks it
+@@@code
+    // 같은 열과 대각선 상에 있으면 안 된다.
+    // 두 퀸이 대각선상에 놓이면 행과 열의 거리 차이가 같다.
+    for (int i = 0; i < row; i++) {
+        if (queen_col[row] == queen_col[i] ||
+                row - i == abs(queen_col[row] - queen_col[i])) {
+            return false;
+        }
+    }
+
+    return true;
+@@@end
+}
+
+// nqueen 알고리즘 수행(DFS알고리즘)
+void nqueen(int row) {
+@@@fn! nqueen
+If \`row == n\`, all n queens are placed: \`cnt++\` and return
+Otherwise try every column \`col\` in this row: set \`queen_col[row] = col\`
+If \`promising(row)\`, go to the next row (\`nqueen(row + 1)\`); if not, just try the next column (backtracking)
+@@@code
+    // n번째 행까지 n개의 퀸을 놓는 경우의 수를 하나 찾았다면
+    if (row == n) {
+        cnt++;    // 개수 갱신하고
+        return;   // 현재 열에 대한 재귀 호출 종료
+    }
+
+    // 현재 행에서 모든 열 검사
+    for (int col = 0; col < n; col++) {
+        queen_col[row] = col;   // (row, col)에 퀸을 놓아본다.
+
+        // 유망하다면 서브 트리로 이동(현재 행, 열 위치가 문제 없다면 다음 행 검사)
+        if (promising(row)) {
+            nqueen(row + 1);    // 그 다음 행에 퀸을 놓아본다. (재귀 호출)
+        }
+        // 아니면 더이상 재귀 호출하지 않고 바로 다음 열로 백트래킹 (이어서 반복문 실행)
+    }
+@@@end
+}
+
+int main() {
+    ios::sync_with_stdio(0);
+    cin.tie(0);
+
+    cin >> n;
+    nqueen(@@0@@);   // 0번째 행부터 시작
+    cout << cnt;
+    return 0;
+}
+`,
+  },
+
   // ───────── 이가연T ─────────
   {
     id: "mushikuizan", cat: "충식산", level: 3, src: G, title: "충식산 (벌레 먹은 곱셈)",
@@ -1315,6 +1517,195 @@ int main() {
 
     // 기름 나누기 문제 풀이
     solve(cap, start, goal);
+}
+`,
+  },  {
+    id: "tiling", cat: "타일링 (이분 매칭)", level: 3, src: G, title: "도미노 타일링 (이분 매칭)",
+    desc: "보드의 빈칸('.')을 1×2 도미노로 최대한 많이 채운다. 체스판처럼 칸을 검은 칸 · 흰 칸으로 나누면 도미노 하나는 늘 검은 칸 하나와 흰 칸 하나를 덮으므로, 검은 칸(왼쪽) – 이웃한 흰 칸(오른쪽)을 잇는 이분 그래프의 최대 매칭 = 놓을 수 있는 도미노의 최대 개수.\n최대 매칭은 증가 경로(augmenting path)를 DFS 로 찾아 더 이상 없을 때까지 반복한다. 'x' 칸은 못 씀\n입력: 세로 H 가로 W, 다음 H줄에 보드 / 출력: 도미노 수와 채운 보드 (가로 '-' · 세로 '|')",
+    tests: [{ in: "3 4\n....\n.x..\n....\n" }, { in: "2 3\n...\n...\n" }, { in: "4 4\n.x..\n....\n..x.\n....\n" }],
+    code: `#include <iostream>
+#include <vector>
+#include <string>
+#include <utility>
+using namespace std;
+
+// 이분 매칭을 해결하기 위한 클래스
+class BipartiteMatching {
+ private:
+    // 왼쪽 정점 수와 오른쪽 정점 수
+    int size_left, size_right;
+
+    // list[l]: 왼쪽 정점 l과 인접한 오른쪽 정점들의 집합
+    vector<vector<int>> list;
+
+    // 계산 결과
+    // l2r[l]: 왼쪽 정점 l과 짝이 되는 오른쪽 정점
+    // r2l[r]: 오른쪽 정점 r과 짝이 되는 왼쪽 정점
+    // 매칭되지 않은 부분은 -1로 둔다
+    vector<int> l2r, r2l;
+
+ public:
+    // 생성자
+    BipartiteMatching(int sl, int sr) :
+        size_left(sl), size_right(sr), list(sl) {}
+
+    // 이분 그래프의 간선을 추가한다
+    // 왼쪽 정점 l과 오른쪽 정점 r을 잇는다
+    void add_edge(int l, int r) { list[l].push_back(r); }
+
+    // 왼쪽 정점 l을 시작점으로 하는 증가 경로를 탐색한다
+    // seen[l]: 왼쪽 정점 l에서의 탐색이 이미 수행되었는지 여부
+    // 반환값: 증가 경로가 존재하면 true, 없으면 false
+    bool dfs(int l, vector<bool>& seen) {
+@@@fn! dfs
+If \`seen[l]\` is already true, return \`false\`; otherwise mark it
+For each right vertex \`r\` in \`list[l]\`: if \`r\` is still free (\`r2l[r] == -1\`) or its partner can find another path (\`dfs(r2l[r], seen)\`), match \`l2r[l] = r\`, \`r2l[r] = l\` and return \`true\`
+Return \`false\` if no augmenting path was found
+@@@code
+        // 이미 탐색한 정점이면 false를 반환한다
+        if (seen[l]) return false;
+
+        // 탐색했다고 표시한다
+        seen[l] = true;
+
+        // 오른쪽 정점들을 순서대로 탐색한다
+        for (int r : list[l]) {
+            // 오른쪽 정점 r이 아직 아무와도 매칭되지 않았다면 true를 반환한다
+            // 또는 이미 매칭된 왼쪽 정점으로 되돌아가서
+            // 증가 경로를 찾을 수 있으면 true를 반환한다
+            if (r2l[r] == -1 || dfs(r2l[r], seen)) {
+                l2r[l] = r;
+                r2l[r] = l;
+                return true;
+            }
+        }
+
+        // 증가 경로를 찾지 못한 경우 false를 반환한다
+        return false;
+@@@end
+    }
+
+    // 이분 매칭 문제를 해결한다
+    // 반환값: (왼쪽 정점, 오른쪽 정점) 쌍으로 이루어진 매칭 간선들의 집합
+    vector<pair<int, int>> solve() {
+        // 매칭 간선 목록
+        vector<pair<int, int>> res;
+
+        // 초기화
+        l2r.assign(size_left, -1);
+        r2l.assign(size_right, -1);
+
+@@@begin
+Repeat until no augmenting path is found: set \`bool update = false\` and make \`vector<bool> seen(size_left, false)\`
+For each left vertex \`l\` that is not matched yet (\`l2r[l] == -1\`), if \`dfs(l, seen)\` succeeds, set \`update = true\` and break
+If nothing was updated, stop the loop
+@@@code
+        // 더 이상 증가 경로를 찾을 수 없을 때까지 반복한다
+        while (true) {
+            // 매칭이 갱신되었는지 나타내는 플래그 변수
+            bool update = false;
+
+            // 같은 왼쪽 정점을 중복 탐색하는 것을 막기 위한 배열
+            vector<bool> seen(size_left, false);
+
+            // 왼쪽 정점 l을 순서대로 탐색한다
+            for (int l = 0; l < size_left; ++l) {
+                // 이미 매칭된 정점이면 건너뛴다
+                if (l2r[l] != -1) continue;
+
+                // 증가 경로를 찾으면 플래그를 세우고 반복을 계속한다
+                if (dfs(l, seen)) {
+                    update = true;
+                    break;
+                }
+            }
+
+            // 더 이상 증가 경로가 없으면 반복을 종료한다
+            if (!update) break;
+        }
+@@@end
+
+        // 최종적으로 매칭된 간선들을 모아 반환한다
+        for (int l = 0; l < size_left; ++l) {
+            if (l2r[l] != -1) res.emplace_back(l, l2r[l]);
+        }
+        return res;
+    }
+};
+
+// 도미노 타일링 솔버 (보드에 타일링을 채워 넣는다)
+// 반환값은 채워 넣은 도미노의 개수
+int solve(vector<string>& board) {
+    // 상하좌우 4방향 이동을 나타내는 벡터
+    static const vector<int> dx = {1, 0, -1, 0};
+    static const vector<int> dy = {0, 1, 0, -1};
+
+    // 보드의 세로, 가로 크기
+    int H = board.size(), W = board[0].size();
+
+    // 이분 그래프를 구성한다
+    BipartiteMatching bm(H * W, H * W);
+    for (int i = 0; i < H; ++i) {
+        for (int j = 0; j < W; ++j) {
+            // 'x'인 칸은 사용할 수 없으므로 건너뛴다
+            if (board[i][j] == 'x') continue;
+
+            // 흑백 체스판 색칠에서 검은 칸이 아닌 경우 건너뛴다
+            if (@@(i + j) % 2@@) continue;
+
+            // 상하좌우 인접 칸을 확인한다
+            for (int dir = 0; dir < 4; ++dir) {
+                int ni = i + dx[dir];
+                int nj = j + dy[dir];
+
+                // 보드 바깥이면 건너뛴다
+                if (ni < 0 || ni >= H || nj < 0 || nj >= W) continue;
+
+                // 'x'인 칸은 사용할 수 없으므로 건너뛴다
+                if (board[ni][nj] == 'x') continue;
+
+                // 이분 그래프의 간선을 추가한다
+                bm.add_edge(@@i * W + j, ni * W + nj@@);
+            }
+        }
+    }
+
+    // 이분 매칭의 결과(최대 매칭)를 구한다
+    const vector<pair<int, int>>& res = bm.solve();
+
+    // 매칭 결과를 보드 위 도미노 배치로 반영한다
+    for (const pair<int, int>& lr : res) {
+        int l = lr.first, r = lr.second;
+        int li = l / W, lj = l % W;
+        int ri = r / W, rj = r % W;
+
+        if (li == ri) {
+            // 같은 행에 있다면 가로 도미노
+            board[li][lj] = '-';
+            board[ri][rj] = '-';
+        } else {
+            // 같은 열에 있다면 세로 도미노
+            board[li][lj] = '|';
+            board[ri][rj] = '|';
+        }
+    }
+    return res.size();
+}
+
+int main() {
+    // 입력
+    cout << "Domino Tiling Input:" << endl;
+    int H, W;
+    cin >> H >> W;
+    vector<string> board(H);
+    for (string& row : board) cin >> row;
+
+    // 도미노 타일링을 수행한다
+    int max_num = solve(board);
+
+    // 결과를 출력한다
+    cout << "num of domino: " << max_num << endl;
+    for (const string& row : board) cout << row << endl;
 }
 `,
   },

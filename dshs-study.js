@@ -1552,10 +1552,11 @@ const LEARN_SUBJECTS = [
     { id: "phys", name: "권진영T", sub: "맥스웰 방정식 · 전자기파 · 빛과 전자의 이중성 노트", page: "phys.html" },
     { id: "phys2", name: "윤석민T", sub: "기하광학 · 파동광학 노트", page: "phys2.html" },
   ] },
-  // 자료구조와 알고리즘: 파트가 선생님이 아니라 칸(코드 빈칸 · 원리 이해 — id 는 algograph 그대로)
+  // 자료구조와 알고리즘: 선생님별 정리(박지훈T = algograph · 이가연T = algolee, id 는 그대로) + 두 선생님 코드를 함께 푸는 코드 빈칸
   { id: "algo", name: "자료구조와 알고리즘", wide: true, parts: [
-    { id: "algo", name: "코드 빈칸", sub: "기말 프린트 코드를 빈칸으로 · 직접 쓰고 컴파일 채점", page: "algo.html", fill: true },
-    { id: "algograph", name: "원리 이해", sub: "박지훈T 범위: 힙 · Union-Find · 트리 · MST · 위상정렬 · 최단거리를 한 단계씩", page: "algograph.html" },
+    { id: "algograph", name: "박지훈T", sub: "힙 · Union-Find · 트리 · MST · 위상정렬 · 최단거리 · 백트래킹을 프린트 예제로 한 단계씩", page: "algograph.html" },
+    { id: "algolee", name: "이가연T", sub: "알고리즘 평가 · 복잡도 · 연산 수 세기 · 표 채우기 · 코드 정리", page: "algolee.html" },
+    { id: "algo", name: "코드 빈칸", sub: "두 선생님 기말 코드를 빈칸으로 · 직접 쓰고 컴파일 채점", page: "algo.html", fill: true },
   ] },
   // 매체와 언어생활 탐구: 기말 문법 프린트 1~10쪽 + 수업 녹음 (구성은 중간고사 언어매체 웹을 따름)
   { id: "lang", name: "매체언어", parts: [

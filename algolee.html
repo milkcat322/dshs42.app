@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>자료구조와 알고리즘 · 이가연T</title>
+<script>
+// dshs42.app '공부' 탭 → 자료구조와 알고리즘 → 이가연T (algolee.html?embed=1). 알고리즘 평가 · 복잡도 · 연산 수 세기 · 표 채우기 · 코드 정리.
+// 모양(CSS)과 테마 · 높이 맞추기는 algograph.html(박지훈T)과 같다 — 위 <style> 은 그 페이지에서 가져온 것. 공부 탭 안에서는 사이트 밝기(data-tone)를 따른다.
+window.LEE_EMBED = new URLSearchParams(location.search).has('embed') && window.parent !== window;
+window.vocabTheme = function () {
+  if (!window.LEE_EMBED) return;
+  try {
+    const tone = window.parent.document.documentElement.dataset.tone === 'light' ? 'light' : 'dark';
+    const r = document.documentElement;
+    r.dataset.theme = tone; r.style.colorScheme = tone;
+    if (window.frameElement) window.frameElement.style.colorScheme = tone;
+  } catch (e) {}
+};
+if (window.LEE_EMBED) { document.documentElement.classList.add('embed'); window.vocabTheme(); }
+</script>
+<style>
+:root{--bg:#f6f6f9;--ink:#1d1f27;--muted:#646a7d;--line:rgba(20,24,40,.13);--card:#fff;--soft:rgba(20,24,40,.045);
+  --acc:#7c5cf0;--acc-bg:rgba(124,92,240,.14);--ok:#109266;--ok-bg:rgba(16,146,102,.14);--warn:#b7791f;--warn-bg:rgba(220,150,30,.16);
+  --bad:#d63c5a;--bad-bg:rgba(214,60,90,.12);--node:#fff;--node-line:#9aa0b4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14151b;--ink:#e9eaf0;--muted:#9ba1b4;--line:rgba(255,255,255,.13);--card:#1c1e26;--soft:rgba(255,255,255,.05);
+  --acc:#a78bfa;--acc-bg:rgba(167,139,250,.18);--ok:#4ade9c;--ok-bg:rgba(74,222,156,.16);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.16);
+  --bad:#fb7185;--bad-bg:rgba(251,113,133,.15);--node:#242733;--node-line:#5d6478;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14151b;--ink:#e9eaf0;--muted:#9ba1b4;--line:rgba(255,255,255,.13);--card:#1c1e26;--soft:rgba(255,255,255,.05);
+  --acc:#a78bfa;--acc-bg:rgba(167,139,250,.18);--ok:#4ade9c;--ok-bg:rgba(74,222,156,.16);--warn:#fbbf24;--warn-bg:rgba(251,191,36,.16);
+  --bad:#fb7185;--bad-bg:rgba(251,113,133,.15);--node:#242733;--node-line:#5d6478;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:20px 16px 40px}
+html.embed body{background:transparent;padding:4px 0 16px}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:clamp(22px,3.4vw,28px);margin:0 0 4px;letter-spacing:-.3px}
+h1 small{font-size:14px;color:var(--muted);font-weight:600;margin-left:6px}
+.lead{color:var(--muted);margin:0 0 14px;font-size:14px}
+code,.mono{font-family:"JetBrains Mono","D2Coding",Menlo,Consolas,monospace;font-size:.92em}
+code{background:var(--soft);padding:1px 5px;border-radius:5px}
+button{font:inherit;color:inherit;cursor:pointer}
+.nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+section.view>h2{font-size:20px;margin:6px 0 10px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:16px}
+.card ul{margin:0;padding-left:20px}
+.card li{margin:3px 0}
+.exam{border-color:var(--warn);background:linear-gradient(var(--warn-bg),var(--warn-bg)),var(--card)}
+.exam h3::before{content:"📝 "}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--acc-bg);color:var(--acc);margin-left:6px;vertical-align:2px}
+/* 단계 플레이어 */
+.player{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+.player .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.player .top b{margin-right:auto;font-size:15px}
+.btn{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:5px 11px;font-size:13.5px;font-weight:600}
+.btn.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:720px){.stage{grid-template-columns:1fr}}
+svg.g{width:100%;height:auto;display:block;background:var(--soft);border-radius:10px}
+.panel{font-size:13.5px;min-width:0}
+.msg{margin:10px 0 6px;padding:9px 12px;border-radius:10px;background:var(--acc-bg);font-size:14.5px;min-height:44px}
+.ctrl{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ctrl input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+.ctrl .cnt{font-size:12.5px;color:var(--muted);min-width:52px;text-align:right}
+.ctrl .speed{display:inline-flex;gap:3px;margin-left:4px}
+.ctrl .btn.sp{padding:4px 8px;font-size:12.5px;min-width:40px}
+.ops{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.ops input{width:70px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+/* 표 */
+table.t{border-collapse:collapse;font-size:13px;margin:4px 0 8px;max-width:100%}
+table.t th,table.t td{border:1px solid var(--line);padding:3px 8px;text-align:center}
+table.t th{background:var(--soft);font-weight:600;color:var(--muted)}
+table.t td.hi{background:var(--acc-bg);color:var(--acc);font-weight:700}
+table.t td.ok{background:var(--ok-bg);color:var(--ok);font-weight:700}
+table.t td.bad{background:var(--bad-bg);color:var(--bad)}
+table.t td.dim{color:var(--muted)}
+.tw{overflow-x:auto}
+.arr{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0 8px}
+.arr span{min-width:34px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:2px 4px;font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-size:13px;background:var(--card)}
+.arr span i{display:block;font-style:normal;font-size:10px;color:var(--muted)}
+.arr span.hi{border-color:var(--acc);background:var(--acc-bg);color:var(--acc);font-weight:700}
+.arr span.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);font-weight:700}
+.lab{font-size:12px;color:var(--muted);font-weight:700;margin-top:6px}
+/* 재생 화면 아래 입출력 예시 ('코드 빈칸' 문제의 테스트, build-algo.mjs 가 채움) */
+.io{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:-6px 0 14px}
+.io>summary{cursor:pointer;font-weight:700;font-size:14px}
+.io .ioh{font-size:13px;color:var(--muted);margin:8px 0 2px}
+.io .ioh b{color:var(--ink)}
+.io .tag{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--ok-bg);color:var(--ok);margin-left:6px;white-space:nowrap}
+.io .iog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
+@media(max-width:640px){.io .iog{grid-template-columns:1fr}}
+.io pre{margin:2px 0 0;max-height:220px;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:12.5px/1.5 "JetBrains Mono",Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.io pre.none{color:var(--muted);font-style:italic}
+.out{font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-size:15px;letter-spacing:2px;padding:6px 10px;border-radius:8px;background:var(--soft);min-height:34px}
+.el{list-style:none;margin:4px 0;padding:0;font-size:13px}
+.el li{padding:2px 8px;border-radius:6px;display:flex;gap:8px}
+.el li.hi{background:var(--acc-bg);color:var(--acc);font-weight:700}
+.el li.ok{color:var(--ok)}
+.el li.bad{color:var(--bad);text-decoration:line-through}
+.el li .r{margin-left:auto;font-size:12px}
+/* 그래프 그림 */
+svg.g .e path{stroke:var(--node-line);stroke-width:2;fill:none}
+svg.g .e text{fill:var(--muted);font-size:13px;font-weight:600;paint-order:stroke;stroke:var(--card);stroke-width:4px}
+svg.g .e.pick path{stroke:var(--ok);stroke-width:4.5}
+svg.g .e.pick text{fill:var(--ok)}
+svg.g .e.try path{stroke:var(--warn);stroke-width:4}
+svg.g .e.try text{fill:var(--warn)}
+svg.g .e.rej path{stroke:var(--bad);stroke-dasharray:6 5;stroke-width:3}
+svg.g .e.rej text{fill:var(--bad)}
+svg.g .e.dim{opacity:.35}
+svg.g .n circle{fill:var(--node);stroke:var(--node-line);stroke-width:2}
+svg.g .n text{fill:var(--ink);font-size:15px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+svg.g .n .sub{fill:var(--muted);font-size:11.5px;font-weight:600}
+svg.g .n.cur circle{fill:var(--acc);stroke:var(--acc)}
+svg.g .n.cur text.l{fill:#fff}
+svg.g .n.done circle{fill:var(--ok-bg);stroke:var(--ok);stroke-width:3}
+svg.g .n.seen circle{stroke:var(--warn);stroke-width:3;fill:var(--warn-bg)}
+svg.g .n.bad circle{stroke:var(--bad);stroke-width:3;fill:var(--bad-bg)}
+svg.g .n.dim{opacity:.4}
+svg.g marker path{fill:var(--node-line)}
+.quiz{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.quiz .q{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:var(--soft)}
+.quiz .q svg{width:100%;height:auto}
+.quiz .q .a{font-size:13px;margin-top:4px;min-height:40px}
+.cmp td,.cmp th{text-align:left!important;vertical-align:top}
+/* 애니메이션: 색 · 굵기는 부드럽게 바뀌고, 생기고 없어지는 것은 서서히 */
+svg.g .n,svg.g .e{transition:opacity .35s}
+svg.g .n.new,svg.g .e.new,svg.g .gone{opacity:0}
+svg.g .n circle{transition:fill .35s,stroke .35s,stroke-width .35s}
+svg.g .e path{transition:stroke .35s,stroke-width .35s}
+svg.g .e text{transition:fill .35s}
+svg.g .n.cur circle{animation:agPulse 1s ease-in-out infinite}
+@keyframes agPulse{50%{stroke-width:7;stroke:var(--acc-bg)}}
+svg.g .e.try path{stroke-dasharray:9 7;animation:agFlow .7s linear infinite}
+@keyframes agFlow{to{stroke-dashoffset:-16}}
+.msg.flash{animation:agMsg .45s ease-out}
+@keyframes agMsg{from{opacity:.35;transform:translateY(3px)}}
+@media (prefers-reduced-motion:reduce){svg.g .n.cur circle,svg.g .e.try path,.msg.flash{animation:none}}
+/* 한눈에: 알고리즘 카드 (작은 애니메이션 + 요약) */
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;margin-bottom:14px}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.scard .hd{display:flex;align-items:center;gap:8px}
+.scard .hd b{font-size:16px;margin-right:auto}
+.scard .chip{font-size:11.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.scard .chip.o{background:var(--acc-bg);color:var(--acc)}
+.scard svg.g{max-height:230px}
+.scard .mm{font-size:12.5px;color:var(--muted);min-height:38px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.scard .mm code{font-size:11.5px}
+.scard ul{margin:0;padding-left:18px;font-size:13.5px}
+.scard li{margin:2px 0}
+.scard .go{align-self:flex-start}
+/* 프린트 코드 칸 */
+.codebox{margin-top:10px}
+pre.code{margin:4px 0 0;max-height:300px;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 0;font:12.5px/1.55 "JetBrains Mono","D2Coding",Menlo,Consolas,monospace;position:relative}
+pre.code .cl{display:block;padding:0 12px 0 0;white-space:pre}
+pre.code .cl i{display:inline-block;width:34px;padding-right:10px;text-align:right;color:var(--muted);font-style:normal;opacity:.6;user-select:none}
+pre.code .cl.hl{background:var(--acc-bg);box-shadow:inset 3px 0 0 var(--acc);color:var(--ink);font-weight:700}
+html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
+/* ===== 이가연T 페이지에만 있는 것 ===== */
+.home{display:inline-block;margin-bottom:10px;text-decoration:none;color:var(--acc);font-weight:700}
+.tag.note,.note{background:var(--warn-bg,rgba(220,150,30,.15));color:var(--warn,#b7791f)}
+.note{font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;margin-left:4px}
+.flip{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px}
+.fq{text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font:inherit;color:inherit;cursor:pointer}
+.fq span{display:none;color:var(--muted);font-size:14px}
+.fq.open span{display:block;color:var(--ink)}
+.fq.open{border-color:var(--acc)}
+.order{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.order span{font:600 13.5px "JetBrains Mono",Menlo,Consolas,monospace;padding:3px 9px;border-radius:8px;border:1px solid var(--line);background:color-mix(in srgb,var(--ok) calc((1 - var(--k)) * 22%),color-mix(in srgb,var(--bad) calc(var(--k) * 22%),transparent))}
+.bq{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line)}
+.bq:first-child{border-top:0}
+.bqq{font-weight:700;min-width:220px;flex:1 1 220px}
+.bqo{display:flex;flex-wrap:wrap;gap:4px}
+.bqo button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 9px;font:600 13px "JetBrains Mono",Menlo,monospace;color:inherit;cursor:pointer}
+.bqo button.ok{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.bqo button.bad{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.bqr{font-size:13px;flex-basis:100%}
+.bqr.ok{color:var(--ok)}.bqr.bad{color:var(--bad)}
+.cplayer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:14px}
+.cplayer .top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.cplayer .top b{margin-right:auto;font-size:15px}
+.cplayer .ops label{display:inline-flex;align-items:center;gap:6px;font-weight:700;margin-right:8px}
+.cplayer .ops input{width:64px}
+.cplayer pre.code{max-height:none;margin:0}
+.big{font-size:26px;font-weight:800;margin:4px 0}
+.big b{color:var(--acc)}
+.cplayer .msg{min-height:44px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.res{font-size:14px;font-weight:700}
+table.steps td{text-align:left}
+table.steps td.mono{font:12.5px/1.5 "JetBrains Mono",Menlo,Consolas,monospace;white-space:nowrap}
+table.steps input{width:100%;min-width:74px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:13px "JetBrains Mono",Menlo,monospace}
+table.steps input.ok{border-color:var(--ok);background:var(--ok-bg)}
+table.steps input.bad{border-color:var(--bad);background:var(--bad-bg)}
+table.steps input.shown{border-style:dashed}
+table.steps tr.tot td{font-weight:800}
+.tilebox{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.tg{display:grid;gap:3px}
+.tc{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:6px;font:800 18px "JetBrains Mono",monospace;border:1px solid var(--line)}
+.tc.dk{background:color-mix(in srgb,var(--acc) 30%,var(--card))}
+.tc.lt{background:var(--card)}
+.tc.x{background:var(--soft);color:var(--muted)}
+.tarrow{font-size:26px;color:var(--muted)}
+.muted{color:var(--muted)}
+</style></head><body><div class="wrap">
+<a class="home" id="leeHome" href="./" hidden>← dshs+</a>
+<script>
+// 공부 탭 밖에서 열렸을 때만 보이는 링크 (사이트의 '새 창에서 크게 보기'로 열린 창이면 창을 닫음)
+(function () {
+  if (window.LEE_EMBED) return;
+  var a = document.getElementById('leeHome'); if (!a) return;
+  var fromSite = false;
+  try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+  a.hidden = false;
+  if (!fromSite) return;
+  a.textContent = '✕ 이 창 닫기';
+  a.addEventListener('click', function (e) { e.preventDefault(); window.close(); setTimeout(function () { a.textContent = '이 창을 닫으면 사이트로 돌아가요'; }, 300); });
+})();
+</script>
+<h1>알고리즘 평가 · 복잡도 · 코드 <small>이가연T 기말 범위</small></h1>
+<p class="lead">정리 노트(자구알 기말고사 대비 58~84쪽) 그대로예요. 연산 수는 직접 한 줄씩 실행해 세 보고, 표 채우기는 칸을 채워 채점해 보세요. 코드는 '코드 빈칸' 칸에서 직접 써 봐요.</p>
+<div class="nav" id="nav"></div>
+
+<!-- ───────── 알고리즘 평가 ───────── -->
+<section class="view" id="v-eval" hidden>
+  <h2>알고리즘 평가</h2>
+  <div class="grid2">
+    <div class="card"><h3>정의 · 특징</h3><ul>
+      <li>알고리즘: <b>문제를 해결하기 위한 절차와 규칙의 집합</b></li>
+      <li>입력(Input)을 받는다</li>
+      <li>유한한(Finite) 단계 안에서 수행된다</li>
+      <li>출력을 생성한다</li>
+      <li>같은 문제라도 어떤 알고리즘을 쓰느냐에 따라 실행 속도와 메모리 사용량이 크게 달라질 수 있다</li>
+    </ul></div>
+    <div class="card"><h3>좋은 알고리즘의 조건</h3><ul>
+      <li><b>Correctness</b>: 모든 유효한 입력에 대해 올바른 결과</li>
+      <li><b>Efficiency</b>: 시간 및 공간 효율성</li>
+      <li><b>Clarity</b>: 각 단계가 명확하게 정의됨</li>
+    </ul></div>
+  </div>
+  <div class="card"><h3>알고리즘을 분석하는 방법</h3>
+    <div class="tw"><table class="t">
+      <tr><th></th><th>1. 실행 시간 측정</th><th>2. 알고리즘 복잡도 분석</th></tr>
+      <tr><th>하는 것</th><td>실제로 돌려서 시간을 잼</td><td>기본 연산 횟수를 입력 크기 n 의 함수 f(n) 으로 표현</td></tr>
+      <tr><th>특징</th><td>실제 구현이 필요 · 동일한 하드웨어 환경에서 비교해야 함 · 컴퓨터 환경에 따라 결과가 달라질 수 있음</td><td>하드웨어에 크게 의존하지 않고 알고리즘 자체의 효율성을 비교할 수 있음</td></tr>
+    </table></div>
+  </div>
+  <div class="card"><h3>떠올려 보기 <span class="tag">눌러서 확인</span></h3><div class="flip" id="evalQuiz"></div></div>
+</section>
+
+<!-- ───────── 복잡도 ───────── -->
+<section class="view" id="v-cx" hidden>
+  <h2>시간 복잡도 · 공간 복잡도</h2>
+  <div class="grid2">
+    <div class="card"><h3>시간 복잡도 (Big O)</h3><ul>
+      <li>Big O: 입력 크기가 충분히 커졌을 때 함수가 증가하는 정도를 나타내는 표기법</li>
+      <li>대충 lim 으로 극한 보내서 가장 간단한 상한 함수를 찾고, 계수를 뗌</li>
+      <li>계산 규칙: ① 상수항을 제거 ② 각 항의 계수를 제거 ③ 가장 높은 차수의 항만 남김</li>
+      <li><b>Big Omega</b> Ω: 하한 · <b>Big Theta</b> Θ: 점근적 상한과 하한 <span class="note">정리 노트: 이 두 개 나오나..?</span></li>
+    </ul>
+    <div class="lab">좋음 → 별로</div>
+    <div class="order" id="order"></div></div>
+    <div class="card"><h3>공간 복잡도</h3><ul>
+      <li><b>Fixed Space</b>: 입력과 관계없이 항상 필요한 공간 — 명령어, 상수, 일반 변수</li>
+      <li><b>Variable Space</b>: 입력에 따라 달라지는 공간 — 배열, 재귀 스택, 지역변수, 매개변수</li>
+      <li><b>재귀의 공간 복잡도</b> = (함수 하나의 공간 복잡도) × (호출 횟수)</li>
+    </ul></div>
+  </div>
+  <div class="card"><h3>연습 — Big O 는? <span class="tag">눌러서 고르기</span></h3><div id="boQuiz"></div></div>
+</section>
+
+<!-- ───────── 연산 수 세기 ───────── -->
+<section class="view" id="v-count" hidden>
+  <h2>코드에서 총 연산 수 구하기 <span class="tag note">정리 노트: 나올 듯</span></h2>
+  <div class="card"><ul>
+    <li>할당 · 연산 · <code>return</code> 마다 <code>count++</code> 하나. <b>선언만 하는 것은 연산 X</b> (<code>int i;</code>)</li>
+    <li><code>for</code> 는 조건을 검사할 때마다 하나 → 반복 n 번이면 <b>n + 1</b> (마지막에 빠져나올 때 한 번 더)</li>
+    <li><code>return</code> 문 뒤에 적힌 <code>count++</code> 은 실제로 실행되는 코드는 아니고, return 을 하나로 센다는 표시</li>
+  </ul></div>
+  <div class="cplayer" id="cp"></div>
+</section>
+
+<!-- ───────── 표 채우기 ───────── -->
+<section class="view" id="v-table" hidden>
+  <h2>Step count table 채우기 <span class="tag note">정리 노트: 진짜 낼 듯</span></h2>
+  <div class="card"><ul>
+    <li><b>s/e</b> (Step per Execution): 그 줄을 한 번 실행할 때의 단계 수 · <b>Frequency</b>: 그 줄이 실행되는 횟수 · <b>Total steps</b> = s/e × Frequency</li>
+    <li>여는 · 닫는 중괄호, 함수 머리, 선언만 하는 줄은 0</li>
+    <li>칸에 <code>n+1</code>, <code>rows*cols</code>, <code>rows(cols+1)</code> 처럼 쓰면 돼요 (곱하기는 * · × · 붙여 쓰기 모두 됨)</li>
+  </ul></div>
+  <div id="tables"></div>
+</section>
+
+<!-- ───────── 코드 ───────── -->
+<section class="view" id="v-code" hidden>
+  <h2>이가연T 코드 정리</h2>
+  <p class="lead">전체 코드는 '코드 빈칸' 칸에서 빈칸을 채우며 직접 써 볼 수 있어요 (충식산 · 미로 · 기름 나누기 · 도미노 타일링).</p>
+  <div class="grid2">
+    <div class="card"><h3>충식산 (벌레 먹은 곱셈)</h3><ul>
+      <li>곱셈 필산의 일부 숫자가 <code>*</code> 로 가려져 있을 때 가능한 곱셈을 모두 찾음</li>
+      <li><code>is_valid(val, str)</code>: 정수를 문자열로 바꿔 길이가 같고, <code>*</code> 가 아닌 자리가 모두 같으면 정합</li>
+      <li><code>is_valid_sub(v, k, str)</code>: 오른쪽에서 k 번째 문자와 비교 — 자리마다 미리 걸러 탐색을 줄임 (가지치기)</li>
+      <li>피승수 · 승수를 자리마다 정해 가며 재귀 → 부분곱 · 곱이 모두 정합하면 해</li>
+    </ul></div>
+    <div class="card"><h3>미로 (BFS 최단 경로)</h3><ul>
+      <li>보드의 S 에서 G 까지 가장 짧은 경로 · 칸은 좌표(<code>Cor</code>)</li>
+      <li>상하좌우 4방향(<code>DIR</code>)으로 큐에서 꺼낸 칸의 이웃을 넣음 — 벽 · 보드 밖 · 이미 간 칸은 건너뜀</li>
+      <li><code>dist</code> = 시작부터의 거리, <code>arrow</code> = 어디서 왔는지 → G 에서 거꾸로 따라가 경로 복원 (<code>o</code> 로 표시)</li>
+    </ul></div>
+    <div class="card"><h3>기름 나누기 (BFS 상태 탐색)</h3><ul>
+      <li>세 용기의 기름 양 전체를 하나의 상태(<code>Node = vector&lt;int&gt;</code>)로 봄</li>
+      <li>한 용기(from)에서 다른 용기(to)로 붓기 = 한 번의 이동 → 받는 용기가 가득 차면 멈춤</li>
+      <li><code>map&lt;Node, int&gt; dist</code> · <code>map&lt;Node, Node&gt; arrow</code> 로 방문 · 경로 저장, 목표에 못 가면 Impossible</li>
+    </ul></div>
+    <div class="card"><h3>도미노 타일링 (이분 그래프)</h3><ul>
+      <li>보드의 빈칸을 1×2 도미노로 최대한 많이 채움 ('x' 칸은 못 씀)</li>
+      <li>체스판처럼 칠하면 도미노는 늘 <b>검은 칸 하나 + 흰 칸 하나</b> → 검은 칸(왼쪽) – 이웃한 흰 칸(오른쪽)을 잇는 <b>이분 그래프</b></li>
+      <li>놓을 수 있는 최대 도미노 수 = 이분 그래프의 <b>최대 매칭</b></li>
+      <li><code>dfs(l, seen)</code>: 오른쪽 r 이 비었거나 r 의 짝이 다른 곳으로 옮길 수 있으면(<b>증가 경로</b>) l–r 매칭 · <code>l2r</code> · <code>r2l</code> 에 저장</li>
+      <li><code>solve()</code>: 증가 경로가 더 없을 때까지 반복 → 매칭 결과로 같은 행이면 가로 <code>-</code>, 같은 열이면 세로 <code>|</code></li>
+    </ul></div>
+  </div>
+  <div class="card"><h3>타일링 그림으로 보기</h3><div class="tilebox" id="tile"></div></div>
+</section>
+</div>
+
+<script>
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ───────── 떠올려 보기 (알고리즘 평가) ─────────
+{
+  const Q = [['알고리즘의 정의', '문제를 해결하기 위한 절차와 규칙의 집합'], ['알고리즘의 특징 4가지', '입력을 받는다 · 유한한 단계 안에서 수행된다 · 출력을 생성한다 · 어떤 알고리즘을 쓰느냐에 따라 속도와 메모리가 크게 달라질 수 있다'],
+    ['좋은 알고리즘의 조건 3가지', 'Correctness (모든 유효한 입력에 올바른 결과) · Efficiency (시간 및 공간 효율성) · Clarity (각 단계가 명확)'], ['분석하는 방법 2가지와 각각의 특징', '실행 시간 측정 (구현 필요 · 같은 하드웨어에서 비교 · 환경에 따라 달라짐) / 복잡도 분석 (기본 연산 횟수를 f(n) 으로 · 하드웨어에 크게 의존하지 않음)']];
+  $('#evalQuiz').innerHTML = Q.map(([q, a], i) => `<button class="fq" data-i="${i}"><b>${q}</b><span>${a}</span></button>`).join('');
+  $('#evalQuiz').onclick = (e) => { const b = e.target.closest('.fq'); if (b) b.classList.toggle('open'); };
+}
+
+// ───────── Big O 순서 · 연습 ─────────
+{
+  $('#order').innerHTML = ['O(1)', 'O(log N)', 'O(N)', 'O(N log N)', 'O(N²)', 'O(N³)', 'O(2ⁿ)', 'O(N!)'].map((x, i, a) => `<span style="--k:${i / (a.length - 1)}">${x}</span>`).join('');
+  const OPTS = ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)', 'O(n²)', 'O(rows·cols)'];
+  const Q = [['2n + 3 (sum 의 연산 수)', 'O(n)'], ['2n + 2 (rsum 의 연산 수)', 'O(n)'], ['2·rows·cols + 2·rows + 1 (행렬 덧셈)', 'O(rows·cols)'], ['3n² + 5n + 2', 'O(n²)'], ['7 (입력과 관계없는 상수)', 'O(1)'], ['n log n + 4n', 'O(n log n)']];
+  const box = $('#boQuiz');
+  box.innerHTML = Q.map(([q], i) => `<div class="bq" data-i="${i}"><span class="bqq">${q}</span><span class="bqo">${OPTS.map((o) => `<button data-o="${o}">${o}</button>`).join('')}</span><span class="bqr"></span></div>`).join('');
+  box.onclick = (e) => {
+    const b = e.target.closest('[data-o]'); if (!b) return;
+    const row = b.closest('.bq'), ans = Q[+row.dataset.i][1], ok = b.dataset.o === ans;
+    row.querySelectorAll('[data-o]').forEach((x) => x.classList.toggle('on', x === b));
+    b.classList.toggle('ok', ok); b.classList.toggle('bad', !ok);
+    $('.bqr', row).textContent = ok ? '✓ 맞아요 — 상수항 · 계수를 떼고 가장 높은 차수만' : `✗ 답은 ${ans}`;
+    $('.bqr', row).className = 'bqr ' + (ok ? 'ok' : 'bad');
+  };
+}
+
+// ───────── 연산 수 세기: 한 줄씩 실행 ─────────
+// 각 예제: 코드(줄 끝 //@이름 · count++ 가 있는 줄은 그 줄이 실행될 때 count 가 1 늘어남) + run(입력) → 실행한 줄 순서
+{
+  const EX = {
+    sum: { name: 'Iterative sum', formula: (v) => `2n + 3 = 2·${v.n} + 3 = ${2 * v.n + 3}`, f: (v) => 2 * v.n + 3, vars: ['n'],
+      code: `float sum(float list[], int n){
+    float tempsum = 0; count++;    //할당 //@a
+    int i;                         //선언만 하는 건 연산 X
+    for(i=0; i<n; i++){
+        count++;                   //for 순회 //@f
+        tempsum += list[i]; count++;   //연산 //@s
+    }
+    count++;                       //for 문의 종료 실행 //@e
+    return tempsum; count++;       //return //@r
+}`,
+      run(v) { const L = [['a', '<code>tempsum = 0</code> 할당']]; for (let i = 0; i < v.n; i++) { L.push(['f', `for 조건 검사 (i = ${i} &lt; ${v.n}) → 들어감`]); L.push(['s', `<code>tempsum += list[${i}]</code>`]); } L.push(['e', `for 조건 검사 (i = ${v.n}) → 빠져나옴 (마지막 한 번)`]); L.push(['r', '<code>return tempsum</code>']); return L; } },
+    rsum: { name: 'Recursive sum', formula: (v) => `2n + 2 = 2·${v.n} + 2 = ${2 * v.n + 2}`, f: (v) => 2 * v.n + 2, vars: ['n'],
+      code: `float rsum(float list[], int n){
+    count++;                       //if 조건문 //@i
+    if(n){                         //n이 0이 아닐 때
+        count++;                   //return rsum 과 호출 //@c
+        return rsum(list, n-1) + list[n-1];
+    }
+    count++;                       //return list[0] //@z
+    return list[0];
+}`,
+      run(v) { const L = []; for (let k = v.n; k > 0; k--) { L.push(['i', `<code>rsum(list, ${k})</code>: if 조건 검사 (n = ${k} → 참)`]); L.push(['c', `<code>return rsum(list, ${k - 1}) + list[${k - 1}]</code> → 다음 호출`]); } L.push(['i', '<code>rsum(list, 0)</code>: if 조건 검사 (n = 0 → 거짓)']); L.push(['z', '<code>return list[0]</code> 후 차례로 돌아감']); return L; } },
+    add: { name: 'Matrix addition', formula: (v) => `2·rows·cols + 2·rows + 1 = 2·${v.rows}·${v.cols} + 2·${v.rows} + 1 = ${2 * v.rows * v.cols + 2 * v.rows + 1}`, f: (v) => 2 * v.rows * v.cols + 2 * v.rows + 1, vars: ['rows', 'cols'],
+      code: `void add(int a[][MAX_SIZE], int b[][MAX_SIZE], int c[][MAX_SIZE], int rows, int cols){
+    int i, j;                      //선언은 연산 X
+    for(i=0; i<rows; i++){
+        count++;                   //for 순회 //@ri
+        for(j=0; j<cols; j++){
+            count++;               //for 순회 //@cj
+            c[i][j] = a[i][j]+b[i][j];
+            count++;               //윗줄 연산 //@as
+        }
+        count++;                   //for 문 종료 실행 //@ce
+    }
+    count++;                       //for 문 종료 실행 //@re
+}`,
+      run(v) { const L = []; for (let i = 0; i < v.rows; i++) { L.push(['ri', `바깥 for 검사 (i = ${i}) → 들어감`]); for (let j = 0; j < v.cols; j++) { L.push(['cj', `안쪽 for 검사 (i = ${i}, j = ${j}) → 들어감`]); L.push(['as', `<code>c[${i}][${j}] = a[${i}][${j}] + b[${i}][${j}]</code>`]); } L.push(['ce', `안쪽 for 검사 (j = ${v.cols}) → 빠져나옴`]); } L.push(['re', `바깥 for 검사 (i = ${v.rows}) → 빠져나옴`]); return L; } },
+  };
+  const el = $('#cp');
+  let key = 'sum', vals = { n: 3, rows: 2, cols: 3 }, steps = [], at = 0, timer = null;
+  el.innerHTML = `<div class="top"><b>한 줄씩 실행하며 count 세기</b><span class="scen">${Object.entries(EX).map(([k, e], i) => `<button class="btn${i ? '' : ' on'}" data-k="${k}">${e.name}</button>`).join('')}</span></div>
+    <div class="ops" id="cpVars"></div>
+    <div class="stage"><pre class="code" id="cpCode"></pre><div class="panel"><div class="big" id="cpCount"></div><div class="lab">지금 실행한 것</div><div class="msg" id="cpMsg"></div><div class="lab">공식</div><div class="out" id="cpF" style="letter-spacing:0;font-size:14px"></div></div></div>
+    <div class="ctrl"><button class="btn" data-a="first">⏮</button><button class="btn" data-a="prev">◀</button><button class="btn pri" data-a="play">▶ 재생</button><button class="btn" data-a="next">▶</button><button class="btn" data-a="last">⏭</button><input type="range" min="0" value="0"><span class="cnt"></span></div>`;
+  const range = $('input[type=range]', el), playB = $('[data-a=play]', el);
+  const codeHtml = (src, on) => src.split('\n').map((line, k) => { const m = line.match(/\s*\/\/@(\w+)\s*$/); const text = m ? line.slice(0, m.index) : line; return `<span class="cl${m && m[1] === on ? ' hl' : ''}"><i>${k + 1}</i>${esc(text) || ' '}</span>`; }).join('');
+  const varsHtml = () => EX[key].vars.map((v) => `<label>${v} <input type="number" min="0" max="${v === 'n' ? 8 : 4}" value="${vals[v]}" data-v="${v}"></label>`).join('') + '<span class="muted">값을 바꾸면 처음부터</span>';
+  const build = () => { steps = EX[key].run(vals); at = 0; $('#cpVars').innerHTML = varsHtml(); show(); };
+  const show = () => {
+    const e = EX[key], s = at > 0 ? steps[at - 1] : null;
+    $('#cpCode').innerHTML = codeHtml(e.code, s && s[0]);
+    const hl = $('#cpCode .hl'); if (hl) $('#cpCode').scrollTop = Math.max(0, hl.offsetTop - 80);
+    $('#cpCount').innerHTML = `count = <b>${at}</b>`;
+    $('#cpMsg').innerHTML = s ? s[1] : '아직 실행 전 — ▶ 로 한 줄씩';
+    $('#cpF').innerHTML = at === steps.length ? `끝. count = ${at} · ${e.formula(vals)} ✓` : `끝나면 ${e.formula(vals)}`;
+    range.max = steps.length; range.value = at; $('.cnt', el).textContent = `${at} / ${steps.length}`;
+  };
+  const stop = () => { clearInterval(timer); timer = null; playB.textContent = '▶ 재생'; };
+  const go = (k) => { at = Math.max(0, Math.min(steps.length, k)); show(); if (at === steps.length) stop(); };
+  el.addEventListener('click', (e) => {
+    const k = e.target.closest('[data-k]'); if (k) { key = k.dataset.k; el.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('on', b === k)); stop(); build(); return; }
+    const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
+    if (a === 'play') { if (timer) return stop(); if (at >= steps.length) at = 0; playB.textContent = '❚❚ 멈춤'; timer = setInterval(() => go(at + 1), 650); return; }
+    stop(); go(a === 'first' ? 0 : a === 'last' ? steps.length : a === 'prev' ? at - 1 : at + 1);
+  });
+  el.addEventListener('change', (e) => { const i = e.target.closest('[data-v]'); if (!i) return; vals[i.dataset.v] = Math.max(0, Math.min(+i.max, Math.round(+i.value || 0))); stop(); build(); });
+  range.oninput = () => { stop(); go(+range.value); };
+  build();
+  $('#v-count').insertAdjacentHTML('beforeend', `<div class="card"><h3>rsum 은 2n + 2 <span class="tag">정리 노트와 다른 점</span></h3><ul>
+    <li>정리 노트에는 rsum 이 <code>count = 2*n + 3</code> 이고 “PPT 에 count++ 하나 누락돼 있는 듯” 이라고 적혀 있어요</li>
+    <li>PPT 의 Step count table 은 <b>2n + 2</b> — if 검사 n+1 번 · return rsum n 번 · return list[0] 1 번 (위 실행도 2n + 2)</li>
+    <li>마지막 <code>return list[0]</code> 앞의 <code>count++</code> 하나가 그 return 을 센 것이라, return 을 따로 한 번 더 세면 2n + 3 이 됨 — 표 채우기는 2n + 2 로</li>
+  </ul></div>`);
+}
+
+// ───────── 표 채우기: 칸마다 식을 써서 채점 (n · rows · cols 에 값을 넣어 비교) ─────────
+{
+  const T = [
+    { name: 'Step count table for summing numbers', rows: [['float sum(float list[ ], int n)', '0', '0', '0'], ['{', '0', '0', '0'], ['    float tempsum = 0;', '1', '1', '1'], ['    int i;', '0', '0', '0'], ['    for(i=0; i&lt;n; i++)', '1', 'n+1', 'n+1'], ['        tempsum += list[i];', '1', 'n', 'n'], ['    return tempsum;', '1', '1', '1'], ['}', '0', '0', '0']], total: '2n+3' },
+    { name: 'Step count table for recursive summing function', rows: [['float rsum(float list[ ], int n)', '0', '0', '0'], ['{', '0', '0', '0'], ['    if (n)', '1', 'n+1', 'n+1'], ['    return rsum(list, n-1)+list[n-1];', '1', 'n', 'n'], ['        return list[0];', '1', '1', '1'], ['}', '0', '0', '0']], total: '2n+2' },
+    { name: 'Step count table for matrix addition', rows: [['void add(int a[ ][MAX_SIZE] · · · )', '0', '0', '0'], ['{', '0', '0', '0'], ['    int i, j;', '0', '0', '0'], ['    for (i = 0; i &lt; rows; i++)', '1', 'rows+1', 'rows+1'], ['        for (j=0; j&lt; cols; j++)', '1', 'rows(cols+1)', 'rows*cols+rows'], ['            c[i][j] = a[i][j] + b[i][j];', '1', 'rows*cols', 'rows*cols'], ['}', '0', '0', '0']], total: '2rows*cols+2rows+1' },
+  ];
+  // 식 → 값: n · rows · cols 를 숫자로 바꾸고, 붙여 쓴 곱하기(2n, rows(cols+1))를 * 로
+  const evalAt = (s, v) => {
+    let t = String(s).toLowerCase().replace(/\s+/g, '').replace(/[×·x∙•]/g, (c, i, str) => (c === 'x' && /[a-z]/.test(str[i - 1] || '') ? c : '*'));
+    if (!t) return NaN;
+    t = t.replace(/rows/g, '(R)').replace(/row/g, '(R)').replace(/cols/g, '(C)').replace(/col/g, '(C)').replace(/n/g, '(N)');
+    t = t.replace(/(\d|\))\(/g, '$1*(').replace(/\)(\d)/g, ')*$1');
+    t = t.replace(/R/g, v.r).replace(/C/g, v.c).replace(/N/g, v.n);
+    if (!/^[\d+\-*/().]+$/.test(t)) return NaN;
+    try { return Function('return (' + t + ')')(); } catch (e) { return NaN; }
+  };
+  const same = (a, b) => [{ n: 3, r: 2, c: 5 }, { n: 7, r: 4, c: 3 }].every((v) => { const x = evalAt(a, v), y = evalAt(b, v); return Number.isFinite(x) && Math.abs(x - y) < 1e-9; });
+  const box = $('#tables');
+  box.innerHTML = T.map((t, ti) => `<div class="card st" data-t="${ti}"><h3>${t.name}</h3><div class="tw"><table class="t steps"><tr><th>Statement</th><th>s/e</th><th>Frequency</th><th>Total steps</th></tr>
+    ${t.rows.map((r, ri) => `<tr><td class="mono">${r[0].replace(/ /g, '&nbsp;')}</td>${[1, 2, 3].map((k) => `<td><input data-r="${ri}" data-k="${k}" autocomplete="off" spellcheck="false"></td>`).join('')}</tr>`).join('')}
+    <tr class="tot"><td>Total</td><td colspan="2"></td><td><input data-r="total" autocomplete="off" spellcheck="false"></td></tr></table></div>
+    <div class="row"><button class="btn pri" data-act="grade">채점</button><button class="btn" data-act="show">답 보기</button><button class="btn" data-act="clear">지우기</button><span class="res"></span></div></div>`).join('');
+  box.onclick = (e) => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const card = b.closest('[data-t]'), t = T[+card.dataset.t];
+    const ans = (inp) => (inp.dataset.r === 'total' ? t.total : t.rows[+inp.dataset.r][+inp.dataset.k]);
+    const inps = [...card.querySelectorAll('input')];
+    if (b.dataset.act === 'clear') { inps.forEach((i) => { i.value = ''; i.className = ''; }); $('.res', card).textContent = ''; return; }
+    if (b.dataset.act === 'show') { inps.forEach((i) => { i.value = ans(i).replace(/\*/g, '·'); i.className = 'shown'; }); $('.res', card).textContent = '답을 채웠어요 (다시 해 보려면 지우기)'; return; }
+    let ok = 0;
+    inps.forEach((i) => { const good = i.value.trim() !== '' && same(i.value, ans(i)); i.className = good ? 'ok' : 'bad'; if (good) ok++; });
+    $('.res', card).innerHTML = `${ok} / ${inps.length} 칸 맞음${ok === inps.length ? ' — 다 맞았어요!' : ' · 빨간 칸을 다시 보세요'}`;
+  };
+}
+
+// ───────── 타일링 그림: 3×4 보드 (가운데 'x' 하나) — 검은 칸 · 흰 칸과 매칭 결과 ─────────
+{
+  const board = ['....', '.x..', '....'];
+  const res = ['|.||', '|x||', '----'];   // 코드 빈칸 '도미노 타일링' 예시 1 의 출력 (정답 코드를 실제로 돌린 결과)
+  const cell = (b, i, j) => { const ch = b[i][j]; const dark = (i + j) % 2 === 0; return `<span class="tc ${ch === 'x' ? 'x' : dark ? 'dk' : 'lt'}">${ch === 'x' ? '×' : ch === '.' ? '' : ch}</span>`; };
+  const grid = (b) => `<div class="tg" style="grid-template-columns:repeat(${b[0].length},34px)">${b.map((r, i) => [...r].map((_, j) => cell(b, i, j)).join('')).join('')}</div>`;
+  $('#tile').innerHTML = `<div class="tcol"><div class="lab">입력 보드 (3 × 4) · 짙은 칸 = 왼쪽 정점 (i + j 짝수)</div>${grid(board)}</div><div class="tarrow">→</div><div class="tcol"><div class="lab">최대 매칭 결과 · 도미노 5개</div>${grid(res)}</div>
+    <p class="muted" style="flex-basis:100%;margin:6px 0 0">빈칸 11개 중 짙은 칸이 5개라 도미노는 최대 5개 (짙은 칸 하나에 도미노 하나). '.' 로 남은 칸은 짝을 못 찾은 칸이에요.</p>`;
+}
+
+// ───────── 칸 고르기 (이 기기에 기억) ─────────
+{
+  const TABS = [['eval', '알고리즘 평가'], ['cx', '복잡도'], ['count', '연산 수 세기'], ['table', '표 채우기'], ['code', '코드']];
+  let at = 'eval';
+  try { const s = localStorage.getItem('algolee-tab'); if (TABS.some((t) => t[0] === s)) at = s; } catch (e) {}
+  const nav = $('#nav');
+  nav.innerHTML = TABS.map(([k, l]) => `<button data-t="${k}">${l}</button>`).join('');
+  const open = (k) => {
+    nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === k));
+    document.querySelectorAll('section.view').forEach((s) => (s.hidden = s.id !== 'v-' + k));
+    try { localStorage.setItem('algolee-tab', k); } catch (e) {}
+  };
+  window.leeOpen = open;
+  nav.onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { open(b.dataset.t); if (window.LEE_EMBED) try { window.frameElement.scrollIntoView({ block: 'start' }); } catch (x) {} } };
+  open(at);
+}
+</script>
+<script>
+// ===== 공부 탭 안에서: 높이를 내용에 맞춰 부모의 iframe 을 늘립니다 (algograph.html 과 같음) =====
+if (window.LEE_EMBED) {
+  const frame = window.frameElement;
+  const root = document.scrollingElement || document.documentElement;
+  const fit = () => {
+    if (!frame) return;
+    const b = document.body, r = b.getBoundingClientRect();
+    const h = Math.ceil(r.bottom + root.scrollTop + (parseFloat(getComputedStyle(b).marginBottom) || 0)) + 'px';
+    if (frame.style.height !== h) frame.style.height = h;
+    if (root.scrollTop) root.scrollTop = 0;
+  };
+  new ResizeObserver(fit).observe(document.body);
+  window.addEventListener('load', fit);
+  setInterval(fit, 1000);
+  fit();
+}
+</script>
+<!-- 공부 페이지 사용 기록 (learnuse.sql) -->
+<script src="learn-track.js" defer></script>
+</body></html>

@@ -14,6 +14,7 @@ const SHELL = [
   './bio.html',
   './bio2.html',
   './lang.html',
+  './algolee.html',
   './bio-book.js',
   './algograph.html',
   './icon-144.png',
@@ -28,7 +29,7 @@ const SHELL = [
 ];
 
 // index.html 이 아닌 따로 된 페이지 (navigate 요청에 그 파일을 줌)
-const PAGES = ['vocab', 'bio', 'bio2', 'calc', 'calc2', 'phys', 'phys2', 'algo', 'algograph', 'lang'];
+const PAGES = ['vocab', 'bio', 'bio2', 'calc', 'calc2', 'phys', 'phys2', 'algo', 'algograph', 'algolee', 'lang'];
 
 // 캐시해도 되는 외부 정적 파일 서버 (버전이 URL 에 박혀 있어 내용이 바뀌지 않음)
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'esm.sh'];

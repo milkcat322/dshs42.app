@@ -22,6 +22,9 @@ const IO_MAP = {
   topo: { "topo-work": { 0: true } },
   dij: { "sp-dijkstra": { 0: true }, "sp-dijkstra-path": { 0: true } },
   bf: { "sp-timemachine": { 0: "타임머신 예제 1", 1: "예제 2 (음수 사이클)" } },
+  dfs: { "dfs-bfs": { 0: true } },
+  nm: { "n-m1": { 1: true } },
+  nq: { "n-queen": { 0: true } },
 };
 const CACHE = path.join(ROOT, "scripts", "algo-outputs.json");
 const fresh = process.argv.includes("--fresh");
