@@ -182,23 +182,44 @@
   function blob(cx, cy, sx, sy, a, b) { a = a == null ? 0.16 : a; b = b == null ? 0.09 : b; return function (t) { var r = 1 + a * Math.cos(2 * t + 0.7) + b * Math.sin(3 * t); return [cx + sx * r * Math.cos(t), cy - sy * r * Math.sin(t)]; }; }
   function ax2(x0, y0, x1, y1) { return arrow(x0 - 12, y0, x1, y0, 'ax3', 6) + arrow(x0, y0 + 12, x0, y1, 'ax3', 6) + tx(x1 - 4, y0 + 14, 'x', 's muteT') + tx(x0 - 12, y1 + 6, 'y', 's muteT'); }
 
-  /* 3쪽 ─ 곡면의 매개화: uv평면의 D(격자) → 곡면 S(같은 격자) */
-  PLOTS.param = { W: 404, H: 214, draw: function () {
-    var s = arrow(14, 182, 150, 182, 'ax3', 6) + arrow(26, 194, 26, 26, 'ax3', 6) + tx(146, 198, 'u', 's muteT') + tx(12, 32, 'v', 's muteT') + tx(14, 196, '0', 's muteT'), i;
-    var x0 = 46, y0 = 58, w = 88;
-    s += '<rect class="tintd" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + w + '"/>';
+  /* 3쪽 ─ 곡면의 매개화 + 미소 면적: uv평면의 D(격자) → 곡면 S(같은 격자).
+     곡면의 작은 칸 하나를 돋보기로 키운 것이 오른쪽의 dS(파랑)와, 접평면 위의 평행사변형 dA(초록) */
+  PLOTS.param = { W: 668, H: 232, draw: function () {
+    var s = arrow(14, 192, 150, 192, 'ax3', 6) + arrow(26, 204, 26, 36, 'ax3', 6) + tx(146, 208, 'u', 's muteT') + tx(12, 42, 'v', 's muteT') + tx(14, 206, '0', 's muteT'), i;
+    var x0 = 46, y0 = 68, w = 88;
+    s += '<rect class="tintd" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + w + '"/><rect class="tintd2" x="' + (x0 + w / 2) + '" y="' + (y0 + w / 4) + '" width="' + w / 4 + '" height="' + w / 4 + '"/>';
     for (i = 1; i < 4; i++) s += pa('gridl', 'M' + (x0 + w * i / 4) + ',' + y0 + 'V' + (y0 + w) + 'M' + x0 + ',' + (y0 + w * i / 4) + 'H' + (x0 + w));
-    s += '<rect class="ink" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + w + '"/>';
+    s += '<rect class="ink" x="' + x0 + '" y="' + y0 + '" width="' + w + '" height="' + w + '"/><rect class="def" x="' + (x0 + w / 2) + '" y="' + (y0 + w / 4) + '" width="' + w / 4 + '" height="' + w / 4 + '"/>';
     s += pa('def thick dash', 'M' + (x0 - 6) + ',' + (y0 + w / 2) + 'H' + (x0 + w + 6)) + pa('cond thick dash', 'M' + (x0 + w / 2) + ',' + (y0 - 6) + 'V' + (y0 + w + 6));
-    s += '<circle class="ink fillc" cx="' + (x0 + w / 2) + '" cy="' + (y0 + w / 2) + '" r="3.4"/>' + tx(x0 + w / 2 + 5, y0 + w / 2 - 7, '(u₀, v₀)', 's b') + tx(x0 + w + 2, y0 + w / 2 + 16, 'v = v₀', 's defT', 'end') + tx(x0 + w / 2, y0 - 10, 'u = u₀', 's condT', 'middle') + tx(x0 + 6, y0 + w - 7, 'D', 'b');
-    s += '<path class="ink thick" d="M146,88 C164,70 186,70 204,84" marker-end="url(#m-ink)"/>' + tx(175, 64, 'r', 'b', 'middle');
-    var P = cam(240, 184, 56), r = function (a, b) { return [1.7 - 1.35 * a, 0.5 + 2.1 * b, 0.62 + 0.62 * a - 0.2 * a * a + 0.5 * Math.sin(Math.PI * (0.1 + 0.8 * b))]; };
-    s += ax3(P, 1.15, 2.72, 2.55) + surf(P, r, [0, 1, 4], [0, 1, 4], { shade: true });
-    s += pa('def thick', pl(P, function (t) { return r(t, 0.5); }, 0, 1)) + pa('cond thick', pl(P, function (t) { return r(0.5, t); }, 0, 1));
-    var p0 = r(0.5, 0.5), ru = unit(du(r, 0.5, 0.5), 0.98), rv = unit(dv(r, 0.5, 0.5), 0.84);
+    s += '<circle class="ink fillc" cx="' + (x0 + w / 2) + '" cy="' + (y0 + w / 2) + '" r="3.4"/>' + tx(x0 + w / 2 - 5, y0 + w / 2 + 15, '(u₀, v₀)', 's b', 'end') + tx(x0 + w + 2, y0 + w / 2 + 16, 'v = v₀', 's defT', 'end') + tx(x0 + w / 2, y0 - 10, 'u = u₀', 's condT', 'middle') + tx(x0 + 6, y0 + w - 7, 'D', 'b');
+    s += '<path class="ink thick" d="M146,96 C164,78 186,78 204,92" marker-end="url(#m-ink)"/>' + tx(175, 72, 'r', 'b', 'middle');
+    var P = cam(240, 192, 56), r = function (a, b) { return [1.7 - 1.35 * a, 0.5 + 2.1 * b, 0.62 + 0.62 * a - 0.2 * a * a + 0.5 * Math.sin(Math.PI * (0.1 + 0.8 * b))]; };
+    var u0 = 0.5, v0 = 0.5, h = 0.25, p0 = r(u0, v0), Ru = du(r, u0, v0), Rv = dv(r, u0, v0);
+    s += ax3(P, 1.15, 2.72, 2.55) + surf(P, r, [0, 1, 4], [0, 1, 4], { shade: true }) + surf(P, r, [u0, u0 + h, 1], [v0, v0 + h, 1], { fill: 'tintd2', edge: 'def' });
+    s += pa('def thick', pl(P, function (t) { return r(t, v0); }, 0, 1)) + pa('cond thick', pl(P, function (t) { return r(u0, t); }, 0, 1));
+    var ru = unit(Ru, 0.98), rv = unit(Rv, 0.84);
     s += v3(P, p0, add(p0, ru), 'def thick', 9) + v3(P, p0, add(p0, rv), 'cond thick', 9) + d3(P, p0, 'ink', 3.4);
     s += t3(P, add(p0, ru), 'rᵤ', 'defT b', -8, -8) + t3(P, add(p0, rv), 'rᵥ', 'condT b', 7, 5) + t3(P, p0, '(x₀, y₀, z₀)', 's b', -14, -22, 'end');
     s += t3(P, r(0, 0.5), 'C₁', 'defT b', -8, 18) + t3(P, r(0.5, 0), 'C₂', 'condT b', -22, 6) + t3(P, r(1, 1), 'S', 'b', 8, 0);
+    // 돋보기: 작은 칸 → 크게. 접평면 위의 평행사변형(dA)과 휜 조각(dS)을 같은 배율로 그린다 (휜 정도만 조금 키움)
+    var k = 4.4, g = 1.5, cL = [556, 118], RL = 106, q0 = P(p0[0], p0[1], p0[2]);
+    var tanp = function (a, b) { return add(add(p0, Ru, a * h), Rv, b * h); };
+    var curv = function (a, b) { var t = tanp(a, b), c = r(u0 + a * h, v0 + b * h); return add(t, add(c, t, -1), g); };
+    var Zr = function (p) { var q = P(p[0], p[1], p[2]); return [(q[0] - q0[0]) * k, (q[1] - q0[1]) * k]; };
+    var cs = [[0, 0], [1, 0], [1, 1], [0, 1]], all = cs.map(function (c) { return Zr(tanp(c[0], c[1])); }).concat(cs.map(function (c) { return Zr(curv(c[0], c[1])); }));
+    var xs = all.map(function (p) { return p[0]; }), ys = all.map(function (p) { return p[1]; });
+    var ox = cL[0] - (Math.min.apply(0, xs) + Math.max.apply(0, xs)) / 2, oy = cL[1] - (Math.min.apply(0, ys) + Math.max.apply(0, ys)) / 2 + 4;
+    var PZ = function (x, y, z) { var q = Zr([x, y, z]); return [q[0] + ox, q[1] + oy]; }, Z = function (p) { return PZ(p[0], p[1], p[2]); };
+    var mid = r(u0 + h / 2, v0 + h / 2), c1 = P(mid[0], mid[1], mid[2]), r1 = 23;
+    var dl = Math.hypot(cL[0] - c1[0], cL[1] - c1[1]), al = Math.atan2(cL[1] - c1[1], cL[0] - c1[0]), be = Math.acos((r1 - RL) / dl);
+    [1, -1].forEach(function (sg) { var a = al + sg * be; s += pa('lensl', 'M' + (c1[0] + r1 * Math.cos(a)).toFixed(1) + ',' + (c1[1] + r1 * Math.sin(a)).toFixed(1) + 'L' + (cL[0] + RL * Math.cos(a)).toFixed(1) + ',' + (cL[1] + RL * Math.sin(a)).toFixed(1)); });
+    s += '<circle class="lens" cx="' + c1[0].toFixed(1) + '" cy="' + c1[1].toFixed(1) + '" r="' + r1 + '"/><circle class="lensb" cx="' + cL[0] + '" cy="' + cL[1] + '" r="' + RL + '"/>';
+    var A = Z(tanp(0, 0)), Bu = Z(tanp(1, 0)), Bv = Z(tanp(0, 1)), Cc = Z(tanp(1, 1)), par = poly([A, Bu, Cc, Bv]);
+    var cvd = pl(PZ, function (t) { return curv(t, 0); }, 0, 1, 14) + pl(PZ, function (t) { return curv(1, t); }, 0, 1, 14, 1) + pl(PZ, function (t) { return curv(1 - t, 1); }, 0, 1, 14, 1) + pl(PZ, function (t) { return curv(0, 1 - t); }, 0, 1, 14, 1) + 'Z';
+    s += pa('tinto', par) + pa('ok thick', par) + pa('tintd2', cvd) + pa('def thick', cvd);
+    s += arrow(A[0], A[1], Bu[0], Bu[1], 'ink thick', 9) + arrow(A[0], A[1], Bv[0], Bv[1], 'ink thick', 9) + '<circle class="ink fillc" cx="' + A[0].toFixed(1) + '" cy="' + A[1].toFixed(1) + '" r="3.4"/>';
+    s += tx((A[0] + Bu[0]) / 2 - 8, (A[1] + Bu[1]) / 2 - 4, 'Δu rᵤ', 'b', 'end') + tx((A[0] + Bv[0]) / 2 + 4, (A[1] + Bv[1]) / 2 + 20, 'Δv rᵥ', 'b', 'middle');
+    var mc = Z(curv(0.55, 0.5)); s += tx(mc[0], mc[1] + 5, 'dS', 'defT b', 'middle') + tx(Cc[0] - 6, Cc[1] - 9, 'dA', 'okT b', 'end');
     return s;
   } };
   /* 3쪽 ─ [x, y]: 그래프 z = g(x, y) (그릇 모양). D 는 곡면을 xy평면에 내린 그림자 */
@@ -210,17 +231,6 @@
     [1.92, -1.22].forEach(function (t) { var a = d0(t); s += pa('mute dash', pl(P, function (k) { return [a[0], a[1], k * g(1)]; }, 0, 1, 2)); });
     s += dome(P, r, { shade: { nu: 8, nv: 32 }, rings: [0.55], spokes: 0 }) + pa('ink thick', pl(P, function (t) { return r(1, t); }, 0, 2 * Math.PI, 48));
     s += t3(P, [cx, cy, 0], 'D', 'okT b', -5, 5) + t3(P, [cx, cy + R, g(1)], 'S', 'b', 7, 0);
-    return s;
-  } };
-  /* 3쪽 ─ 미소 면적: 곡면 조각(파랑)과 접평면 위의 평행사변형(초록) */
-  PLOTS.patch = { W: 224, H: 172, draw: function () {
-    var A = [50, 134], u = [112, 14], v = [34, -84], B = [A[0] + u[0], A[1] + u[1]], Dd = [A[0] + v[0], A[1] + v[1]], C = [B[0] + v[0], B[1] + v[1]];
-    var s = pa('tinto', poly([A, B, C, Dd])) + pa('ok thick', poly([A, B, C, Dd]));
-    var cv = 'M50,134 Q104,160 156,144 Q178,108 182,66 Q132,60 86,58 Q60,94 50,134 Z';
-    s += pa('tintd2', cv) + pa('def thick', cv);
-    s += arrow(A[0], A[1], B[0], B[1], 'ink thick', 9) + arrow(A[0], A[1], Dd[0], Dd[1], 'ink thick', 9) + '<circle class="ink fillc" cx="50" cy="134" r="3.4"/>';
-    s += tx(108, 166, 'Δu rᵤ', 'b', 'middle') + tx(54, 92, 'Δv rᵥ', 'b', 'end');
-    s += tx(108, 112, 'dS', 'defT b', 'middle') + tx(170, 46, 'dA', 'okT b');
     return s;
   } };
   /* 3쪽 ─ 스칼라 함수 면적분: D 위의 곡면 S, 조각 Sᵢⱼ 와 그 그림자. 곡면이 넓게 보이게 위에서 내려다본다 */
@@ -240,16 +250,20 @@
     s += t3(P, r(U[0], V[1]), sb('S', 'ij'), 'condT b', 9, -3) + t3(P, r(1, 1), 'S', 'b', 8, 2) + t3(P, fl(0.06, 0.1), 'D', 'defT b', 6, -4);
     return s;
   } };
-  /* 3쪽 ─ 단위법선벡터 n: 곡면 조각과 닫힌 곡면(바깥쪽) */
-  PLOTS.normals = { W: 330, H: 176, draw: function () {
-    var P = cam(70, 156, 58), r = function (a, b) { return [1.5 - 1.3 * a, 0.15 + 1.9 * b, 0.55 + 0.3 * Math.sin(Math.PI * a) + 0.32 * Math.sin(Math.PI * b)]; };
+  /* 3쪽 ─ 단위법선벡터 n: 곡면 조각, 그리고 닫힌 곡면에서 바깥쪽(positive) · 안쪽(negative) */
+  PLOTS.normals = { W: 484, H: 196, draw: function () {
+    var P = cam(62, 154, 54), r = function (a, b) { return [1.5 - 1.3 * a, 0.15 + 1.9 * b, 0.55 + 0.3 * Math.sin(Math.PI * a) + 0.32 * Math.sin(Math.PI * b)]; };
     var s = surf(P, r, [0, 1, 4], [0, 1, 4], { shade: true });
     [[0.22, 0.25], [0.5, 0.55], [0.78, 0.25], [0.3, 0.85], [0.8, 0.8]].forEach(function (c, i) { var p = r(c[0], c[1]), n = nrm(r, c[0], c[1]); s += v3(P, p, add(p, n, 0.8), 'def thick', 8) + d3(P, p, 'def', 2.4); if (i === 1) s += t3(P, add(p, n, 0.8), 'n', 'defT b', 6, 4); });
-    var cx = 256, cy = 92, R = 46, sp = function (ro, th) { var ph = ro * Math.PI; return [R / 58 * Math.sin(ph) * Math.cos(th), R / 58 * Math.sin(ph) * Math.sin(th), R / 58 * Math.cos(ph)]; }, Q = cam(cx, cy, 58, 0, 0);
-    s += shade(Q, function (a, b) { var p = sp(a, b); return [p[0], p[1], p[2]]; }, [0, 1], [-Math.PI / 2, Math.PI / 2], { nu: 22, nv: 22 });
-    s += '<circle class="ink" cx="' + cx + '" cy="' + cy + '" r="' + R + '"/><path class="gridl" d="M' + (cx - R) + ',' + cy + ' A' + R + ',13 0 0 0 ' + (cx + R) + ',' + cy + '"/><path class="gridl dash" d="M' + (cx - R) + ',' + cy + ' A' + R + ',13 0 0 1 ' + (cx + R) + ',' + cy + '"/>';
-    [20, 70, 122, 170, 215, 262, 318].forEach(function (a) { var c = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180); s += arrow(cx + R * c, cy - R * sn, cx + (R + 24) * c, cy - (R + 24) * sn, 'def thick', 8); });
-    s += arrow(cx + 14, cy + 10, cx + 32, cy + 30, 'def thick', 8) + '<circle class="def fillc" cx="' + (cx + 14) + '" cy="' + (cy + 10) + '" r="2.4"/>' + tx(cx + R * 0.34 + 30, cy - R * 0.94 - 20, 'n', 'defT b');
+    var R = 41, cy = 82, ball = function (cx, col) {
+      var Q = cam(cx, cy, R, 0, 0), sp = function (ro, th) { var ph = ro * Math.PI; return [Math.sin(ph) * Math.cos(th), Math.sin(ph) * Math.sin(th), Math.cos(ph)]; };
+      return shade(Q, sp, [0, 1], [-Math.PI / 2, Math.PI / 2], { nu: 22, nv: 22, col: col }) + '<circle class="ink" cx="' + cx + '" cy="' + cy + '" r="' + R + '"/><path class="gridl" d="M' + (cx - R) + ',' + cy + ' A' + R + ',12 0 0 0 ' + (cx + R) + ',' + cy + '"/><path class="gridl dash" d="M' + (cx - R) + ',' + cy + ' A' + R + ',12 0 0 1 ' + (cx + R) + ',' + cy + '"/>';
+    }, ang = [20, 70, 122, 170, 215, 262, 318], c1 = 264, c2 = 410;
+    s += ball(c1); ang.forEach(function (a) { var c = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180); s += arrow(c1 + R * c, cy - R * sn, c1 + (R + 23) * c, cy - (R + 23) * sn, 'def thick', 8); });
+    s += arrow(c1 + 12, cy + 9, c1 + 30, cy + 28, 'def thick', 8) + '<circle class="def fillc" cx="' + (c1 + 12) + '" cy="' + (cy + 9) + '" r="2.4"/>' + tx(c1 + R * 0.34 + 28, cy - R * 0.94 - 18, 'n', 'defT b');
+    s += ball(c2, 'cond'); ang.forEach(function (a) { var c = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180); s += arrow(c2 + R * c, cy - R * sn, c2 + (R - 24) * c, cy - (R - 24) * sn, 'cond thick', 8) + '<circle class="cond fillc" cx="' + (c2 + R * c).toFixed(1) + '" cy="' + (cy - R * sn).toFixed(1) + '" r="2.4"/>'; });
+    s += tx(c2 + R + 8, cy - R * 0.94 - 4, 'n', 'condT b');
+    s += tx(c1, cy + R + 44, 'positive', 'defT b', 'middle') + tx(c1, cy + R + 60, '바깥쪽으로', 's muteT', 'middle') + tx(c2, cy + R + 44, 'negative', 'condT b', 'middle') + tx(c2, cy + R + 60, '안쪽으로', 's muteT', 'middle');
     return s;
   } };
   /* 3쪽 ─ 뫼비우스 띠 (oriented 가 아닌 곡면): 띠 조각을 먼 것부터 칠하고, 법선을 한 바퀴 돌리면 뒤집혀 돌아온다 */
@@ -281,99 +295,169 @@
     return s;
   } };
 
-  /* 4쪽 ─ 2D: 영역 D, 경계 C, 벡터장 F 와 접선 T */
-  function region2(fieldFn) {
-    var B = blob(118, 92, 62, 50), s = ax2(22, 172, 226, 12), d = path2(B, 0, 2 * Math.PI, 72, true), i, j;
-    s += pa('tint', d);
-    for (i = 0; i < 7; i++) for (j = 0; j < 5; j++) { var x = 34 + i * 30, y = 28 + j * 32, f = fieldFn(x - 118, y - 92), m = Math.hypot(f[0], f[1]) || 1; s += arrow(x - f[0] / m * 7, y - f[1] / m * 7, x + f[0] / m * 7, y + f[1] / m * 7, 'vf', 4); }
-    return { B: B, s: s + pa('ink thick', d) };
+  /* ══════════ 4쪽 그림 ══════════
+     색: 경계를 따라 도는 것 = 빨강(cond), 바깥 법선 · 빠져나가는 것 = 파랑(def), 안쪽의 국소 회전 · 유출 = 보라(ext).
+     움직임(도는 화살촉 · 퍼지는 화살표)은 CSS · SMIL 이라 DOM 을 바꾸지 않는다. '움직임 줄이기'를 켠 기기에서는 멈춘 그림 */
+  var STILL = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function rg(id, col, cx, cy) { return '<defs><radialGradient id="' + id + '" cx="' + (cx == null ? 0.38 : cx) + '" cy="' + (cy == null ? 0.3 : cy) + '" r="0.85"><stop offset="0" class="g0 ' + col + '"/><stop offset="1" class="g1 ' + col + '"/></radialGradient></defs>'; }
+  function gfill(cls, d, id) { return '<path class="' + cls + '" d="' + d + '" style="fill:url(#' + id + ')"/>'; }
+  function ah(x, y, ux, uy, h, cls) { var bx = x - ux * h, by = y - uy * h, w = h * 0.52; return '<path class="' + cls + ' fillc" d="M' + x.toFixed(1) + ',' + y.toFixed(1) + 'L' + (bx - uy * w).toFixed(1) + ',' + (by + ux * w).toFixed(1) + 'L' + (bx + uy * w).toFixed(1) + ',' + (by - ux * w).toFixed(1) + 'Z"/>'; }
+  var HID = ' style="fill:none;stroke:none"';
+  // 국소 회전: 반시계로 도는 작은 화살표
+  function swirl(x, y, r, cls) {
+    r = r || 8; cls = cls || 'ext'; var e = 0.85, ex = r * Math.cos(e), ey = r * Math.sin(e), tx0 = Math.sin(e), ty0 = -Math.cos(e);
+    return '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')"><g class="spin"><circle r="' + (r * 1.25).toFixed(1) + '"' + HID + '/><path class="' + cls + ' sw" d="M' + r + ',0 A' + r + ',' + r + ' 0 1,0 ' + ex.toFixed(2) + ',' + ey.toFixed(2) + '"/>' + ah(ex + tx0 * r * 0.55, ey + ty0 * r * 0.55, tx0, ty0, r * 0.8, cls) + '</g></g>';
   }
-  PLOTS.g2curl = { W: 236, H: 186, draw: function () {
-    var g = region2(function (x, y) { return [y, -x]; }), B = g.B, s = g.s;
-    [1.05, 2.7, 4.3, 5.7].forEach(function (t) { s += head(B(t), B(t + 0.04), 'cond thick', 9); });
-    var p = B(0.2), q = B(0.24), T = [q[0] - p[0], q[1] - p[1]], L = Math.hypot(T[0], T[1]); T = [T[0] / L, T[1] / L]; var N = [-T[1], T[0]], F = [T[0] * 0.86 + N[0] * 0.5, T[1] * 0.86 + N[1] * 0.5];
-    s += arrow(p[0], p[1], p[0] + F[0] * 46, p[1] + F[1] * 46, 'ink thick', 9) + arrow(p[0], p[1], p[0] + T[0] * 34, p[1] + T[1] * 34, 'cond thick', 9) + '<circle class="ink fillc" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3"/>';
-    s += tx(p[0] + F[0] * 46 + 4, p[1] + F[1] * 46 + 2, 'F', 'b') + tx(p[0] + T[0] * 34 - 16, p[1] + T[1] * 34 - 2, 'T', 'condT b') + tx(108, 98, 'D') + tx(52, 46, 'C', 'condT');
-    return s;
-  } };
-  PLOTS.g2div = { W: 236, H: 186, draw: function () {
-    var g = region2(function (x, y) { return [x, y]; }), B = g.B, s = g.s;
-    [2.7, 4.3].forEach(function (t) { s += head(B(t), B(t + 0.04), 'ink thick', 9); });
-    var p = B(0.5), q = B(0.54), T = [q[0] - p[0], q[1] - p[1]], L = Math.hypot(T[0], T[1]); T = [T[0] / L, T[1] / L]; var N = [-T[1], T[0]], F = [T[0] * 0.42 + N[0] * 0.9, T[1] * 0.42 + N[1] * 0.9];
-    s += arrow(p[0], p[1], p[0] + F[0] * 46, p[1] + F[1] * 46, 'ink thick', 9) + arrow(p[0], p[1], p[0] + T[0] * 36, p[1] + T[1] * 36, 'cond thick', 9) + arrow(p[0], p[1], p[0] + N[0] * 36, p[1] + N[1] * 36, 'def thick', 9) + '<circle class="ink fillc" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3"/>';
-    s += tx(p[0] + F[0] * 46 - 2, p[1] + F[1] * 46 - 6, 'F', 'b') + tx(p[0] + T[0] * 36 - 30, p[1] + T[1] * 36 - 2, 'T(t)', 's condT') + tx(p[0] + N[0] * 36 + 2, p[1] + N[1] * 36 + 14, 'n(t)', 's defT') + tx(p[0] - 30, p[1] + 14, 'r(t)', 's') + tx(100, 100, 'D') + tx(52, 46, 'C');
-    return s;
-  } };
-  /* 4쪽 ─ 작은 칸으로 나눠 보기: 맞닿은 변에서 상쇄되고 바깥 경계만 남는다 */
-  function cells(curl) {
-    var x0 = 34, y0 = 30, cw = 78, ch = 68, nc = 3, nr = 2, e = 11, s = '', i, j;
-    s += '<rect class="tint" x="' + x0 + '" y="' + y0 + '" width="' + nc * cw + '" height="' + nr * ch + '"/>';
-    for (i = 1; i < nc; i++) s += pa('mute', 'M' + (x0 + i * cw) + ',' + y0 + 'V' + (y0 + nr * ch));
-    for (j = 1; j < nr; j++) s += pa('mute', 'M' + x0 + ',' + (y0 + j * ch) + 'H' + (x0 + nc * cw));
-    s += '<rect class="ink thick" x="' + x0 + '" y="' + y0 + '" width="' + nc * cw + '" height="' + nr * ch + '"/>';
-    for (i = 0; i < nc; i++) for (j = 0; j < nr; j++) {
-      var x = x0 + i * cw, y = y0 + j * ch, mx = x + cw / 2, my = y + ch / 2, oB = j === nr - 1, oR = i === nc - 1, oT = j === 0, oL = i === 0;
-      if (curl) {
-        var k = oB ? 'cond thick' : 'cancel'; s += arrow(x + e + 8, y + ch - e, x + cw - e - 8, y + ch - e, k, 7);
-        k = oR ? 'cond thick' : 'cancel'; s += arrow(x + cw - e, y + ch - e - 8, x + cw - e, y + e + 8, k, 7);
-        k = oT ? 'cond thick' : 'cancel'; s += arrow(x + cw - e - 8, y + e, x + e + 8, y + e, k, 7);
-        k = oL ? 'cond thick' : 'cancel'; s += arrow(x + e, y + e + 8, x + e, y + ch - e - 8, k, 7);
-        s += '<path class="ext" d="M' + (mx + 7) + ',' + (my + 2) + ' a7,7 0 1,0 -3.5,6.1" marker-end="url(#m-ext)"/>';
-      } else {
-        s += arrow(mx + 12, my - (oR ? 0 : 7), x + cw + (oR ? 20 : 12), my - (oR ? 0 : 7), oR ? 'def thick' : 'cancel', 7);
-        s += arrow(mx - 12, my + (oL ? 0 : 7), x - (oL ? 20 : 12), my + (oL ? 0 : 7), oL ? 'def thick' : 'cancel', 7);
-        s += arrow(mx + (oT ? 0 : 7), my - 12, mx + (oT ? 0 : 7), y - (oT ? 20 : 12), oT ? 'def thick' : 'cancel', 7);
-        s += arrow(mx - (oB ? 0 : 7), my + 12, mx - (oB ? 0 : 7), y + ch + (oB ? 20 : 12), oB ? 'def thick' : 'cancel', 7);
-        s += '<circle class="ext fillc" cx="' + mx + '" cy="' + my + '" r="2.6"/>';
-      }
+  // 유출: 사방으로 퍼지는 작은 화살표
+  function burst(x, y, r, cls) {
+    r = r || 10; cls = cls || 'ext'; var s = '<g transform="translate(' + x.toFixed(1) + ',' + y.toFixed(1) + ')"><g class="puls"><circle r="' + (r * 1.15).toFixed(1) + '"' + HID + '/>', k;
+    for (k = 0; k < 4; k++) { var a = Math.PI / 4 + k * Math.PI / 2, c = Math.cos(a), sn = Math.sin(a); s += '<path class="' + cls + ' sw" d="M' + (c * r * 0.28).toFixed(1) + ',' + (sn * r * 0.28).toFixed(1) + 'L' + (c * r * 0.7).toFixed(1) + ',' + (sn * r * 0.7).toFixed(1) + '"/>' + ah(c * r, sn * r, c, sn, r * 0.44, cls); }
+    return s + '</g></g>';
+  }
+  function tn(B, t) { var p = B(t), q = B(t + 0.01), T = [q[0] - p[0], q[1] - p[1]], L = Math.hypot(T[0], T[1]); T = [T[0] / L, T[1] / L]; return { p: p, T: T, N: [-T[1], T[0]] }; }
+  // 닫힌 곡선(id = pid)을 따라 도는 화살촉 n 개
+  function runners(pid, B, n, dur, cls, hs) {
+    var s = '', k, tri = 'M' + hs + ',0L' + (-hs * 0.62).toFixed(1) + ',' + (hs * 0.62).toFixed(1) + 'L' + (-hs * 0.62).toFixed(1) + ',' + (-hs * 0.62).toFixed(1) + 'Z';
+    for (k = 0; k < n; k++) {
+      if (STILL) { var t = 2 * Math.PI * (k + 0.3) / n; s += head(B(t), B(t + 0.04), cls + ' thick', hs + 2); }
+      else s += '<path class="' + cls + ' fillc" d="' + tri + '"><animateMotion dur="' + dur + 's" begin="' + (-dur * k / n).toFixed(2) + 's" repeatCount="indefinite" rotate="auto"><mpath href="#' + pid + '"/></animateMotion></path>';
     }
-    var lx = x0 + cw, ly = y0 + ch / 2;
-    s += '<ellipse class="proof dash" cx="' + lx + '" cy="' + ly + '" rx="' + (curl ? 16 : 22) + '" ry="' + (curl ? 26 : 17) + '"/>' + pa('proof', 'M' + (lx + 4) + ',' + (ly - (curl ? 26 : 17)) + 'L' + (lx + 22) + ',' + (y0 - 8)) + tx(lx + 26, y0 - 6, '상쇄', 's proofT');
-    s += tx(x0 + nc * cw + 8, y0 + nr * ch + (curl ? 6 : 16), 'C', curl ? 'condT b' : 'defT b') + tx(x0 + nc * cw / 2, y0 + nr * ch + (curl ? 22 : 38), curl ? '칸마다: 둘레를 도는 양 ≈ (curl F)·k ΔA' : '칸마다: 빠져나가는 양 ≈ div F ΔA', 's extT', 'middle');
     return s;
   }
-  PLOTS.cellcurl = { W: 306, H: 200, draw: function () { return cells(true); } };
-  PLOTS.celldiv = { W: 306, H: 214, draw: function () { return cells(false); } };
-  /* 4쪽 ─ 3D: 곡면 S 와 경계 C (스토크스) */
-  PLOTS.stokes = { W: 240, H: 208, draw: function () {
-    var P = cam(88, 170, 52), r = function (ro, th) { return [1.25 + 0.95 * ro * Math.cos(th), 1.55 + 1.2 * ro * Math.sin(th), 0.55 + 1.15 * (1 - ro * ro)]; }, C = function (t) { return r(1, t); };
-    var s = ax3(P, 1.45, 2.75, 2.6) + dome(P, r) + pa('cond thick', pl(P, C, 0, 2 * Math.PI, 60));
-    s += head3(P, C, -1.25, 'cond thick') + head3(P, C, 1.9, 'cond thick');
-    var a = r(0, 0), b = r(0.62, -0.7), nb = nrm(r, 0.62, -0.7);
-    s += v3(P, a, add(a, [0, 0, 1], 0.8), 'def thick', 9) + v3(P, b, add(b, nb, 0.75), 'def thick', 9) + d3(P, a, 'def', 2.4) + d3(P, b, 'def', 2.4);
-    s += t3(P, add(a, [0, 0, 1], 0.8), 'n', 'defT b', 6, 4) + t3(P, r(0.8, 1.3), 'S', '', 8, -8) + t3(P, C(-0.5), 'C', 'condT b', 8, 14);
+  // 바깥으로 살짝 밀려 나가는 화살표
+  function outArrow(p, q, cls, hs) { var L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return '<g class="outa" style="--dx:' + ((q[0] - p[0]) / L * 5).toFixed(1) + 'px;--dy:' + ((q[1] - p[1]) / L * 5).toFixed(1) + 'px">' + arrow(p[0], p[1], q[0], q[1], cls, hs) + '</g>'; }
+  function hullOf(P, r, n1, n2) { var pts = [], i, j; for (i = 0; i <= n1; i++) for (j = 0; j < n2; j++) { var q = r(i / n1, j / n2 * 2 * Math.PI); pts.push(P(q[0], q[1], q[2])); } return poly(hull(pts)); }
+
+  /* 4쪽 ─ 2D curl 꼴: 안쪽의 국소 회전(보라)을 다 더하면 경계 C 를 따라 도는 양(빨강) */
+  PLOTS.g2curl = { W: 320, H: 236, draw: function () {
+    var cx = 164, cy = 122, B = blob(cx, cy, 104, 76), d = path2(B, 0, 2 * Math.PI, 96, true);
+    var s = ax2(22, 222, 312, 10) + rg('fx-gcu', 'def', 0.45, 0.4) + gfill('', d, 'fx-gcu');
+    [[-50, -32], [2, -38], [52, -30], [-30, 8], [22, 10], [72, 8]].forEach(function (q) { s += swirl(cx + q[0], cy + q[1], 10.5); });
+    s += tx(cx - 2, cy + 50, '(curl F)·k', 'extT b', 'middle') + tx(cx - 92, cy + 14, 'D', 'b');
+    s += '<path id="fx-cu" class="cond x3" d="' + d + '"/>' + runners('fx-cu', B, 7, 18, 'cond', 7.5);
+    var o = tn(B, 0.42), p = o.p, T = o.T, N = o.N, F = [T[0] * 0.86 + N[0] * 0.5, T[1] * 0.86 + N[1] * 0.5], ft = [p[0] + F[0] * 58, p[1] + F[1] * 58], foot = [p[0] + T[0] * 0.86 * 58, p[1] + T[1] * 0.86 * 58];
+    s += pa('mute dash', 'M' + ft[0].toFixed(1) + ',' + ft[1].toFixed(1) + 'L' + foot[0].toFixed(1) + ',' + foot[1].toFixed(1));
+    s += arrow(p[0], p[1], ft[0], ft[1], 'ink thick', 9) + arrow(p[0], p[1], p[0] + T[0] * 36, p[1] + T[1] * 36, 'cond thick', 9) + '<circle class="ink fillc" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.2"/>';
+    s += tx(ft[0] + 6, ft[1] + 6, 'F', 'b') + tx(p[0] + T[0] * 36 - 8, p[1] + T[1] * 36 - 4, 'T', 'condT b', 'end');
+    var c = B(2.2); s += tx(c[0] - 12, c[1] - 8, 'C', 'condT b', 'end');
     return s;
   } };
-  /* 4쪽 ─ 3D: 입체 E 와 겉면 S, 바깥 법선 (발산) */
-  PLOTS.dive = { W: 240, H: 216, draw: function () {
-    var P = cam(58, 186, 50), cx = 132, cy = 100, rx = 72, ry = 56, s = ax3(P, 0.95, 3.3, 3.2);
-    s += '<ellipse class="tint" cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '"/><ellipse class="gridl" cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="18"/><ellipse class="gridl" cx="' + cx + '" cy="' + cy + '" rx="24" ry="' + ry + '"/><ellipse class="ink thick" cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '"/>';
-    [-18, 34, 90, 146, 200, 252, 306].forEach(function (a) { var c = Math.cos(a * Math.PI / 180), sn = Math.sin(a * Math.PI / 180), nx = c / rx, ny = sn / ry, m = Math.hypot(nx, ny); nx /= m; ny /= m; s += arrow(cx + rx * c, cy - ry * sn, cx + rx * c + 26 * nx, cy - ry * sn - 26 * ny, 'def thick', 8); });
-    s += arrow(cx + 22, cy + 16, cx + 44, cy + 36, 'def thick', 8) + tx(cx - 10, cy + 6, 'E', 'b') + tx(cx - rx * 0.86, cy - ry * 0.74, 'S', '', 'end') + tx(cx + rx * 0.83 + 30, cy - ry * 0.56 - 16, 'n', 'defT b');
+  /* 4쪽 ─ 2D div 꼴: 안쪽의 유출(보라)을 다 더하면 경계 C 를 빠져나가는 양(파랑) */
+  PLOTS.g2div = { W: 320, H: 236, draw: function () {
+    var cx = 158, cy = 124, B = blob(cx, cy, 92, 66), d = path2(B, 0, 2 * Math.PI, 96, true), t0 = 0.55, k;
+    var s = ax2(22, 222, 312, 10) + rg('fx-gdv', 'def', 0.45, 0.4) + gfill('', d, 'fx-gdv');
+    [[-46, -22], [26, -26], [-6, 22], [54, 16]].forEach(function (q) { s += burst(cx + q[0], cy + q[1], 11.5); });
+    s += tx(cx + 14, cy + 52, 'div F', 'extT b', 'middle') + tx(cx - 82, cy + 4, 'D', 'b') + pa('ink x3', d);
+    for (k = 1; k < 11; k++) { var t = t0 + 2 * Math.PI * (k + 1) / 12, o = tn(B, t); s += outArrow([o.p[0] + o.N[0] * 4, o.p[1] + o.N[1] * 4], [o.p[0] + o.N[0] * 28, o.p[1] + o.N[1] * 28], 'def thick', 8); }
+    var q = tn(B, t0), p = q.p, T = q.T, N = q.N, F = [T[0] * 0.45 + N[0] * 0.9, T[1] * 0.45 + N[1] * 0.9];
+    s += arrow(p[0], p[1], p[0] + F[0] * 56, p[1] + F[1] * 56, 'ink thick', 9) + arrow(p[0], p[1], p[0] + T[0] * 36, p[1] + T[1] * 36, 'cond thick', 9) + arrow(p[0], p[1], p[0] + N[0] * 40, p[1] + N[1] * 40, 'def thick', 9) + '<circle class="ink fillc" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.2"/>';
+    s += tx(p[0] + F[0] * 56 + 2, p[1] + F[1] * 56 - 6, 'F', 'b') + tx(p[0] + T[0] * 36 - 6, p[1] + T[1] * 36 - 5, 'T(t)', 'condT b', 'end') + tx(p[0] + N[0] * 40 + 5, p[1] + N[1] * 40 + 12, 'n(t)', 'defT b') + tx(p[0] - 9, p[1] + 16, 'r(t)', 's b', 'end');
+    var c = tn(B, 2.38); s += tx(c.p[0] + c.N[0] * 15, c.p[1] + c.N[1] * 15 + 5, 'C', 'b', 'middle');
     return s;
   } };
-  /* 4쪽 ─ 경계 C 가 같은 두 곡면 S₁, S₂ (스토크스 = 면적분의 FTC). 필기 그림처럼 둘 다 C 위에 얹힌 곡면 */
-  PLOTS.stokes2 = { W: 216, H: 216, draw: function () {
-    var P = cam(74, 176, 46), c = [1.15, 1.6, 0.5], A = 0.95, Bq = 1.2, C = function (t) { return [c[0] + A * Math.cos(t), c[1] + Bq * Math.sin(t), c[2]]; };
-    var mk = function (h) { return function (ro, th) { return [c[0] + A * ro * Math.cos(th), c[1] + Bq * ro * Math.sin(th), c[2] + h * (1 - ro * ro)]; }; }, r1 = mk(0.8), r2 = mk(2.0);
-    var s = ax3(P, 1.75, 2.7, 3.2) + dome(P, r2, { fill: 'tinto', edge: 'ok thick', spokes: 6, rings: [0.5], grid: 'gridk' }) + dome(P, r1, { fill: 'tintc', edge: 'cond thick', spokes: 6, rings: [0.5], grid: 'gridc' });
-    s += pa('def thick', pl(P, C, 0, 2 * Math.PI, 60)) + head3(P, C, -1.25, 'def thick') + head3(P, C, 1.9, 'def thick');
-    s += t3(P, r2(0.55, 1.3), 'S₂', 'okT b', 22, -12) + t3(P, r1(0.2, 1.3), 'S₁', 'condT b', 0, 6) + t3(P, C(-0.6), 'C', 'defT b', 8, 14);
+
+  /* 4쪽 ─ 평면에서는 n = k, dS = dA: 공간에 눕혀 놓은 평면 영역 D 와 그 위의 k */
+  PLOTS.flatk = { W: 236, H: 186, draw: function () {
+    var P = cam(88, 106, 44, 0.5, 0.52), bl = function (ro, th) { var q = 1 + 0.16 * Math.cos(2 * th + 0.7) + 0.09 * Math.sin(3 * th); return [1.45 + 1.1 * ro * q * Math.cos(th), 1.9 + 1.2 * ro * q * Math.sin(th), 0]; }, C = function (t) { return bl(1, t); };
+    var d = pl(P, C, 0, 2 * Math.PI, 60) + 'Z', s = ax3(P, 2.9, 3.3, 1.95) + pa('tintd', d) + pa('cond thick', d);
+    [0.6, 2.6, 4.6].forEach(function (t) { s += head3(P, C, t, 'cond thick', 0.05, 8); });
+    [[0.6, 1.1], [0.55, 3.3], [0.5, 5.5]].forEach(function (q, i) { var p = bl(q[0], q[1]); s += v3(P, p, add(p, [0, 0, 1], 1.05), 'def thick', 8) + d3(P, p, 'def', 2.4); if (!i) s += t3(P, add(p, [0, 0, 1], 1.05), 'n = k', 'defT b', 8, 6); });
+    return s + t3(P, bl(0.12, 0), 'D', 'b', -4, 5) + t3(P, C(-1.3), 'C', 'condT b', -10, 14);
+  } };
+  /* 4쪽 ─ curl · div 가 나오는 까닭: ① 칸 하나 ② 이웃한 칸(맞닿은 변에서 상쇄) ③ 전부 더하면 경계만 */
+  function wcell(curl, x, y, w, h, off, part) {
+    var col = curl ? 'cond thick' : 'def thick', mx = x + w / 2, my = y + h / 2, e = 9, s = part === 2 ? '' : '<rect class="tint" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/><rect class="mute" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '"/>';
+    if (part === 1) return s;
+    var c = function (side) { return off && off === side ? 'proof thick' : col; };
+    if (curl) {
+      s += arrow(x + e + 9, y + h - e, x + w - e - 9, y + h - e, c('B'), 7) + arrow(x + w - e, y + h - e - 9, x + w - e, y + e + 9, c('R'), 7) + arrow(x + w - e - 9, y + e, x + e + 9, y + e, c('T'), 7) + arrow(x + e, y + e + 9, x + e, y + h - e - 9, c('L'), 7) + swirl(mx, my, 8);
+    } else {
+      var g = off ? 7 : 0;
+      s += arrow(mx + 13, my - (off === 'R' ? g : 0), x + w + 15, my - (off === 'R' ? g : 0), c('R'), 7) + arrow(mx - 13, my + (off === 'L' ? g : 0), x - 15, my + (off === 'L' ? g : 0), c('L'), 7) + arrow(mx, my - 13, mx, y - 15, c('T'), 7) + arrow(mx, my + 13, mx, y + h + 15, c('B'), 7) + burst(mx, my, 9);
+    }
+    return s;
+  }
+  function why(curl, step) {
+    var s = '', i, j;
+    if (step === 1) return wcell(curl, 60, 26, 96, 96) + tx(164, 126, 'ΔA', 's muteT');
+    if (step === 2) {
+      s = wcell(curl, 22, 34, 86, 86, 'R', 1) + wcell(curl, 108, 34, 86, 86, 'L', 1) + wcell(curl, 22, 34, 86, 86, 'R', 2) + wcell(curl, 108, 34, 86, 86, 'L', 2);
+      return s + '<ellipse class="proof dash" cx="108" cy="77" rx="' + (curl ? 16 : 25) + '" ry="' + (curl ? 35 : 18) + '"/>' + tx(108, 20, '상쇄', 'proofT b', 'middle') + pa('proof', 'M108,24V' + (curl ? 41 : 58));
+    }
+    var cx = 108, cy = 74, sx = 76, sy = 48, B = blob(cx, cy, sx, sy), d = path2(B, 0, 2 * Math.PI, 72, true), id = 'fx-w' + (curl ? 'c' : 'd'), gx = 24, gy = 22;
+    var inside = function (x, y) { var dx = (x - cx) / sx, dy = -(y - cy) / sy, t = Math.atan2(dy, dx), r = 1 + 0.16 * Math.cos(2 * t + 0.7) + 0.09 * Math.sin(3 * t); return Math.hypot(dx, dy) < r * 0.84; };
+    s = '<defs><clipPath id="' + id + 'k"><path d="' + d + '"/></clipPath></defs>' + pa('tint', d) + '<g clip-path="url(#' + id + 'k)">';
+    for (i = -4; i <= 4; i++) s += pa('gridl', 'M' + (cx + i * gx) + ',0V150');
+    for (j = -3; j <= 3; j++) s += pa('gridl', 'M0,' + (cy + j * gy) + 'H220');
+    s += '</g>';
+    for (i = -4; i < 4; i++) for (j = -3; j < 3; j++) { var x = cx + (i + 0.5) * gx, y = cy + (j + 0.5) * gy; if (inside(x, y)) s += curl ? swirl(x, y, 4.6) : '<circle class="ext fillc" cx="' + x + '" cy="' + y + '" r="2.1"/>'; }
+    if (curl) return s + '<path id="' + id + '" class="cond thick" d="' + d + '"/>' + runners(id, B, 5, 14, 'cond', 5.6) + tx(cx + sx + 12, cy + 34, 'C', 'condT b');
+    s += pa('ink thick', d);
+    for (i = 0; i < 10; i++) { var o = tn(B, 0.3 + 2 * Math.PI * i / 10); s += outArrow([o.p[0] + o.N[0] * 3, o.p[1] + o.N[1] * 3], [o.p[0] + o.N[0] * 19, o.p[1] + o.N[1] * 19], 'def thick', 6.5); }
+    return s;
+  }
+  PLOTS.wc1 = { W: 216, H: 148, draw: function () { return why(true, 1); } };
+  PLOTS.wc2 = { W: 216, H: 148, draw: function () { return why(true, 2); } };
+  PLOTS.wc3 = { W: 216, H: 148, draw: function () { return why(true, 3); } };
+  PLOTS.wd1 = { W: 216, H: 148, draw: function () { return why(false, 1); } };
+  PLOTS.wd2 = { W: 216, H: 148, draw: function () { return why(false, 2); } };
+  PLOTS.wd3 = { W: 216, H: 148, draw: function () { return why(false, 3); } };
+
+  /* 4쪽 ─ 3D 스토크스: 곡면 S 위의 국소 회전(보라)을 다 더하면 경계 C 를 따라 도는 양(빨강) */
+  PLOTS.stokes = { W: 336, H: 256, draw: function () {
+    var HP = Math.PI / 2, P = cam(92, 196, 58), r = function (ro, th) { return [1.3 + 1.25 * ro * Math.cos(th), 1.95 + 1.7 * ro * Math.sin(th), 0.3 + 1.7 * (1 - ro * ro)]; }, C = function (t) { return r(1, t); };
+    var s = ax3(P, 1.0, 4.0, 3.0) + pa('cond dash march', pl(P, C, HP, 3 * HP, 40)) + dome(P, r, { shade: { nu: 10, nv: 36 }, rings: [0.4, 0.75], spokes: 10 });
+    var sw3 = function (ro, th, R0) { var p = r(ro, th), n = nrm(r, ro, th), e1 = unit(cross(n, [0.3, 0.9, 0.1])), e2 = cross(n, e1), f = function (a) { return add(add(p, e1, R0 * Math.cos(a)), e2, R0 * Math.sin(a)); }; return pa('ext sw', pl(P, f, 0, 5.1, 26)) + head3(P, f, 5.1, 'ext', 0.1, 5.5); };
+    [[0.45, -1.2], [0.58, 0.2], [0.5, 1.5], [0.84, -0.5], [0.86, 0.7]].forEach(function (q) { s += sw3(q[0], q[1], 0.26); });
+    var fr = pl(P, C, -HP, HP, 40); s += pa('cond x3', fr) + (STILL ? '' : pa('cond flow', fr));
+    [-0.95, 0.15, 1.05].forEach(function (t) { s += head3(P, C, t, 'cond thick', 0.05, 9); });
+    var a = r(0.06, 0), na = nrm(r, 0.06, 0), b = r(0.8, 1.25), nb = nrm(r, 0.8, 1.25);
+    s += v3(P, a, add(a, na, 1.0), 'def thick', 9) + v3(P, b, add(b, nb, 0.9), 'def thick', 9) + d3(P, a, 'def', 2.6) + d3(P, b, 'def', 2.6);
+    s += t3(P, add(a, na, 1.0), 'n', 'defT b', 7, 5) + t3(P, r(0.26, 0.9), 'S', 'b', 0, 0) + t3(P, C(-0.4), 'C', 'condT b', -8, 22) + t3(P, r(0.45, -1.2), 'curl F', 'extT b', -40, -14, 'end');
+    return s;
+  } };
+  /* 4쪽 ─ 3D 발산: 입체 E 안의 유출(보라, 유리처럼 비침)을 다 더하면 겉면 S 를 빠져나가는 양(파랑) */
+  PLOTS.dive = { W: 336, H: 256, draw: function () {
+    var HP = Math.PI / 2, P = cam(82, 204, 58), c = [1.25, 2.02, 1.5], A = [1.2, 1.66, 1.12];
+    var r = function (ro, th) { var ph = ro * Math.PI; return [c[0] + A[0] * Math.sin(ph) * Math.cos(th), c[1] + A[1] * Math.sin(ph) * Math.sin(th), c[2] + A[2] * Math.cos(ph)]; };
+    var nn = function (p) { return unit([(p[0] - c[0]) / (A[0] * A[0]), (p[1] - c[1]) / (A[1] * A[1]), (p[2] - c[2]) / (A[2] * A[2])]); };
+    var h = hullOf(P, r, 16, 64), eq = function (t) { return r(0.5, t); }, s = ax3(P, 0.9, 4.1, 3.2) + rg('fx-gdv3', 'def', 0.36, 0.28);
+    [[0.25, -0.55, 0.12], [-0.05, 0.55, -0.2], [0.15, 0.0, 0.46]].forEach(function (o) { var q = P(c[0] + o[0] * 1.2, c[1] + o[1] * 1.2, c[2] + o[2] * 1.2); s += burst(q[0], q[1], 11.5); });
+    s += pa('gridl dash', pl(P, eq, HP, 3 * HP, 30)) + gfill('glass', h, 'fx-gdv3') + pa('gridl', pl(P, eq, -HP, HP, 30)) + pa('ink x3', h);
+    [[0.03, 0], [0.5, HP], [0.5, -HP], [0.97, 0], [0.26, 0.95], [0.27, -0.9], [0.75, 0.95], [0.76, -0.95]].forEach(function (q, i) { var p = r(q[0], q[1]), n = nn(p), a = P(p[0], p[1], p[2]), e = add(p, n, 0.62), b = P(e[0], e[1], e[2]); s += outArrow(a, b, 'def thick', 8) + d3(P, p, 'def', 2.4); if (!i) s += tx(b[0] + 7, b[1] + 6, 'n', 'defT b'); });
+    var q = P(c[0], c[1], c[2]); s += tx(q[0] + 40, q[1] + 44, 'E', 'b') + t3(P, r(0.68, 1.5), 'S', 'b', 12, 16) + tx(q[0] - 48, q[1] + 30, 'div F', 'extT b', 'middle');
+    return s;
+  } };
+  /* 4쪽 ─ 선적분의 FTC: 끝점 A, B 가 같은 두 경로 */
+  PLOTS.ftcline = { W: 236, H: 200, draw: function () {
+    var bz = function (a, b, c, d) { return function (t) { var u = 1 - t; return [u * u * u * a[0] + 3 * u * u * t * b[0] + 3 * u * t * t * c[0] + t * t * t * d[0], u * u * u * a[1] + 3 * u * u * t * b[1] + 3 * u * t * t * c[1] + t * t * t * d[1]]; }; };
+    var A = [38, 158], Bp = [200, 50], f1 = bz(A, [44, 50], [130, 6], Bp), f2 = bz(A, [112, 196], [196, 158], Bp);
+    var s = pa('cond thick', path2(f1, 0, 1, 40)) + pa('ok thick', path2(f2, 0, 1, 40)) + head(f1(0.5), f1(0.54), 'cond thick', 9) + head(f2(0.52), f2(0.56), 'ok thick', 9);
+    s += '<circle class="def fillc" cx="' + A[0] + '" cy="' + A[1] + '" r="4.6"/><circle class="def fillc" cx="' + Bp[0] + '" cy="' + Bp[1] + '" r="4.6"/>';
+    s += tx(A[0] - 6, A[1] + 22, 'A', 'defT b', 'middle') + tx(Bp[0] + 12, Bp[1] - 8, 'B', 'defT b', 'middle') + tx(86, 46, 'C₁', 'condT b', 'end') + tx(160, 168, 'C₂', 'okT b');
+    return s;
+  } };
+  /* 4쪽 ─ 경계 C 가 같은 두 곡면 S₁(빨강), S₂(초록, 비쳐 보임): 필기 그림처럼 둘 다 C 위에 얹힌 곡면 */
+  PLOTS.stokes2 = { W: 236, H: 190, draw: function () {
+    var HP = Math.PI / 2, P = cam(86, 152, 50), c = [1.15, 1.6, 0.5], A = 0.95, Bq = 1.2, C = function (t) { return [c[0] + A * Math.cos(t), c[1] + Bq * Math.sin(t), c[2]]; };
+    var mk = function (h) { return function (ro, th) { return [c[0] + A * ro * Math.cos(th), c[1] + Bq * ro * Math.sin(th), c[2] + h * (1 - ro * ro)]; }; }, r1 = mk(0.62), r2 = mk(1.6);
+    var s = ax3(P, 1.75, 2.75, 2.62) + pa('def dash', pl(P, C, HP, 3 * HP, 30));
+    s += dome(P, r1, { shade: { nu: 6, nv: 28, col: 'cond' }, edge: 'cond thick', spokes: 6, rings: [0.5], grid: 'gridc' }) + dome(P, r2, { fill: 'tinto glass', edge: 'ok thick', spokes: 6, rings: [0.5], grid: 'gridk' });
+    s += pa('def thick', pl(P, C, -HP, HP, 30)) + head3(P, C, -0.9, 'def thick', 0.05, 9) + head3(P, C, 1.0, 'def thick', 0.05, 9);
+    s += t3(P, r2(0.55, 1.3), 'S₂', 'okT b', 22, -12) + t3(P, r1(0.3, 0.2), 'S₁', 'condT b', 0, 4) + t3(P, C(-0.4), 'C', 'defT b', -4, 20);
     return s;
   } };
   /* 4쪽 ─ S₁ 이 S₂ 안에 있는 영역 E: 바깥 방향은 S₂ 에서 n₂, S₁ 에서 −n₁ */
   PLOTS.shell = { W: 280, H: 212, draw: function () {
     var el = function (cx, cy, rx, ry) { return function (t) { return [cx + rx * Math.cos(t), cy - ry * Math.sin(t)]; }; };
-    var E2 = el(138, 110, 118, 82), E1 = el(128, 118, 52, 36), s = '';
+    var E2 = el(138, 110, 118, 82), E1 = el(128, 118, 52, 36), s = rg('fx-gs2', 'def', 0.36, 0.26) + rg('fx-gs1', 'cond', 0.38, 0.3), d2 = path2(E2, 0, 2 * Math.PI, 72, true), d1 = path2(E1, 0, 2 * Math.PI, 72, true);
     var out = function (B, t) { var p = B(t), q = B(t + 0.02), T = [q[0] - p[0], q[1] - p[1]], L = Math.hypot(T[0], T[1]); return { p: p, n: [-T[1] / L, T[0] / L] }; };
-    s += pa('tint', path2(E2, 0, 2 * Math.PI, 72, true)) + pa('tintc', path2(E1, 0, 2 * Math.PI, 72, true));
-    // 적도: 앞쪽은 실선, 뒤쪽은 점선 (입체로 보이게)
-    s += pa('gridl', path2(el(138, 110, 118, 20), Math.PI, 2 * Math.PI, 36)) + pa('gridl dash', path2(el(138, 110, 118, 20), 0, Math.PI, 36)) + pa('gridc dash', path2(el(128, 118, 52, 10), 0, 2 * Math.PI, 48, true));
-    s += pa('ink thick', path2(E2, 0, 2 * Math.PI, 72, true)) + pa('cond dash', path2(E1, 0, 2 * Math.PI, 72, true));
+    s += gfill('', d2, 'fx-gs2') + pa('gridl dash', path2(el(138, 110, 118, 20), 0, Math.PI, 36)) + gfill('', d1, 'fx-gs1') + pa('gridc dash', path2(el(128, 118, 52, 10), 0, 2 * Math.PI, 48, true));
+    s += pa('gridl', path2(el(138, 110, 118, 20), Math.PI, 2 * Math.PI, 36)) + pa('ink thick', d2) + pa('cond thick', d1);
     [0.5, 2.2].forEach(function (t, i) { var o = out(E2, t); s += arrow(o.p[0] - o.n[0] * 22, o.p[1] - o.n[1] * 22, o.p[0] + o.n[0] * 22, o.p[1] + o.n[1] * 22, 'def thick', 9) + '<circle class="def fillc" cx="' + (o.p[0] - o.n[0] * 22).toFixed(1) + '" cy="' + (o.p[1] - o.n[1] * 22).toFixed(1) + '" r="2.6"/>'; if (!i) s += tx(o.p[0] + o.n[0] * 22 + 5, o.p[1] + o.n[1] * 22 + 2, 'n₂', 'defT b'); });
     var o1 = out(E1, 1.9); s += arrow(o1.p[0], o1.p[1], o1.p[0] + o1.n[0] * 34, o1.p[1] + o1.n[1] * 34, 'cond thick', 9) + arrow(o1.p[0], o1.p[1], o1.p[0] - o1.n[0] * 30, o1.p[1] - o1.n[1] * 30, 'cond dash', 8) + '<circle class="cond fillc" cx="' + o1.p[0].toFixed(1) + '" cy="' + o1.p[1].toFixed(1) + '" r="2.8"/>';
     s += tx(o1.p[0] + o1.n[0] * 34 + 6, o1.p[1] + o1.n[1] * 34 + 6, 'n₁', 'condT b') + tx(o1.p[0] - o1.n[0] * 30 + 8, o1.p[1] - o1.n[1] * 30 + 6, '−n₁', 'condT b');
-    s += tx(214, 160, 'E', 'b') + tx(150, 132, 'S₁', 'condT') + tx(22, 156, 'S₂');
+    s += tx(214, 160, 'E', 'b') + tx(150, 132, 'S₁', 'condT b') + tx(22, 156, 'S₂', 'b');
     return s;
   } };
   /* 증명 그림 ─ 그린 정리 TYPE I · TYPE II */

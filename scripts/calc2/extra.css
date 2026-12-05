@@ -84,9 +84,9 @@ p>.pfm{margin-left:8px}
 .tg.xy{color:var(--ok);background:var(--t-ok);border:1px solid color-mix(in srgb,var(--ok) 45%,transparent)}
 /* 3쪽: 필기 배치 그대로. 줄(.sf) 하나 = 왼쪽 상자(.fr.l) → 오른쪽 상자(.fr.r), 그 안에 [u, v] 줄(.u) · [x, y] 줄(.x)의 칸(.cell)이 나란히.
    상자는 칸 뒤에 깔리는 바탕이라(같은 격자 자리) 두 상자의 줄 높이가 저절로 맞는다 */
-.sfnote{display:flex;gap:8px;align-items:baseline;width:fit-content;max-width:100%;margin:0 0 18px;padding:8px 14px;border:1px dashed var(--muted);border-radius:10px;font-size:15px;line-height:1.9;background:var(--surface)}
-.sfnote small{display:block;font-size:12.5px;color:var(--muted);line-height:1.6}
-.sfnote small .katex{font-size:1em}
+.sfp{margin:0 0 18px;font-size:15px;line-height:2;max-width:1000px}
+.sfp .katex{font-size:1.02em}
+.ftn{margin-left:8px;font-size:14px;font-weight:700;color:var(--def)}
 .sf{display:grid;min-width:1120px;margin:0 0 30px;font-size:15.5px}
 .sf.r1{grid-template-columns:32% 2.6% 25.4% 4% 36%}
 .sf.r2{grid-template-columns:25% 10% 25% 4% 36%}
@@ -96,9 +96,9 @@ p>.pfm{margin-left:8px}
 .sf>.fr{grid-row:2 / 6;background:var(--surface);border:1px solid var(--line);border-radius:14px;scroll-margin-top:96px}
 .sf>.fr.l{grid-column:1 / 4}.sf>.fr.r{grid-column:5}
 .sf>.tp{grid-row:2;position:relative;display:grid;gap:6px 18px;align-items:center;justify-items:center;padding:14px 16px 4px;scroll-margin-top:96px}
-.sf.r1>.tp.l{grid-template-columns:1.74fr 1fr}
+.sf.r1>.tp.l{grid-template-columns:1fr}
 .sf.r1>.tp.r{grid-template-columns:1.9fr 1fr}
-.sf.r2>.tp.l{grid-template-columns:1.22fr 1fr;align-items:start}
+.sf.r2>.tp.l{grid-template-columns:1.72fr 1fr;align-items:start}
 .sf.r2>.tp.r{grid-template-columns:1.62fr 1fr}
 .sf>.tp>.plot,.sf .nfig,.sf .obox{width:100%;min-width:0}
 .sf>.tp .plot svg{width:100%;height:auto}
@@ -143,39 +143,99 @@ svg tspan.sb{font-size:.74em}
 .sum3 td{vertical-align:middle}
 .sum3 th .tg{font-size:11px}
 
-/* 4쪽: 그린 → 2D 두 꼴 → 3D */
-.gs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 26px;align-items:start;min-width:1120px}
-.gs>.slot>.nb{font-size:15.5px}
-.gs-top{grid-column:1 / -1;justify-self:center;width:min(100%,760px)}
-.gs-top>.nb{border:1.6px solid var(--cond)}
-.gs-fork{grid-column:1 / -1;height:46px;margin:-10px 0 -8px}
-.gs-fork svg{width:100%;height:46px;display:block}
-.gs-lab{text-align:center;font-size:14.5px;font-weight:600}
-.gs-lab small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
-.gs-band{grid-column:1 / -1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:8px 14px;border-radius:10px;background:var(--card);font-size:14px}
-.gs-band b{font-family:var(--mono);font-size:13px;background:var(--ink);color:var(--paper);border-radius:6px;padding:1px 10px}
-.gs-band i{margin-left:auto;font-size:12.5px;color:var(--muted)}
-.gs-band .katex{font-size:1.02em}
-.fig2{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;align-items:start;margin:2px 0 8px}
-.whyl{font-size:14.5px;padding-left:20px;margin:6px 0}
-.whyl li{margin:6px 0}
-.whyl .katex{font-size:1.02em}
-.rbox{display:inline-block;border:1.4px solid var(--ink);border-radius:8px;padding:6px 12px;font-size:13px;line-height:2.3}
-.gs-up{display:flex;gap:12px;align-items:center;background:var(--t-ext);border:1px dashed var(--ext);border-radius:12px;padding:10px 16px;font-size:14px;min-width:0}
-.gs-up>div{min-width:0;overflow-x:auto}
-.gs-up svg{width:24px;flex:0 0 auto}
-.gs-up .katex{font-size:1.02em}
-.maps{display:flex;flex-wrap:wrap;gap:5px;margin:5px 0 8px}
+/* 3 · 4쪽은 판이 넓을수록 좋아서 넓은 화면을 끝까지 쓴다 (다른 쪽은 1260px 까지) */
+body:has(#v-p3:not([hidden])) .wrap,body:has(#v-p4:not([hidden])) .wrap,body:has(#v-p3:not([hidden])) .bar .in,body:has(#v-p4:not([hidden])) .bar .in{max-width:1800px}
+
+/* 4쪽: 필기 배치 — 가운데 위 그린 정리에서 왼쪽(curl 꼴 → 스토크스) · 오른쪽(div 꼴 → 발산) 두 갈래.
+   줄(.g4r) = 왼쪽 상자 · 가운데 글자(2D · 왜 · 3D) · 오른쪽 상자. 그림(.hero)이 주인공이고 넓은 화면에서는 그림이 바깥쪽에 온다 */
+.g4{min-width:1140px;font-size:15.5px}
+.g4 .ft{text-align:center;font-weight:700;font-size:16.5px;margin:0 0 8px}
+.g4 .katex{font-size:1.06em}
+.g4 .katex-display{margin:.5em 0}
+.g4 .plot{background:none}
+.g4top{width:fit-content;max-width:100%;margin:0 auto}
+.gfr{position:relative;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;scroll-margin-top:96px}
+.g4top .gfr{padding:2px 30px 8px;border:1.6px solid color-mix(in srgb,var(--cond) 60%,var(--line))}
+.gcond{margin:0 0 4px;text-align:center;font-size:14.5px}
+.g4fork,.g4r,.g4dn{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr)}
+.g4r{scroll-margin-top:84px;border-radius:14px}
+.g4r>.ft{grid-row:1}.g4r>.gfr,.g4r>.spine{grid-row:2}
+.g4r>.l{grid-column:1}.g4r>.r{grid-column:3}
+.spine{grid-column:2;align-self:center;justify-self:center;font-weight:800;font-size:32px;letter-spacing:-1px;color:color-mix(in srgb,var(--ink) 24%,transparent);user-select:none}
+.fk{position:relative;height:74px}
+.fk svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fk path{fill:none;stroke:var(--ink);stroke-width:2.2;vector-effect:non-scaling-stroke}
+.fk i{position:absolute;left:50%;bottom:0;margin-left:-7px;border:7px solid transparent;border-top:11px solid var(--ink);border-bottom:0}
+.fk>span{position:absolute;bottom:10px;font-size:14px;font-weight:600;white-space:nowrap;line-height:1.5}
+.fk.l>span{right:calc(50% + 20px);text-align:right}.fk.r>span{left:calc(50% + 20px)}
+.fk small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.g2{display:grid;grid-template-columns:1fr;gap:6px 20px;align-items:center;justify-items:center}
+@media (min-width:1560px){.g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.gfr.r>.g2{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}.gfr.r>.g2>.hero{order:2}
+.g2f p{white-space:nowrap}}
+.gk{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,240px);gap:6px 14px;align-items:center}
+.gk.sh{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+.gk .plot{justify-self:center}.gk .plot svg{width:100%;height:auto}
+.gk.sh .plot{width:100%;max-width:310px}
+.g4 .hero{width:100%;max-width:470px;justify-self:center}
+.g4 .hero svg,.w3 .plot svg,.ftcr .plot svg{width:100%;height:auto}
+.g2f{min-width:0;justify-self:center}
+.g2f p{margin:4px 0;line-height:1.9}
+.gchain{overflow-x:auto;overflow-y:hidden}
+.gchain .katex{font-size:.98em}
+.gcore{text-align:center;margin:6px 0 12px}
+.gsm{font-size:13.5px}
+.rbox{display:inline-block;border:1.4px solid var(--cond);border-radius:8px;padding:6px 12px;font-size:13px;line-height:2.3;margin-top:4px}
+.gfr>.slot.pfs{margin-top:10px}
+.gfr details.exp{margin-top:10px}
+.w3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px;align-items:start}
+.w3 figcaption{font-size:13.5px;color:var(--ink);line-height:1.55;text-align:center;margin-top:2px}
+.w3 figcaption b{display:block}
+.w3 figcaption .katex{font-size:1em}
+.gsub{margin-top:14px;border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--accent) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));scroll-margin-top:96px}
+.gsubt{font-weight:700;font-size:15px;margin-bottom:4px}
+.gsubt small{font-weight:400;color:var(--muted);margin-left:6px;font-size:12.5px}
+.ftc2{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;align-items:end}
+.ftcr{min-width:0;text-align:center}
+.ftcr .plot{max-width:250px;margin:0 auto}
+.ftcr figcaption{font-size:13.5px;color:var(--ink);margin:0;line-height:1.6;text-align:center}
+.ftcr figcaption>b.h{display:block}
+.ftcr .katex{font-size:1em}
+.ftcr .katex-display{margin:.3em 0}
+.hand{margin:6px 0 2px;font-size:14.5px;text-align:center}
+.g4dn{margin:2px 0 4px}
+.dn{display:flex;align-items:center;justify-content:center;gap:14px;min-height:54px}
+.dn i{position:relative;width:3px;height:36px;border-radius:2px;background:color-mix(in srgb,var(--ink) 45%,transparent);margin-bottom:10px}
+.dn i::after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-7px;border:7px solid transparent;border-top:11px solid color-mix(in srgb,var(--ink) 45%,transparent);border-bottom:0}
+.maps{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0}
+.maps>b{font-size:13px;color:var(--ext);margin-right:2px}
 .maps>span{border:1px solid color-mix(in srgb,var(--ext) 50%,transparent);border-radius:99px;padding:0 10px;font-size:12.5px;background:var(--surface)}
+.g4 .maps .katex{font-size:1em}
 .core.big2{padding:10px 20px;font-size:1.1em;border-width:2px}
-.rd{font-size:14px;background:var(--card);border-radius:8px;padding:8px 12px;line-height:1.7}
-.rd .katex{font-size:1.02em}
-.ftcbox{margin-top:14px;border:1.4px solid var(--accent);border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--accent) 4%,var(--surface));font-size:14px;line-height:1.72}
-.ftcbox .katex{font-size:1.04em}
-.ftcbox .tw{margin:8px 0}
 .cmp td:first-child{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
 .cmp td,.cmp th{padding:6px 10px;font-size:13.5px}
-.ftcbox>.pfx{margin:6px 0 10px}
+.gsub>.pfx{margin:6px 0 4px}
+/* 4쪽 그림: 부드러운 칠 · 유리처럼 비치는 입체 · 움직임 */
+svg stop.g0.def{stop-color:color-mix(in srgb,var(--def) 4%,var(--surface))}svg stop.g1.def{stop-color:color-mix(in srgb,var(--def) 34%,var(--surface))}
+svg stop.g0.cond{stop-color:color-mix(in srgb,var(--cond) 8%,var(--surface))}svg stop.g1.cond{stop-color:color-mix(in srgb,var(--cond) 44%,var(--surface))}
+svg .glass{fill-opacity:.66}
+svg .sw{stroke-width:2.1;fill:none;stroke-linecap:round}
+svg .x3{stroke-width:3}
+svg .shq.cond{fill:color-mix(in srgb,var(--cond) var(--k),var(--surface));stroke:color-mix(in srgb,var(--cond) var(--k),var(--surface))}
+svg .lens{fill:none;stroke:var(--ink);stroke-width:1.3}
+svg .lensb{fill:var(--surface);stroke:var(--ink);stroke-width:1.3}
+svg .lensl{fill:none;stroke:var(--ink);stroke-width:.9;stroke-dasharray:4 4;opacity:.75}
+svg .spin{transform-box:fill-box;transform-origin:center;animation:c2spin 7s linear infinite}
+svg .puls{transform-box:fill-box;transform-origin:center;animation:c2puls 2.8s ease-in-out infinite}
+svg .outa{animation:c2out 2.8s ease-in-out infinite}
+svg .flow{stroke-width:4.2;stroke-linecap:round;stroke-dasharray:.1 18;animation:c2flow 1.8s linear infinite}
+svg .march{animation:c2march 1.4s linear infinite}
+@keyframes c2spin{to{transform:rotate(-360deg)}}
+@keyframes c2puls{0%,100%{transform:scale(.84)}50%{transform:scale(1.1)}}
+@keyframes c2out{0%,100%{transform:translate(0,0)}50%{transform:translate(var(--dx),var(--dy))}}
+@keyframes c2flow{to{stroke-dashoffset:-18.1}}
+@keyframes c2march{to{stroke-dashoffset:-7}}
+@media (prefers-reduced-motion:reduce){svg .spin,svg .puls,svg .outa,svg .flow,svg .march{animation:none}}
 
 /* 용어 쪽 */
 .tboard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:6px}

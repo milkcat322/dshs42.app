@@ -4,11 +4,7 @@
      줄마다 [u, v] 칸과 [x, y] 칸이 왼쪽 상자에서 오른쪽 상자로 나란히 이어진다. 필기에 없는 글은 '설명'(접힘)에만 둔다. -->
 <section class="view" id="v-p3" hidden>
   <h2>3 · 면적분</h2>
-  <div class="sfnote" id="sf-uvxy">
-    <b>＊</b>
-    <div><span class="tg uv">[u, v]</span> 로 표시된 도식 &nbsp;·&nbsp; <span class="tg xy">[x, y]</span> 로 표시된 도식. &nbsp;사실 <span class="tg xy">[x, y]</span> 가 <span class="tg uv">[u, v]</span> 에 포함.
-      <small>$x=x,\ y=y,\ z=g(x,y)$ 로 둔 $\r(u,v)$ — 문제에 많이 나와서 따로 적어 둔 것.</small></div>
-  </div>
+  <p class="sfp" id="sf-uvxy"><span class="tg uv">[u, v]</span> 로 표시한 칸은 $\r(u,v)$ 로 매개화한 식이고, <span class="tg xy">[x, y]</span> 로 표시한 칸은 $z=g(x,y)$ 꼴 곡면의 식이다. 사실 <span class="tg xy">[x, y]</span> 는 $x=x,\ y=y,\ z=g(x,y)$ 로 둔 $\r(u,v)$ 라서 <span class="tg uv">[u, v]</span> 에 포함되지만, 문제에 많이 나와서 따로 적어 둔다.</p>
 
   <div class="sheetw">
   <!-- ── 윗줄 ── -->
@@ -17,8 +13,7 @@
     <div class="fr l" id="sf-ds"></div><div class="fr r" id="sf-scalar"></div>
 
     <div class="tp l" id="sf-param">
-      <div class="plot" data-plot="param" aria-label="uv평면의 영역 D가 r에 의해 곡면 S로 옮겨지는 그림. 격자 곡선 C1, C2와 접선벡터 r_u, r_v"></div>
-      <div class="plot" data-plot="patch" aria-label="곡면의 작은 조각 dS와 접평면 위의 평행사변형 dA. 두 변은 Δu r_u, Δv r_v"></div>
+      <div class="plot" data-plot="param" aria-label="uv평면의 영역 D가 r에 의해 곡면 S로 옮겨지는 그림. 격자 곡선 C1, C2와 접선벡터 r_u, r_v. 곡면의 작은 칸 하나를 크게 키우면 곡면 조각 dS와 접평면 위의 평행사변형 dA(두 변은 Δu r_u, Δv r_v)"></div>
     </div>
     <div class="tp r">
       <div class="plot" data-plot="sint" aria-label="영역 D 위의 곡면 S, 작은 조각 S_ij와 그 위의 점 P_ij*"></div>
@@ -68,12 +63,12 @@
 
   <!-- ── 아랫줄 ── -->
   <div class="sf r2">
-    <div class="ft l">〈 미소 면적 벡터 $d\mathbf S$ 〉</div><div class="ft r">〈 벡터 함수 면적분 〉</div>
+    <div class="ft l">〈 미소 면적 벡터 $d\mathbf S$ 〉</div><div class="ft r">〈 벡터 함수 면적분 〉 <span class="ftn">flux 구하기</span></div>
     <div class="fr l" id="sf-dsv"></div><div class="fr r" id="sf-flux"></div>
 
     <div class="tp l">
       <div class="nfig">
-        <div class="plot" data-plot="normals" aria-label="곡면 위 여러 점의 단위법선벡터 n과 구면의 바깥쪽 법선"></div>
+        <div class="plot" data-plot="normals" aria-label="곡면 위 여러 점의 단위법선벡터 n. 구면에서 법선이 바깥쪽이면 positive, 안쪽이면 negative orientation"></div>
         <p><b class="c-cond">☆ 법선벡터 $\n$</b>의 방향이 곡면 바깥으로 나올 때<br>→ <a class="ref" data-pop="t-posS" href="#term-posS">positive orientation</a>으로 정의.</p>
       </div>
       <div class="obox">

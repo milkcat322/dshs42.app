@@ -1,203 +1,174 @@
 
-<!-- ═════════ 4쪽: 그린 정리 → 2D 벡터형(curl형 · div형) → 3D(스토크스 · 발산) ═════════ -->
+<!-- ═════════ 4쪽: 그린 정리 → 2D(curl 꼴 · div 꼴) → 왜 curl · div 인가 → 3D(스토크스 · 발산) ═════════
+     필기 배치 그대로: 가운데 위 그린 정리에서 왼쪽(curl 꼴 → 스토크스) · 오른쪽(div 꼴 → 발산) 두 갈래로 내려간다.
+     그림이 주인공이고 글은 그림 아래 한 줄씩만. 덧붙인 풀이 글은 접힌 '설명'에만 둔다. -->
 <section class="view" id="v-p4" hidden>
   <h2>4 · 그린 → 스토크스 · 발산</h2>
-  <p class="plead">그린 정리를 평면 벡터장 $\F=P\,\vi+Q\,\vj$의 말로 고쳐 쓰면 두 가지 꼴이 나온다. 곡선을 <b>따라가는</b> 성분으로 쓴 것(curl)과 곡선을 <b>가로지르는</b> 성분으로 쓴 것(div). 이 둘을 3쪽의 면적분으로 공간에 올린 것이 <b>스토크스 정리</b>와 <b>발산 정리</b>다.</p>
 
-  <div class="sheetw"><div class="gs">
-    <!-- ── 출발점 ── -->
-    <div class="slot gs-top" id="g4-green">
-      <div class="nb">
-        <div class="ih2">그린 정리 <small>출발점 · 2쪽</small></div>
-        <div class="eqn">$$\htmlClass{c-cond}{\boxed{\htmlClass{c-ink}{\ \oint_C P\,dx+Q\,dy=\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA\ }}}$$</div>
-        <p style="font-size:14px;text-align:center;margin:0">$C$: positively oriented · piecewise-smooth · simple closed curve &nbsp;|&nbsp; <a href="#green">조건과 그림</a> · <a href="#pf-green1">pf) TYPE I</a> · <a href="#pf-green2">pf) TYPE II</a></p>
+  <div class="sheetw"><div class="g4">
+    <!-- ── 그린 정리 ── -->
+    <div class="g4top">
+      <div class="ft">〈 그린 정리 〉</div>
+      <div class="gfr" id="g4-green">
+        $$\int_C\F\cdot d\r=\int_a^b\F(\r(t))\cdot\r'(t)\,dt=\htmlClass{c-cond}{\boxed{\htmlClass{c-ink}{\ \oint_C P\,dx+Q\,dy=\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA\ }}}$$
+        <p class="gcond">$C$ : &nbsp;① <a class="ref" data-pop="t-pos" href="#term-pos">positively oriented</a> &nbsp; ② <a class="ref" data-pop="t-pw" href="#term-pw">piecewise-smooth</a> <span class="c-proof">($P,\ Q$ 1차 편미분 연속)</span> &nbsp; ③ <a class="ref" data-pop="t-simple" href="#term-simple">simple</a> closed curve</p>
       </div>
     </div>
-    <div class="gs-fork" aria-hidden="true"><svg viewBox="0 0 1000 46" preserveAspectRatio="none"><path class="ink thick" d="M500,0 V14 H250 V40" marker-end="url(#m-ink)"/><path class="ink thick" d="M500,14 H750 V40" marker-end="url(#m-ink)"/></svg></div>
-    <div class="gs-lab">좌변을 $\displaystyle\oint_C\F\cdot\T\,ds$ 로 읽는다 <small>곡선을 따라 도는 양 (circulation)</small></div>
-    <div class="gs-lab">$\displaystyle\oint_C\F\cdot\n\,ds$ 를 계산한다 <small>곡선을 빠져나가는 양 (flux)</small></div>
+    <div class="g4fork">
+      <div class="fk l"><svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path d="M100,0 C100,46 50,20 50,62"/></svg><i></i><span>접선 성분 $\F\cdot\T$ <small>곡선을 따라 도는 양</small></span></div>
+      <div></div>
+      <div class="fk r"><svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0,0 C0,46 50,20 50,62"/></svg><i></i><span>법선 성분 $\F\cdot\n$ <small>곡선을 빠져나가는 양</small></span></div>
+    </div>
 
-    <div class="gs-band" id="green-vec"><b>2D</b><span>평면 벡터장 $\F=P\,\vi+Q\,\vj$ &nbsp;·&nbsp; 영역 $D$ &nbsp;·&nbsp; 경계 곡선 $C$</span><i>Vector Forms of Green's Theorem</i></div>
-
-    <div class="slot" id="gv-curl">
-      <div class="nb">
-        <div class="ih2">① 접선 성분 · curl형</div>
-        <div class="cols" style="grid-template-columns:minmax(0,220px) 1fr;gap:6px 16px">
-          <div class="plot" data-plot="g2curl" aria-label="영역 D와 반시계 방향 경계 C, 벡터장 F와 접선벡터 T"></div>
-          <div>
-            <p class="c-def" style="margin-top:0">$\F=P\,\vi+Q\,\vj$<br>$\Rightarrow\ \curl\F=\Big(\pd{Q}{x}-\pd{P}{y}\Big)\vk$</p>
-            <p class="dimx">$\F$를 $z$ 성분이 0인 공간 벡터장으로 본 것. 회전축은 평면에 수직인 $\vk$ 방향이다.</p>
+    <!-- ── 2D ── -->
+    <div class="g4r" id="green-vec">
+      <div class="ft l">〈 curl 꼴 〉</div><div class="ft r">〈 div 꼴 〉</div>
+      <div class="gfr l" id="gv-curl">
+        <div class="g2">
+          <div class="plot hero" data-plot="g2curl" aria-label="평면 영역 D와 반시계 방향 경계 곡선 C. 안쪽에는 점마다 국소 회전 (curl F)·k, 경계에는 그것을 다 더한 접선 방향 흐름. 경계 위 한 점의 벡터장 F와 접선벡터 T"></div>
+          <div class="g2f">
+            <p class="c-def">$\F=P\,\vi+Q\,\vj$<br>$\Rightarrow\ \curl\F=\Big(\pd{Q}{x}-\pd{P}{y}\Big)\vk$</p>
           </div>
         </div>
-        <div class="eqn">$$\oint_C\F\cdot d\r=\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA=\iint_D(\curl\F)\cdot\htmlClass{c-ext}{\underbrace{\htmlClass{c-ink}{\vk\;dA}}_{\n\,dS}}$$</div>
-        <p style="text-align:center;margin:6px 0"><span class="core" style="padding:6px 12px">$\displaystyle\oint_C\F\cdot\T\,ds=\iint_D(\curl\F)\cdot\vk\;dA$</span></p>
-        <p class="ann c-ext" style="text-align:center;margin:0">평면에서는 $\n=\vk$, $dS=dA$. 이 자리가 공간에서 $\n\,dS$로 바뀐다.</p>
+        <div class="gk">
+          <div class="gchain">$$\begin{aligned}\oint_C\F\cdot d\r&=\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA\\[2pt]&=\iint_D(\curl\F)\cdot\htmlClass{c-def}{\underbrace{\htmlClass{c-ink}{\vk\;dA}}_{\n\,dS}}\end{aligned}$$</div>
+          <div class="plot" data-plot="flatk" aria-label="공간에 눕혀 놓은 평면 영역 D. 법선벡터는 k이고 dS는 dA와 같다"></div>
+        </div>
         <div class="slot hide pfs">
           <div class="fold"><div class="in"><!--@proof gvec-curl--></div></div>
-          <button type="button" class="cap">pf) curl형 유도</button>
+          <button type="button" class="cap">pf) curl 꼴 유도</button>
         </div>
-        <button type="button" class="hx" data-pop="n-vec">해설</button>
+        <details class="exp"><summary>설명</summary><div class="expb"><p>$\F$를 $z$ 성분이 0인 공간 벡터장으로 보면 $\curl\F$는 평면에 수직인 $\vk$ 방향만 남는다. 그래서 그린 정리의 우변이 $(\curl\F)\cdot\vk$의 적분이 된다.</p><p>좌변은 $d\r=\T\,ds$라서 $\oint_C\F\cdot\T\,ds$, 곧 $C$를 따라 $\F$의 <b>접선 성분</b>을 더한 값이다. 평면에서는 $\n=\vk$, $dS=dA$이고, 이 자리가 공간에서 $\n\,dS$로 바뀌면 스토크스 정리다.</p></div></details>
       </div>
-      <div class="cap">그린 정리의 벡터형 ①</div>
-    </div>
-    <div class="slot" id="gv-div">
-      <div class="nb">
-        <div class="ih2">② 법선 성분 · div형</div>
-        <div class="cols" style="grid-template-columns:minmax(0,220px) 1fr;gap:6px 16px">
-          <div class="plot" data-plot="g2div" aria-label="영역 D와 경계 C 위의 점 r(t)에서 접선벡터 T(t), 바깥 법선벡터 n(t), 벡터장 F"></div>
-          <div>
-            <p class="c-def" style="margin-top:0">$\F=P\,\vi+Q\,\vj$<br>$\div\F=\pd{P}{x}+\pd{Q}{y}$</p>
+      <div class="spine">2D</div>
+      <div class="gfr r" id="gv-div">
+        <div class="g2">
+          <div class="plot hero" data-plot="g2div" aria-label="평면 영역 D와 경계 곡선 C. 안쪽에는 점마다 유출 div F, 경계에는 그것을 다 더한 바깥 방향 흐름. 경계 위의 점 r(t)에서 접선벡터 T(t), 바깥 법선벡터 n(t), 벡터장 F"></div>
+          <div class="g2f">
+            <p class="c-def">$\F=P\,\vi+Q\,\vj$<br>$\div\F=\pd{P}{x}+\pd{Q}{y}$</p>
             <div class="rbox">$\r(t)=x(t)\,\vi+y(t)\,\vj$<br>$\T(t)=\dfrac{x'(t)}{|\r'(t)|}\vi+\dfrac{y'(t)}{|\r'(t)|}\vj$<br>$\n(t)=\dfrac{y'(t)}{|\r'(t)|}\vi-\dfrac{x'(t)}{|\r'(t)|}\vj$</div>
           </div>
         </div>
-        <div class="eqn">$$\oint_C\F\cdot\n\,ds=\oint_C P\,dy-Q\,dx=\iint_D\Big(\pd{P}{x}+\pd{Q}{y}\Big)dA$$</div>
-        <p style="text-align:center;margin:6px 0"><span class="core" style="padding:6px 12px">$\displaystyle\oint_C\F\cdot\n\,ds=\iint_D\div\F(x,y)\,dA$</span></p>
-        <p class="ann c-ext" style="text-align:center;margin:0">곡선 $C$가 가두는 것은 넓이 $D$. 공간에서는 곡면 $S$가 부피 $E$를 가둔다.</p>
+        <div class="gchain">$$\begin{aligned}&\oint_C\F\cdot\n\,ds\\[-2pt]&\ \ =\int_a^b\big\langle P(x(t),y(t)),\ Q(x(t),y(t))\big\rangle\cdot\Big\langle\frac{y'(t)}{|\r'(t)|},\ -\frac{x'(t)}{|\r'(t)|}\Big\rangle\,|\r'(t)|\,dt\\[2pt]&\ \ =\oint_C P\,dy-Q\,dx\\[2pt]&\ \ =\iint_D\Big(\pd{P}{x}+\pd{Q}{y}\Big)dA\\[2pt]&\ \ =\iint_D\div\F(x,y)\,dA\end{aligned}$$</div>
         <div class="slot hide pfs">
           <div class="fold"><div class="in"><!--@proof gvec-div--></div></div>
-          <button type="button" class="cap">pf) div형 유도</button>
+          <button type="button" class="cap">pf) div 꼴 유도</button>
         </div>
-        <button type="button" class="hx" data-pop="n-vec">해설</button>
+        <details class="exp"><summary>설명</summary><div class="expb"><p>$C$를 가로질러 빠져나가는 양을 재려고 $\F$의 <b>법선 성분</b> $\F\cdot\n$을 더한다. $\n$은 $\T$를 시계 방향으로 90° 돌린 것이고, $C$가 반시계라 그쪽이 바깥이다.</p><p>$|\r'(t)|$가 약분되어 $\oint_C P\,dy-Q\,dx$가 되고, 이것을 $\oint_C(-Q)\,dx+P\,dy$로 보고 그린 정리를 쓰면 $\div\F$의 적분이 나온다. 곡선 $C$가 가두는 것은 넓이 $D$이고, 공간에서는 곡면 $S$가 부피 $E$를 가둔다 → 발산 정리.</p></div></details>
       </div>
-      <div class="cap">그린 정리의 벡터형 ②</div>
     </div>
 
-    <div class="gs-band" id="why-cd"><b>왜</b><span>적분 안에 curl과 div가 나오는가 &nbsp;·&nbsp; 안쪽은 상쇄되고 경계만 남는다</span></div>
+    <div class="g4dn"><div class="dn"><i></i></div><div></div><div class="dn"><i></i></div></div>
 
-    <div class="slot" id="why-curl">
-      <div class="nb">
-        <div class="ih2">curl = 국소 회전 <small>그 점 둘레를 도는 양</small></div>
-        <div class="fig2">
-          <figure><svg viewBox="0 0 300 200" role="img" aria-label="내부의 국소 회전과 경계를 따라 도는 접선 방향"><ellipse class="tint" cx="150" cy="100" rx="104" ry="66"/><ellipse class="ink thick" cx="150" cy="100" rx="104" ry="66"/><path class="cond thick" d="M251.9,86.9 L244.0,62.1" marker-end="url(#m-cond)"/><path class="cond thick" d="M207.5,45.0 L183.5,34.9" marker-end="url(#m-cond)"/><path class="cond thick" d="M129.3,35.3 L103.6,38.6" marker-end="url(#m-cond)"/><path class="cond thick" d="M63.3,63.5 L44.5,81.5" marker-end="url(#m-cond)"/><path class="cond thick" d="M48.1,113.1 L56.0,137.9" marker-end="url(#m-cond)"/><path class="cond thick" d="M92.5,155.0 L116.5,165.1" marker-end="url(#m-cond)"/><path class="cond thick" d="M170.7,164.7 L196.4,161.4" marker-end="url(#m-cond)"/><path class="cond thick" d="M236.7,136.5 L255.5,118.5" marker-end="url(#m-cond)"/><path class="ext" d="M103.0,76.0 a7,7 0 1,0 -3.5,6.1" marker-end="url(#m-ext)"/><path class="ext" d="M147.0,70.0 a7,7 0 1,0 -3.5,6.1" marker-end="url(#m-ext)"/><path class="ext" d="M193.0,78.0 a7,7 0 1,0 -3.5,6.1" marker-end="url(#m-ext)"/><path class="ext" d="M111.0,118.0 a7,7 0 1,0 -3.5,6.1" marker-end="url(#m-ext)"/><path class="ext" d="M157.0,112.0 a7,7 0 1,0 -3.5,6.1" marker-end="url(#m-ext)"/><path class="ext" d="M203.0,120.0 a7,7 0 1,0 -3.5,6.1" marker-end="url(#m-ext)"/><path class="ext" d="M131.0,96.0 a7,7 0 1,0 -3.5,6.1" marker-end="url(#m-ext)"/><path class="ext" d="M179.0,98.0 a7,7 0 1,0 -3.5,6.1" marker-end="url(#m-ext)"/><text class="t s condT" x="236" y="30">T</text><text class="t" x="20" y="186">C</text><text class="t s extT" x="118" y="150">(curl F)·k</text><text class="t s" x="60" y="104">D</text></svg><figcaption><span class="c-ext">보라</span>: 각 점의 국소 회전. 이웃한 회전은 맞닿은 곳에서 상쇄되고, <span class="c-cond">경계를 따라 도는 양</span>(접선 $\T$ 방향)만 남는다.</figcaption></figure>
-          <figure><div class="plot" data-plot="cellcurl" aria-label="영역을 작은 칸으로 나눈 그림. 칸마다 반시계로 돌고, 이웃한 칸이 맞닿은 변에서는 방향이 반대라 상쇄된다"></div><figcaption>확대: 맞닿은 변에서는 두 칸이 <span class="c-cond">서로 반대 방향</span>으로 지나간다.</figcaption></figure>
+    <!-- ── 왜 curl · div 인가 ── -->
+    <div class="g4r" id="why-cd">
+      <div class="ft l">〈 <span class="c-ext">curl</span> = 국소 회전 〉</div><div class="ft r">〈 <span class="c-ext">div</span> = 유출량 〉</div>
+      <div class="gfr l" id="why-curl">
+        <div class="w3">
+          <figure><div class="plot" data-plot="wc1" aria-label="작은 칸 하나. 가운데의 국소 회전과 칸 둘레를 반시계로 도는 화살표"></div><figcaption><b>① 칸 하나</b>둘레를 도는 양<br>$\approx(\curl\F)\cdot\vk\ \Delta A$</figcaption></figure>
+          <figure><div class="plot" data-plot="wc2" aria-label="이웃한 두 칸. 맞닿은 변에서는 두 칸이 서로 반대 방향으로 지나가 상쇄된다"></div><figcaption><b>② 이웃한 칸</b>맞닿은 변은 방향이 반대<br>→ <span class="c-proof">상쇄</span></figcaption></figure>
+          <figure><div class="plot" data-plot="wc3" aria-label="영역 전체를 작은 칸으로 나눈 그림. 안쪽 변은 모두 상쇄되고 경계 C를 따라 도는 양만 남는다"></div><figcaption><b>③ 전부 더하면</b>안쪽은 지워지고<br><span class="c-cond">경계 $C$를 따라 도는 양</span>만</figcaption></figure>
         </div>
-        <ol class="whyl">
-          <li><b>칸 하나.</b> 작은 칸의 둘레를 한 바퀴 도는 양은 $\displaystyle\oint_{\partial(\text{칸})}\F\cdot d\r\approx(\curl\F)\cdot\vk\ \Delta A$. curl이 "그 점에서 국소적으로 회전하는 양"이라는 말의 뜻이다.</li>
-          <li><b>이웃한 칸.</b> 맞닿은 변은 왼쪽 칸에서는 위로, 오른쪽 칸에서는 아래로 지난다. 같은 $\F$를 반대 방향으로 적분하므로 두 값이 상쇄된다.</li>
-          <li><b>전부 더하면.</b> 안쪽 변은 모두 사라지고, 짝이 없는 <span class="c-cond">바깥 경계 $C$</span>만 남는다.</li>
-        </ol>
-        <div class="eqn">$$\underbrace{\sum_{\text{칸}}(\curl\F)\cdot\vk\ \Delta A}_{\displaystyle\to\ \iint_D(\curl\F)\cdot\vk\;dA}\ =\ \sum_{\text{칸}}\oint_{\partial(\text{칸})}\F\cdot d\r\ =\ \oint_C\F\cdot d\r$$</div>
-        <p class="ann c-ext">공간에서는 칸이 곡면 $S$ 위의 작은 조각이 되고, 조각을 도는 양은 $(\curl\F)\cdot\n\ \Delta S$. 같은 상쇄로 $S$의 경계 $C$만 남는다 → 스토크스 정리.</p>
+        $$\sum_{\text{칸}}(\curl\F)\cdot\vk\ \Delta A\ =\ \sum_{\text{칸}}\oint_{\partial(\text{칸})}\F\cdot d\r\ =\ \oint_C\F\cdot d\r$$
+        <details class="exp"><summary>설명</summary><div class="expb"><p><b>칸 하나.</b> 작은 칸의 둘레를 한 바퀴 도는 양은 $\oint_{\partial(\text{칸})}\F\cdot d\r\approx(\curl\F)\cdot\vk\ \Delta A$. curl이 "그 점에서 국소적으로 회전하는 양"이라는 말의 뜻이다.</p><p><b>이웃한 칸.</b> 맞닿은 변은 왼쪽 칸에서는 위로, 오른쪽 칸에서는 아래로 지난다. 같은 $\F$를 반대 방향으로 적분하므로 두 값이 상쇄된다.</p><p><b>전부 더하면.</b> 안쪽 변은 모두 사라지고, 짝이 없는 바깥 경계 $C$만 남는다. 칸을 잘게 하면 왼쪽 합은 $\iint_D(\curl\F)\cdot\vk\;dA$가 된다.</p><p>공간에서는 칸이 곡면 $S$ 위의 작은 조각이 되고, 조각을 도는 양은 $(\curl\F)\cdot\n\ \Delta S$. 같은 상쇄로 $S$의 경계 $C$만 남는다 → 스토크스 정리.</p></div></details>
       </div>
-      <div class="cap">curl이 나오는 까닭</div>
-    </div>
-    <div class="slot" id="why-div">
-      <div class="nb">
-        <div class="ih2">div = 유출량 <small>그 점에서 빠져나가는 알짜 양</small></div>
-        <div class="fig2">
-          <figure><svg viewBox="0 0 300 200" role="img" aria-label="내부의 유출과 경계를 빠져나가는 법선 방향"><ellipse class="tint" cx="150" cy="100" rx="104" ry="66"/><ellipse class="ink thick" cx="150" cy="100" rx="104" ry="66"/><path class="def thick" d="M251.9,86.9 L276.7,79.0" marker-end="url(#m-def)"/><path class="def thick" d="M207.5,45.0 L217.5,21.0" marker-end="url(#m-def)"/><path class="def thick" d="M129.3,35.3 L126.0,9.5" marker-end="url(#m-def)"/><path class="def thick" d="M63.3,63.5 L45.3,44.8" marker-end="url(#m-def)"/><path class="def thick" d="M48.1,113.1 L23.3,121.0" marker-end="url(#m-def)"/><path class="def thick" d="M92.5,155.0 L82.5,179.0" marker-end="url(#m-def)"/><path class="def thick" d="M170.7,164.7 L174.0,190.5" marker-end="url(#m-def)"/><path class="def thick" d="M236.7,136.5 L254.7,155.2" marker-end="url(#m-def)"/><path class="cond thick" d="M251.9,86.9 L243.4,60.2" marker-end="url(#m-cond)"/><circle class="ink fillc" cx="251.9" cy="86.9" r="3"/><path class="ext" d="M114.8,90.8 L122.6,98.6" marker-end="url(#m-ext)"/><path class="ext" d="M109.2,90.8 L101.4,98.6" marker-end="url(#m-ext)"/><path class="ext" d="M109.2,85.2 L101.4,77.4" marker-end="url(#m-ext)"/><path class="ext" d="M114.8,85.2 L122.6,77.4" marker-end="url(#m-ext)"/><circle class="ext fillc" cx="112" cy="88" r="2.2"/><path class="ext" d="M192.8,106.8 L200.6,114.6" marker-end="url(#m-ext)"/><path class="ext" d="M187.2,106.8 L179.4,114.6" marker-end="url(#m-ext)"/><path class="ext" d="M187.2,101.2 L179.4,93.4" marker-end="url(#m-ext)"/><path class="ext" d="M192.8,101.2 L200.6,93.4" marker-end="url(#m-ext)"/><circle class="ext fillc" cx="190" cy="104" r="2.2"/><text class="t s condT" x="236" y="54">T</text><text class="t s defT" x="282" y="98">n</text><text class="t" x="20" y="186">C</text><text class="t s extT" x="128" y="150">div F</text><text class="t s" x="150" y="76">D</text></svg><figcaption><span class="c-ext">보라</span>: 각 점의 알짜 유출. 다 더하면 <span class="c-def">경계를 빠져나가는 양</span>(법선 $\n$ 방향)이 된다.</figcaption></figure>
-          <figure><div class="plot" data-plot="celldiv" aria-label="영역을 작은 칸으로 나눈 그림. 칸마다 바깥으로 빠져나가고, 이웃한 칸이 맞닿은 변에서는 한쪽의 유출이 옆 칸의 유입이라 상쇄된다"></div><figcaption>확대: 맞닿은 변에서 한 칸의 <span class="c-def">유출</span>은 옆 칸의 유입이다.</figcaption></figure>
+      <div class="spine">왜</div>
+      <div class="gfr r" id="why-div">
+        <div class="w3">
+          <figure><div class="plot" data-plot="wd1" aria-label="작은 칸 하나. 가운데의 유출과 칸의 네 변을 빠져나가는 화살표"></div><figcaption><b>① 칸 하나</b>빠져나가는 양<br>$\approx\div\F\ \Delta A$</figcaption></figure>
+          <figure><div class="plot" data-plot="wd2" aria-label="이웃한 두 칸. 맞닿은 변에서 한 칸의 유출은 옆 칸의 유입이라 상쇄된다"></div><figcaption><b>② 이웃한 칸</b>한 칸의 유출 = 옆 칸의 유입<br>→ <span class="c-proof">상쇄</span></figcaption></figure>
+          <figure><div class="plot" data-plot="wd3" aria-label="영역 전체를 작은 칸으로 나눈 그림. 안쪽 변은 모두 상쇄되고 경계를 빠져나가는 양만 남는다"></div><figcaption><b>③ 전부 더하면</b><span class="c-def">경계를 빠져나가는 총량</span>만<br>2D는 선 $C$, 3D는 면 $S$</figcaption></figure>
         </div>
-        <ol class="whyl">
-          <li><b>칸 하나.</b> 작은 칸의 둘레를 빠져나가는 알짜 양은 $\displaystyle\oint_{\partial(\text{칸})}\F\cdot\n\,ds\approx\div\F\ \Delta A$. 빠져나가면 (+), 들어오면 (−).</li>
-          <li><b>이웃한 칸.</b> 맞닿은 변에서 두 칸의 바깥 방향 $\n$은 서로 반대다. 한 칸에서 나간 것이 그대로 옆 칸으로 들어가므로 두 값이 상쇄된다.</li>
-          <li><b>전부 더하면.</b> 남는 것은 <span class="c-def">바깥 경계를 빠져나가는 총량</span>뿐이다. 평면 벡터장이면 <b>선</b> $C$를 통해 $\oint_C\F\cdot\n\,ds$, 공간 벡터장이면 <b>면</b> $S$를 통해 $\iint_S\F\cdot\n\,dS$.</li>
-        </ol>
-        <div class="eqn">$$\underbrace{\sum_{\text{칸}}\div\F\ \Delta A}_{\displaystyle\to\ \iint_D\div\F\;dA}\ =\ \sum_{\text{칸}}\oint_{\partial(\text{칸})}\F\cdot\n\,ds\ =\ \oint_C\F\cdot\n\,ds$$</div>
-        <p class="ann c-ext">공간에서는 칸이 작은 상자가 되고, 상자를 빠져나가는 양은 $\div\F\ \Delta V$. 맞닿은 면에서 상쇄되어 입체 $E$의 겉면 $S$만 남는다 → 발산 정리.</p>
+        $$\sum_{\text{칸}}\div\F\ \Delta A\ =\ \sum_{\text{칸}}\oint_{\partial(\text{칸})}\F\cdot\n\,ds\ =\ \oint_C\F\cdot\n\,ds$$
+        <details class="exp"><summary>설명</summary><div class="expb"><p><b>칸 하나.</b> 작은 칸의 둘레를 빠져나가는 알짜 양은 $\oint_{\partial(\text{칸})}\F\cdot\n\,ds\approx\div\F\ \Delta A$. 빠져나가면 (+), 들어오면 (−).</p><p><b>이웃한 칸.</b> 맞닿은 변에서 두 칸의 바깥 방향 $\n$은 서로 반대다. 한 칸에서 나간 것이 그대로 옆 칸으로 들어가므로 두 값이 상쇄된다.</p><p><b>전부 더하면.</b> 남는 것은 바깥 경계를 빠져나가는 총량뿐이다. 평면 벡터장이면 <b>선</b> $C$를 통해 $\oint_C\F\cdot\n\,ds$, 공간 벡터장이면 <b>면</b> $S$를 통해 $\iint_S\F\cdot\n\,dS$.</p><p>공간에서는 칸이 작은 상자가 되고, 상자를 빠져나가는 양은 $\div\F\ \Delta V$. 맞닿은 면에서 상쇄되어 입체 $E$의 겉면 $S$만 남는다 → 발산 정리.</p></div></details>
       </div>
-      <div class="cap">div가 나오는 까닭</div>
     </div>
 
-    <!-- ── 3D로 올리기 ── -->
-    <div class="gs-up">
-      <svg viewBox="0 0 30 64" aria-hidden="true"><path class="ext thick" d="M15,2 V54" marker-end="url(#m-ext)"/></svg>
-      <div><b class="c-ext">공간으로 올린다</b>
-        <div class="maps"><span>평면 영역 $D$ → 곡면 $S$</span><span>$\vk$ → $\n$</span><span>$dA$ → $dS$</span><span>$C$ → $S$의 경계 $C$</span></div>
-        $\displaystyle\iint_D(\curl\F)\cdot\vk\;dA\ \ \longrightarrow\ \ \iint_S(\curl\F)\cdot\n\;dS=\iint_S\curl\F\cdot d\mathbf S$</div>
-    </div>
-    <div class="gs-up">
-      <svg viewBox="0 0 30 64" aria-hidden="true"><path class="ext thick" d="M15,2 V54" marker-end="url(#m-ext)"/></svg>
-      <div><b class="c-ext">공간으로 올린다</b>
-        <div class="maps"><span>닫힌 곡선 $C$ → 닫힌 곡면 $S$</span><span>$ds$ → $dS$</span><span>영역 $D$ → 입체 $E$</span><span>$dA$ → $dV$</span></div>
-        $\displaystyle\oint_C\F\cdot\n\,ds\ \longrightarrow\ \iint_S\F\cdot\n\,dS,\qquad\iint_D\div\F\,dA\ \longrightarrow\ \iiint_E\div\F\,dV$</div>
+    <div class="g4dn">
+      <div class="dn"><i></i><div class="maps"><b>공간으로</b><span>$D\to S$</span><span>$\vk\to\n$</span><span>$dA\to dS$</span></div></div>
+      <div></div>
+      <div class="dn"><i></i><div class="maps"><b>공간으로</b><span>$C\to S$</span><span>$ds\to dS$</span><span>$D\to E$</span><span>$dA\to dV$</span></div></div>
     </div>
 
-    <div class="gs-band"><b>3D</b><span>공간 벡터장 $\F=P\,\vi+Q\,\vj+R\,\vk$ &nbsp;·&nbsp; 3쪽의 면적분으로 쓴다</span></div>
-
-    <div class="slot" id="stokes">
-      <div class="nb">
-        <div class="ih2">스토크스 정리 <small>Stokes' Theorem</small></div>
-        <p style="text-align:center;margin:8px 0"><span class="core big2">$\displaystyle\int_C\F\cdot d\r=\iint_S\curl\F\cdot d\mathbf S$</span></p>
-        <div class="cols" style="grid-template-columns:minmax(0,230px) 1fr;gap:6px 16px">
-          <div class="plot" data-plot="stokes" aria-label="곡면 S와 그 경계 곡선 C, 법선벡터 n"></div>
-          <div>
-            <p style="margin-top:0">① $S$가 <a class="ref" data-pop="t-oriented" href="#term-oriented">oriented</a> <span class="dimx">(piecewise-smooth surface)</span><br>② $C$가 <a class="ref" data-pop="t-posC" href="#term-posC">positive</a>, $S$의 경계 <span class="dimx">(simple closed, piecewise-smooth)</span></p>
-            <p class="ann c-proof" style="margin:0">$P,\ Q,\ R$: 1차 편미분 연속</p>
-            <p class="dimx">$C$의 방향: $\n$을 머리 쪽으로 하고 $C$를 따라 걸을 때 곡면이 왼쪽.</p>
+    <!-- ── 3D ── -->
+    <div class="g4r">
+      <div class="ft l">〈 스토크스 정리 〉</div><div class="ft r">〈 발산 정리 〉</div>
+      <div class="gfr l" id="stokes">
+        <p class="gcore"><span class="core big2">$\displaystyle\int_C\F\cdot d\r=\iint_S\curl\F\cdot d\mathbf S$</span></p>
+        <div class="g2">
+          <div class="plot hero" data-plot="stokes" aria-label="곡면 S와 그 경계 곡선 C, 법선벡터 n. 곡면 위의 국소 회전 curl F를 다 더하면 경계 C를 따라 도는 양"></div>
+          <div class="g2f">
+            <p>① $S$가 <a class="ref" data-pop="t-oriented" href="#term-oriented">oriented</a><br>② $C$가 <a class="ref" data-pop="t-posC" href="#term-posC">positive</a>, $S$의 경계</p>
+            <p class="c-proof gsm">$P,\ Q,\ R$ : 1차 편미분 연속</p>
           </div>
         </div>
-        <p class="rd"><b>읽는 법</b> &nbsp;곡면 위의 국소 회전을 모두 더한 값 = 경계를 따라 도는 양. $S$가 $xy$평면 위의 영역 $D$이면 $\n=\vk$, $d\mathbf S=\vk\,dA$가 되어 그린 정리의 curl형으로 돌아간다.</p>
-
-        <div class="ftcbox" id="stokes-ftc">
-          <div class="ih3">해석 · 면적분의 FTC</div>
-          <div class="cols" style="grid-template-columns:minmax(0,190px) 1fr;gap:6px 14px;align-items:start">
-            <div class="plot" data-plot="stokes2" aria-label="같은 경계 곡선 C를 가진 두 곡면 S1, S2"></div>
-            <div>
-              <p style="margin-top:0"><span class="c-cond">$S_1$</span>, <span class="c-ok">$S_2$</span>에 대한 $\displaystyle\iint\curl\F\cdot d\mathbf S$가 동일함.<br>⇒ <b>면적분의 FTC</b> 느낌</p>
-              <div class="eqn">$$\iint_{S_1}\!\curl\F\cdot d\mathbf S=\oint_C\F\cdot d\r=\iint_{S_2}\!\curl\F\cdot d\mathbf S$$</div>
-            </div>
+        <div class="gsub" id="stokes-ftc">
+          <div class="gsubt">면적분의 FTC 느낌</div>
+          <div class="ftc2">
+            <figure class="ftcr"><div class="plot" data-plot="ftcline" aria-label="같은 두 점 A, B를 잇는 두 경로 C1, C2"></div><figcaption><b class="h">선적분의 FTC</b>끝점이 같으면 어느 <b>경로</b>든 같다$$\begin{aligned}\int_{\htmlClass{c-cond}{C_1}}\!\nabla f\cdot d\r&=\htmlClass{c-def}{f(B)-f(A)}\\&=\int_{\htmlClass{c-ok}{C_2}}\!\nabla f\cdot d\r\end{aligned}$$</figcaption></figure>
+            <figure class="ftcr"><div class="plot" data-plot="stokes2" aria-label="같은 경계 곡선 C를 가진 두 곡면 S1, S2"></div><figcaption><b class="h">스토크스 정리</b>경계가 같으면 어느 <b>곡면</b>이든 같다$$\begin{aligned}\iint_{\htmlClass{c-cond}{S_1}}\!\curl\F\cdot d\mathbf S&=\htmlClass{c-def}{\oint_C\F\cdot d\r}\\&=\iint_{\htmlClass{c-ok}{S_2}}\!\curl\F\cdot d\mathbf S\end{aligned}$$</figcaption></figure>
           </div>
-          <p>우변은 곡면 전체에서 적분하지만 값은 <b>경계 $C$ 위의 $\F$</b>만으로 정해진다. 결국 면적분이 경계에서의 값으로 바뀌는 것이고, 경계가 같으면 어느 곡면에서 계산해도 같다. $\int_C\nabla f\cdot d\r$가 끝점만으로 정해져 경로와 무관했던 것과 같은 구조다.</p>
-          <div class="tw"><table class="cmp">
-            <thead><tr><th></th><th>선적분의 FTC</th><th>스토크스 정리</th></tr></thead>
-            <tbody>
-              <tr><td>적분하는 것</td><td>$\nabla f$ <span class="dimx">($f$를 미분한 것)</span></td><td>$\curl\F$ <span class="dimx">($\F$를 미분한 것)</span></td></tr>
-              <tr><td>적분하는 곳</td><td>곡선 $C$</td><td>곡면 $S$</td></tr>
-              <tr><td>남는 것</td><td>양 끝점에서의 $f$</td><td>경계 곡선에서의 $\F$</td></tr>
-              <tr><td>무관한 것</td><td>끝점이 같으면 어느 <b>경로</b>든</td><td>경계가 같으면 어느 <b>곡면</b>이든</td></tr>
-              <tr><td>닫히면</td><td>닫힌 곡선 (끝점 없음) → 0</td><td>닫힌 곡면 (경계 없음) → 0</td></tr>
-            </tbody>
-          </table></div>
-          <p class="dimx" style="margin-bottom:0">쓰임: 주어진 곡면이 복잡하면 경계가 같은 쉬운 곡면(예: 평평한 원판)으로 바꿔 계산해도 된다.</p>
+          <p class="hand"><span class="c-cond">$S_1$</span>, <span class="c-ok">$S_2$</span>에 대한 $\displaystyle\iint\curl\F\cdot d\mathbf S$ 가 동일함. &nbsp;⇒ <b>면적분의 FTC</b> 느낌</p>
+          <details class="exp"><summary>설명</summary><div class="expb">
+            <p>우변은 곡면 전체에서 적분하지만 값은 <b>경계 $C$ 위의 $\F$</b>만으로 정해진다. 결국 면적분이 경계에서의 값으로 바뀌는 것이고, 경계가 같으면 어느 곡면에서 계산해도 같다. $\int_C\nabla f\cdot d\r$가 끝점만으로 정해져 경로와 무관했던 것과 같은 구조다.</p>
+            <div class="tw"><table class="cmp">
+              <thead><tr><th></th><th>선적분의 FTC</th><th>스토크스 정리</th></tr></thead>
+              <tbody>
+                <tr><td>적분하는 것</td><td>$\nabla f$ <span class="dimx">($f$를 미분한 것)</span></td><td>$\curl\F$ <span class="dimx">($\F$를 미분한 것)</span></td></tr>
+                <tr><td>적분하는 곳</td><td>곡선 $C$</td><td>곡면 $S$</td></tr>
+                <tr><td>남는 것</td><td>양 끝점에서의 $f$</td><td>경계 곡선에서의 $\F$</td></tr>
+                <tr><td>무관한 것</td><td>끝점이 같으면 어느 <b>경로</b>든</td><td>경계가 같으면 어느 <b>곡면</b>이든</td></tr>
+                <tr><td>닫히면</td><td>닫힌 곡선 (끝점 없음) → 0</td><td>닫힌 곡면 (경계 없음) → 0</td></tr>
+              </tbody>
+            </table></div>
+            <p>쓰임: 주어진 곡면이 복잡하면 경계가 같은 쉬운 곡면(예: 평평한 원판)으로 바꿔 계산해도 된다.</p>
+            <p><b>FTC의 확장</b> — 안쪽에서 미분한 것의 적분 = 경계에서의 값.</p>
+            <div class="tw"><table class="sum3">
+              <thead><tr><th>정리</th><th>안쪽</th><th>경계</th><th>어디 → 그 경계</th></tr></thead>
+              <tbody>
+                <tr><td class="term"><b>FTC</b></td><td>$\displaystyle\int_a^b F'(x)\,dx$</td><td>$F(b)-F(a)$</td><td>구간 → 두 끝점</td></tr>
+                <tr><td class="term"><b>선적분의 FTC</b><span><a href="#ftc">2쪽</a></span></td><td>$\displaystyle\int_C\nabla f\cdot d\r$</td><td>$f(\r(b))-f(\r(a))$</td><td>곡선 → 두 끝점</td></tr>
+                <tr><td class="term"><b>그린</b><span><a href="#green">2쪽</a></span></td><td>$\displaystyle\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA$</td><td>$\displaystyle\oint_C P\,dx+Q\,dy$</td><td>평면 영역 → 경계 곡선</td></tr>
+                <tr><td class="term"><b>스토크스</b></td><td>$\displaystyle\iint_S\curl\F\cdot d\mathbf S$</td><td>$\displaystyle\oint_C\F\cdot d\r$</td><td>곡면 → 경계 곡선</td></tr>
+                <tr><td class="term"><b>발산</b></td><td>$\displaystyle\iiint_E\div\F\,dV$</td><td>$\displaystyle\iint_S\F\cdot d\mathbf S$</td><td>입체 → 경계 곡면</td></tr>
+              </tbody>
+            </table></div>
+          </div></details>
         </div>
-
         <div class="slot hide pfs">
           <div class="fold"><div class="in"><!--@proof stokes--></div></div>
           <button type="button" class="cap">pf) 스토크스 정리 &nbsp;<span style="font-weight:400">$S$: $z=g(x,y)$ 인 경우</span></button>
         </div>
+        <details class="exp"><summary>설명</summary><div class="expb"><p>곡면 위의 국소 회전을 모두 더한 값 = 경계를 따라 도는 양. $C$의 방향은 $\n$을 머리 쪽으로 하고 $C$를 따라 걸을 때 곡면이 왼쪽에 오는 방향이다.</p><p>$S$가 $xy$평면 위의 영역 $D$이면 $\n=\vk$, $d\mathbf S=\vk\,dA$가 되어 그린 정리의 curl 꼴로 돌아간다.</p></div></details>
       </div>
-      <div class="cap">스토크스 정리</div>
-    </div>
-
-    <div class="slot" id="divthm">
-      <div class="nb">
-        <div class="ih2">발산 정리 <small>The Divergence Theorem</small></div>
-        <p style="text-align:center;margin:8px 0"><span class="core big2">$\displaystyle\iint_S\F\cdot d\mathbf S=\iiint_E\div\F(x,y,z)\,dV$</span></p>
-        <div class="cols" style="grid-template-columns:minmax(0,230px) 1fr;gap:6px 16px">
-          <div class="plot" data-plot="dive" aria-label="입체 E와 그 겉면 S, 바깥을 향하는 법선벡터 n"></div>
-          <div>
-            <p style="margin-top:0">① $E$: <a class="ref" data-pop="t-solid" href="#term-solid">simple solid region</a><br>② $S$: $E$의 경계 곡면 <span class="dimx">(<a class="ref" data-pop="t-closedS" href="#term-closedS">닫힌 곡면</a>)</span>, <a class="ref" data-pop="t-posS" href="#term-posS">positive orientation</a> <span class="dimx">(바깥 방향)</span></p>
-            <p class="ann c-proof" style="margin:0">$P,\ Q,\ R$: 1차 편미분 연속</p>
+      <div class="spine">3D</div>
+      <div class="gfr r" id="divthm">
+        <p class="gcore"><span class="core big2">$\displaystyle\iint_S\F\cdot d\mathbf S=\iiint_E\div\F(x,y,z)\,dV$</span></p>
+        <div class="g2">
+          <div class="plot hero" data-plot="dive" aria-label="입체 E와 그 겉면 S, 바깥을 향하는 법선벡터 n. 입체 안의 유출 div F를 다 더하면 겉면을 빠져나가는 양"></div>
+          <div class="g2f">
+            <p>① $E$ : <a class="ref" data-pop="t-solid" href="#term-solid">simple solid region</a><br>② $S$ : $E$의 경계 곡면 (<a class="ref" data-pop="t-closedS" href="#term-closedS">닫힌 곡면</a>),<br>&nbsp;&nbsp;&nbsp;&nbsp;<a class="ref" data-pop="t-posS" href="#term-posS">positive orientation</a> (바깥 방향)</p>
+            <p class="c-proof gsm">$P,\ Q,\ R$ : 1차 편미분 연속</p>
           </div>
         </div>
-        <p class="rd"><b>읽는 법</b> &nbsp;입체 안의 알짜 유출을 모두 더한 값 = 겉면을 빠져나가는 총량(flux). 좌변은 $\iint_S\F\cdot\n\,dS$로, 그린 정리의 div형에서 선 $C$가 면 $S$로, 넓이 $D$가 부피 $E$로 바뀐 것이다.</p>
-
+        <div class="gsub" id="shell">
+          <div class="gsubt">$S_1$과 $S_2$ 사이 영역 <small>맞닿은 면의 flux는 상쇄</small></div>
+          <div class="gk sh">
+            <div class="plot" data-plot="shell" aria-label="닫힌 곡면 S1이 닫힌 곡면 S2 안에 있는 영역 E. 바깥 방향은 S2에서 n2, S1에서 -n1"></div>
+            <div class="gchain">$$\begin{aligned}\iiint_E\div\F\,dV&=\iint_S\F\cdot d\mathbf S=\iint_S\F\cdot\n\,dS\\[2pt]&=\iint_{S_1}\F\cdot(-\n_1)\,dS+\iint_{S_2}\F\cdot\n_2\,dS\\[2pt]&=-\iint_{S_1}\F\cdot d\mathbf S+\iint_{S_2}\F\cdot d\mathbf S\end{aligned}$$</div>
+          </div>
+          <div class="slot hide pfs">
+            <div class="fold"><div class="in"><!--@proof shell--></div></div>
+            <button type="button" class="cap">pf) $S_1$과 $S_2$ 사이 영역</button>
+          </div>
+          <details class="exp"><summary>설명</summary><div class="expb"><p><b>뜻.</b> 입체를 조각내면 맞닿은 면에서는 두 조각의 바깥 법선이 $\n$과 $-\n$으로 반대라 그 면을 지나는 flux가 상쇄된다. 남는 것은 진짜 겉면뿐이다. 속이 빈 영역에서는 겉면이 두 장($S_1$, $S_2$)이고, 안쪽 면 $S_1$에서는 $E$의 바깥이 구멍 쪽이라 $-\n_1$이 붙는다.</p><p><b>쓰임.</b> $E$에서 $\div\F=0$이면 좌변이 0이므로 $\displaystyle\iint_{S_1}\F\cdot d\mathbf S=\iint_{S_2}\F\cdot d\mathbf S$. 안에 $\F$가 정의되지 않는 점이 있어도, 그 점을 둘러싼 어떤 닫힌 곡면으로 계산하든 flux가 같다 (구멍 뚫린 영역의 그린 정리와 같은 방식).</p></div></details>
+        </div>
         <div class="slot hide pfs">
           <div class="fold"><div class="in"><!--@proof divthm--></div></div>
           <button type="button" class="cap">pf) 발산 정리 &nbsp;<span style="font-weight:400">$R$ 성분 · type 1 입체</span></button>
         </div>
-
-        <div class="ftcbox" id="shell">
-          <div class="ih3">$S_1$과 $S_2$ 사이 영역 <small>속이 빈 입체</small></div>
-          <!--@proof shell-->
-          <p><b>뜻.</b> 입체를 조각내면 맞닿은 면에서는 두 조각의 바깥 법선이 $\n$과 $-\n$으로 반대라 그 면을 지나는 flux가 상쇄된다. 남는 것은 진짜 겉면뿐이다. 속이 빈 영역에서는 겉면이 두 장($S_1$, $S_2$)이고, 안쪽 면 $S_1$에서는 $E$의 바깥이 구멍 쪽이라 $-\n_1$이 붙는다.</p>
-          <p class="dimx" style="margin-bottom:0">쓰임: $E$에서 $\div\F=0$이면 좌변이 0이므로 $\displaystyle\iint_{S_1}\F\cdot d\mathbf S=\iint_{S_2}\F\cdot d\mathbf S$. 안에 $\F$가 정의되지 않는 점이 있어도, 그 점을 둘러싼 어떤 닫힌 곡면으로 계산하든 flux가 같다 (구멍 뚫린 영역의 그린 정리와 같은 방식).</p>
-        </div>
+        <details class="exp"><summary>설명</summary><div class="expb"><p>입체 안의 알짜 유출을 모두 더한 값 = 겉면을 빠져나가는 총량(flux). 좌변은 $\iint_S\F\cdot\n\,dS$로, 그린 정리의 div 꼴에서 선 $C$가 면 $S$로, 넓이 $D$가 부피 $E$로 바뀐 것이다.</p></div></details>
       </div>
-      <div class="cap">발산 정리</div>
     </div>
   </div></div>
-
-  <h3 class="sech">한눈에 · FTC의 확장 <small>안쪽에서 미분한 것의 적분 = 경계에서의 값</small></h3>
-  <div class="tw"><table class="sum3">
-    <thead><tr><th>정리</th><th>안쪽</th><th>경계</th><th>어디 → 그 경계</th></tr></thead>
-    <tbody>
-      <tr><td class="term"><b>FTC</b></td><td>$\displaystyle\int_a^b F'(x)\,dx$</td><td>$F(b)-F(a)$</td><td>구간 → 두 끝점</td></tr>
-      <tr><td class="term"><b>선적분의 FTC</b><span><a href="#ftc">2쪽</a></span></td><td>$\displaystyle\int_C\nabla f\cdot d\r$</td><td>$f(\r(b))-f(\r(a))$</td><td>곡선 → 두 끝점</td></tr>
-      <tr><td class="term"><b>그린</b><span><a href="#green">2쪽</a></span></td><td>$\displaystyle\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA$</td><td>$\displaystyle\oint_C P\,dx+Q\,dy$</td><td>평면 영역 → 경계 곡선</td></tr>
-      <tr><td class="term"><b>스토크스</b></td><td>$\displaystyle\iint_S\curl\F\cdot d\mathbf S$</td><td>$\displaystyle\oint_C\F\cdot d\r$</td><td>곡면 → 경계 곡선</td></tr>
-      <tr><td class="term"><b>발산</b></td><td>$\displaystyle\iiint_E\div\F\,dV$</td><td>$\displaystyle\iint_S\F\cdot d\mathbf S$</td><td>입체 → 경계 곡면</td></tr>
-    </tbody>
-  </table></div>
 </section>
