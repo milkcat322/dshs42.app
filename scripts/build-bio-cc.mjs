@@ -1,0 +1,160 @@
+// 생명과학 기말 개념모음(사용자의 개념모음 HTML, 저장소 밖) → 공부 탭 일반생물학 페이지가 쓰는 자료로 바꿉니다.
+//   node scripts/build-bio-cc.mjs <생명과학_기말_개념모음_단원구조.html>
+// 만드는 것
+//   bio-cc.js        손희창T '전체 개념' 칸 (단원별 본문 · 정리 펼치기 · 문항 팝업 자료) — bio.html 이 씀
+//   bio-notes-jang.js 장은영T 단원마다 맨 위 '정리 펼치기' — bio2.html 이 씀
+//   bio-notes/*.jpg   정리(손필기) 바탕 그림
+// 빼는 것 (CLAUDE.md): PPT 슬라이드 · 캠벨 교과서 쪽 그림 · 필기에 붙여 둔 교과서 그림(nf) — 저작권 · 개인 필기.
+//   캠벨은 몇 단원 몇 쪽인지(글)만 팝업 '캠벨' 칸에 남깁니다. 기작 그림(M…)은 저장소의 bio-img/ 와 같은 파일이라 그 주소로 바꿉니다.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const srcPath = process.argv[2];
+if (!srcPath) { console.error('사용법: node scripts/build-bio-cc.mjs <개념모음.html>'); process.exit(1); }
+const S = fs.readFileSync(srcPath, 'utf8');
+const die = (m) => { console.error('✗ ' + m); process.exit(1); };
+
+// ── 큰 스크립트 안의 ITEMS · IMG (JSON 객체)
+const jsonAt = (s, key) => {
+  const i = s.indexOf(key); if (i < 0) die(key + ' 없음');
+  let j = s.indexOf('{', i), d = 0, k = j, str = false;
+  for (; k < s.length; k++) {
+    const c = s[k];
+    if (str) { if (c === '\\') k++; else if (c === '"') str = false; continue; }
+    if (c === '"') str = true; else if (c === '{') d++; else if (c === '}') { if (--d === 0) break; }
+  }
+  return JSON.parse(s.slice(j, k + 1));
+};
+const ITEMS = jsonAt(S, 'const ITEMS=');
+const IMG = jsonAt(S, 'const IMG=');
+
+// 기작 그림: 내용이 bio-img/ 의 파일과 같은지 확인하고 주소로
+const md5 = (b) => crypto.createHash('md5').update(b).digest('hex');
+const repoM = {};
+for (const f of fs.readdirSync(path.join(ROOT, 'bio-img'))) repoM[md5(fs.readFileSync(path.join(ROOT, 'bio-img', f)))] = 'bio-img/' + f;
+const mSrc = (key) => {
+  if (!/^M/.test(key)) return null;
+  const f = 'bio-img/' + key + '.jpg';
+  if (!fs.existsSync(path.join(ROOT, f))) die('기작 그림이 저장소에 없음: ' + f);
+  return f;
+};
+const fromData = (uri) => { const m = uri.match(/^data:image\/[a-z]+;base64,(.+)$/); return m ? repoM[md5(Buffer.from(m[1], 'base64'))] : null; };
+
+// 본문 · 팝업의 <img data-i="…">: 기작이면 bio-img 주소, PPT(W… · P…) · 캠벨(C…)이면 그림을 감싼 칸째로 뺌
+let dropped = { ppt: 0, nf: 0 };
+const fixImgs = (html) => {
+  // PPT 그림이 든 .viz / .fig 칸은 통째로
+  html = html.replace(/<div class="(?:viz|fig)">\s*<img data-i="(?:W|P|C|N)[^"]*"[^>]*\/?>\s*<div class="(?:pcap|cap)">[^<]*<\/div>\s*<\/div>/g, () => { dropped.ppt++; return ''; });
+  html = html.replace(/<img data-i="([^"]+)"([^>]*?)\/?>/g, (all, k, rest) => {
+    const f = mSrc(k); if (f) return `<img src="${f}"${rest} loading="lazy" alt="">`;
+    dropped.ppt++; return '';
+  });
+  if (/data-i="/.test(html)) die('바꾸지 못한 data-i 그림이 남음');
+  return html;
+};
+
+// ── 균형 맞춰 요소 하나 잘라 내기 (시작 위치의 태그와 짝이 맞는 닫는 태그까지)
+const element = (s, start) => {
+  const tag = s.slice(start + 1).match(/^[a-z0-9]+/)[0];
+  const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'g'); re.lastIndex = start;
+  let d = 0, m;
+  while ((m = re.exec(s))) { if (m[1]) { if (--d === 0) return s.slice(start, re.lastIndex); } else d++; }
+  die('요소가 닫히지 않음: ' + tag);
+};
+
+// ── 손희창T 패널
+const a = S.indexOf('<div class="tpan on" id="t-손">'), b = S.indexOf('<div class="tpan" id="t-장">');
+if (a < 0 || b < 0) die('손 · 장 패널을 못 찾음');
+const son = S.slice(a, b);
+const examAt = son.indexOf('<div class="box red exam">');
+const exam = examAt >= 0 ? element(son, examAt) : '';
+const chap = (s, id) => {
+  const i = s.indexOf(`<div class="cpan${id === 'c17' || id === 'c21' ? ' on' : ''}" id="p-${id}">`);
+  const j = i >= 0 ? i : s.indexOf(`id="p-${id}"`) - '<div class="cpan" '.length;
+  if (j < 0) die('단원 ' + id + ' 없음');
+  const el = element(s, s.lastIndexOf('<div', s.indexOf(`id="p-${id}"`)));
+  return el.replace(/^<div[^>]*>/, '').replace(/<\/div>$/, '');
+};
+const clean = (h) => fixImgs(h)
+  .replace(/<div class="qbar">[\s\S]*?<\/div>/g, '')                      // PDF 인쇄 버튼
+  .replace(/<div class="vwrap"><\/div>/g, '')
+  .replace(/ onclick="[^"]*"/g, '');
+const sonCh = { 17: clean(chap(son, 'c17')), 18: clean(chap(son, 'c18')) };
+
+// ── 장은영T 패널: 단원마다 '정리 펼치기'(details.qn)만
+const jangEnd = S.indexOf('<div id="ov">', b);
+const jang = S.slice(b, jangEnd > 0 ? jangEnd : S.indexOf('<template', b));
+const jangQn = {};
+for (const c of ['21', '22', '23']) {
+  const ch = chap(jang, 'c' + c);
+  const q = ch.indexOf('<details class="qn">');
+  if (q < 0) die(c + '단원 정리 펼치기 없음');
+  jangQn[c] = clean(element(ch, q));
+}
+
+// ── 정리 템플릿 (tpl-…): 손필기 바탕 그림은 bio-notes/ 파일로, 필기에 붙인 교과서 그림(nf)은 뺌, 기작 그림은 bio-img/
+fs.mkdirSync(path.join(ROOT, 'bio-notes'), { recursive: true });
+const tpls = {};
+for (const m of S.matchAll(/<template id="tpl-([^"]+)">/g)) {
+  const id = m[1], e = S.indexOf('</template>', m.index);
+  let h = S.slice(m.index + m[0].length, e);
+  h = h.replace(/<img class="nbase" src="(data:image\/[a-z]+;base64,[^"]+)"/g, (all, uri) => {
+    const buf = Buffer.from(uri.split(',')[1], 'base64'), f = `bio-notes/n${id}.jpg`;
+    fs.writeFileSync(path.join(ROOT, f), buf);
+    return `<img class="nbase" src="${f}" loading="lazy" alt=""`;
+  });
+  h = h.replace(/<img class="nf"[^>]*src="data:[^"]+"[^>]*>/g, () => { dropped.nf++; return '<div class="nf-x">📕 교과서 그림 — 저작권 때문에 싣지 않았어요 (캠벨에서 확인)</div>'; });
+  // 기작 정리(.cmech)의 단계 그림: bio-img/ 와 같으면 그 주소, 줄여 다시 저장한 것이면 bio-notes/ 에 따로 (같은 기작 그림이라 저작권 문제 없음)
+  h = h.replace(/src="(data:image\/[a-z]+;base64,[^"]+)"/g, (all, uri) => {
+    let f = fromData(uri);
+    if (!f) {
+      if (!/^m-/.test(id)) die(`tpl-${id}: 저장소에 없는 그림`);
+      const buf = Buffer.from(uri.split(',')[1], 'base64');
+      f = `bio-notes/m${md5(buf).slice(0, 10)}.jpg`; fs.writeFileSync(path.join(ROOT, f), buf);
+    }
+    return `src="${f}" loading="lazy"`;
+  });
+  h = fixImgs(h);
+  if (/data:image/.test(h)) die(`tpl-${id}: 바꾸지 못한 그림이 남음`);
+  tpls[id] = h;
+}
+const sonTpl = {}, jangTpl = {};
+for (const [k, v] of Object.entries(tpls)) (/^(17|18|m-)/.test(k) ? sonTpl : jangTpl)[k] = v;
+// 패널에서 쓰는 정리가 모두 있는지
+for (const [name, html, t] of [['손', sonCh[17] + sonCh[18], sonTpl], ['장', Object.values(jangQn).join(''), jangTpl]])
+  for (const m of html.matchAll(/data-t="([^"]+)"/g)) if (!t[m[1]]) die(`${name}: 정리 tpl-${m[1]} 없음`);
+
+// ── 손 문항 팝업 자료: 개념 설명(c) · 캠벨(쪽 · 절 이름만) · 놓칠만한 것(x). PPT(p) 는 넣지 않음
+const items = {};
+for (const [k, it] of Object.entries(ITEMS)) {
+  if (k[0] !== '손') continue;
+  items[k] = { t: it.t, c: fixImgs(it.c), x: it.x.map(fixImgs), m: (it.m || []).map((x) => x[1]), mn: it.mn || '' };
+}
+for (const m of (sonCh[17] + sonCh[18]).matchAll(/data-c="([^"]+)"/g)) if (!items[m[1]]) die('본문이 가리키는 문항이 없음: ' + m[1]);
+
+// ── 정리(필기) 모양 CSS: 원본 그대로 (어두운 필기 바탕 — 사이트 테마와 상관없이 같은 모양)
+const wrapCss = [...S.slice(S.indexOf('<div id="wrap">'), S.indexOf('<div class="tt">')).matchAll(/<style>([\s\S]*?)<\/style>/g)].map((x) => x[1]).join('\n')
+  .replace(/(\.nsheet(?:\.(\w+))? \.pt)\{background-image:url\((data:image\/[a-z]+;base64,[^)]+)\)\}/g, (all, sel, cls, uri) => {
+    // 손필기 위에 얹힌 글자 그림(.pt 배경 스프라이트)도 파일로
+    const f = `bio-notes/pt${cls || ''}.png`; fs.writeFileSync(path.join(ROOT, f), Buffer.from(uri.split(',')[1], 'base64'));
+    return `${sel}{background-image:url(${f})}`;
+  })
+  .replace(/url\(data:[^)]+\)/g, 'none');
+// 맨 바깥 규칙 단위로 잘라(여러 줄 규칙 · @media 포함) 정리 모양에 쓰는 것만
+const rules = (css) => {
+  const out = []; let d = 0, st = 0; css = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (let i = 0; i < css.length; i++) { if (css[i] === '{') d++; else if (css[i] === '}' && --d === 0) { out.push(css.slice(st, i + 1).trim()); st = i + 1; } }
+  return out;
+};
+const NOTE_CSS = rules(wrapCss).filter((r) => { const sel = r.slice(0, r.indexOf('{')); return /nsheet|ncrop|nwin|\.qn|\.cq|cmech|\.cm[a-z]/.test(sel) && !/print|#prt/.test(sel); }).join('\n') +
+  '\n.nf-x{margin:6px 0 6px 1.2em;padding:8px 12px;border:1px dashed #777;border-radius:6px;color:#bbb;font-size:12.5px}';
+const spriteCss = '';
+const js = (name, obj, note) => `// ${note}\n// scripts/build-bio-cc.mjs 가 만든 파일 — 손으로 고치지 말고 개념모음 원본을 고쳐 다시 만드세요.\nwindow.${name} = ${JSON.stringify(obj).replace(/<\/script/gi, '<\\/script')};\n`;
+fs.writeFileSync(path.join(ROOT, 'bio-cc.js'), js('BIO_CC', { exam: fixImgs(exam), ch: sonCh, items, tpl: sonTpl, css: NOTE_CSS + spriteCss }, '일반생물학 손희창T 전체 개념 (bio.html)'));
+fs.writeFileSync(path.join(ROOT, 'bio-notes-jang.js'), js('BIO_NOTES', { qn: jangQn, tpl: jangTpl, css: NOTE_CSS + spriteCss }, '일반생물학 장은영T 단원별 정리 펼치기 (bio2.html)'));
+const kb = (f) => Math.round(fs.statSync(path.join(ROOT, f)).size / 1024) + 'KB';
+console.log(`bio-cc.js ${kb('bio-cc.js')} · bio-notes-jang.js ${kb('bio-notes-jang.js')} · 문항 ${Object.keys(items).length}개 · 정리 ${Object.keys(tpls).length}개 · 뺀 PPT 그림 ${dropped.ppt} · 뺀 교과서 그림 ${dropped.nf}`);
+for (const f of fs.readdirSync(path.join(ROOT, 'bio-notes'))) console.log('  bio-notes/' + f, kb('bio-notes/' + f));

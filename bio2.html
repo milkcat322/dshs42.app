@@ -93,28 +93,14 @@ figure.viz figcaption{color:var(--sub);font-size:13.5px;margin-top:6px}
 .legend{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font-size:13px;margin-top:6px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 table.mat td:not(:first-child),table.mat th:not(:first-child){text-align:center}
-/* 마인드맵 탭 */
-svg.mm .lf{cursor:pointer}
-svg.mm .lf:hover text{text-decoration:underline}
-#mmPop{position:absolute;inset:0;min-height:100%;background:rgba(0,0,0,.45);z-index:50}
-#mmPop[hidden]{display:none}
-#mmPop .mmp-box{max-width:520px;margin:40px auto 0;width:calc(100% - 32px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:5px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
-#mmPop .mmp-h{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px 4px;font-size:16.5px}
-#mmPop .mmp-x{border:0;background:transparent;font-size:18px;color:var(--sub);cursor:pointer;min-height:36px;padding:0 8px}
-#mmPop .mmp-b{padding:2px 16px 16px;font-size:15px;line-height:1.65}
-#mmPop .mmp-b p{margin:4px 0}
-#mmPop .mmdl{margin:4px 0;display:grid;gap:2px}
-#mmPop .mmdl dt{font-weight:800;margin-top:8px}
-#mmPop .mmdl dd{margin:0;color:var(--ink)}
 body{position:relative}
-.mm-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px 0 22px}
-svg.mm{display:block;width:100%;height:auto;min-width:720px;max-width:1000px;margin:0 auto}
-svg.mm .br{cursor:pointer}
-svg.mm .br:hover rect{filter:brightness(1.12)}
-h3.mmh{margin:6px 0 2px;font-size:18px}
-p.mmhint{color:var(--sub);font-size:14px;margin:0 0 10px}
-.chs button[data-ch="mm"].on{background:var(--acc)}
-#cmm{--c:var(--acc)}
+/* 단원 맨 위 '정리 펼치기' (내 필기, 개념모음에서 — bio-notes-jang.js). 필기 모양 CSS 는 BioBook.notes 가 넣음 */
+.ch>details.qn{margin:0 0 14px}
+details.qn summary{list-style:none}
+details.qn summary::-webkit-details-marker{display:none}
+details.qn summary::before{content:"▸ ";display:inline-block;transition:transform .2s}
+details.qn[open]>summary::before,details.qn details[open]>summary::before{transform:rotate(90deg)}
+.ch>details.qn[open]{width:auto;margin-left:0}
 /* 직접 해 보기 */
 .lab{border:1.5px dashed var(--c);border-radius:14px;padding:12px;margin:12px 0;background:var(--card)}
 .lab>.lt{font-weight:800;margin:0 0 4px}
@@ -168,15 +154,8 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
 </script>
 <h1>진화 · 계통발생 · 개체군의 진화 <span class="en">장은영T</span></h1>
 <p class="lead">캠벨 Ch 21 · 22 · 23 핵심 개념을 절마다 정리했어요. 🧪 칸은 값을 바꾸거나 눌러서 직접 확인해 보는 곳이고, 단원 끝에 자주 틀리는 O/X 가 있어요. <span class="star">★</span> = 수업에서 강조한 부분.</p>
-<div class="chs" role="group" aria-label="단원"><button data-ch="21">Ch 21 진화</button><button data-ch="22">Ch 22 계통발생</button><button data-ch="23">Ch 23 개체군의 진화</button><button data-ch="mm">🗺 마인드맵</button></div>
+<div class="chs" role="group" aria-label="단원"><button data-ch="21">Ch 21 진화</button><button data-ch="22">Ch 22 계통발생</button><button data-ch="23">Ch 23 개체군의 진화</button></div>
 
-<!-- ═══════════════ 마인드맵 ═══════════════ -->
-<section class="ch" id="cmm" hidden>
-<div class="chhead"><h2>마인드맵</h2><p>단원마다 절별 핵심을 한 장으로 · 개념이나 가지를 누르면 그 문항의 정리(핵심 정리 · 외울 것 · 자주 틀리는 것)가 떠요. 밑줄 친 용어는 올리면(폰은 누르면) 뜻</p></div>
-<h3 class="mmh">Ch 21 진화</h3><div class="mm-wrap"><svg class="mm" data-mm="21" role="img" aria-label="Ch 21 마인드맵"></svg></div>
-<h3 class="mmh">Ch 22 계통발생</h3><div class="mm-wrap"><svg class="mm" data-mm="22" role="img" aria-label="Ch 22 마인드맵"></svg></div>
-<h3 class="mmh">Ch 23 개체군의 진화</h3><div class="mm-wrap"><svg class="mm" data-mm="23" role="img" aria-label="Ch 23 마인드맵"></svg></div>
-</section>
 
 <!-- ═══════════════ Ch 21 ═══════════════ -->
 <section class="ch" id="c21" hidden>
@@ -463,7 +442,7 @@ const rnd = (() => { let x = 20261217; return () => ((x = (x * 1103515245 + 1234
 // ───────── 단원 고르기 (이 기기에 bio2-ch 로 기억) ─────────
 {
   let at = '21';
-  try { const v = localStorage.getItem('bio2-ch'); if (['21', '22', '23', 'mm'].includes(v)) at = v; } catch (e) {}
+  try { const v = localStorage.getItem('bio2-ch'); if (['21', '22', '23'].includes(v)) at = v; } catch (e) {}
   const open = (k) => {
     at = k;
     document.querySelectorAll('.chs [data-ch]').forEach((b) => { b.classList.toggle('on', b.dataset.ch === k); b.setAttribute('aria-pressed', b.dataset.ch === k); });
@@ -803,108 +782,6 @@ const L = (pts) => '<path class="ln" d="M' + pts.map((p) => p.join(',')).join(' 
   $('#vNeck').innerHTML = g;
 }
 
-// ───────── 마인드맵 탭 ─────────
-
-// 마인드맵 그리기: branches = [[가지, 갈 곳, [잎 …]], …] · 가지를 누르면 go(갈 곳)
-function drawMindmap(svg, title, branches, centerFill) {
-  // branches = [[가지, [[잎, 설명], …]], …] · 잎을 누르면 그 설명, 가지를 누르면 가지 전체를 팝업으로
-  const COLS = ['#e07a5f', '#4a90c2', '#5fae86', '#d9a441', '#9b7bd1', '#d1607e', '#4fb0b8'];
-  const cv = drawMindmap.cv || (drawMindmap.cv = document.createElement('canvas').getContext('2d'));
-  const FONT = '"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const tw = (t, f) => { cv.font = f + ' ' + FONT; return cv.measureText(t).width; };
-  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-  const W = 1000, cx = W / 2, ROW = 25, GAP = 16;
-  const side = { L: [], R: [] }, cnt = { L: 0, R: 0 };
-  branches.forEach((b, i) => { const k = cnt.R <= cnt.L ? 'R' : 'L'; side[k].push([b, i]); cnt[k] += b[1].length + 0.7; });
-  const hOf = (list) => list.reduce((a, [b]) => a + b[1].length * ROW + GAP, -GAP);
-  const H = Math.max(hOf(side.L), hOf(side.R)) + 40, cy = H / 2;
-  const tW = tw(title, '800 17px') + 34;
-  let g = '', minX = 0, maxX = W;
-  for (const k of ['L', 'R']) {
-    const dir = k === 'R' ? 1 : -1;
-    let y = cy - hOf(side[k]) / 2;
-    for (const [[name, leaves], i] of side[k]) {
-      const col = COLS[i % COLS.length], bh = leaves.length * ROW, by = y + bh / 2;
-      const bw = tw(name, '800 14px') + 24, bx = cx + dir * 205;
-      const x0 = cx + dir * tW / 2, x1 = bx - dir * bw / 2;
-      g += '<path d="M' + x0 + ',' + cy + ' C' + (x0 + dir * 60) + ',' + cy + ' ' + (x1 - dir * 60) + ',' + by + ' ' + x1 + ',' + by + '" fill="none" stroke="' + col + '" stroke-width="3.2"/>';
-      const lx = bx + dir * (bw / 2), lt = bx + dir * (bw / 2 + 44);
-      leaves.forEach(([t], j) => {
-        const ly = y + j * ROW + ROW / 2, ww = tw(t, '400 13.5px');
-        if (dir < 0) minX = Math.min(minX, lt - 2 - ww - 8); else maxX = Math.max(maxX, lt + 2 + ww + 8);
-        g += '<path d="M' + lx + ',' + by + ' C' + (lx + dir * 24) + ',' + by + ' ' + (lt - dir * 24) + ',' + ly + ' ' + (lt - dir * 6) + ',' + ly + '" fill="none" stroke="' + col + '" stroke-width="1.6" opacity=".8"/>';
-        g += '<g class="lf" data-b="' + i + '" data-l="' + j + '"><rect x="' + (dir > 0 ? lt - 12 : lt - ww - 4) + '" y="' + (ly - 11) + '" width="' + (ww + 16) + '" height="22" rx="6" fill="transparent"/>' +
-          '<circle cx="' + (lt - dir * 6) + '" cy="' + ly + '" r="2.6" fill="' + col + '"/>' +
-          '<text x="' + (lt + dir * 2) + '" y="' + (ly + 4.5) + '" font-size="13.5" style="fill:var(--ink)"' + (dir < 0 ? ' text-anchor="end"' : '') + '>' + esc(t) + '</text></g>';
-      });
-      g += '<g class="br" data-b="' + i + '"><rect x="' + (bx - bw / 2) + '" y="' + (by - 15) + '" width="' + bw + '" height="30" rx="15" fill="' + col + '"/><text x="' + bx + '" y="' + (by + 5) + '" text-anchor="middle" font-size="14" font-weight="800" style="fill:#fff">' + esc(name) + '</text></g>';
-      y += bh + GAP;
-    }
-  }
-  g += '<rect x="' + (cx - tW / 2) + '" y="' + (cy - 22) + '" width="' + tW + '" height="44" rx="12" style="fill:' + centerFill + '"/><text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="17" font-weight="800" style="fill:#fff">' + esc(title) + '</text>';
-  svg.setAttribute('viewBox', minX + ' 0 ' + (maxX - minX) + ' ' + H);
-  svg.innerHTML = g;
-
-  svg.onclick = (e) => {
-    // 잎(개념)이나 가지를 누르면 그 문항의 정리(핵심 정리 · 외울 것 · 자주 틀리는 것)를 팝업으로 (bio-book.js)
-    const lf = e.target.closest('.lf'), br = e.target.closest('.br');
-    const code = lf ? branches[+lf.dataset.b][1][+lf.dataset.l][1] : br ? branches[+br.dataset.b][1][0][1] : null;
-    if (code && window.BioBook) window.BioBook.open(code);
-  };
-}
-// 마인드맵 팝업 (공부 탭 안에서는 화면 높이를 알 수 없어 누른 자리 근처에 띄움)
-function mmPop(title, html, col) {
-  let ov = document.getElementById('mmPop');
-  if (!ov) {
-    ov = document.createElement('div'); ov.id = 'mmPop';
-    ov.innerHTML = '<div class="mmp-box" role="dialog" aria-modal="true"><div class="mmp-h"><b></b><button type="button" class="mmp-x" aria-label="닫기">✕</button></div><div class="mmp-b"></div></div>';
-    document.body.appendChild(ov);
-    ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('.mmp-x')) ov.hidden = true; });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ov.hidden = true; });
-  }
-  ov.querySelector('.mmp-h b').textContent = title;
-  ov.querySelector('.mmp-b').innerHTML = html;
-  ov.querySelector('.mmp-box').style.borderTopColor = col || 'var(--line)';
-  ov.hidden = false;
-  // 공부 탭 iframe 은 높이가 내용만큼이라 화면 가운데 대신 지금 보이는 곳에 맞춤
-  let top = window.scrollY + 40;
-  try { if (window.frameElement) { const r = window.frameElement.getBoundingClientRect(); top = Math.max(16, -r.top + 40); } } catch (e) {}
-  ov.querySelector('.mmp-box').style.marginTop = top + 'px';
-}
-
-{
-  const MM = {
-    21: ['Ch21 진화', [
-      ['세 가지 관찰', [['적응 · 통일성 · 다양성', '장1'], ['진화 = 변형을 통한 계승', '장2']]],
-      ['다윈 이전', [['연표 1795 ~ 1859', '장3'], ['아리스토텔레스 · 린네', '장4'], ['퀴비에 대격변설', '장5'], ['허턴 · 라이엘 점진주의', '장6'], ['라마르크 용불용설', '장7'], ['맬서스 인구론', '장8']]],
-      ['다윈 · 자연선택', [['비글호 · 갈라파고스 핀치', '장9'], ['월리스 · 종의 기원', '장10'], ['인위선택 (야생 겨자)', '장11'], ['관찰 2 · 추론 2', '장12'], ['핵심 특징 · 주의할 점', '장13'], ['라마르크 vs 다윈 (기린)', '장14'], ['자연선택 3문장', '장19']]],
-      ['직접 관찰', [['무환자나무 벌레', '장15'], ['MRSA', '장16'], ['구피', '장17'], ['DDT 모기', '장18']]],
-      ['상동성', [['상동기관 · 발생 · 흔적 · 분자', '장20'], ['계통수적 사고 (양막)', '장21'], ['수렴 진화 · 상사성', '장22']]],
-      ['화석 · 생물지리', [['고래 발목뼈 · 고래 화석', '장23'], ['판게아 · 고유종', '장24']]],
-    ]],
-    22: ['Ch22 계통발생', [
-      ['분류', [['계통발생 · 계통분류학', '장25'], ['이명법 · 계층적 분류', '장26']]],
-      ['계통수 읽기', [['분기점 · 자매 · 기저 · 회전', '장27'], ['해석할 때 주의 3가지', '장28']]],
-      ['상동 vs 상사', [['구분 방법 3가지 (두더지)', '장30'], ['서열 정렬 (삽입 · 결실)', '장31']]],
-      ['분기학', [['단계통 · 측계통 · 다계통', '장32'], ['공유 조상 vs 공유 파생', '장33'], ['외군 · 형질 표 → 계통수', '장34'], ['분기도 · 계통도 · 시간 계통도', '장35']]],
-      ['계통수 고르기', [['최대 단순성', '장36'], ['최대 개연성', '장37'], ['계통학적 괄호묶기', '장38']]],
-      ['유전체 · 분자시계', [['rRNA vs mtDNA', '장39'], ['이종상동 vs 동종유사', '장40'], ['분자시계 · 보정 · 문제점', '장41'], ['HIV 기원', '장42']]],
-      ['생명의 계통수', [['2계 → 5계 → 3역', '장43'], ['수평적 유전자 전달', '장44'], ['진딧물 카로티노이드', '장45']]],
-    ]],
-    23: ['Ch23 개체군의 진화', [
-      ['소진화', [['소진화 · 개체 vs 개체군', '장46'], ['빈도를 바꾸는 3가지', '장47']]],
-      ['유전적 변이', [['필수 조건 · 표현형', '장48'], ['단일 vs 여러 유전자 형질', '장49'], ['변이 측정 (이형접합성)', '장50'], ['새 대립유전자 (점 돌연변이)', '장51'], ['유전자 수 · 위치 변경', '장52'], ['빠른 번식 · 유성생식', '장53']]],
-      ['하디-바인베르크', [['개체군 · 유전자 풀', '장54'], ['빈도 계산 (p, q)', '장55'], ['평형 p² + 2pq + q² = 1', '장56'], ['평형 조건 5가지', '장57'], ['PKU 적용', '장58']]],
-      ['유전적 부동', [['정의 · 특징', '장60'], ['창시자 효과 · 병목 현상', '장61'], ['부동의 효과 4가지', '장62']]],
-      ['유전자 흐름', [['유전자 흐름', '장63']]],
-      ['자연선택', [['적응 진화', '장59'], ['우연 · 가려내기 · 적합도', '장64'], ['방향성 · 분기성 · 안정화', '장65'], ['성선택', '장66'], ['균형선택', '장67'], ['완벽하지 못한 이유 4가지', '장68']]],
-    ]],
-  };
-  const all = () => document.querySelectorAll('svg.mm').forEach((svg) => { const ch = svg.dataset.mm; drawMindmap(svg, MM[ch][0], MM[ch][1], 'var(--c' + ch + ')'); });
-  all();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);   // 글꼴이 늦게 오면 글자 너비가 바뀌므로 한 번 더
-}
-
 // 사이트 테마가 바뀌면 그림 색도 다시 (단원 버튼은 CSS 변수라 그대로)
 const _vt = window.vocabTheme;
 window.vocabTheme = function () { _vt && _vt(); };
@@ -930,14 +807,25 @@ if (window.BIO_EMBED) {
 </script>
 <!-- 문항 팝업 · 용어 풀이 (두 생물 페이지 공용) -->
 <script src="bio-book.js"></script>
-<script>if (window.BioBook) document.querySelectorAll('#cmm .chhead').forEach((e) => BioBook.wrap(e));
+<script src="bio-notes-jang.js"></script>
+<script>
+// 단원 맨 위: 개념모음의 '📒 정리 펼치기' (내 필기). 펼치면 그 부분만 잘라 보여 줌 (BioBook.notes · fillLz)
+if (window.BioBook && window.BIO_NOTES) {
+  BioBook.notes(BIO_NOTES.tpl, BIO_NOTES.css);
+  document.querySelectorAll('section.ch[id^="c2"]').forEach((sec) => {
+    const q = BIO_NOTES.qn[sec.id.slice(1)], h = sec.querySelector('.chhead');
+    if (q && h) h.insertAdjacentHTML('afterend', q);
+  });
+}
+</script>
+<script>
 // 선생님 강조 (bio-book.js 의 EMPH): 단원 맨 위에 시험 관련 발언, 절마다 그 절 문항의 강조 — 문항 이름을 누르면 팝업
 if (window.BioBook && BioBook.secHtml) {
-  // 절 → 문항 (장N 범위, 마인드맵 MM 과 같은 묶음)
+  // 절 → 문항 (장N 범위)
   const SEC = { '21.0': [1, 2], '21.1': [3, 10], '21.2': [11, 14], '21.3': [15, 24], '22.1': [25, 29], '22.2': [30, 31], '22.3': [32, 38], '22.4': [39, 42], '22.6': [43, 45],
     '23.0': [46, 47], '23.1': [48, 53], '23.2': [54, 58], '23.3': [59, 63], '23.4': [64, 68] };
   document.querySelectorAll('section.ch[id^="c2"]').forEach((sec) => {
-    const h = sec.querySelector('.chhead'); if (h) h.insertAdjacentHTML('afterend', BioBook.noteHtml(sec.id.slice(1), '시험 관련 발언 (수업 녹음 기준)'));
+    const h = sec.querySelector('.chhead + details.qn') || sec.querySelector('.chhead'); if (h) h.insertAdjacentHTML('afterend', BioBook.noteHtml(sec.id.slice(1), '시험 관련 발언 (수업 녹음 기준)'));
     sec.querySelectorAll('details.sec').forEach((d) => {
       const m = (d.querySelector('summary').textContent.match(/^\s*(\d\d\.\d)/) || [])[1], r = SEC[m];
       if (!r) return;

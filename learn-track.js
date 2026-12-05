@@ -23,7 +23,7 @@
     var s = 'home', e;
     try {
       if (file === 'vocab') { e = document.querySelector('.nav-tab.active'); if (e) s = e.dataset.tab; }
-      else if (file === 'bio') { if (bioLeaf && bioLeaf.open) s = bioLeaf.dataset.m; }
+      else if (file === 'bio') { if (document.documentElement.dataset.cc) s = document.documentElement.dataset.cc; else if (bioLeaf && bioLeaf.open) s = bioLeaf.dataset.m; }   // 전체 개념: cc17 · cc18
       else if (file === 'bio2') { s = document.documentElement.dataset.ch || 'home'; }   // 단원 ch21 · ch22 · ch23
       else if (file === 'algo') { s = document.documentElement.dataset.p || 'home'; }   // 코드 빈칸: 푸는 문제 id
       else if (file === 'lang') { s = document.documentElement.dataset.sec || 'home'; }   // 매체언어: 공부 단원 · q-단원(연습) · mock
