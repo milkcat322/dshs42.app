@@ -1,0 +1,26 @@
+/* ===== 윤석민T 5 · 6 · 7 (scripts/phys/yoon.css — build-phys.mjs 가 phys2.html 에 넣음) ===== */
+/* 첫 화면 흐름 판: 단원이 7개라 한 줄에 4개씩 */
+@media (min-width:641px){
+  .board.hm{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-flow:row;grid-auto-columns:auto;gap:34px 30px}
+}
+/* 상자 안의 그림(캔버스) */
+canvas.figc{display:block;width:100%;border-radius:3px}
+.nb>canvas.figc{margin:2px 0 6px}
+/* 고르는 버튼 묶음 */
+.seg{display:inline-flex;gap:0}
+.seg .pill{border-radius:0;margin-left:-1px}
+.seg .pill:first-child{border-radius:11px 0 0 11px;margin-left:0}
+.seg .pill:last-child{border-radius:0 11px 11px 0}
+.seg .pill.on{position:relative;z-index:1}
+.ctl .pill .katex{font-size:.95em}
+/* 스크린에 보이는 것 표 */
+table.scr{width:100%}
+table.scr td{vertical-align:middle;padding:7px 8px;font-size:14px;line-height:1.6}
+table.scr td:first-child{width:68px;padding:5px 4px 5px 0}
+table.scr tr.grp td{font-weight:700;font-size:13px;color:var(--muted);padding:9px 0 3px;border-bottom:1.3px solid var(--line)}
+table.scr tr.grp:first-child td{padding-top:0}
+canvas.mdisc{display:block;width:56px;height:56px;border-radius:50%}
+/* 정리 목록 */
+ol.sum{margin:2px 0 4px;padding-left:22px}
+ol.sum li{margin:5px 0}
+.core>.c-cond{font-weight:700}

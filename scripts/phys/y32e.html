@@ -1,0 +1,76 @@
+<!-- ═════════ 6. 얇은 막 간섭 ═════════ -->
+<section class="view" id="v-y32e" hidden>
+  <h2>6. 얇은 막 간섭</h2>
+  <p class="lead">막의 윗면에서 반사된 빛과 아랫면에서 반사된 빛이 만난다. 경로차 $2D$에 반사할 때 생기는 위상차가 더해진다.</p>
+  <div class="sheetw"><div class="board">
+
+    <div class="nb cond" id="f-1" style="--c:1/6;--r:1">
+      <h3>① → ② 반사에 의한 위상차</h3>
+      <div class="figrow" style="grid-template-columns:118px minmax(0,1fr)">
+        <canvas id="tf0" class="figc" role="img" aria-label="매질 1에서 매질 2의 경계로 들어가 반사되는 빛"></canvas>
+        <div class="bt"><div class="br">
+          <span>$n_1>n_2$ : 자유단 반사 <span class="c-def">(위상차 ✕)</span></span>
+          <span>$n_1<n_2$ : 고정단 반사 <span class="c-def">(위상차 $\pi$, 경로차 $\frac{\lambda}{2}$)</span></span>
+        </div></div>
+      </div>
+    </div>
+
+    <div class="nb" id="f-2" style="--c:1/6;--r:2">
+      <canvas id="tf1" class="figc" role="img" aria-label="두께 D인 비눗물 막: 윗면에서 반사된 빛(고정단)과 아랫면에서 반사된 빛(자유단)"></canvas>
+      <p class="c-ext ann">↳ 아래가 $n_3$이면? → 무반사 코팅</p>
+    </div>
+
+    <div class="nb" id="f-3" style="--c:6/13;--r:1/3">
+      <h3>두 반사파를 더한다</h3>
+      <p>$\psi_1=A\sin(k_1x_1-\omega t+\pi)$ <span class="ann c-mute">윗면 반사 · 고정단</span><br>
+      $\psi_2=A\sin\big(k_1x_1+k_2(2D)-\omega t\big)$ <span class="ann c-mute">아랫면 반사 · 막 속을 $2D$ 더 감</span></p>
+      <div class="eqn">$$\psi_1+\psi_2=2A\htmlClass{c-def}{\cos\Big(-\frac{k_2(2D)}{2}+\frac{\pi}{2}\Big)}\sin\Big(k_1x_1+\frac{k_2(2D)}{2}+\frac{\pi}{2}-\omega t\Big)$$</div>
+      <p class="c-def">↳ <span class="core def">보강</span> → $m\pi$ &nbsp;&nbsp; <span class="core def">상쇄</span> → $(m+\frac12)\pi$ <button class="arw" data-why="w-f1">⇒</button></p>
+      <div class="why" id="w-f1"><div class="in"><div class="w">파란 $\cos$이 합성파의 진폭이다. $k_2=2\pi n/\lambda_0$ (막 속에서는 파장이 $\lambda_0/n$)을 넣으면 $\cos$ 안은 $-2\pi nD/\lambda_0+\pi/2$.<br>이 값이 $m\pi$이면 $|\cos|=1$ (보강): $2\pi nD/\lambda_0=(m+\tfrac12)\pi$ → $2nD=(m+\tfrac12)\lambda_0$.<br>$(m+\tfrac12)\pi$이면 $\cos=0$ (상쇄): $2\pi nD/\lambda_0=m\pi$ → $2nD=m\lambda_0$.<br>경로차 $2nD$만 보면 보강 · 상쇄가 뒤바뀐 것 같지만, 윗면 반사에서만 위상이 $\pi$ 바뀌어서 그렇다.</div></div></div>
+      <p><span class="core"><span class="c-cond">보강</span> &nbsp; $2nD=(m+\frac12)\lambda_0$<br><span class="c-cond">상쇄</span> &nbsp; $2nD=m\lambda_0$</span></p>
+      <p class="c-proof">if 백색광 ⇒ 한 개의 색으로. <span class="ann">← 파랑이 강함 + 빨강 약함, 이런 식으로 파장별 세기 차이 남</span><br>
+      if 막 두께 다름 ⇒ 위치마다 여러 색! 비눗방울..</p>
+    </div>
+
+    <div class="sim" id="f-sim" style="--c:1/13">
+      <h3>백색광을 비추면 — 한 가지 색, 그리고 비눗방울</h3>
+      <p class="d">막 두께 $D$가 어디서나 같으면 위치마다 간섭 조건이 같아서 막 전체가 <b>한 가지 색</b>이다. 다만 그 색은 한 파장만 남은 것이 아니라, 파장별 반사 세기가 서로 달라서(왼쪽 아래 그래프) 섞인 색이다. 두께가 위치마다 다르면 위치마다 색이 달라진다 — 비눗방울.</p>
+      <canvas id="tfs" role="img" aria-label="왼쪽: 두께가 일정한 막의 색과 파장별 반사 세기. 오른쪽: 아래로 갈수록 두꺼워지는 비눗물 막의 무지갯빛 띠"></canvas>
+      <div class="ctl">
+        <label>막 두께 $D$ <input type="range" id="tfD" min="0" max="1100" step="5" value="330" style="width:300px"><output id="tfDo" style="min-width:210px"></output></label>
+      </div>
+      <p class="msg" id="tfMsg"></p>
+      <p class="capt">비눗물 $n=1.33$. 오른쪽 비눗물 막에서 맨 위(아주 얇은 곳)가 검은 것은 경로차가 거의 0인데 윗면 반사에서만 위상이 $\pi$ 바뀌어 모든 파장이 상쇄되기 때문이다.</p>
+    </div>
+
+    <div class="nb" id="f-4" style="--c:1/6">
+      <h3>무반사 코팅</h3>
+      <canvas id="tfc" class="figc" role="img" aria-label="공기, 코팅, 렌즈 세 층. 코팅 윗면에서 반사된 파동 프사이1 과 아랫면에서 반사된 파동 프사이2"></canvas>
+      <p>반사파 상쇄 &nbsp; <span class="core">$2n_2D=(m+\frac12)\lambda_0$</span> <button class="arw q" data-why="w-fc">왜 이번엔 반정수가 상쇄</button></p>
+      <div class="why" id="w-fc"><div class="in"><div class="w">
+        <p>공기 &lt; 코팅 &lt; 렌즈 ($n_1<n_2<n_3$)라서 윗면 반사도, 아랫면 반사도 <b>둘 다 고정단</b>이다. 둘 다 $\pi$씩 바뀌니 반사에 의한 위상차는 서로 지워지고, 경로차 $2n_2D$만 남는다. 그래서 $2n_2D=(m+\frac12)\lambda_0$이면 반 파장 어긋나 상쇄 — 한쪽만 고정단이던 비눗물 막과 조건이 반대다.</p>
+        <p>가장 얇은 코팅은 $m=0$: $D=\dfrac{\lambda_0}{4n_2}$.</p>
+        <p>$n_2=\sqrt{n_1n_3}$로 고르면 두 반사파의 세기가 같아져(그림의 20, 20) 남김없이 상쇄된다.</p>
+      </div></div></div>
+      <p class="c-cond"><b>핵심</b>: 윗면에서 반사된 $\psi_1$과 아랫면에서 반사된 $\psi_2$가 <b>상쇄 간섭</b>을 해서, 반사되어 나오는 빛이 없다 — 반사된 빛이 안 보인다.</p>
+      <p>상쇄 당했는데 에너지 어케 됨? <button class="arw q" data-why="w-fe">에너지는</button></p>
+      <div class="why" id="w-fe"><div class="in"><div class="w">사라지지 않는다. 반사 쪽에서 상쇄된 만큼 투과 쪽으로 간다 — 반사가 0이면 들어온 빛이 모두 렌즈로 들어간다. 간섭은 에너지를 없애지 않고 자리만 옮긴다(3. 진동방향과 간섭의 "넓이 = 에너지 보존"과 같은 이야기). 그래서 무반사 코팅을 하면 렌즈가 더 밝아진다.</div></div></div>
+    </div>
+
+    <div class="sim" id="f-ar" style="--c:6/13">
+      <h3>코팅 두께를 바꾸면 — 반사파 $\psi_1+\psi_2$</h3>
+      <p class="d">위로 되돌아 나오는 두 반사파를 나란히 그렸다. 주황이 둘의 합, 곧 우리 눈에 보이는 반사광이다.</p>
+      <canvas id="tfa" role="img" aria-label="코팅 두께에 따른 두 반사파와 그 합. 두께가 코팅 속 파장의 4분의 1이면 합이 0"></canvas>
+      <div class="ctl">
+        <label>코팅 두께 $D$ <input type="range" id="tfQ" min="0" max="1" step="0.005" value="0.25" style="width:220px"><output id="tfQo" style="min-width:216px"></output></label>
+        <button class="pill" data-q="0.25">D = λ₀/4n₂ (무반사)</button><button class="pill" data-q="0.5">D = λ₀/2n₂</button>
+      </div>
+      <p class="msg" id="tfaMsg"></p>
+    </div>
+
+    <button class="lk" data-a="f-1" data-b="f-3" data-why="y-f1"></button>
+    <button class="lk" data-a="f-4" data-b="f-ar" data-why="y-f3"></button>
+  </div></div>
+  <div class="ys" id="y-f1"><h4>위상차의 출처가 둘</h4>두 반사파의 위상차는 (1) 막 속을 왕복한 경로차 $2D$와 (2) 반사할 때 생기는 위상차에서 나온다. 비눗물 막은 윗면만 고정단 반사라 $\psi_1$에만 $\pi$가 붙는다.</div>
+  <div class="ys" id="y-f3"><h4>식 → 그림</h4>$2n_2D=(m+\frac12)\lambda_0$일 때 두 반사파가 정확히 반 파장 어긋난다는 것을 파동을 직접 그려서 확인한다.</div>
+</section>

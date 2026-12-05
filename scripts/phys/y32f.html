@@ -1,0 +1,88 @@
+<!-- ═════════ 7. 호위겐스의 원리 ═════════ -->
+<section class="view" id="v-y32f" hidden>
+  <h2>7. 호위겐스의 원리</h2>
+  <p class="lead">파면의 모든 점이 새로운 파원이 된다. 그런데 그 파원들은 사방으로 빛을 내는데, 왜 빛은 앞으로만 나아갈까?</p>
+  <div class="sheetw"><div class="board">
+
+    <div class="nb" id="h-1" style="--c:1/6">
+      <h3>호위겐스의 원리</h3>
+      <canvas id="hy1" class="figc" role="img" aria-label="파면 위의 점마다 작은 원형 파동이 퍼져 나가고, 그 원들에 접하는 면이 다음 파면이 된다"></canvas>
+      <p class="c-proof">각각이 새로운 파원이 되어 파면 형성.</p>
+    </div>
+
+    <div class="nb def" id="h-2" style="--c:6/13">
+      <h3>결론) 쌍극자 방사에 의한 빛의 전파</h3>
+      <div class="figrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)">
+        <canvas id="hy2" class="figc" role="img" aria-label="외부 빛에 흔들리는 전하 쌍(쌍극자)이 진동 방향과 나란하지 않은 사방으로 빛을 다시 낸다"></canvas>
+        <div>
+          <p class="c-proof">외부 빛이 와서 매질(⊕⊖)을 흔든다<br>→ 흔들림으로써 주변에 전기장 · 자기장 생성 (변하는 전기장 ⇄ 자기장)<br>⇒ 주변에 전자기파가 새로 만들어진다<br>∴ <b>매질이 새로운 전자기파의 source</b>가 된다.</p>
+          <p class="c-proof">진동하는 입자는 진동 방향과 나란하지 않은 <b>사방으로</b> 빛을 만든다.</p>
+        </div>
+      </div>
+      <div class="chain"><span>전자기파가 와서 매질 흔들기</span><i>→</i><span class="k">다시 전자기파(빛) 재방출 — 사방으로, 뒤로도</span><i>⇒</i><span class="e">빛의 전달 방식</span></div>
+    </div>
+
+    <div class="nb cond" id="h-3" style="--c:3/11">
+      <h3>Q) 왜 반대로 오는 빛은 보지 못할까?</h3>
+      <p>균일한 매질 속으로 레이저를 쏘면 ①, ②, ③ … 매질이 모두 사방으로 빛을 다시 내는데, 우리는 빛이 일자로 직진하고 반사는 없다고 알고 있다.</p>
+      <p class="c-cond"><b>A)</b> 뒤로 가는 빛은 합치면 <b>상쇄</b>되기 때문이다. 앞으로 가는 빛은 모두 보강된다.</p>
+    </div>
+
+    <div class="nb" id="h-4" style="--c:1/7">
+      <h3>* 외부 전자기파와 같은 방향 → 보강</h3>
+      <canvas id="hy4a" class="figc" role="img" aria-label="오른쪽으로 가는 외부 전자기파 위의 매질 1번과 2번. 관측점은 오른쪽에 있어 2번이 델타 x 만큼 가깝다"></canvas>
+      <p class="c-proof ann">①, ②가 흔들려서 재방출한 전자기파가 각각 $\psi_{1+}$, $\psi_{2+}$. ②는 ①보다 $\Delta t$ 늦게 흔들리기 시작하지만, 관측점까지는 $\Delta x$ 가깝다.</p>
+      <p>$\psi_{1+}=A\sin(kx-\omega t)$<br>
+      $\psi_{2+}=A\sin\big(k(x-\Delta x)-\omega(t-\Delta t)\big)$<br>
+      $\phantom{\psi_{2+}}=A\sin\big(kx-\omega t\,\htmlClass{c-def}{\underbrace{-k\Delta x+\omega\Delta t}_{=\,0}}\big)$ <button class="arw" data-why="w-h1">⇒</button></p>
+      <div class="why" id="w-h1"><div class="in"><div class="w">외부 전자기파가 ①에서 ②까지 $\Delta x$를 가는 데 $\Delta t$가 걸린다: $v_{\text{외부}}=\Delta x/\Delta t=\omega/k$. 그래서 $\omega\Delta t=k\Delta x$이고, 늦게 출발한 만큼($+\omega\Delta t$)과 거리가 가까운 만큼($-k\Delta x$)이 정확히 지워진다. <span class="c-proof">(①, ②가 발생시키는 전자기파의 $v$도 모두 같다고 가정하면)</span></div></div></div>
+      <div class="bt"><div class="br"><span>$\psi_{1+}=A\sin(kx-\omega t)$</span><span>$\psi_{2+}=A\sin(kx-\omega t)$</span></div><span class="c-cond"><b>보강간섭</b></span></div>
+      <p class="c-proof">⇒ 외부 전자기파와 같은 방향으로는 ①, ②, … 모두 같은 위상.</p>
+    </div>
+
+    <div class="nb" id="h-5" style="--c:7/13">
+      <h3>* 외부 전자기파와 반대 방향 → 상쇄</h3>
+      <canvas id="hy4b" class="figc" role="img" aria-label="외부 전자기파는 여전히 오른쪽으로 가고, 관측점은 왼쪽에 있어 2번이 델타 x 만큼 더 멀다"></canvas>
+      <p class="c-proof ann">파동은 똑같이 오른쪽으로 진행. 늦게 흔들리는 것($-\Delta t$)은 그대로인데, 관측점까지의 거리는 ②가 ①보다 $\Delta x$ <b>멀다</b>.</p>
+      <p>$\psi_1=A\sin(kx-\omega t)$<br>
+      $\psi_2=A\sin\big(k(x\,\htmlClass{c-cond}{+}\,\Delta x)-\omega(t-\Delta t)\big)$<br>
+      $\phantom{\psi_2}=A\sin(kx-\omega t\,\htmlClass{c-cond}{+\,2k\Delta x})$ <button class="arw" data-why="w-h2">⇒</button></p>
+      <div class="why" id="w-h2"><div class="in"><div class="w">이번에는 $+k\Delta x$(더 먼 거리)와 $+\omega\Delta t$(늦게 출발)가 같은 부호라 지워지지 않고 더해진다: $k\Delta x+\omega\Delta t=2k\Delta x$. ③은 $4k\Delta x$, ④는 $6k\Delta x$ … 매질 하나를 더할 때마다 위상이 $2k\Delta x$씩 더 어긋난다.</div></div></div>
+      <p><span class="core">$2k\Delta x$ 누적</span> ↳ <b class="c-cond">상쇄간섭</b></p>
+    </div>
+
+    <div class="sim" id="h-sim" style="--c:1/13">
+      <h3>앞으로는 쌓이고, 뒤로는 돈다</h3>
+      <p class="d">매질 알갱이 ①, ②, ③ …이 각자 다시 낸 빛을 <b>앞</b>(오른쪽)과 <b>뒤</b>(왼쪽)에서 따로 더한다. 매질을 두껍게(알갱이를 많이) 해 보자.</p>
+      <canvas id="hy3" role="img" aria-label="위: 매질 알갱이들이 앞과 뒤로 다시 낸 파동. 앞으로는 마루가 모두 겹치고 뒤로는 조금씩 어긋난다. 아래: 위상자를 이어 붙이면 앞은 한 줄로 길어지고 뒤는 원을 돈다"></canvas>
+      <div class="ctl">
+        <label>매질 알갱이 수 $N$ <input type="range" id="hyN" min="1" max="38" step="1" value="5" style="width:240px"><output id="hyNo" style="min-width:150px"></output></label>
+        <label>알갱이 간격 $\Delta x$ <input type="range" id="hyD" min="0" max="4" step="1" value="2" style="width:110px"><output id="hyDo" style="min-width:52px"></output></label>
+        <button class="pill" id="hyPlay">매질을 점점 두껍게 ▶</button>
+      </div>
+      <p class="msg" id="hyMsg"></p>
+    </div>
+
+    <div class="nb ext" id="h-6" style="--c:2/12">
+      <h3>정리</h3>
+      <ol class="sum">
+        <li>빛(외부 전자기파)을 쏘면 ①, ②, ③ … 매질이 모두 다시 전자기파를 방사한다 — 사방으로, 뒤로도.</li>
+        <li>그런데 왜 빛은 그대로 일자로 직진하고 반사는 없을까? → 합성하면 <b>뒤로 가는 것은 상쇄</b>되기 때문.</li>
+        <li>앞이든 뒤든 늦게 흔들리는 것($-\Delta t$)은 같고, <b>거리만 다르다</b>. 앞: $-k\Delta x+\omega\Delta t=0$ → 보강. 뒤: $+k\Delta x+\omega\Delta t=2k\Delta x$.</li>
+        <li>균일한 매질이 계속되면 $2k\Delta x$가 누적되어 위상자들이 위상 공간을 다 채운다 → 합이 0으로.</li>
+        <li><b>+ 얇은 막</b>: 매질이 아주 얇으면 반대 방향이 싸그리 다 상쇄될 수 없다 → 일부는 투과, 일부는 반사. <span class="c-mute">(프레넬 반사파는 경계값)</span> <button class="arw q" data-why="w-h6">6. 얇은 막 간섭과 같은 식</button></li>
+      </ol>
+      <div class="why" id="w-h6"><div class="in"><div class="w">
+        <p>원을 도는 위상자들의 합은 처음과 끝을 이은 선이다. 가운데 것들은 서로 지워지고 매질의 <b>시작과 끝(경계)</b>에서 온 몫만 남는 셈이라, 반사는 경계에서 일어나는 것처럼 보인다.</p>
+        <p>매질 두께를 $D$라 하면 위상자는 모두 $2kD$만큼 돈다. $2kD=2\pi m$, 곧 $2D=m\lambda$ (막 속 파장 $\lambda=\lambda_0/n$이므로 $2nD=m\lambda_0$)이면 원이 딱 닫혀 반사가 0 — 6의 상쇄 조건이다. 반 바퀴 $2nD=(m+\frac12)\lambda_0$에서는 합이 원의 지름이 되어 반사가 가장 세다 — 6의 보강 조건.</p>
+      </div></div></div>
+    </div>
+
+    <button class="lk" data-a="h-1" data-b="h-2" data-why="y-hy1"></button>
+    <button class="lk" data-a="h-3" data-b="h-4" data-why="y-hy2"></button>
+    <button class="lk" data-a="h-3" data-b="h-5" data-why="y-hy3"></button>
+  </div></div>
+  <div class="ys" id="y-hy1"><h4>왜 각 점이 파원이 되나</h4>호위겐스의 원리는 "파면의 모든 점이 새 파원"이라는 규칙이다. 빛에서 그 파원의 정체는 외부 전자기파에 흔들려 빛을 다시 내는 매질의 전하(쌍극자)다.</div>
+  <div class="ys" id="y-hy2"><h4>앞으로 간 빛을 더한다</h4>①과 ②가 다시 낸 빛을 매질의 앞쪽(외부 전자기파가 가는 쪽)에서 더해 본다. 늦게 출발한 만큼 거리가 가까워 위상이 같다.</div>
+  <div class="ys" id="y-hy3"><h4>뒤로 간 빛을 더한다</h4>같은 두 빛을 이번에는 매질의 뒤쪽에서 더한다. 늦게 출발한 데다 거리도 멀어 위상이 $2k\Delta x$ 어긋난다.</div>
+</section>

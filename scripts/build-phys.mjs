@@ -1,18 +1,28 @@
 // 일반물리학Ⅱ 노트(공부 탭) 만들기: 원본 HTML 하나 → phys.html(권진영T) · phys2.html(윤석민T)
-//   node scripts/build-phys.mjs <일반물리학II.html>
+//   node scripts/build-phys.mjs <일반물리학II.html>   원본에서 두 페이지를 다시 만듦 (+ 아래 조각)
+//   node scripts/build-phys.mjs                       원본 없이: phys2.html 에 scripts/phys/ 조각만 다시 넣음
 // 원본은 저장소 밖에 있다(두 선생님 내용이 한 파일에 든 필기 노트). 여기서 하는 일:
 //   · 선생님별로 두 페이지로 나눔 (공부 탭의 과목 → 파트(선생님) 틀에 맞춤. 단원 · 첫 화면의 흐름 판 · 위쪽 줄을 그 선생님 것만 남김)
 //   · 수식 글꼴(KaTeX)은 미적분학Ⅱ 와 같아 calc-fonts.css 를 함께 씀 (다르면 멈춤)
 //   · 색 · 글꼴 · 모서리를 dshs42.app 에 맞춤 (PHYS_CSS), 사이트 테마는 페이지가 직접 읽음 (HEAD_JS). 원본의 '어둡게' 버튼은 뺌
 //   · 공부 탭 안에서는 틀 없이 높이를 내용에 맞춤 (FIT_JS), 폰에서는 첫 화면의 흐름 판을 한 줄로 쌓음
 // 노트 내용을 고칠 때는 원본을 고쳐 다시 돌리거나, 작은 수정이면 phys*.html 을 바로 고친다 (다시 돌리면 덮어쓰임).
-import { readFileSync, writeFileSync } from 'node:fs';
+//
+// 윤석민T 5 · 6 · 7 (마이컬슨 간섭계 · 얇은 막 간섭 · 호위겐스의 원리, 2026-12-05 2차 지필 필기)은 원본에 없고 저장소 안의 조각이다:
+//   scripts/phys/y32d.html · y32e.html · y32f.html   단원 화면. 수식은 $…$ · $$…$$ 안에 TeX 로 쓰면 여기서 KaTeX 로 미리 그림
+//   scripts/phys/home.html                           위쪽 단원 줄 · 첫 화면 흐름 판에 더하는 것 (<!--@이름--> 으로 나눔)
+//   scripts/phys/yoon.css · yoon.js                   그 단원들의 모양 · 움직이는 그림
+// 이 조각들은 phys2.html 에서 <!--y+ 이름 … --> ~ <!--/y+--> 사이에 들어간다. phys2.html 의 그 사이를 바로 고치지 말고 조각을 고쳐 다시 만든다.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = join(HERE, '..');
 const [, , src] = process.argv;
-if (!src) { console.error('쓰는 법: node scripts/build-phys.mjs <일반물리학II.html>'); process.exit(1); }
 
 // key = 원본의 단원 id 머리글자 (v-k29 · v-y30 …)
 const PARTS = [
@@ -223,6 +233,78 @@ const FIT_JS = `<script>
 })();
 </script>`;
 
+// ── 윤석민T 5 · 6 · 7: scripts/phys/ 의 조각을 phys2.html 에 넣음 ──
+const ADD = join(HERE, 'phys');
+const ADD_VIEWS = ['y32d.html', 'y32e.html', 'y32f.html'];
+const KATEX_VERSION = '0.19.1';   // 원본 노트의 수식과 같은 버전이어야 글자 자리가 맞음 (phys*.html 머리의 KaTeX 배치 스타일)
+
+// KaTeX 는 저장소에 넣지 않는다: 있으면 쓰고, 없으면 임시 폴더에 한 번 받아 둔다
+function loadKatex() {
+  const dirs = [ROOT, HERE, join(tmpdir(), 'dshs42-katex-' + KATEX_VERSION)];
+  for (const d of dirs) {
+    try { const k = createRequire(join(d, 'x.js'))('katex'); if (k.version === KATEX_VERSION) return k; } catch (e) { /* 다음 자리 */ }
+  }
+  const d = dirs[2];
+  console.log(`KaTeX ${KATEX_VERSION} 받는 중 → ${d}`);
+  mkdirSync(d, { recursive: true });
+  execFileSync('npm', ['i', '--no-save', '--no-package-lock', '--prefix', d, `katex@${KATEX_VERSION}`], { stdio: 'inherit', shell: process.platform === 'win32' });
+  return createRequire(join(d, 'x.js'))('katex');
+}
+
+// $$…$$ (한 줄 수식) · $…$ (글 속 수식) → KaTeX HTML. 원본처럼 MathML 없이 그림만 (output: 'html')
+function renderMath(html, katex) {
+  const tex = (t, displayMode, at) => {
+    try { return katex.renderToString(t, { displayMode, output: 'html', trust: true, strict: false, throwOnError: true }); }
+    catch (e) { throw new Error(`수식 오류: ${e.message}\n  ${t}\n  (앞 글: …${html.slice(Math.max(0, at - 80), at).replace(/\s+/g, ' ')})`); }
+  };
+  const RE = /\$\$([\s\S]+?)\$\$|\$([^$]+?)\$/g;
+  const rest = html.replace(RE, '');
+  if (rest.includes('$')) { const i = rest.indexOf('$'); throw new Error('짝이 안 맞는 $ : …' + rest.slice(Math.max(0, i - 80), i + 60)); }
+  return html.replace(RE, (m, d, t, at) => d !== undefined ? tex(d, true, at) : tex(t, false, at));
+}
+
+const MARK = /\n<!--y\+ [^>]*-->[\s\S]*?<!--\/y\+-->/g;
+function addYoon(html) {
+  const read = (f) => readFileSync(join(ADD, f), 'utf8').trimEnd();
+  const katex = loadKatex();
+  const tex = (t) => renderMath(t, katex);
+  html = html.replace(MARK, '');   // 전에 넣은 것을 걷어 냄
+  const wrap = (name, t) => `\n<!--y+ ${name} (scripts/phys 의 조각 · build-phys.mjs 가 넣음) -->\n${t}\n<!--/y+-->`;
+  // 자리(정규식에 걸린 곳) 바로 뒤에 넣음
+  const put = (re, block) => {
+    const hit = html.match(new RegExp(re.source, 'g')) || [];
+    if (hit.length !== 1) throw new Error(`윤석민T 조각: ${re} 가 ${hit.length}번 (기대 1번)`);
+    html = html.replace(re, (m) => m + block);
+  };
+  const home = {};
+  read('home.html').split(/<!--@(\w+)[^>]*-->\n/).forEach((t, i, a) => { if (i % 2) home[t] = a[i + 1].trimEnd(); });
+  for (const k of ['nav', 'cards', 'links', 'ys']) if (!home[k]) throw new Error('home.html 에 <!--@' + k + '--> 가 없음');
+  put(/<button data-go="v-y32c">[^<]*<\/button>/, wrap('nav', home.nav));
+  put(/<button class="nb hn" id="h-y32c"[\s\S]*?<\/button>/, wrap('cards', tex(home.cards)));
+  put(/<button class="lk" data-a="h-y32b" data-b="h-y32c"[^>]*><\/button>/, wrap('links', home.links));
+  put(/<div class="ys" id="y-h7">[\s\S]*?<\/div>/, wrap('ys', tex(home.ys)));
+  put(/<\/section>(?=\s*<\/main>)/, wrap('views', ADD_VIEWS.map((f) => tex(read(f))).join('\n\n')));
+  put(/<\/style>(?=\s*<\/head>)/, wrap('css', `<style>\n${read('yoon.css')}\n</style>`));
+  put(/P\.start\(\);\n\}\)\(\);\n<\/script>/, wrap('js', `<script>\n${read('yoon.js')}\n</script>`));
+  // 확인: 겹치는 id · 가리킬 곳 없는 버튼
+  const page = html.slice(html.indexOf('<body'), html.indexOf('</main>'));   // 스크립트 안의 글자는 보지 않음
+  const ids = new Map();
+  for (const m of page.matchAll(/\sid="([^"]+)"/g)) ids.set(m[1], (ids.get(m[1]) || 0) + 1);
+  const dup = [...ids].filter(([, n]) => n > 1).map(([k]) => k);
+  if (dup.length) throw new Error('겹치는 id: ' + dup.join(', '));
+  for (const m of page.matchAll(/\sdata-(why|go|a|b)="([^"]+)"/g)) if (!ids.has(m[2])) throw new Error(`data-${m[1]}="${m[2]}" 가 가리키는 곳이 없음`);
+  return html;
+}
+
+// 원본 없이: phys2.html 의 조각만 다시 넣음
+if (!src) {
+  const f = join(ROOT, 'phys2.html');
+  const out = addYoon(readFileSync(f, 'utf8'));
+  writeFileSync(f, out);
+  console.log('phys2.html', (out.length / 1024).toFixed(0) + ' KB', '(조각만 다시 넣음)');
+  process.exit(0);
+}
+
 let html = readFileSync(src, 'utf8');
 
 // 1) 수식 글꼴 블록: 미적분학Ⅱ 의 calc-fonts.css 와 같은지 확인하고 뺌 (그 뒤의 KaTeX 배치 스타일은 남김)
@@ -283,6 +365,7 @@ ${HEAD_JS(p.n)}
 ${style.trimEnd()}
 ${PHYS_CSS}
 </head>${body}`;
-  writeFileSync(join(ROOT, p.file), out);
-  console.log(p.file, (out.length / 1024).toFixed(0) + ' KB');
+  const fin = p.key === 'y' ? addYoon(out) : out;
+  writeFileSync(join(ROOT, p.file), fin);
+  console.log(p.file, (fin.length / 1024).toFixed(0) + ' KB');
 }
