@@ -159,6 +159,20 @@ pre.code .cl{display:block;padding:0 12px 0 0;white-space:pre}
 pre.code .cl i{display:inline-block;width:34px;padding-right:10px;text-align:right;color:var(--muted);font-style:normal;opacity:.6;user-select:none}
 pre.code .cl.hl{background:var(--acc-bg);box-shadow:inset 3px 0 0 var(--acc);color:var(--ink);font-weight:700}
 html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
+/* 알고리즘 순서도 (flowSvg) — 지금 단계의 상자가 칠해짐 */
+.flowc{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.flowc .lab small{font-weight:500;color:var(--muted)}
+.flowb{overflow-x:auto;-webkit-overflow-scrolling:touch}
+svg.flow-svg{display:block;width:100%;min-width:560px;height:auto;margin:0 auto;font-family:inherit}
+svg.flow-svg g rect,svg.flow-svg g polygon{fill:var(--card);stroke:var(--node-line,var(--line));stroke-width:1.6;transition:fill .25s,stroke .25s}
+svg.flow-svg g.fn-d polygon{fill:var(--soft)}
+svg.flow-svg g.fn-s rect,svg.flow-svg g.fn-e rect{fill:var(--soft)}
+svg.flow-svg g text{fill:var(--ink);font-size:12px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+svg.flow-svg g.on rect,svg.flow-svg g.on polygon{fill:var(--warn-bg);stroke:var(--warn);stroke-width:3.2}
+svg.flow-svg g.on text{font-weight:800}
+svg.flow-svg .fe{fill:none;stroke:var(--muted);stroke-width:1.4}
+svg.flow-svg marker path{fill:var(--muted)}
+svg.flow-svg .fl{fill:var(--muted);font-size:10.5px;font-weight:600}
 </style></head><body><div class="wrap">
 <h1>그래프 · 트리 · 백트래킹 정리 <small>박지훈T 기말 범위</small></h1>
 <p class="lead">프린트 예제를 그대로 넣었어요. ▶ 를 누르거나 슬라이더를 움직여 한 단계씩 넘겨 보세요. 직접 구현은 '코드 빈칸' 칸에서 해요.</p>
@@ -523,6 +537,198 @@ const MINI = [];
 
 // ───────── 단계 플레이어 ─────────
 // make({ el, title, ops: html, frames: [], render(frame) → {G, fr, panel, msg} }) · setFrames(frames) 로 새 단계
+// ───────── 알고리즘 순서도 (시뮬레이션 옆, 지금 실행하는 단계가 칠해짐) ─────────
+// spec: { n: [[id, 열, 행, 모양 s|p|d|e, 글, [코드 줄 글 …]]], e: [[from, to, 글, 옆 L|R, 거리]] }
+// 단계(frame)의 ln(코드 줄 글)에 노드의 줄 글이 들어 있으면 그 노드를 칠함 — 노드 줄 글은 frame ln 의 일부로 적음
+const FLOW_CW = 200, FLOW_NW = 166, FLOW_RH = 72, FLOW_ML = 118;
+function flowWrap(t, max) {
+  const cw = (c) => (/[가-힣ㄱ-ㅎ…→·–]/.test(c) ? 12 : 6.9);
+  const out = []; let line = '', w = 0;
+  for (const word of t.split(' ')) {
+    const ww = [...word].reduce((a, c) => a + cw(c), 0);
+    if (line && w + 4 + ww > max) { out.push(line); line = word; w = ww; } else { line = line ? line + ' ' + word : word; w += (line === word ? 0 : 4) + ww; }
+  }
+  if (line) out.push(line);
+  return out;
+}
+function flowSvg(spec) {
+  const N = {}; let cols = 1, rows = 1;
+  spec.n.forEach(([id, c, r, k, t, on]) => {
+    const lines = flowWrap(t, FLOW_NW - (k === 'd' ? 34 : 18)), h = Math.max(36, lines.length * 15 + 14);
+    N[id] = { id, k, lines, on: on || [], cx: FLOW_ML + c * FLOW_CW + FLOW_NW / 2, cy: 26 + r * FLOW_RH, w: FLOW_NW, h };
+    cols = Math.max(cols, c + 1); rows = Math.max(rows, r + 1);
+  });
+  const W = FLOW_ML + cols * FLOW_CW + 10, H = 26 + (rows - 1) * FLOW_RH + 40;
+  let es = '', ls = '';
+  const lab = (x, y, t, a) => t ? `<text class="fl" x="${x}" y="${y}" text-anchor="${a}">${esc(t)}</text>` : '';
+  spec.e.forEach(([f, t, l, side, off]) => {
+    const A = N[f], B = N[t]; let p;
+    if (side) {
+      const s = side === 'L' ? -1 : 1, X = (s < 0 ? Math.min(A.cx, B.cx) : Math.max(A.cx, B.cx)) + s * (FLOW_NW / 2 + (off || 16));
+      const sx = A.cx + s * A.w / 2, ex = B.cx + s * B.w / 2;
+      p = `M${sx},${A.cy} H${X} V${B.cy} H${ex}`;
+      ls += lab(sx + s * 4, A.cy - 5, l, s < 0 ? 'end' : 'start');
+    } else if (A.cx === B.cx) {
+      const d = B.cy > A.cy ? 1 : -1;
+      p = `M${A.cx},${A.cy + d * A.h / 2} V${B.cy - d * B.h / 2}`;
+      ls += lab(A.cx + 6, A.cy + d * A.h / 2 + d * 13 + (d < 0 ? 0 : 0), l, 'start');
+    } else if (A.cy === B.cy) {
+      const s = B.cx > A.cx ? 1 : -1;
+      p = `M${A.cx + s * A.w / 2},${A.cy} H${B.cx - s * B.w / 2}`;
+      ls += lab((A.cx + B.cx) / 2, A.cy - 6, l, 'middle');
+    } else {
+      const s = B.cx > A.cx ? 1 : -1, d = B.cy > A.cy ? 1 : -1;
+      p = `M${A.cx + s * A.w / 2},${A.cy} H${B.cx} V${B.cy - d * B.h / 2}`;
+      ls += lab(A.cx + s * (A.w / 2 + 6), A.cy - 6, l, s > 0 ? 'start' : 'end');
+    }
+    es += `<path class="fe" d="${p}" marker-end="url(#flA)"/>`;
+  });
+  const ns = Object.values(N).map((n) => {
+    const x = n.cx - n.w / 2, y = n.cy - n.h / 2;
+    const shape = n.k === 'd'
+      ? `<polygon points="${x},${n.cy} ${x + 16},${y} ${x + n.w - 16},${y} ${x + n.w},${n.cy} ${x + n.w - 16},${y + n.h} ${x + 16},${y + n.h}"/>`
+      : `<rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="${n.k === 's' || n.k === 'e' ? n.h / 2 : 7}"/>`;
+    const t0 = n.cy - (n.lines.length - 1) * 7.5;
+    return `<g class="fn-${n.k}" data-f="${n.id}">${shape}${n.lines.map((l, i) => `<text x="${n.cx}" y="${t0 + i * 15}">${esc(l)}</text>`).join('')}</g>`;
+  }).join('');
+  return { N, html: `<svg class="flow-svg" viewBox="0 0 ${W} ${H}" style="max-width:${W}px"><defs><marker id="flA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z"/></marker></defs>${es}${ns}${ls}</svg>` };
+}
+// 지금 단계의 노드: frame.ln 의 줄 글에 노드의 줄 글이 들어 있으면
+function flowMark(box, N, f) {
+  const keys = [].concat(f.ln || []).map((k) => k.replace(/#\d+$/, '') + (/#\d+$/.test(k) ? k.match(/#\d+$/)[0] : ''));
+  box.querySelectorAll('g[data-f]').forEach((g) => {
+    const n = N[g.dataset.f];
+    g.classList.toggle('on', n.on.some((nk) => keys.some((fk) => fk.includes(nk))));
+  });
+}
+
+// 박지훈T 플레이어의 순서도: 코드에 들어 있는 글(sig)로 고르고, 같은 코드에 함수가 둘이면(힙 push · pop, MST 크루스칼 · 프림) 지금 단계의 태그로 고름
+// 노드의 줄 글 = 코드 끝 //@태그 (frame.ln 의 태그와 똑같으면 칠함)
+const FLOWG = [
+  { sig: 'void push(int x)', n: [
+    ['p1', 0, 0, 's', 'push: heap[++hn] = x (맨 끝에 넣기)', ['p1']],
+    ['p2', 0, 1, 'd', 'i > 1 ? (아직 루트가 아님)', ['p2']],
+    ['p3', 0, 2, 'd', '부모 heap[i/2] < heap[i] ?', ['p3']],
+    ['sw', 0, 3, 'p', 'swap(부모, 나) → i /= 2 (위로)', ['p3']],
+    ['top', 1, 1, 'e', '루트까지 올라옴 — 끝', []],
+    ['p4', 1, 2, 'e', 'break — 자리를 찾음', ['p4']],
+  ], e: [['p1', 'p2'], ['p2', 'p3', '예'], ['p2', 'top', '아니오'], ['p3', 'sw', '예'], ['p3', 'p4', '아니오'], ['sw', 'p2', '', 'L', 16]] },
+  { sig: 'int pop()', n: [
+    ['o1', 0, 0, 's', 'pop: ans = heap[1] (루트)', ['o1']],
+    ['o2', 0, 1, 'p', '마지막 원소를 루트로, hn--', ['o2']],
+    ['o3', 0, 2, 'd', '자식이 있나? i*2 ≤ hn', ['o3']],
+    ['o4', 0, 3, 'd', '나 > 두 자식 ?', ['o4']],
+    ['o5', 0, 4, 'd', '왼쪽 자식이 더 큰가?', ['o5l', 'o5r']],
+    ['l', 0, 5, 'p', '왼쪽과 swap, i = i*2', ['o6l']],
+    ['r', 1, 5, 'p', '오른쪽과 swap, i = i*2+1', ['o6r']],
+    ['o7', 1, 1, 'e', 'return ans', ['o7']],
+  ], e: [['o1', 'o2'], ['o2', 'o3'], ['o3', 'o4', '예'], ['o3', 'o7', '아니오'], ['o4', 'o7', '예 → break'], ['o4', 'o5', '아니오'], ['o5', 'l', '예'], ['o5', 'r', '아니오'], ['l', 'o3', '아래로', 'L', 16], ['r', 'o3', '아래로', 'R', 16]] },
+  { sig: 'int Find(int x)', n: [
+    ['f0', 0, 0, 's', 'Find(x)', []],
+    ['f1', 0, 1, 'd', 'x == parent[x] ? (루트)', ['f1']],
+    ['fr', 0, 2, 'e', 'return x', []],
+    ['f2', 0, 3, 'p', 'parent[x] = Find(parent[x]) — 경로 압축', ['f2']],
+    ['u0', 1, 0, 's', 'Union(x, y)', []],
+    ['u1', 1, 1, 'p', 'x = Find(x), y = Find(y)', ['u1']],
+    ['u2', 1, 2, 'd', 'x == y ? (이미 같은 집합)', ['u2']],
+    ['u3', 1, 3, 'e', 'parent[y] = x — 합치기', ['u3']],
+    ['ur', 1, 4, 'e', 'return (그대로)', []],
+    ['s0', 2, 0, 's', 'isUnion(x, y)', []],
+    ['s1', 2, 1, 'p', 'x = Find(x), y = Find(y)', ['s1']],
+    ['s2', 2, 2, 'e', 'return x == y', ['s2']],
+  ], e: [['f0', 'f1'], ['f1', 'fr', '예'], ['f1', 'f2', '아니오', 'L', 16], ['u0', 'u1'], ['u1', 'u2'], ['u2', 'u3', '아니오'], ['u2', 'ur', '예', 'R', 14], ['s0', 's1'], ['s1', 's2']] },
+  ...[['void preorder', 'preorder', ['p', 'l', 'r']], ['void inorder', 'inorder', ['l', 'p', 'r']], ['void postorder', 'postorder', ['l', 'r', 'p']]].map(([sig, fn, ord]) => {
+    const T = { p: ['p', 'x 출력 (방문)', ['tp']], l: ['l', fn + '(왼쪽 자식)', ['tl']], r: ['r', fn + '(오른쪽 자식)', []] };
+    return { sig, n: [['s', 0, 0, 's', fn + '(x)', []], ['nil', 0, 1, 'd', 'x == -1 ? (자식 없음)', []], ['ret', 1, 1, 'e', 'return', []],
+      ...ord.map((k, i) => [T[k][0], 0, 2 + i, 'p', T[k][1], T[k][2]])],
+      e: [['s', 'nil'], ['nil', 'ret', '예'], ['nil', ord[0], '아니오'], [ord[0], ord[1]], [ord[1], ord[2]]] };
+  }),
+  { sig: 'sort(edges.begin()', n: [
+    ['k0', 0, 0, 's', '간선을 가중치 작은 순으로 sort', ['k0']],
+    ['k1', 0, 1, 'p', '간선 (u, v, w) 차례로 unite(u, v)', ['k1']],
+    ['k2', 0, 2, 'p', 'a = find(u), b = find(v)', ['k2']],
+    ['k3', 0, 3, 'd', 'a == b ? (사이클이 생김)', ['k3']],
+    ['k4', 0, 4, 'p', '랭크 맞춰 합치기 → true', ['k4']],
+    ['k5', 0, 5, 'p', 'total += w (간선 고름)', ['k5']],
+    ['k6', 0, 6, 'd', '고른 간선 = V - 1 개 ?', ['k6']],
+    ['end', 1, 6, 'e', '끝 — MST 완성', []],
+  ], e: [['k0', 'k1'], ['k1', 'k2'], ['k2', 'k3'], ['k3', 'k1', '예 → 버림', 'L', 16], ['k3', 'k4', '아니오'], ['k4', 'k5'], ['k5', 'k6'], ['k6', 'k1', '아니오', 'L', 34], ['k6', 'end', '예']] },
+  { sig: 'void prim()', n: [
+    ['r0', 0, 0, 's', 'check[1] = true, 1 의 간선을 pq 에', ['r0']],
+    ['w', 0, 1, 'd', 'pq 가 비었나?', []],
+    ['r1', 0, 2, 'd', '가장 싼 간선을 꺼냄: 그 정점이 아직 안 들어갔나?', ['r1']],
+    ['r2', 0, 3, 'p', 'check = true, answer += 비용', ['r2']],
+    ['r3', 0, 4, 'p', '그 정점의 간선을 pq 에', ['r3']],
+    ['r4', 1, 1, 'e', 'answer 출력', ['r4']],
+  ], e: [['r0', 'w'], ['w', 'r1', '아니오'], ['r1', 'r2', '예'], ['r1', 'w', '아니오 → 버림', 'L', 16], ['r2', 'r3'], ['r3', 'w', '', 'L', 34], ['w', 'r4', '예']] },
+  { sig: 'ind[i] += 1', n: [
+    ['w0', 0, 0, 's', '선행 관계: a[x] 에 i, ind[i]++', ['w0']],
+    ['w1', 0, 1, 'p', 'ind 가 0 인 작업을 q 에, d = work', ['w1']],
+    ['w2', 0, 2, 'p', 'x = q.front(), pop', ['w2']],
+    ['w3', 0, 3, 'p', 'x 다음 작업 y: ind[y]--, d[y] = max(d[y], d[x] + work[y])', ['w3']],
+    ['w4', 0, 4, 'd', 'ind[y] == 0 ? → q.push(y)', ['w4']],
+    ['w5', 1, 2, 'e', '가장 큰 d 출력', ['w5']],
+  ], e: [['w0', 'w1'], ['w1', 'w2'], ['w2', 'w3'], ['w3', 'w4'], ['w4', 'w3', '다음 y', 'R', 16], ['w4', 'w2', 'y 다 보면 · 다음 x', 'L', 16], ['w2', 'w5', 'n 번 다 하면']] },
+  { sig: 'from[start] = -1', n: [
+    ['d0', 0, 0, 's', 'dist = inf, dist[start] = 0', ['d0']],
+    ['d1', 0, 1, 'p', '체크 안 된 정점 중 dist 가 가장 작은 x 고르기', ['d1']],
+    ['d2', 0, 2, 'p', 'check[x] = true', ['d2']],
+    ['d3', 0, 3, 'd', 'x → y: dist[y] > dist[x] + cost ?', ['d3']],
+    ['d4', 0, 4, 'p', 'dist[y] 갱신, from[y] = x', ['d4']],
+    ['d5', 1, 1, 'e', 'dist[end] 출력', ['d5']],
+  ], e: [['d0', 'd1'], ['d1', 'd2'], ['d2', 'd3'], ['d3', 'd4', '예'], ['d4', 'd3', '다음 간선', 'R', 16], ['d3', 'd1', '간선 다 보면', 'L', 16], ['d1', 'd5', 'n-1 번 다 하면']] },
+  { sig: 'negative_cycle', n: [
+    ['b0', 0, 0, 's', 'dist = inf, dist[1] = 0', ['b0']],
+    ['b1', 0, 1, 'p', 'i = 1 … n 번: 모든 간선 (x, y, z)', ['b1']],
+    ['b2', 0, 2, 'd', 'dist[x] ≠ inf 이고 dist[y] > dist[x] + z ? → 갱신', ['b2']],
+    ['b3', 0, 3, 'd', 'n 번째 반복에서도 갱신됐나?', ['b3']],
+    ['b4', 1, 3, 'e', '음수 사이클 → -1', ['b4']],
+    ['b5', 1, 1, 'e', 'dist 출력 (못 가면 -1)', ['b5']],
+  ], e: [['b0', 'b1'], ['b1', 'b2'], ['b2', 'b3', '예'], ['b2', 'b1', '아니오 → 다음 간선', 'L', 16], ['b3', 'b4', '예'], ['b3', 'b1', '아니오', 'L', 34], ['b1', 'b5', '반복 끝']] },
+  { sig: 'void dfs(int node)', n: [
+    ['m', 0, 0, 's', 'main: 인접 리스트 정렬 → dfs(start)', ['m']],
+    ['d1', 0, 1, 'p', 'check[node] = true, node 출력', ['d1']],
+    ['lp', 0, 2, 'p', 'a[node] 의 next 를 작은 번호부터', []],
+    ['d2', 0, 3, 'd', 'check[next] == false ?', ['d2']],
+    ['d3', 0, 4, 'p', 'dfs(next) — 더 깊이', ['d3']],
+    ['end', 1, 2, 'e', '다 보면 return (돌아감)', []],
+  ], e: [['m', 'd1'], ['d1', 'lp'], ['lp', 'd2'], ['d2', 'd3', '예'], ['d2', 'lp', '아니오', 'L', 16], ['d3', 'lp', '돌아오면 다음 next', 'L', 34], ['lp', 'end', '다 보면']] },
+  { sig: 'void bfs(int start)', n: [
+    ['m', 0, 0, 's', 'main: bfs(start)', ['m']],
+    ['b0', 0, 1, 'p', 'check[start] = true, q.push(start)', ['b0']],
+    ['w', 0, 2, 'd', 'q 가 비었나?', []],
+    ['b1', 0, 3, 'p', 'node = q.front(), pop, 출력', ['b1']],
+    ['b2', 0, 4, 'd', 'next 마다: check[next] == false ?', ['b2']],
+    ['b3', 0, 5, 'p', 'check[next] = true, q.push(next)', ['b3']],
+    ['end', 1, 2, 'e', '끝', []],
+  ], e: [['m', 'b0'], ['b0', 'w'], ['w', 'b1', '아니오'], ['b1', 'b2'], ['b2', 'b3', '예'], ['b3', 'b2', '다음 next', 'R', 16], ['b2', 'w', 'next 다 보면', 'L', 16], ['w', 'end', '예']] },
+  { sig: 'void DFS(int cnt)', n: [
+    ['n0', 0, 0, 's', 'main: DFS(0)', ['n0']],
+    ['n1', 0, 1, 'd', 'cnt == m ? (다 골랐나)', ['n1']],
+    ['pr', 1, 1, 'e', 'Print() → return', ['n1']],
+    ['lp', 0, 2, 'p', 'i = 0 … n-1', []],
+    ['vis', 0, 3, 'd', 'visited[i] ? (이미 고름)', []],
+    ['n2', 0, 4, 'p', 'visited = true, push, DFS(cnt + 1)', ['n2']],
+    ['n3', 0, 5, 'p', '돌아오면 pop, visited = false', ['n3']],
+  ], e: [['n0', 'n1'], ['n1', 'pr', '예'], ['n1', 'lp', '아니오'], ['lp', 'vis'], ['vis', 'lp', '예 → continue', 'L', 16], ['vis', 'n2', '아니오'], ['n2', 'n3'], ['n3', 'lp', '다음 i', 'L', 34]] },
+  { sig: 'void nqueen(int row)', n: [
+    ['m', 0, 0, 's', 'main: nqueen(0)', ['m']],
+    ['q0', 0, 1, 'd', 'row == n ? (퀸을 다 놓음)', ['q0']],
+    ['cnt', 1, 1, 'e', 'cnt++ → return', []],
+    ['q1', 0, 2, 'p', 'col = 0 … n-1: queen_col[row] = col', ['q1']],
+    ['q2', 0, 3, 'd', 'promising(row) ? (같은 열 · 대각선 없음)', ['q2', 'p']],
+    ['rec', 0, 4, 'p', 'nqueen(row + 1) — 다음 행', []],
+    ['q3', 1, 3, 'p', '다음 열로 (백트래킹)', ['q3']],
+  ], e: [['m', 'q0'], ['q0', 'cnt', '예'], ['q0', 'q1', '아니오'], ['q1', 'q2'], ['q2', 'rec', '예'], ['q2', 'q3', '아니오'], ['q3', 'q1', '', 'R', 16], ['rec', 'q1', '돌아오면 다음 열', 'L', 16]] },
+];
+let flowLast = null;
+function pickFlow(code, ln) {
+  const cs = FLOWG.filter((s) => code.includes(s.sig));
+  if (cs.length < 2) return cs[0] || null;
+  const hit = cs.find((s) => s.n.some((n) => (n[5] || []).some((t) => ln.includes(t))));
+  return hit || (cs.includes(flowLast) ? flowLast : cs[0]);
+}
+
 function makePlayer(el, title, render) {
   el.innerHTML = `<div class="top"><b>${title}</b><span class="scen"></span></div>
     <div class="stage"><svg class="g" id="svg-${el.id}"></svg><div class="panel"></div></div>
@@ -531,7 +737,9 @@ function makePlayer(el, title, render) {
       <button class="btn pri" data-a="play">▶ 재생</button><button class="btn" data-a="next" title="다음">▶</button><button class="btn" data-a="last" title="끝">⏭</button>
       <input type="range" min="0" value="0"><span class="cnt"></span><span class="speed">${speedBtns()}</span></div>
     <div class="ops"></div>
-    <div class="codebox" hidden><div class="lab">프린트 코드 — 지금 단계에 해당하는 줄</div><pre class="code"></pre></div>`;
+    <div class="codebox" hidden><div class="lab">프린트 코드 — 지금 단계에 해당하는 줄</div><pre class="code"></pre></div>
+    <div class="flowc" hidden><div class="lab">알고리즘 순서도 <small>— 지금 실행하는 단계가 칠해져요</small></div><div class="flowb"></div></div>`;
+  const flowC = $('.flowc', el), flowB = $('.flowb', el); let flowS = null, flowN = null;
   const cbox = $('.codebox', el), pre = $('pre.code', el);
   const svg = $('svg', el), panel = $('.panel', el), msg = $('.msg', el), range = $('input[type=range]', el), cnt = $('.cnt', el), playB = $('[data-a=play]', el);
   let frames = [], i = 0, timer = null;
@@ -549,6 +757,11 @@ function makePlayer(el, title, render) {
     }
     range.max = frames.length - 1; range.value = i;
     cnt.textContent = `${i + 1} / ${frames.length}`;
+    // 순서도: 이 코드의 것 (같은 코드에 함수가 둘이면 지금 단계의 태그로)
+    const ln = f.ln || [], fs = r.code ? pickFlow(r.code, ln) : null;
+    if (fs !== flowS) { flowS = fs; flowC.hidden = !fs; flowN = null; if (fs) { const g = flowSvg(fs); flowN = g.N; flowB.innerHTML = g.html; } }
+    if (fs) { flowLast = fs; const first = !ln.length && i === 0 ? fs.n[0][0] : null;   // 태그 없는 첫 단계 = 시작 상자
+      flowB.querySelectorAll('g[data-f]').forEach((g) => g.classList.toggle('on', g.dataset.f === first || flowN[g.dataset.f].on.some((t) => ln.includes(t)))); }
   };
   SPEED_SUBS.push(() => { if (timer) { clearInterval(timer); timer = setInterval(() => go(i + 1), STEP_MS()); } });
   const stop = () => { clearInterval(timer); timer = null; playB.textContent = '▶ 재생'; };
