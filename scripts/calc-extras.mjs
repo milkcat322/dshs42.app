@@ -2,7 +2,7 @@
 // 링크: j = 노트 안의 자리(data-jump), v = 단원(data-view). 둘 다 원본 스크립트가 처리한다.
 const lk = (to, text) => to[0] === 'v' ? `<a href="#" data-view="${to.slice(2)}">${text}</a>` : `<a href="#" data-jump="${to.slice(2)}">${text}</a>`;
 const TERMS = [
-  ['미분 (Part A)', [
+  ['14단원 · 미분', [
     ['선형사상', 'linear map', '행렬 A 를 곱하는 함수. ‖Ax‖ ≤ C‖x‖ 인 상수 C 가 있고, 미분하면 자기 자신이 나온다.', `${lk('v:v-a1', 'A1')}. ${lk('v:v-a2', 'Chain rule 증명')}에서 M, N 으로 쓴다.`],
     ['미분행렬 Df', 'derivative matrix', 'f : ℝᵐ → ℝⁿ 의 n × m 행렬. i행 j열 성분이 ∂fᵢ/∂xⱼ 이고, f(x + h) ≈ f(x) + Df·h.', `${lk('v:v-a3', 'A3')}에서 정의. 합성의 미분, 방향별 변화율, ${lk('j:d-def', '팽창률')}이 모두 여기서 나온다.`],
     ['Chain rule', '연쇄법칙', '(f ∘ g)′ = Df·Dg. 미분행렬의 곱을 성분으로 풀어 쓴 것이 Case 1~3 과 tree diagram.', `${lk('v:v-a2', 'A2 증명')}, ${lk('v:v-a3', 'A3 적용')}. ${lk('v:v-a4', '음함수 미분')}과 ${lk('j:a6-tp', '접평면')} 유도에 쓴다.`],
@@ -16,7 +16,16 @@ const TERMS = [
     ['닫힌 유계 영역', 'closed bounded region', '경계를 포함하고 유한한 범위 안에 있는 영역. 그 위의 연속함수는 내부의 critical point 와 경계를 따로 구해 비교한다.', `${lk('j:a8-how', 'A8')}.`],
     ['라그랑주 승수 λ, μ', 'Lagrange multiplier', '제약 g = k 위에서 극값이 되기 위한 필요조건 ∇f = λ∇g. 제약이 2개면 ∇f = λ∇g + μ∇h. 후보를 구한 뒤 f 값을 비교한다.', `${lk('j:a9-c1', 'A9 제약 1개')}, ${lk('j:a9-c2', '제약 2개')}.`],
   ]],
-  ['적분 (Part B)', [
+  ['15단원 · 적분', [
+    ['type I · type II 영역', 'type I · II region', 'x 의 범위가 상수이고 위아래가 곡선이면 type I (dy 먼저), y 의 범위가 상수이고 좌우가 곡선이면 type II (dx 먼저).', `${lk('j:c1-type', 'C1')}.`],
+    ['극좌표', 'polar coordinates', 'x = r cos θ, y = r sin θ, r² = x² + y². 넓이 요소는 dA = r dr dθ.', `${lk('j:c1-polar', 'C1 극좌표로 바꾸기')}. 붙는 r 은 ${lk('j:c3-jac', '야코비안')}.`],
+    ['질량 · 질량중심 · 관성모멘트', 'mass · center of mass · moment of inertia', '밀도 ρ 인 얇은 판 D : m = ∬ρ dA, x̄ = (1/m)∬xρ dA, ȳ = (1/m)∬yρ dA, I<sub>x</sub> = ∬y²ρ dA, I<sub>y</sub> = ∬x²ρ dA, I<sub>0</sub> = I<sub>x</sub> + I<sub>y</sub>.', `${lk('j:c1-use', 'C1 활용')}, ${lk('j:prob-c1-1', '문제 ①')}.`],
+    ['joint density function', '결합 밀도함수', 'f ≥ 0 이고 전체에서 적분하면 1. P((X, Y) ∈ D) = ∬<sub>D</sub> f dA, E[X] = ∬ x f dA.', `${lk('j:c1-use', 'C1 활용')}, ${lk('j:prob-c1-2', '문제 ②')}.`],
+    ['원기둥 좌표', 'cylindrical coordinates', 'x = r cos θ, y = r sin θ, z = z. 부피 요소는 dV = r dz dr dθ.', `${lk('j:c2-cyl', 'C2')}.`],
+    ['구면 좌표', 'spherical coordinates', 'x = r sin φ cos θ, y = r sin φ sin θ, z = r cos φ, r² = x² + y² + z². 부피 요소는 dV = r² sin φ dr dθ dφ. (교재는 r 대신 ρ)', `${lk('j:c2-sph', 'C2')}.`],
+    ['야코비안 ∂(x, y)/∂(u, v)', 'Jacobian', '변환 x = x(u, v), y = y(u, v) 의 행렬식 x<sub>u</sub>y<sub>v</sub> − x<sub>v</sub>y<sub>u</sub>. 변수변환 공식에는 그 절댓값이 붙는다.', `${lk('j:c3-jac', 'C3 정의')}, ${lk('j:c3-thm', '2변수 공식')}, ${lk('j:c3-3d', '3변수 공식')}. 왜 붙는지는 ${lk('v:v-b2', '팽창률')}.`],
+  ]],
+  ['팽창률', [
     ['분할 P · 리만 합', 'partition · Riemann sum', '영역 D 를 서로 겹치지 않는 유한 개의 작은 영역 Aᵢ 로 자르고 Σ f(xᵢ*) ΔAᵢ 를 만든다. 가장 큰 조각의 크기 ‖P‖ → 0 일 때의 극한이 적분.', `${lk('v:v-b1', 'B1')}.`],
     ['적분 가능 조건', 'integrability', '연속이면 적분 가능. 1변수는 불연속점이 유한 개, 2변수는 불연속인 선이 유한 개여도 적분 가능.', `${lk('v:v-b1', 'B1')}.`],
     ['변수변환 g : G → D', 'change of variables', '적분하기 쉬운 영역 G 를 원래 영역 D 로 보내는 함수. 전단사 · 미분가능 · g′ 연속 (C¹ 조건).', `${lk('v:v-b2', 'B2')}, ${lk('v:v-b6', 'B6')}.`],
@@ -29,6 +38,7 @@ const TERMS = [
 const CON = [
   ['c-dir', '방향도함수 Dᵤf = ∇f · u', 'j:a5-th'], ['c-grad', 'gradient 와 그 성질', 'j:a5-grad'], ['c-tp', '접평면 · level surface', 'j:a6-tp'],
   ['c-sdt', 'critical point · 이계도함수 판정법', 'j:a7-cp'], ['c-bd', '최대 · 최소: 내부 + 경계', 'j:a8-how'], ['c-lag', '라그랑주 승수법', 'j:a9-c1'],
+  ['c-type', 'type I · type II 영역', 'j:c1-type'], ['c-use', '질량 · 관성모멘트 · 확률 공식', 'j:c1-use'],
   ['c-q', '팽창률', 'j:d-def'], ['c-jac', '야코비안 |det Dg|', 'j:d-con'], ['c-cov', '변수변환 공식', 'v:v-b6'],
 ];
 const EX = [
@@ -53,6 +63,11 @@ const EX = [
     ['c-lag', '경계인 원 위의 극값은 라그랑주 승수법으로 구한다.']]],
   ['e-a93', '제약조건이 2개인 경우', 'j:prob-a9-3', [
     ['c-lag', '∇f = λ∇g + μ∇h. 미지수 x, y, z, λ, μ 5개에 식 5개.']]],
+  ['e-c11', '삼각형 판의 질량 · 질량중심 · 관성모멘트', 'j:prob-c1-1', [
+    ['c-type', '삼각형을 type II 로 보고 0 ≤ y ≤ 2/5, y/2 ≤ x ≤ 1 − 2y 로 적분 범위를 잡는다.'],
+    ['c-use', 'm = ∬ρ dA. 질량중심은 ∬xρ dA, ∬yρ dA 를 m 으로 나누고, 관성모멘트는 y²ρ, x²ρ 를 적분한다.']]],
+  ['e-c12', 'joint density f = 4xy 의 확률 · 기댓값', 'j:prob-c1-2', [
+    ['c-use', '확률은 그 영역 위에서 f 를 적분한 값, 기댓값은 x f, y f 를 적분한 값.']]],
   ['e-b4', '선형사상의 팽창률 (B4 예시)', 'v:v-b4', [
     ['c-q', '선형이면 선형근사가 곧 실제 도형이라, 팽창률이 점에 따라 달라지지 않는다.'],
     ['c-jac', '선형사상 T 의 팽창률은 |det T|. T(x, y) = (2x + y, x + 2y) 는 넓이 3배.']]],

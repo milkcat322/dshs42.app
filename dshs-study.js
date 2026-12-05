@@ -1545,7 +1545,7 @@ const LEARN_SUBJECTS = [
     { id: "bio2", name: "장은영T", sub: "Ch21 진화 · Ch22 계통발생 · Ch23 개체군의 진화 정리 · 직접 해 보기", page: "bio2.html" },
   ] },
   { id: "calc", name: "미적분학Ⅱ", wide: true, parts: [
-    { id: "calc", name: "문세현T", sub: "미분에서 야코비안까지 · 개념의 흐름 노트", page: "calc.html" },
+    { id: "calc", name: "문세현T", sub: "14단원 · 15단원 · 팽창률 · 증명 정리 노트", page: "calc.html" },
     { id: "calc2", name: "전경아T", sub: "벡터장 미적분학 · 개념의 흐름 노트", page: "calc2.html" },
   ] },
   { id: "phys", name: "일반물리학Ⅱ", wide: true, parts: [

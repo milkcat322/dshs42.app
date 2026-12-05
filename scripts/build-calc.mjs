@@ -7,11 +7,16 @@
 //   · 색 · 글꼴 · 모서리를 dshs42.app 에 맞춤 (CALC_CSS), 사이트 테마는 calc 페이지가 직접 읽음 (HEAD_JS)
 //   · 문세현T 원본에 직접 박힌 색(#1a2233 등)을 색 변수로 바꿔 어두운 테마에서도 보이게 함
 //   · 맨 위에 파트 고르기(.parts)를 넣음
-// 노트 내용을 고칠 때는 원본을 고쳐 다시 돌리거나, 작은 수정이면 calc*.html 을 바로 고친다.
-import { readFileSync, writeFileSync } from 'node:fs';
+//   · 필기 '증명 정리' PDF 의 3묶음(14단원 · 15단원 · 팽창률)으로 묶고 15단원(scripts/calc1/ch15.html)을 넣음 (scripts/calc1/pages.mjs)
+// 노트 내용을 고칠 때는 원본을 고쳐 다시 돌리거나, 작은 수정이면 calc*.html 을 바로 고친다. 15단원은 scripts/calc1/ch15.html 을 고쳐 다시 돌린다.
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { EXTRA_TOOLS, EXTRA_PILLS, EXTRA_HTML, FIXES, FIX_CSS } from './calc-extras.mjs';
+import { threePages, checkPage, PAGES_CSS, PAGES_JS } from './calc1/pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // build-calc2.mjs 가 이 파일의 상수를 가져다 쓰므로, 직접 실행했을 때만 변환한다
@@ -316,29 +321,19 @@ const FIT_JS = `<script>
 })();
 </script>`;
 
-// 폰용 단원 목록: 첫 화면 도식(.flowmap)의 상자들을 위에서 아래로 늘어놓은 것. 누르면 그 상자를 누른 것과 같습니다. (보이는 것은 좁은 화면에서만 — CALC_CSS)
-const MLIST_JS = `<script>
-(function () {
-  var map = document.querySelector('#home .flowmap'), board = map && map.closest('.board'); if (!board) return;
-  var list = document.createElement('div'); list.className = 'mlist';
-  var nodes = [].slice.call(map.querySelectorAll('a.nd')), lastGroup = null;
-  nodes.forEach(function (a) {
-    var ts = a.querySelectorAll('tspan'), no = ts[0] ? ts[0].textContent : '', name = ts[1] ? ts[1].textContent : a.textContent;
-    // 묶음 제목: A1 · B1 은 글자(PART A · B), 1.1 · 4.1 은 앞 숫자 1~3 · 4~6
-    var g = /^[A-Z]/.test(no) ? no.charAt(0) : (+no.split('.')[0] <= 3 ? 'A' : 'B');
-    if (g !== lastGroup) { lastGroup = g; var h = document.createElement('h4'); var pl = map.querySelectorAll('.pl'); h.textContent = 'PART ' + g + ' · ' + (g === 'A' ? (pl[1] || {}).textContent : (pl[3] || {}).textContent); list.appendChild(h); }
-    var b = document.createElement('button'); b.type = 'button';
-    if (/\\.[2-9]$/.test(no)) b.className = 'sub';
-    b.innerHTML = '<i></i><span></span>'; b.firstChild.textContent = no; b.lastChild.textContent = name;
-    if (a.querySelector('.stv')) { var st = document.createElement('span'); st.className = 'star'; st.textContent = '★'; b.lastChild.appendChild(st); }
-    b.addEventListener('click', function () { a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); });
-    list.appendChild(b);
-  });
-  board.parentNode.insertBefore(list, board);
-})();
-</script>`;
+// 문세현T 원본을 그린 KaTeX 버전. 15단원(scripts/calc1/ch15.html)의 수식을 같은 버전으로 그려야 글자 자리가 맞는다.
+// KaTeX 는 저장소에 넣지 않는다: 임시 폴더에 한 번 받아 둔다 (전경아T 의 0.16.11 과 다른 폴더)
+const KATEX_VERSION = '0.19.1';
+function loadKatex() {
+  const d = join(tmpdir(), 'dshs42-katex-' + KATEX_VERSION);
+  try { const k = createRequire(join(d, 'x.js'))('katex'); if (k.version === KATEX_VERSION) return k; } catch (e) { /* 아래에서 받음 */ }
+  console.log(`KaTeX ${KATEX_VERSION} 받는 중 → ${d}`);
+  mkdirSync(d, { recursive: true });
+  execFileSync('npm', ['i', '--no-save', '--no-package-lock', '--prefix', d, `katex@${KATEX_VERSION}`], { stdio: 'inherit', shell: process.platform === 'win32' });
+  return createRequire(join(d, 'x.js'))('katex');
+}
 
-export { PARTS, HEAD_JS, CALC_CSS, partsNav, FIT_JS, MLIST_JS, TRACK_TAG, FOOT };
+export { PARTS, HEAD_JS, CALC_CSS, partsNav, FIT_JS, TRACK_TAG, FOOT };
 
 let fonts = null;
 for (const p of PARTS.filter((x) => isMain && x.src)) {
@@ -350,6 +345,7 @@ for (const p of PARTS.filter((x) => isMain && x.src)) {
   const all = m[1].replace(/font-display:block;/g, '').trim();
   const end = all.indexOf('}', all.lastIndexOf('@font-face')) + 1;
   const css = all.slice(0, end), katex = all.slice(end);
+  if (p.n === 1 && !katex.includes(`content:"${KATEX_VERSION}"`)) throw new Error(`${p.src}: 원본의 KaTeX 가 ${KATEX_VERSION} 이 아님 → build-calc.mjs 의 KATEX_VERSION 을 맞출 것`);
   if (fonts === null) fonts = css; else if (fonts !== css) throw new Error('두 파일의 수식 글꼴이 다름: 따로 두어야 함');
   html = html.replace(m[0], '');
 
@@ -360,12 +356,12 @@ for (const p of PARTS.filter((x) => isMain && x.src)) {
   // 원본의 :root 색 정의 줄(밝은 · 어두운 펜 색)은 그대로 두고 그 밖의 박힌 색만 바꿉니다
   const cut = style.indexOf('*{box-sizing');
   const styleOut = style.slice(0, cut) + recolor(style.slice(cut));
-  if (p.n === 1) body = extras(body);
+  if (p.n === 1) body = threePages(extras(body), loadKatex());
   // 위쪽 줄 맨 앞 버튼: 노트 제목만 있으면 누르면 어디로 가는지 알 수 없어 '← 개념의 흐름'(첫 화면의 도식)으로 적음
   if (!/<button type="button" class="home" data-view="home">[^<]*<\/button>/.test(body)) throw new Error(p.src + ': 위쪽 줄의 처음으로 버튼을 못 찾음');
   body = body.replace(/(<button type="button" class="home" data-view="home")>([^<]*)<\/button>/, '$1 title="$2 · 첫 화면">← 개념의 흐름</button>');
   body = recolor(body).replace(/<body[^>]*>/, (b) => b + '\n' + partsNav(p.n));
-  { const i = body.lastIndexOf('</body>'); if (i < 0) throw new Error(p.src + ': </body> 없음'); body = body.slice(0, i) + MLIST_JS + '\n' + FIT_JS + '\n' + TRACK_TAG + '\n' + body.slice(i); }
+  { const i = body.lastIndexOf('</body>'); if (i < 0) throw new Error(p.src + ': </body> 없음'); body = body.slice(0, i) + (p.n === 1 ? PAGES_JS + '\n' : '') + FIT_JS + '\n' + TRACK_TAG + '\n' + body.slice(i); }
 
   const out = `<!DOCTYPE html>
 <html lang="ko">
@@ -380,8 +376,9 @@ ${HEAD_JS(p.n)}
 <link rel="stylesheet" href="calc-fonts.css">
 <style>${katex}</style>
 ${styleOut.trimEnd()}
-${CALC_CSS}${p.n === 1 ? '\n' + FIX_CSS : ''}
+${CALC_CSS}${p.n === 1 ? '\n' + FIX_CSS + '\n' + PAGES_CSS : ''}
 </head>${body}`;
+  if (p.n === 1) checkPage(out);
   writeFileSync(join(ROOT, p.file), out);
   console.log(p.file, (out.length / 1024).toFixed(0) + ' KB');
 }

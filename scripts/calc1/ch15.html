@@ -1,0 +1,252 @@
+<!-- 문세현T 15단원 (필기 '증명 정리' 5쪽: 이중적분 · 삼중적분 · 변수변환). scripts/build-calc.mjs 가 14단원(A9) 뒤에 넣는다.
+     수식은 달러 기호 하나(글 속) · 둘(한 줄) 사이의 TeX (KaTeX 0.19.1 로 미리 그림). 보이는 곳에는 필기에 있는 것만, 덧붙인 말은 접힌 '설명' · '풀이'에만. -->
+<!-- ═════════ C1 ═════════ -->
+<section class="view" id="v-c1" data-no="C1" hidden>
+<h2>C1 · 이중적분</h2>
+<div class="sheetw"><div class="g12">
+<div class="slot" style="grid-column:1 / span 5"><div class="nb">
+<span class="anc" id="c1-type"></span>
+  <div class="tyfig">
+    <figure><figcaption>type I</figcaption><svg viewBox="0 0 200 150" role="img" aria-label="type 1 영역: x가 a에서 b까지, 위아래가 곡선">
+      <path class="tint" d="M70 45C90 25 110 60 150 40L150 100C125 80 95 110 70 95Z"/>
+      <path class="ink thick" d="M70 45C90 25 110 60 150 40L150 100C125 80 95 110 70 95Z"/>
+      <path class="mute dash" d="M70 95V120M150 100V120"/>
+      <path class="ink" d="M30 138V14M18 120H188"/>
+      <text class="t" x="66" y="136">a</text><text class="t" x="146" y="136">b</text><text class="t s muteT" x="180" y="136">x</text><text class="t s muteT" x="18" y="20">y</text>
+    </svg></figure>
+    <figure><figcaption>type II</figcaption><svg viewBox="0 0 200 150" role="img" aria-label="type 2 영역: y가 a에서 b까지, 좌우가 곡선">
+      <path class="tint" d="M85 95C70 80 100 65 80 50L170 50C150 65 175 80 160 95Z"/>
+      <path class="ink thick" d="M85 95C70 80 100 65 80 50L170 50C150 65 175 80 160 95Z"/>
+      <path class="mute dash" d="M30 95H85M30 50H80"/>
+      <path class="ink" d="M30 138V14M18 120H188"/>
+      <text class="t" x="16" y="99">a</text><text class="t" x="16" y="54">b</text><text class="t s muteT" x="180" y="136">x</text><text class="t s muteT" x="18" y="20">y</text>
+    </svg></figure>
+  </div>
+  <div class="exp xf"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
+    <p><b>type I</b> : $a\le x\le b$ 이고 위아래가 곡선 $g_1(x)\le y\le g_2(x)$. 안쪽을 $y$로 먼저 적분한다.</p>
+    <div class="eqn">$$\iint_D f\,dA=\int_a^b\!\int_{g_1(x)}^{g_2(x)} f(x,y)\,dy\,dx$$</div>
+    <p><b>type II</b> : $a\le y\le b$ 이고 좌우가 곡선 $h_1(y)\le x\le h_2(y)$. 안쪽을 $x$로 먼저 적분한다.</p>
+    <div class="eqn">$$\iint_D f\,dA=\int_a^b\!\int_{h_1(y)}^{h_2(y)} f(x,y)\,dx\,dy$$</div>
+  </div></div></div>
+</div><div class="cap">type I · type II 영역</div></div>
+
+<div class="slot" style="grid-column:6 / span 7"><div class="nb">
+<span class="anc" id="c1-polar"></span>
+  <figure><svg viewBox="0 0 430 170" role="img" aria-label="(r, θ)의 직사각형 D가 xy 평면의 부채꼴 조각 R로 옮겨진다">
+    <defs><marker id="c1ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker></defs>
+    <rect class="tint" x="80" y="55" width="70" height="45"/><rect class="ink thick" x="80" y="55" width="70" height="45"/>
+    <path class="mute dash" d="M30 100H80M30 55H80M80 100V140M150 100V140"/>
+    <path class="ink" d="M30 152V14M18 140H182"/>
+    <text class="t" x="76" y="156">α</text><text class="t" x="146" y="156">β</text><text class="t" x="16" y="104">a</text><text class="t" x="16" y="59">b</text><text class="t" x="158" y="60">D</text>
+    <text class="t s muteT" x="176" y="156">θ</text><text class="t s muteT" x="18" y="20">r</text>
+    <path class="ink" d="M198 90H232" marker-end="url(#c1ar)"/>
+    <path class="tint" d="M316.4 119.5L377.5 97.2A125 125 0 0 0 312.8 26.7L285.4 85.6A60 60 0 0 1 316.4 119.5Z"/>
+    <path class="ink thick" d="M316.4 119.5L377.5 97.2A125 125 0 0 0 312.8 26.7L285.4 85.6A60 60 0 0 1 316.4 119.5Z"/>
+    <path class="mute dash" d="M260 140L316.4 119.5M260 140L285.4 85.6"/>
+    <path class="cond" d="M260 140L341 84"/><path class="cond" d="M290 140A30 30 0 0 0 284.7 122.9"/>
+    <path class="ink" d="M260 152V14M248 140H420"/>
+    <text class="t condT" x="296" y="104">r</text><text class="t condT" x="294" y="134">θ</text><text class="t" x="372" y="52">R</text>
+    <text class="t s muteT" x="412" y="156">x</text><text class="t s muteT" x="248" y="20">y</text>
+  </svg></figure>
+  <div class="eqn">$$\iint_R f(x,y)\,dA=\iint_D f(r\cos\theta,\ r\sin\theta)\ \htmlClass{rhl}{r}\,dr\,d\theta$$</div>
+  <p style="text-align:center">$r^2=x^2+y^2$ &emsp; $x=r\cos\theta$, &nbsp;$y=r\sin\theta$</p>
+  <div class="exp xf"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
+    <p>$D$는 $(r,\theta)$ 평면의 직사각형 $a\le r\le b$, $\alpha\le\theta\le\beta$ 이고, $R$은 그것을 $xy$ 평면으로 옮긴 부채꼴 조각이다.</p>
+    <p>$D$의 작은 칸 $\Delta r\times\Delta\theta$ 가 $R$에서는 넓이가 약 $r\,\Delta r\,\Delta\theta$ 인 조각이 된다 (같은 $\Delta\theta$ 라도 원점에서 멀수록 호가 길다). 그래서 $dA=r\,dr\,d\theta$. 이 $r$이 아래 <a class="ref" data-jump="c3-jac">변수변환의 야코비안</a>이다.</p>
+  </div></div></div>
+</div><div class="cap">극좌표로 바꾸기</div></div>
+
+<div class="slot" style="grid-column:1 / span 12"><div class="nb">
+<span class="anc" id="c1-use"></span>
+  <p><span class="chipl">활용</span> ⇒ 아래와 같은 문제 풀어보기.</p>
+  <div class="use2">
+    <div class="uq" id="prob-c1-1">
+      <p><b>①</b> $D$ : $y=0$, $y=2x$, $x+2y=1$ 로 둘러싸인 삼각형 영역, 밀도 $\rho(x,y)=x$.</p>
+      <p class="uql">· 얇은 판(lamina)의 질량과 질량중심<br>· 관성모멘트 $I_x$, $I_y$, $I_0$</p>
+      <details class="sub"><summary>풀이</summary><div class="sbody"><ol class="psteps">
+        <li><b>영역.</b> 꼭짓점은 $(0,0)$, $(1,0)$, $\left(\tfrac15,\tfrac25\right)$. type II 로 보면 $0\le y\le\tfrac25$, &nbsp;$\tfrac y2\le x\le 1-2y$.</li>
+        <li><b>질량.</b> $m=\displaystyle\iint_D\rho\,dA=\int_0^{2/5}\!\!\int_{y/2}^{1-2y}x\,dx\,dy=\int_0^{2/5}\!\left(\tfrac12-2y+\tfrac{15}{8}y^2\right)dy=\tfrac{2}{25}$</li>
+        <li><b>질량중심.</b> $\bar x=\dfrac1m\displaystyle\iint_D x\,\rho\,dA=\dfrac{31/750}{2/25}=\dfrac{31}{60}$, &nbsp; $\bar y=\dfrac1m\displaystyle\iint_D y\,\rho\,dA=\dfrac{7/750}{2/25}=\dfrac{7}{60}$</li>
+        <li><b>관성모멘트.</b> $I_x=\displaystyle\iint_D y^2\rho\,dA=\tfrac{16}{9375}$, &nbsp; $I_y=\displaystyle\iint_D x^2\rho\,dA=\tfrac{78}{3125}$, &nbsp; $I_0=I_x+I_y=\tfrac{2}{75}$</li>
+      </ol></div></details>
+      <details class="sub ans"><summary>답</summary><div class="sbody">$m=\tfrac{2}{25}$, &nbsp;$(\bar x,\bar y)=\left(\tfrac{31}{60},\tfrac{7}{60}\right)$, &nbsp;$I_x=\tfrac{16}{9375}$, &nbsp;$I_y=\tfrac{78}{3125}$, &nbsp;$I_0=\tfrac{2}{75}$</div></details>
+    </div>
+    <div class="uq" id="prob-c1-2">
+      <p><b>②</b> $f(x,y)=\begin{cases}4xy&0\le x\le1,\ 0\le y\le1\\[1mm]0&\text{그 밖}\end{cases}$</p>
+      <p class="uql">(a) $f$가 joint density function 임을 보여라.<br>(b) $X$, $Y$의 joint density function 이 $f$일 때 &nbsp;(i) $P\!\left(X\ge\tfrac12\right)$ &nbsp;(ii) $P\!\left(X\ge\tfrac12,\ Y\le\tfrac12\right)$<br>(c) $X$, $Y$의 기댓값</p>
+      <details class="sub"><summary>풀이</summary><div class="sbody"><ol class="psteps">
+        <li><b>(a)</b> $f\ge0$ 이고 $\displaystyle\iint_{\mathbb R^2}f\,dA=\int_0^1\!\!\int_0^1 4xy\,dx\,dy=4\cdot\tfrac12\cdot\tfrac12=1$.</li>
+        <li><b>(b)</b> 확률은 그 영역 위에서 $f$를 적분한 값이다. &nbsp;(i) $\displaystyle\int_0^1\!\!\int_{1/2}^1 4xy\,dx\,dy=\tfrac34$ &nbsp; (ii) $\displaystyle\int_0^{1/2}\!\!\int_{1/2}^1 4xy\,dx\,dy=\tfrac34\cdot\tfrac14=\tfrac{3}{16}$</li>
+        <li><b>(c)</b> $E[X]=\displaystyle\iint x\,f\,dA=\int_0^1\!\!\int_0^1 4x^2y\,dx\,dy=\tfrac23$, &nbsp; 같은 방법으로 $E[Y]=\tfrac23$.</li>
+      </ol></div></details>
+      <details class="sub ans"><summary>답</summary><div class="sbody">(b) $\tfrac34$, &nbsp;$\tfrac{3}{16}$ &emsp; (c) $E[X]=E[Y]=\tfrac23$</div></details>
+    </div>
+  </div>
+  <div class="exp xf"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
+    <p>밀도 $\rho$ 인 얇은 판 $D$ : &nbsp;$m=\displaystyle\iint_D\rho\,dA$, &nbsp; $\bar x=\dfrac1m\displaystyle\iint_D x\rho\,dA$, &nbsp;$\bar y=\dfrac1m\displaystyle\iint_D y\rho\,dA$</p>
+    <p>관성모멘트 : &nbsp;$I_x=\displaystyle\iint_D y^2\rho\,dA$, &nbsp;$I_y=\displaystyle\iint_D x^2\rho\,dA$, &nbsp;$I_0=\displaystyle\iint_D(x^2+y^2)\rho\,dA=I_x+I_y$</p>
+    <p>joint density function $f$ : &nbsp;$f\ge0$, &nbsp;$\displaystyle\iint_{\mathbb R^2}f\,dA=1$, &nbsp;$P\big((X,Y)\in D\big)=\displaystyle\iint_D f\,dA$, &nbsp;$E[X]=\displaystyle\iint x f\,dA$</p>
+  </div></div></div>
+</div><div class="cap">이중적분의 활용</div></div>
+
+<div class="slot" style="grid-column:1 / span 5"><div class="nb">
+<span class="anc" id="c1-area"></span>
+  <p class="c-muted ann">⇐ 전경아T 파트.</p>
+  <div class="eqn">$$A(S)=\iint_D\sqrt{f_x^{\,2}+f_y^{\,2}+1}\ dA$$</div>
+  <div class="exp xf"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
+    <p>$D$ 위의 그래프 $z=f(x,y)$ 가 이루는 곡면 $S$의 넓이. 전경아T 노트 3쪽(면적분)의 미소 면적 $dS$ 에서 곡면을 $\mathbf r(x,y)=\langle x,\ y,\ f(x,y)\rangle$ 로 잡은 경우다.</p>
+  </div></div></div>
+</div><div class="cap">곡면의 면적 구하기</div></div>
+</div></div>
+</section>
+
+<!-- ═════════ C2 ═════════ -->
+<section class="view" id="v-c2" data-no="C2" hidden>
+<h2>C2 · 삼중적분: 원기둥 & 구면 좌표계</h2>
+<div class="sheetw"><div class="g12">
+<div class="slot" style="grid-column:1 / span 6"><div class="nb cqb">
+<span class="anc" id="c2-cyl"></span>
+  <p><b>① 원기둥</b></p>
+  <div class="cols cfig">
+    <div>
+      <div class="eqn">$$\left(\begin{aligned}x&=r\cos\theta\\y&=r\sin\theta\\z&=z\end{aligned}\right)$$</div>
+      <div class="eqn">$$r^2=x^2+y^2$$</div>
+    </div>
+    <figure><svg viewBox="0 0 250 225" role="img" aria-label="원기둥 좌표: 점 P(r, θ, z)">
+      <path class="ink" d="M110 150H240M110 150V16M110 150L38 206"/>
+      <path class="mute dash" d="M156.5 180.1L71.5 180.1M156.5 180.1L195 150"/>
+      <path class="cond thick" d="M110 150L156.5 180.1V75.1"/>
+      <path class="cond" d="M93.5 162.9Q110 173 127.7 161.4"/>
+      <circle class="cond fillc" cx="156.5" cy="75.1" r="3.2"/><circle class="cond fillc" cx="156.5" cy="180.1" r="3.2"/>
+      <text class="t" x="163" y="72">P(r, θ, z)</text><text class="t s muteT" x="163" y="196">(r, θ, 0)</text>
+      <text class="t condT" x="134" y="160">r</text><text class="t condT" x="162" y="132">z</text><text class="t condT" x="105" y="184">θ</text>
+      <text class="t s" x="96" y="146">O</text><text class="t s muteT" x="30" y="220">x</text><text class="t s muteT" x="238" y="166">y</text><text class="t s muteT" x="116" y="22">z</text>
+    </svg></figure>
+  </div>
+  <div class="eqn fitw">$$\begin{aligned}&\iiint_E f(x,y,z)\,dV\\&=\iiint_D f(r\cos\theta,\ r\sin\theta,\ z)\ \htmlClass{rhl}{r}\,dz\,dr\,d\theta\end{aligned}$$</div>
+</div><div class="cap">원기둥 좌표계</div></div>
+
+<div class="slot" style="grid-column:7 / span 6"><div class="nb cqb">
+<span class="anc" id="c2-sph"></span>
+  <p><b>② 구면</b></p>
+  <div class="cols cfig">
+    <div>
+      <div class="eqn">$$\left(\begin{aligned}x&=r\sin\phi\cos\theta\\y&=r\sin\phi\sin\theta\\z&=r\cos\phi\end{aligned}\right)$$</div>
+      <div class="eqn">$$r^2=x^2+y^2+z^2$$</div>
+    </div>
+    <figure><svg viewBox="0 0 250 225" role="img" aria-label="구면 좌표: 점 P(r, θ, φ)">
+      <path class="ink" d="M110 150H240M110 150V16M110 150L38 206"/>
+      <path class="mute dash" d="M110 150L156.5 180.1V75.1M156.5 180.1L71.5 180.1M156.5 180.1L195 150"/>
+      <path class="cond thick" d="M110 150L156.5 75.1"/>
+      <path class="cond" d="M110 108Q122 106 132.2 114.3"/><path class="cond" d="M93.5 162.9Q110 173 127.7 161.4"/>
+      <circle class="cond fillc" cx="156.5" cy="75.1" r="3.2"/>
+      <text class="t" x="163" y="72">P(r, θ, φ)</text><text class="t s muteT" x="163" y="196">P′(x, y, 0)</text>
+      <text class="t condT" x="140" y="116">r</text><text class="t condT" x="116" y="100">φ</text><text class="t condT" x="105" y="184">θ</text>
+      <text class="t s" x="96" y="146">O</text><text class="t s muteT" x="30" y="220">x</text><text class="t s muteT" x="238" y="166">y</text><text class="t s muteT" x="116" y="22">z</text>
+    </svg></figure>
+  </div>
+  <div class="eqn fitw">$$\begin{aligned}&\iiint_E f(x,y,z)\,dV\\&=\iiint_D f(r\sin\phi\cos\theta,\ r\sin\phi\sin\theta,\ r\cos\phi)\ \htmlClass{rhl}{r^2\sin\phi}\,dr\,d\theta\,d\phi\end{aligned}$$</div>
+</div><div class="cap">구면 좌표계</div></div>
+
+<div class="slot" style="grid-column:1 / span 12"><div class="exp xf lone"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
+  <p><b>원기둥</b> : $xy$ 평면은 극좌표로, 높이 $z$ 는 그대로 둔다. $r\ge0$, $0\le\theta\le2\pi$.</p>
+  <p><b>구면</b> : $r$ 은 원점에서 $P$까지의 거리(교재는 $\rho$ 로 쓴다), $\phi$ 는 $z$ 축에서 내려온 각 $(0\le\phi\le\pi)$, $\theta$ 는 $P$를 $xy$ 평면에 내린 점 $P'$ 의 극좌표 각 $(0\le\theta\le2\pi)$. $OP'=r\sin\phi$ 라서 $x=r\sin\phi\cos\theta$, $y=r\sin\phi\sin\theta$.</p>
+  <p>붙는 배율 $r$, $r^2\sin\phi$ 는 아래 <a class="ref" data-jump="c3-3d">3변수 변수변환</a>의 야코비안(의 절댓값)이다. $0\le\phi\le\pi$ 에서 $\sin\phi\ge0$ 이라 절댓값 기호 없이 쓴다.</p>
+</div></div></div></div>
+</div></div>
+</section>
+
+<!-- ═════════ C3 ═════════ -->
+<section class="view" id="v-c3" data-no="C3" hidden>
+<h2>C3 · 변수변환</h2>
+<div class="sheetw"><div class="g12">
+<div class="slot" style="grid-column:1 / span 12"><div class="nb">
+<span class="anc" id="c3-cov"></span>
+  <p style="font-size:1.05em">$\left(\begin{aligned}x&=x(u,v)\\y&=y(u,v)\end{aligned}\right)$ 로 바꿔 편하게 적분하자! &nbsp;⇒&nbsp; <span class="circ">$\mathbf r(u,v)=x(u,v)\,\mathbf i+y(u,v)\,\mathbf j$</span></p>
+  <div class="covfig">
+    <figure><svg viewBox="0 0 740 250" role="img" aria-label="uv 평면의 직사각형 S가 변환 T로 xy 평면의 영역 R이 되고, 작은 조각은 평행사변형에 가깝다">
+      <defs>
+        <marker id="c3ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+        <marker id="c3rr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--cond)"/></marker>
+      </defs>
+      <rect x="110" y="90" width="90" height="60" style="fill:color-mix(in srgb,#3f9c50 22%,var(--surface))"/><rect x="110" y="90" width="90" height="60" style="fill:none;stroke:#3f9c50;stroke-width:2"/>
+      <circle cx="110" cy="150" r="3.2" style="fill:#3f9c50"/>
+      <path class="ink" d="M40 222V18M28 210H250"/>
+      <text class="t" x="150" y="126">S</text><text class="t s" x="146" y="166">Δu</text><text class="t s" x="88" y="124">Δv</text>
+      <text class="t s" x="62" y="172">(u₀, v₀)</text><text class="t s muteT" x="112" y="78">u = u₀</text><text class="t s muteT" x="196" y="186">v = v₀</text>
+      <path class="mute" d="M124 82L112 108M204 176L190 152"/>
+      <text class="t s muteT" x="244" y="226">u</text><text class="t s muteT" x="28" y="24">v</text>
+      <path class="ink" d="M268 120H316" marker-end="url(#c3ar)"/><text class="t" x="286" y="110" font-style="italic">T</text>
+      <path class="tint" d="M420 150C455 150 490 158 520 172C522 148 530 125 545 105C515 90 480 82 445 85C430 100 422 125 420 150Z"/>
+      <path class="def thick" d="M420 150C455 150 490 158 520 172C522 148 530 125 545 105C515 90 480 82 445 85C430 100 422 125 420 150Z"/>
+      <circle class="def fillc" cx="420" cy="150" r="3.2"/>
+      <path class="ink" d="M350 222V18M338 210H566"/>
+      <text class="t" x="462" y="132">R</text><text class="t s" x="362" y="156">(x₀, y₀)</text>
+      <text class="t s" x="392" y="78">r(u₀, v)</text><text class="t s" x="430" y="194">r(u, v₀)</text>
+      <path class="mute" d="M420 82L428 108M462 184L470 160"/>
+      <text class="t s muteT" x="560" y="226">x</text><text class="t s muteT" x="338" y="24">y</text>
+      <path class="cond" d="M494 130L506 133L509 122L497 119Z" style="fill:color-mix(in srgb,var(--cond) 25%,var(--surface))"/>
+      <text class="t s condT" x="486" y="152">미소면적</text>
+      <path class="cond" d="M512 122C540 112 560 110 590 96" marker-end="url(#c3rr)"/>
+      <ellipse class="cond" cx="660" cy="118" rx="76" ry="74"/>
+      <path class="tint" d="M612 142C640 144 664 150 688 162C690 138 696 112 708 88C682 80 656 73 632 72C624 96 615 120 612 142Z"/>
+      <path class="def" d="M612 142C640 144 664 150 688 162C690 138 696 112 708 88C682 80 656 73 632 72C624 96 615 120 612 142Z"/>
+      <path d="M612 142L686 160L704 88L630 70Z" style="fill:color-mix(in srgb,#3f9c50 30%,transparent);stroke:#3f9c50;stroke-width:1.4;stroke-dasharray:5 3"/>
+      <path class="cond thick" d="M612 142L686 160" marker-end="url(#c3rr)"/><path class="cond thick" d="M612 142L630 70" marker-end="url(#c3rr)"/>
+      <text class="t condT" x="648" y="122" style="font-size:18px;font-weight:700">dA</text>
+      <text class="t s" x="640" y="176">Δu rᵤ</text><text class="t s" x="626" y="62">Δv rᵥ</text>
+    </svg></figure>
+  </div>
+  <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center">
+    <div>
+      <div class="eqn">$$\mathbf r_u(u,v)=\frac{\partial x}{\partial u}\,\mathbf i+\frac{\partial y}{\partial u}\,\mathbf j$$</div>
+      <div class="eqn">$$\mathbf r_v(u,v)=\frac{\partial x}{\partial v}\,\mathbf i+\frac{\partial y}{\partial v}\,\mathbf j$$</div>
+    </div>
+    <div class="c-cond">
+      <div class="eqn">$$dA=|\mathbf r_u\times\mathbf r_v|\,du\,dv=\left|\ \begin{vmatrix}\dfrac{\partial x}{\partial u}&\dfrac{\partial x}{\partial v}\\[3mm]\dfrac{\partial y}{\partial u}&\dfrac{\partial y}{\partial v}\end{vmatrix}\ \right|du\,dv$$</div>
+    </div>
+  </div>
+  <div class="exp xf"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
+    <p>$uv$ 평면의 작은 직사각형 $S$ ($\Delta u\times\Delta v$)를 $T$로 옮기면 휘어진 조각이 된다. 그 조각은 두 변이 $\Delta u\,\mathbf r_u$, $\Delta v\,\mathbf r_v$ 인 평행사변형에 가깝고, 평행사변형의 넓이는 $|\mathbf r_u\times\mathbf r_v|\,\Delta u\,\Delta v$ 다.</p>
+    <p>$\mathbf r_u\times\mathbf r_v=\left(\dfrac{\partial x}{\partial u}\dfrac{\partial y}{\partial v}-\dfrac{\partial x}{\partial v}\dfrac{\partial y}{\partial u}\right)\mathbf k$ 이므로 그 크기가 야코비안의 절댓값이다 (바깥 세로줄이 절댓값, 안쪽이 행렬식).</p>
+    <p>휘어진 조각을 평행사변형으로 바꿔 재도 되는 이유(넓이의 비가 극한에서 같아진다)는 <a class="ref" data-view="v-b3">팽창률 B3</a>에서 증명한다.</p>
+  </div></div></div>
+</div><div class="cap">변수변환과 미소면적</div></div>
+
+<div class="slot" style="grid-column:1 / span 6"><div class="nb">
+<span class="anc" id="c3-jac"></span>
+  <p><span class="bkl">Definition</span> &nbsp;$x=g(u,v)$, $y=h(u,v)$ 로 주어진 변환 $T$의 <span class="circ c-cond">Jacobian</span></p>
+  <div class="eqn">$$\frac{\partial(x,y)}{\partial(u,v)}=\begin{vmatrix}\dfrac{\partial x}{\partial u}&\dfrac{\partial x}{\partial v}\\[3mm]\dfrac{\partial y}{\partial u}&\dfrac{\partial y}{\partial v}\end{vmatrix}=\frac{\partial x}{\partial u}\frac{\partial y}{\partial v}-\frac{\partial x}{\partial v}\frac{\partial y}{\partial u}$$</div>
+  <div class="exp xf"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
+    <p>극좌표 $x=r\cos\theta$, $y=r\sin\theta$ 로 확인하면</p>
+    <div class="eqn">$$\frac{\partial(x,y)}{\partial(r,\theta)}=\begin{vmatrix}\cos\theta&-r\sin\theta\\ \sin\theta&r\cos\theta\end{vmatrix}=r\cos^2\theta+r\sin^2\theta=r$$</div>
+    <p>그래서 <a class="ref" data-jump="c1-polar">극좌표로 바꿀 때</a> $r$ 이 붙는다. 야코비안은 미분행렬 $DT$ 의 행렬식 $\det DT$ 와 같은 것이다 (<a class="ref" data-jump="d-con">팽창률 B3 결론</a>).</p>
+  </div></div></div>
+</div><div class="cap">Jacobian</div></div>
+
+<div class="slot" style="grid-column:7 / span 6"><div class="nb">
+<span class="anc" id="c3-thm"></span>
+  <p><span class="bkl">Change of Variables in a Double Integral</span></p>
+  <ul class="condl">
+    <li>$T$ : $C^1$ 변환, 야코비안 $\ne0$</li>
+    <li>$T$ 는 $uv$ 평면의 영역 $S$ 를 $xy$ 평면의 영역 $R$ 로 보낸다</li>
+    <li>$f$ 는 $R$ 에서 연속, &nbsp;$R$ 과 $S$ 는 type I 또는 type II 영역</li>
+    <li><u class="ub c-cond">$T$ 는 일대일 (단, $S$ 의 경계에서는 아니어도 된다)</u></li>
+  </ul>
+  <div class="eqn">$$\iint_R f(x,y)\,dA=\iint_S f\big(x(u,v),\,y(u,v)\big)\left|\frac{\partial(x,y)}{\partial(u,v)}\right|du\,dv$$</div>
+</div><div class="cap">2변수 변수변환 공식</div></div>
+
+<div class="slot" style="grid-column:1 / span 12"><div class="nb">
+<span class="anc" id="c3-3d"></span>
+  <p><b>3변수 →</b></p>
+  <div class="wrap2">
+    <div class="eqn">$$\iiint_R f(x,y,z)\,dV=\iiint_S f\big(x(u,v,w),\,y(u,v,w),\,z(u,v,w)\big)\left|\frac{\partial(x,y,z)}{\partial(u,v,w)}\right|du\,dv\,dw$$</div>
+    <div class="eqn">$$\frac{\partial(x,y,z)}{\partial(u,v,w)}=\begin{vmatrix}\dfrac{\partial x}{\partial u}&\dfrac{\partial x}{\partial v}&\dfrac{\partial x}{\partial w}\\[3mm]\dfrac{\partial y}{\partial u}&\dfrac{\partial y}{\partial v}&\dfrac{\partial y}{\partial w}\\[3mm]\dfrac{\partial z}{\partial u}&\dfrac{\partial z}{\partial v}&\dfrac{\partial z}{\partial w}\end{vmatrix}$$</div>
+  </div>
+  <div class="exp xf"><button type="button" class="lab xb" aria-expanded="false">설명</button><div class="xi"><div>
+    <p><a class="ref" data-jump="c2-cyl">원기둥 좌표</a> $(r,\theta,z)$ 는 야코비안이 $r$, <a class="ref" data-jump="c2-sph">구면 좌표</a> $(r,\theta,\phi)$ 는 절댓값이 $r^2\sin\phi$ 다.</p>
+    <p>이 공식에 왜 야코비안의 절댓값이 붙는지를 넓이의 배율로 다시 세우는 것이 <a class="ref" data-view="v-b2">팽창률</a>이고, 그 끝이 <a class="ref" data-view="v-b6">B6 변수변환 공식</a>이다.</p>
+  </div></div></div>
+</div><div class="cap">3변수 변수변환 공식</div></div>
+</div></div>
+</section>
