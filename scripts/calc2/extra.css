@@ -143,14 +143,11 @@ svg tspan.sb{font-size:.74em}
 .sum3 td{vertical-align:middle}
 .sum3 th .tg{font-size:11px}
 
-/* 4쪽은 판이 넓을수록 좋아서 넓은 화면을 끝까지 쓴다 (다른 쪽은 1260px 까지) */
-body:has(#v-p4:not([hidden])) .wrap,body:has(#v-p4:not([hidden])) .bar .in{max-width:1800px}
-
 /* 4쪽: 필기 배치 — 가운데 위 그린 정리에서 왼쪽(curl 꼴 → 스토크스) · 오른쪽(div 꼴 → 발산) 두 갈래.
-   줄(.g4r) = 왼쪽 상자 · 가운데 글자(2D · 왜 · 3D) · 오른쪽 상자.
-   네 상자(2D 둘 · 3D 둘)는 같은 틀이다: 위(.pn) = 그림 반 + 식 반(네모 친 식이 맨 위), 아래(.pb · .gsub) = 곁들임 반 + 유도 반, pf, 설명.
-   넓은 화면에서는 그림이 바깥쪽 · 식이 안쪽이라 가운데 줄을 축으로 좌우가 거울처럼 맞고, 2D 그림 바로 아래에 3D 그림이 온다.
-   좁으면(1600px 미만) 반씩 나누지 않고 그림 아래에 식을 가운데로 쌓는다. 상자 안의 줄은 subgrid 로 좌우 높이를 맞춘다 */
+   줄(.g4r) = 왼쪽 상자 · 가운데 글자(2D · 3D) · 오른쪽 상자.
+   네 상자(2D 둘 · 3D 둘)는 같은 틀이다: 맨 위 가운데에 같은 크기의 그림(.hero), 그 아래에 식.
+   2D 는 정의(.pba, 왼쪽) + 그린 정리로 고쳐 쓰는 유도(.gchain, 오른쪽), 3D 는 네모 친 식 + 조건(.pnf)과 딸린 칸(.gsub). 끝에 pf, 설명.
+   상자 안의 줄은 subgrid 로 좌우 높이를 맞춘다 (.gfr 에 container query 를 쓰면 subgrid 가 풀린다) */
 .g4{min-width:1140px;font-size:15.5px}
 .g4 .ft{text-align:center;font-weight:700;font-size:16.5px;margin:0 0 8px}
 .g4 .katex{font-size:1.06em}
@@ -163,10 +160,8 @@ body:has(#v-p4:not([hidden])) .wrap,body:has(#v-p4:not([hidden])) .bar .in{max-w
 .gcond{margin:0 0 4px;text-align:center;font-size:14.5px}
 .g4fork,.g4r,.g4dn{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr)}
 .g4r{grid-template-rows:auto repeat(4,auto);scroll-margin-top:84px;border-radius:14px}
-.g4r.n3{grid-template-rows:auto repeat(3,auto)}
 .g4r>.ft{grid-row:1}
 .g4r>.gfr,.g4r>.spine{grid-row:2/span 4}
-.g4r.n3>.gfr,.g4r.n3>.spine{grid-row:2/span 3}
 .g4r>.l{grid-column:1}.g4r>.r{grid-column:3}
 @supports (grid-template-rows:subgrid){.g4r>.gfr{display:grid;grid-template-rows:subgrid;grid-template-columns:minmax(0,1fr)}}
 .spine{grid-column:2;align-self:center;justify-self:center;font-weight:800;font-size:32px;letter-spacing:-1px;color:color-mix(in srgb,var(--ink) 24%,transparent);user-select:none}
@@ -177,20 +172,19 @@ body:has(#v-p4:not([hidden])) .wrap,body:has(#v-p4:not([hidden])) .bar .in{max-w
 .fk>span{position:absolute;bottom:10px;font-size:14px;font-weight:600;white-space:nowrap;line-height:1.5}
 .fk.l>span{right:calc(50% + 20px);text-align:right}.fk.r>span{left:calc(50% + 20px)}
 .fk small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
-.pn,.pb,.gk.sh{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;align-items:center;justify-items:center}
-.pb{margin-top:14px;align-self:center}
-@media (min-width:1600px){.pn,.pb,.gk.sh{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.gfr.r .pn>.hero,.gfr.r .pb>.pba,.gfr.r .gk.sh>.pba{order:2}}
-.g4 .hero{width:100%;max-width:440px}
+.pn,.gk.sh{display:grid;grid-template-columns:minmax(0,1fr);gap:10px 24px;align-items:center;justify-items:center}
+.pb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;align-items:center;justify-items:center;margin-top:8px;align-self:start}
+.g4 .hero{width:100%;max-width:400px}
 .g4 .hero svg{display:block;width:100%;height:auto;aspect-ratio:4/3}
 .pnf{min-width:0;text-align:center}
 .pnf .gcore{margin:0 0 12px}
 .pdef{margin:0;line-height:2.1}
 .pcond{display:inline-block;text-align:left;margin:0;line-height:1.95}
 .pba{min-width:0;max-width:100%}
-.plot.pba{width:100%;max-width:250px}
 .gk.sh>.plot.pba{max-width:320px}
-.pba svg,.w3 .plot svg,.ftcr .plot svg{display:block;width:100%;height:auto}
+.pba svg,.ftcr .plot svg{display:block;width:100%;height:auto}
+.pb>.pba{text-align:center}
+.pb>.pba .rbox{margin-top:8px;text-align:left}
 .gchain{min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden}
 .gchain .katex{font-size:.98em}
 .gcore{text-align:center;margin:6px 0 12px}
@@ -199,11 +193,6 @@ body:has(#v-p4:not([hidden])) .wrap,body:has(#v-p4:not([hidden])) .bar .in{max-w
 .gfr>.slot.pfs{margin-top:12px;align-self:start}
 .gfr>details.exp{margin-top:10px;align-self:start}
 .gsub details.exp{margin-top:10px}
-.w3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px 14px;align-items:start}
-.w3 figcaption{font-size:13.5px;color:var(--ink);line-height:1.55;text-align:center;margin-top:2px}
-.w3 figcaption b{display:block}
-.w3 figcaption .katex{font-size:1em}
-.gsum{align-self:center}
 .gsub{margin-top:14px;border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--accent) 5%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));scroll-margin-top:96px}
 .gsubt{font-weight:700;font-size:15px;margin-bottom:6px;text-align:center}
 .gsubt small{font-weight:400;color:var(--muted);margin-left:6px;font-size:12.5px}
@@ -238,17 +227,15 @@ svg .cellf{fill:color-mix(in srgb,var(--def) 62%,var(--surface));stroke:var(--de
 svg .lens{fill:none;stroke:var(--ink);stroke-width:1.1}
 svg .lensb{fill:var(--surface);stroke:var(--ink);stroke-width:1.3}
 svg .lensl{fill:none;stroke:var(--ink);stroke-width:.9;stroke-dasharray:4 4;opacity:.75}
-svg .spin{transform-box:fill-box;transform-origin:center;animation:c2spin 7s linear infinite}
 svg .puls{transform-box:fill-box;transform-origin:center;animation:c2puls 2.8s ease-in-out infinite}
 svg .outa{animation:c2out 2.8s ease-in-out infinite}
 svg .flow{stroke-width:4.2;stroke-linecap:round;stroke-dasharray:.1 18;animation:c2flow 1.8s linear infinite}
 svg .march{animation:c2march 1.4s linear infinite}
-@keyframes c2spin{to{transform:rotate(-360deg)}}
 @keyframes c2puls{0%,100%{transform:scale(.84)}50%{transform:scale(1.1)}}
 @keyframes c2out{0%,100%{transform:translate(0,0)}50%{transform:translate(var(--dx),var(--dy))}}
 @keyframes c2flow{to{stroke-dashoffset:-18.1}}
 @keyframes c2march{to{stroke-dashoffset:-7}}
-@media (prefers-reduced-motion:reduce){svg .spin,svg .puls,svg .outa,svg .flow,svg .march{animation:none}}
+@media (prefers-reduced-motion:reduce){svg .puls,svg .outa,svg .flow,svg .march{animation:none}}
 
 /* 용어 쪽 */
 .tboard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:6px}
