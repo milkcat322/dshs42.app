@@ -556,6 +556,22 @@ html.embed #nl-badge-frame, html.embed #nl-hud-frame { display: none !important;
 .sent-an { font-size: 15px; line-height: 2.1; }
 .sent-an sub { font-family: var(--font-pen); color: var(--pen); font-size: 12px; margin: 0 6px 0 1px; vertical-align: -0.5em; }
 .bdg.un { border-color: var(--miss); color: var(--miss); }
+/* 테스트 첫 칸: 단어 모음 (3열 표 · 분류는 작게 회색) */
+.wbbar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.wbw { overflow-x: auto; }
+table.wb { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table.wb td { border: 1px solid var(--rule); padding: 7px 9px; vertical-align: top; line-height: 1.45; }
+table.wb td.nil { background: transparent; }
+table.wb .w { font-weight: 700; font-size: 15px; color: var(--ink); margin-right: 6px; }
+table.wb .cx { display: block; font-size: 12.5px; color: var(--ink-2); }
+table.wb .lb { font-size: 11.5px; color: var(--ink-3); }
+table.wb tr.sec th { text-align: left; padding: 14px 2px 6px; font-size: 13.5px; color: var(--u1); font-weight: 700; border: 0; }
+table.wb tr.sec:first-child th { padding-top: 0; }
+table.wb tr.sec .n { color: var(--ink-3); font-weight: 600; font-size: 12px; margin-left: 4px; }
+table.wb.hide td[data-wb] { cursor: pointer; }
+table.wb.hide td[data-wb] .lb { visibility: hidden; }
+table.wb.hide td[data-wb].show .lb { visibility: visible; }
+@media (max-width: 520px) { table.wb td { padding: 6px 6px; } table.wb .w { font-size: 14px; display: block; } }
 .fb .why { color: var(--ink); }
 .fb .ans-line { color: var(--ink-2); }
 .examq .fld .fl { font-weight: 600; }
@@ -833,6 +849,58 @@ const TESTS = [
   { k: 'mean', l: '단어의 의미', u: 'u1', pg: '5~6', h1: '다의어 · 동음이의어', lead: '다의어와 동음이의어를 구분하고, 소리 · 표기와 품사 · 형태 두 기준으로 동음이의어를 나눠요. 필기: 35번의 예시들을 분석하는 문제 나옴.', groups: [['mn0', '다의어 · 동음이의어 · 5쪽', ['mn0', 'mn1']], ['mn2', '동음이의어 분류 · 6쪽', ['mn2', 'mn3', 'mn6']], ['mn4', '35 · 36번 · 6쪽', ['mn4', 'mn5']]] },
   { k: 'sent', l: '문장 성분', u: 'u2', pg: '7~10', h1: '문장 성분과 서술어의 자릿수', lead: '어절마다 문장 성분을 고르고 서술어의 자릿수를 세요. 필수 부사어 ★★.', groups: [['sn', '개념 · 7~9쪽'], ['ss', '문장 분석 · 10쪽']] },
 ];
+/* ---------- 테스트: 단어 모음 (시험 범위 단어 — 1~6쪽 문제 · 예시에 나오는 모든 단어, 한 단어는 한 번만 · 분류를 합쳐서) ---------- */
+const WORDS = [
+  ['1쪽 · 접사와 어근', [
+    ['맨발', '파생어 · 접두사 맨- · 한정적'], ['새파랗다', '파생어 · 접두사 새- · 한정적'], ['홀어미', '파생어 · 접두사 홀- · 한정적'],
+    ['군소리', '파생어 · 접두사 군- · 한정적'], ['메마르다', '파생어 · 접두사 메- · 지배적 (품사가 바뀜)'], ['덮개', '파생어 · 접미사 -개 · 지배적'],
+    ['먹이', '파생어 · 접미사 -이 · 지배적'], ['평화롭다', '파생어 · 접미사 -롭- · 지배적'], ['울음', '파생어 · 접미사 -음 · 지배적'],
+    ['학생답다', '파생어 · 접미사 -답- · 지배적'], ['지우개', '파생어 · 접미사 -개 · 지배적'], ['놓치다', '파생어 · 접미사 -치- · 한정적'],
+    ['높다랗다', '파생어 · 접미사 -다랗- · 한정적'], ['밟히다', '어근 밟- + 접사 -히- / 어간 밟히- + 어미 -다']]],
+  ['1~2쪽 · 단어의 종류', [
+    ['나물', '단일어'], ['먼지', '단일어'], ['버섯', '단일어'], ['하늘', '단일어'], ['시나브로', '단일어'],
+    ['맨몸', '파생어 · 맨-'], ['헛기침', '파생어 · 헛-'], ['풋사과', '파생어 · 풋-'], ['풋사랑', '파생어 · 풋-'], ['걸레질', '파생어 · -질'],
+    ['어른스럽다', '파생어 · -스럽-'], ['걸음', '파생어 · 걷- + -음'], ['헛고생', '파생어 · 헛-'], ['바느질', '파생어 · 바늘 + -질'], ['기다랗다', '파생어 · 길- + -다랗-'],
+    ['올벼', '파생어 · 올-'], ['개살구', '파생어 · 개-'], ['선생님', '파생어 · -님'], ['새롭다', '파생어 · 새 + -롭-'], ['덧니', '파생어 · 덧-'],
+    ['일꾼', '파생어 · -꾼'], ['들장미', '파생어 · 들-'], ['짓누르다', '파생어 · 짓-'], ['맨입', '파생어 · 맨-'], ['치뜨다', '파생어 · 치-'],
+    ['값어치', '파생어 · -어치'], ['온종일', '파생어 · 온-'], ['가난뱅이', '파생어 · -뱅이'], ['슬픔', '파생어 · 슬프- + -ㅁ'], ['휘감다', '파생어 · 휘-'],
+    ['알부자', '파생어 · 알-'], ['밤나무', '합성어'], ['여닫다', '합성어'], ['논밭', '합성어 · 대등'], ['들것', '합성어 · 비통사적'],
+    ['오가다', '합성어 (오다 + 가다)'], ['이슬비', '합성어'], ['길바닥', '합성어'], ['군밤', '합성어 · 통사적'], ['접칼', '합성어 · 비통사적'],
+    ['첫사랑', '합성어 · 통사적'], ['굶주리다', '합성어 · 비통사적'], ['날뛰다', '합성어 · 비통사적'], ['본받다', '합성어 · 통사적'], ['돌아가다', '합성어 · 통사적'],
+    ['찾아보다', '합성어'], ['열쇠', '합성어 (열- + 쇠)'], ['산나물', '합성어 · 종속'], ['마소', '합성어'], ['손목', '합성어'],
+    ['버섯전골', '합성어'], ['밤낮', '합성어'], ['손수건', '합성어'], ['팔다리', '합성어 · 대등']]],
+  ['1 · 3쪽 · 통사적 · 비통사적 합성어와 의미 관계', [
+    ['돌다리', '합성어 · 통사적 · 종속'], ['새해', '합성어 · 통사적'], ['부슬비', '합성어 · 비통사적 (부사 + 명사)'], ['늙은이', '합성어 · 통사적'],
+    ['꺾쇠', '합성어 · 비통사적'], ['힘들다', '합성어 · 통사적'], ['산들바람', '합성어 · 비통사적'], ['오르내리다', '합성어 · 비통사적'],
+    ['검버섯', '합성어 · 비통사적'], ['앞서다', '합성어 · 통사적'], ['척척박사', '합성어 · 비통사적'], ['덮밥', '합성어 · 비통사적 (어간 + 명사)'],
+    ['누비옷', '합성어 · 비통사적'], ['굳세다', '합성어 · 비통사적'], ['큰아버지', '합성어 · 통사적'], ['늦잠', '합성어 · 비통사적 (어간 + 명사)'],
+    ['알아보다', '합성어 · 통사적'], ['뛰놀다', '합성어 · 비통사적 (어간 + 어간)'], ['피땀', '합성어 · 융합 (노력)'], ['춘추', '합성어 · 융합 (나이)'],
+    ['손발', '합성어 · 융합 (도우미)']]],
+  ['4쪽 · 직접 구성 요소', [
+    ['살얼음', '파생어 · 살- + 얼음'], ['벽돌집', '합성어 · 벽돌 + 집'], ['민물고기', '합성어 · 민물 + 고기'], ['눈웃음', '합성어 · 눈 + 웃음'],
+    ['코웃음', '합성어 · 코 + 웃음'], ['집집이', '파생어 · 집집 + -이'], ['놀이터', '합성어 · 놀이 + 터'], ['볶음밥', '합성어 · 볶음 + 밥']]],
+  ['5~6쪽 · 다의어와 동음이의어', [
+    ['머리', '다의어'], ['아침', '다의어'], ['발', '다의어'], ['길', '다의어'], ['가슴', '다의어'],
+    ['쓰다', '동음이의어'], ['해', '동음이의어'], ['시가', '동음이의어'], ['가사', '동음이의어'], ['이상', '동음이의어'],
+    ['신', '동형 동음이의어', '신을 벗다 / 신이 나다'], ['걸음 / 거름', '이형 동음이의어'], ['반드시 / 반듯이', '이형 동음이의어'],
+    ['쓰다', '절대 동음이의어', '모자를 쓰다 / 편지를 쓰다'], ['갈다', '절대 동음이의어', '전등을 갈다 / 칼을 갈다'], ['바르다', '절대 동음이의어', '가시를 바르고 / 벽지를 바르고'],
+    ['묻다', '부분 — 품사만 같음 (묻어 / 물어)', '땅에 묻다 / 길을 묻다'], ['걷다', '부분 — 품사만 같음 (걷어 / 걸어)', '커튼을 걷다 / 비를 맞으며 걷다'], ['이르다', '부분 — 품사만 같음 (이르러 / 일러)', '장소에 이르니 / 조심하라고 이르니'],
+    ['새', '부분 — 형태만 같음 (명사 / 관형사)', '날아가는 새 / 새 신발'], ['한', '부분 — 형태만 같음 (관형사 / 의존 명사)', '한 사람 / 힘이 닿는 한'], ['쓰다', '부분 — 형태만 같음 (형용사 / 동사)', '약이 쓰다 / 모자를 쓰다'],
+    ['그', '부분 — 형태만 같음 (관형사 / 대명사)', '그 책을 줘 / 그는 여기 있다'], ['누르다', '부분 — 둘 다 다름 (눌러 / 누르러)', '상대 팀을 누르고 / 누르고 붉게 든 단풍'], ['이르다', '부분 — 둘 다 다름 (이르러 / 일러)', '장소에 이르니 / 포기하기엔 이르니']]],
+];
+function words() {
+  const n = WORDS.reduce((a, [, ws]) => a + ws.length, 0), hide = !!st.wbHide;
+  const cell = ([w, lb, cx], k) => `<td data-wb="${k}"><span class="w">${esc(w)}</span>${cx ? `<span class="cx">${esc(cx)}</span>` : ''}<span class="lb">${esc(lb)}</span></td>`;
+  let k = 0;
+  const body = WORDS.map(([title, ws]) => {
+    const rows = [];
+    for (let i = 0; i < ws.length; i += 3) rows.push('<tr>' + [0, 1, 2].map((j) => (ws[i + j] ? cell(ws[i + j], k++) : '<td class="nil"></td>')).join('') + '</tr>');
+    return `<tr class="sec"><th colspan="3">${esc(title)} <span class="n">${ws.length}</span></th></tr>` + rows.join('');
+  }).join('');
+  return `<header class="phead"><div class="kicker u1">Ⅱ. 단어 · 1~6쪽</div><h1>단어 모음</h1><p>시험에 나올 수 있는 단어 ${n}개를 프린트 순서대로 모았어요. 여러 문제에 나오는 단어는 한 번만, 분류를 합쳐 적었어요.</p></header>
+    <div class="card wbc"><div class="wbbar"><button type="button" class="btn small" data-act="wbhide" aria-pressed="${hide}">${hide ? '분류 보이기' : '분류 가리기'}</button>${hide ? '<span class="small muted">칸을 누르면 그 단어의 분류가 보여요</span>' : ''}</div>
+    <div class="wbw"><table class="wb${hide ? ' hide' : ''}"><colgroup><col><col><col></colgroup><tbody>${body}</tbody></table></div></div>`;
+}
 const MOCK_IDS = ['ag', 'af12', 'kd1', 'tg', 'rl', 'ic0', 'iw4', 'iw2', 'mn1', 'mn3', 'mn4', 'ss1'];
 /* ===================== 화면 (중간고사 웹과 같은 구조 · 클래스) ===================== */
 const $ = (s, r) => (r || document).querySelector(s);
@@ -863,7 +931,7 @@ function head() {
   if (m === 'home') { sub.hidden = true; sub.innerHTML = ''; return; }
   sub.hidden = false;
   const items = m === 'study' ? [['study-word', 'u1', 'Ⅱ. 단어 구조도'], ['study-sent', 'u2', 'Ⅲ. 문장 구조도']]
-    : TESTS.map((t) => ['t-' + t.k, t.u, t.l]).concat([['mock', 'mix', '서술형 모의고사'], ['check', 'mix', '시험 전 체크리스트']]);
+    : [['words', 'u1', '단어 모음']].concat(TESTS.map((t) => ['t-' + t.k, t.u, t.l])).concat([['mock', 'mix', '서술형 모의고사'], ['check', 'mix', '시험 전 체크리스트']]);
   sub.innerHTML = items.map(([v, u, l]) => `<button type="button" data-view="${v}" aria-current="${st.view === v ? 'page' : 'false'}"><span class="dot ${u}"></span>${l}</button>`).join('');
 }
 function go(v) { st.view = v; save(); round = null; render(); toTop(); }
@@ -871,7 +939,7 @@ function go(v) { st.view = v; save(); round = null; render(); toTop(); }
 /* ---------- 홈 ---------- */
 function home() {
   return `<section class="cover"><h1 class="cover-title"><span class="l1">매체언어</span><span class="l2">기말고사 대비</span></h1>
-    <div class="cover-actions"><button type="button" class="cover-btn study" data-go="study-word">공부하기</button><button type="button" class="cover-btn test" data-go="t-affix">테스트하기</button></div>
+    <div class="cover-actions"><button type="button" class="cover-btn study" data-go="study-word">공부하기</button><button type="button" class="cover-btn test" data-go="words">테스트하기</button></div>
     <button type="button" class="scrollhint" data-act="info">시험 범위 · 선생님 녹음<span class="chev" aria-hidden="true">⌄</span></button></section>
   <section class="cols home-info" id="home-info"><div class="card"><h2>시험 범위</h2><table class="scope"><tbody>${EXAM.scope.map(([pg, w, yn, note]) =>
     `<tr class="${yn === 'X' ? 'x' : ''}"><td class="pg">${pg}</td><td><span class="what">${esc(w)}</span>${note ? `<div class="small muted">${esc(note)}</div>` : ''}</td><td style="width:1%"><span class="yn ${yn === 'O' ? 'o' : yn === 'X' ? 'x' : 't'}">${yn}</span></td></tr>`).join('')}</tbody></table>
@@ -1019,6 +1087,7 @@ function render() {
   else if (v === 'study-word' || v === 'study-sent') { m.innerHTML = study(v.slice(6)); countMasked(); }
   else if (v === 'mock') m.innerHTML = mock();
   else if (v === 'check') m.innerHTML = check();
+  else if (v === 'words') m.innerHTML = words();
   else { const t = TESTS.find((x) => 't-' + x.k === v) || TESTS[0]; m.innerHTML = test(t); }
 }
 function countMasked() {
@@ -1030,7 +1099,9 @@ function readInputs(root, into) { root.querySelectorAll('input.ans, textarea.ans
 
 document.addEventListener('click', (e) => {
   const t = e.target;
-  const md = t.closest('[data-mode]'); if (md) { const k = md.dataset.mode; go(k === 'home' ? 'home' : k === 'study' ? (modeOf(st.view) === 'study' ? st.view : 'study-word') : (modeOf(st.view) === 'test' ? st.view : 't-affix')); return; }
+  if (t.closest('[data-act="wbhide"]')) { st.wbHide = !st.wbHide; save(); render(); return; }
+  const wc = t.closest('.wb.hide td[data-wb]'); if (wc) { wc.classList.toggle('show'); return; }
+  const md = t.closest('[data-mode]'); if (md) { const k = md.dataset.mode; go(k === 'home' ? 'home' : k === 'study' ? (modeOf(st.view) === 'study' ? st.view : 'study-word') : (modeOf(st.view) === 'test' ? st.view : 'words')); return; }
   if (t.closest('#brand')) { go('home'); return; }
   const vw = t.closest('[data-view]'); if (vw) { go(vw.dataset.view); return; }
   const gg = t.closest('[data-go]'); if (gg) { go(gg.dataset.go); return; }
