@@ -249,8 +249,17 @@ svg .march{animation:c2march 1.4s linear infinite}
 .tboard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:6px}
 .tboard-h{font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
 .tboard-h small{margin-left:8px;letter-spacing:0}
-#terms td .katex{font-size:1.02em}
-#terms table{min-width:860px}
+.tcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tc{display:grid;grid-template-columns:116px minmax(0,1fr);gap:4px 16px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px 12px;scroll-margin-top:80px}
+.tc-pic{display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--ink) 3.5%,transparent);border-radius:8px;padding:8px 6px;min-height:76px}
+.tc-pic svg{width:100%;height:auto;display:block}
+.tc h4{margin:0 0 4px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:15.5px;line-height:1.35}
+.tc h4 b{color:var(--def)}
+.tc h4 span{font-size:12.5px;font-weight:400;color:var(--muted)}
+.tc-d{margin:0;font-size:13.5px;line-height:1.7}
+.tc-d .katex{font-size:1.02em}
+.tc-u{margin:8px 0 0;padding-top:7px;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.65;color:var(--muted)}
+.tc-u i{font-style:normal;font-weight:600;font-size:11px;color:var(--proof);background:var(--t-proof);border-radius:99px;padding:1px 8px;margin-right:7px;white-space:nowrap}
 
 /* 증명 암기 */
 .mbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px;font-size:13.5px}
@@ -298,7 +307,10 @@ svg .march{animation:c2march 1.4s linear infinite}
   #terms .tgrid .w{grid-column:1 / -1}
   #terms .tgrid .w svg{width:108px}
   .tboard{padding:10px 10px}
+  .tc{grid-template-columns:88px minmax(0,1fr);gap:4px 12px;padding:12px 12px 10px}
+  .tc-pic{min-height:60px;padding:6px 4px}
 }
+@media (max-width:980px){.tcs{grid-template-columns:1fr}}
 tr.flash{animation:flashbg 1.8s ease-out}
 @keyframes flashbg{0%{background:var(--ex-bg)}100%{background:transparent}}
 .plot svg[width]{margin:0 auto}
@@ -307,8 +319,6 @@ svg .gridk{stroke:color-mix(in srgb,var(--ok) 45%,transparent);stroke-width:.8;f
 svg .gridc{stroke:color-mix(in srgb,var(--cond) 45%,transparent);stroke-width:.8;fill:none}
 .st,.st>.stb{overflow-x:auto;overflow-y:hidden}
 svg .holeX{fill:var(--paper);stroke:var(--cond);stroke-width:1.6}
-#terms td.term{min-width:178px}
-#terms td.term b{white-space:nowrap}
 #terms .tgrid .w svg{width:128px}
 /* KaTeX 가 숨겨 두는 MathML 은 absolute 라, 옆으로 미는 칸(.sheetw) 안에 있어도 그 자리만큼 문서 폭을 넓힌다(폰에서 화면 전체가 옆으로 밀림) → 수식에 붙여 둔다 */
 .katex{position:relative}
