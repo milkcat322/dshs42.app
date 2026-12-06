@@ -3,12 +3,6 @@
      몸: .claim = 증명할 것(늘 보임, .cnd = 조건) · .st = 한 줄(가려짐) · .st.c = 앞 줄에서 이어지는 줄 · .mk = 옆의 짧은 까닭
      필기에 있는 식만 나열한다 — 풀이 문장을 덧붙이지 않는다. 수식은 $…$ 안의 TeX (KaTeX 0.19.1 로 미리 그림). -->
 
-<!--=== lin | 선형사상 : $\|A\mathbf x\|\le C\|\mathbf x\|$ | v-a1 | - ===-->
-<p class="claim">선형사상 $A$ 에 대해 &nbsp;$\|A\mathbf x\|\le C\|\mathbf x\|$ 인 $C\in\mathbb R$ 존재<span class="cnd">예: $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$</span></p>
-<div class="st">$\|A\mathbf x\|=\left\|\begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}\right\|$</div>
-<div class="st c">$\le\left\|\begin{pmatrix}4&4\\4&4\end{pmatrix}\begin{pmatrix}|x|\\|y|\end{pmatrix}\right\|$</div>
-<div class="st c">$\le 16\,\|\mathbf x\|$</div>
-
 <!--=== chain | Chain rule 증명 | v-a2 | - | ★ ===-->
 <p class="claim">$g$ : $\mathbf x$ 에서 미분가능 $(Dg=A)$, &nbsp;$f$ : $g(\mathbf x)$ 에서 미분가능 $(Df=B)$ &nbsp;⇒&nbsp; $(f\circ g)'=BA$
 <span class="cnd">곧 $\forall\varepsilon>0\ \ \exists\delta>0$ &nbsp;s.t.&nbsp; $\|\mathbf h\|<\delta\ \Rightarrow\ \|(f\circ g)(\mathbf x+\mathbf h)-(f\circ g)(\mathbf x)-BA\mathbf h\|\le\varepsilon\|\mathbf h\|$</span></p>
@@ -37,12 +31,6 @@
 <div class="st c">$=f_x(x,y)\dfrac{dx}{dh}+f_y(x,y)\dfrac{dy}{dh}$<span class="mk">(by chain rule, &nbsp;$h=0$, $x=x_0$, $y=y_0$)</span></div>
 <div class="st c">$=f_x(x_0,y_0)\,a+f_y(x_0,y_0)\,b$</div>
 <div class="st c">$=\langle f_x,f_y\rangle\cdot\langle a,b\rangle=\nabla f\cdot\mathbf u$</div>
-
-<!--=== grad | gradient 방향 = 변화율이 가장 큰 방향 | v-a5 | a5-grad ===-->
-<p class="claim">$D_{\mathbf u}f$ 의 최댓값은 $|\nabla f|$ &nbsp;— $\mathbf u$ 가 $\nabla f$ 와 같은 방향일 때</p>
-<div class="st">$D_{\mathbf u}f=\nabla f\cdot\mathbf u=|\nabla f|\,|\mathbf u|\cos\theta=|\nabla f|\cos\theta$<span class="mk">($|\mathbf u|=1$)</span></div>
-<div class="st">$\theta=0$ (같은 방향) &nbsp;⇒&nbsp; 최대 $|\nabla f|$</div>
-<div class="st">$\theta=90^\circ$ &nbsp;⇒&nbsp; $D_{\mathbf u}f=0$ &nbsp;: &nbsp;$\nabla f\perp$ level curve</div>
 
 <!--=== tan | $\nabla F\perp$ level surface (접평면) | v-a6 | a6-tp ===-->
 <p class="claim">$S:\ F(x,y,z)=k$ 위의 점 $P(x_0,y_0,z_0)$ 에서 &nbsp;$\nabla F(P)$ 는 $S$ 의 접평면에 수직</p>
