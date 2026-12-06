@@ -9,6 +9,13 @@
 // ============================================================
 window.DSHS_UPDATES = [
   {
+    id: "2026-12-07-bio-ch17-sup", date: "2026-12-07", major: false,
+    title: "일반생물학 Ch17 정리에 '보충' 추가",
+    items: [
+      "손희창T Ch17 '📒 정리 펼치기' 맨 끝에 수업 · PPT에서 더 볼 것(서열 표기 약속 · 원핵 vs 진핵 RNA pol · 5′ cap · poly-A tail · tRNA 구조와 Wobble · 리보솜 구조 · SRP · CRISPR 등)을 정리한 칸이 생겼어요. PDF 내려받기에도 들어가요",
+    ],
+  },
+  {
     id: "2026-12-07-phys-bb-lag", date: "2026-12-07", major: false,
     title: "일반물리학 흑체복사 화면 끊김 고침",
     items: [

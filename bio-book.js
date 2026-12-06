@@ -317,7 +317,7 @@ const notes = (tpl, css) => {
   }
 };
 // 미리 만든 A4 PDF (scripts/build-bio-pdf.mjs 가 채움). 인쇄 창은 용지(Letter 등) · 여백을 브라우저가 정해 흰 테두리가 생기므로 파일을 바로 내려받게 함
-const PDFS = /*PDFS*/{"17":"Ch17-0a56246f.pdf","18":"Ch18-ca7975ab.pdf","21":"Ch21-405227ce.pdf","22":"Ch22-49b7d705.pdf","23":"Ch23-53dddc00.pdf"}/*/PDFS*/;
+const PDFS = /*PDFS*/{"17":"Ch17-c88ec8d5.pdf","18":"Ch18-f0fc26cf.pdf","21":"Ch21-8e3ff0a4.pdf","22":"Ch22-8f341ffa.pdf","23":"Ch23-b586d5b7.pdf"}/*/PDFS*/;
 function savePdf(id) {
   if (!PDFS[id]) { printNote(id); return; }
   const a = document.createElement('a');

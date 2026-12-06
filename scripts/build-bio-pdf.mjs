@@ -58,6 +58,7 @@ try {
       let html = null; window.open = () => ({ document: { open() {}, write(h) { html = h; }, close() {} } });
       BioBook.printNote(${JSON.stringify(id)}, { build: true });
       if (!html) return 'no-html';
+      window.__noteHtml = html.replace(/<base href="[^"]*">/, '');
       document.open(); document.write(html.replace(/<script>[\\s\\S]*?<\\/script>/g, '')); document.close();
       await new Promise((r) => setTimeout(r, 800));
       await Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
@@ -65,13 +66,18 @@ try {
       return 'ok';
     })()`);
     if (r !== 'ok') throw new Error(`Ch ${id}: 정리를 못 그림 (${r})`);
+    // 파일 이름 = 정리 HTML + 그 안의 그림 파일 내용의 해시 → 내용이 같으면 예전 PDF 를 그대로 씀 (PDF 는 만들 때마다 바이트가 달라 저장소만 커짐)
+    const html = await ev('window.__noteHtml');
+    const h = crypto.createHash('md5').update(html);
+    for (const m of new Set([...html.matchAll(/src="([^"#?]+)"/g)].map((x) => x[1]))) { const p = path.join(ROOT, m); if (fs.existsSync(p)) h.update(fs.readFileSync(p)); }
+    const name = `Ch${id}-${h.digest('hex').slice(0, 8)}.pdf`;
+    made[id] = name;
+    if (fs.existsSync(path.join(OUT, name))) { console.log(`Ch ${id} → bio-notes/pdf/${name} (그대로)`); ws.close(); continue; }
     await sleep(500);
     const pdf = await call('Page.printToPDF', { printBackground: true, preferCSSPageSize: true });
     if (!pdf.result?.data) throw new Error(`Ch ${id}: PDF 를 못 만듦`);
     const buf = Buffer.from(pdf.result.data, 'base64');
-    const name = `Ch${id}-${crypto.createHash('md5').update(buf).digest('hex').slice(0, 8)}.pdf`;
     fs.writeFileSync(path.join(OUT, name), buf);
-    made[id] = name;
     console.log(`Ch ${id} → bio-notes/pdf/${name} (${Math.round(buf.length / 1024)}KB)`);
     ws.close();
   }

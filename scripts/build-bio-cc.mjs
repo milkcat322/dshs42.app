@@ -131,6 +131,26 @@ for (const m of S.matchAll(/<template id="tpl-([^"]+)">/g)) {
 }
 const sonTpl = {}, jangTpl = {};
 for (const [k, v] of Object.entries(tpls)) (/^(17|18|m-)/.test(k) ? sonTpl : jangTpl)[k] = v;
+// Ch17 정리 끝에 보충(사용자의 한눈에 정리 PDF 2쪽, 원본에 없음): scripts/bio/ch17-sup.html
+if (!sonTpl['17']) die('tpl-17 없음');
+sonTpl['17'] += fs.readFileSync(path.join(ROOT, 'scripts', 'bio', 'ch17-sup.html'), 'utf8').replace(/<!--[\s\S]*?-->\s*/g, '').replace(/\r?\n/g, '');
+const SUP_CSS = `.nsup{background:#2f2f2f;color:#e9e9e9;padding:22px 26px 16px;margin:14px 0 0;border-radius:6px;font:14px/1.6 "Noto Sans KR",sans-serif;text-align:left}
+.nsup h3{margin:0 0 10px;font-size:21px;font-weight:800;color:#fff}
+.nsup .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}
+@media(max-width:720px){.nsup{padding:16px 14px 12px}.nsup .cols{grid-template-columns:1fr}}
+.nsup section{break-inside:avoid}
+.nsup h4{margin:12px 0 3px;font-size:15px;font-weight:800;color:#fff}
+.nsup h4 .tg{font-weight:500;font-size:11.5px;color:#8fa6c8;margin-left:6px}
+.nsup .b{padding-left:1.15em}.nsup p{margin:0}
+.nsup mark{background:#5c5015;color:#fff;padding:0 2px;border-radius:2px}
+.nsup .pk{color:#ff7fb5}
+.nsup table{border-collapse:collapse;margin:6px 0;width:100%}.nsup table.sm{width:auto}
+.nsup th,.nsup td{border:1px solid #9a9a9a;padding:4px 10px;text-align:center;font-weight:400;color:#e9e9e9}
+.nsup .br{display:flex;align-items:center;gap:8px;margin:2px 0}.nsup .br>.v{border-left:1.5px solid #ccc;border-radius:8px 0 0 8px;padding-left:8px}
+.nsup img{display:block;max-width:100%;background:#fff;border-radius:4px;margin:6px 0}
+.nsup .foot{color:#8a8a8a;font-size:11.5px;margin:-6px 0 4px}
+.nsup .br>.k{flex:0 1 auto}
+@media print{.nsup{font-size:13px;line-height:1.5;padding-bottom:0;margin-bottom:0}.nsup h4{margin-top:9px}}`;
 // 패널에서 쓰는 정리가 모두 있는지
 for (const [name, html, t] of [['손', sonCh[17] + sonCh[18], sonTpl], ['장', Object.values(jangQn).join(''), jangTpl]])
   for (const m of html.matchAll(/data-t="([^"]+)"/g)) if (!t[m[1]]) die(`${name}: 정리 tpl-${m[1]} 없음`);
@@ -172,7 +192,7 @@ const NOTE_CSS = rules(wrapCss).filter((r) => { const sel = r.slice(0, r.indexOf
   '\n.nf-x{margin:6px 0 6px 1.2em;padding:8px 12px;border:1px dashed #777;border-radius:6px;color:#bbb;font-size:12.5px}';
 const spriteCss = '';
 const js = (name, obj, note) => `// ${note}\n// scripts/build-bio-cc.mjs 가 만든 파일 — 손으로 고치지 말고 개념모음 원본을 고쳐 다시 만드세요.\nwindow.${name} = ${JSON.stringify(obj).replace(/<\/script/gi, '<\\/script')};\n`;
-fs.writeFileSync(path.join(ROOT, 'bio-cc.js'), js('BIO_CC', { exam: fixImgs(exam), ch: sonCh, items, tpl: sonTpl, css: NOTE_CSS + spriteCss }, '일반생물학 손희창T 전체 개념 (bio.html)'));
+fs.writeFileSync(path.join(ROOT, 'bio-cc.js'), js('BIO_CC', { exam: fixImgs(exam), ch: sonCh, items, tpl: sonTpl, css: NOTE_CSS + spriteCss + '\n' + SUP_CSS }, '일반생물학 손희창T 전체 개념 (bio.html)'));
 fs.writeFileSync(path.join(ROOT, 'bio-notes-jang.js'), js('BIO_NOTES', { qn: jangQn, cm: jangCm, tpl: jangTpl, css: NOTE_CSS + spriteCss }, '일반생물학 장은영T 단원별 정리 펼치기 (bio2.html)'));
 const kb = (f) => Math.round(fs.statSync(path.join(ROOT, f)).size / 1024) + 'KB';
 console.log(`bio-cc.js ${kb('bio-cc.js')} · bio-notes-jang.js ${kb('bio-notes-jang.js')} · 문항 ${Object.keys(items).length}개 · 정리 ${Object.keys(tpls).length}개 · 뺀 PPT 그림 ${dropped.ppt} · 캠벨 그림 ${kept.c} · 교과서 그림 ${kept.nf}`);
