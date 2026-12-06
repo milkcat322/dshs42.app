@@ -46,7 +46,6 @@
             <path class="ax" d="M4,44 L100,44 M30,6 L30,56"/><path class="cond" d="M14,22 C30,60 50,58 62,34 C70,18 84,14 92,22" marker-end="url(#m-cond)"/><text class="t s" x="4" y="16">A</text><text class="t s" x="86" y="14">B</text>
             <path class="ax" d="M30,108 L100,100 M30,108 L30,66 M30,108 L10,118"/><path class="cond" d="M12,86 C30,112 52,60 70,72 C82,80 70,92 60,86" marker-end="url(#m-cond)"/><text class="t s" x="2" y="80">A</text><text class="t s" x="74" y="68">C</text>
           </svg>
-          <p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-t1">중력장이 한 일</a><a class="qtag" href="#prob-t3">potential로 계산</a></p>
           <div>
             <div class="nb pf rv" id="pfx-ftc" style="padding:8px 10px;font-size:12.5px">
               <span class="pfl">pf)</span>
@@ -95,7 +94,6 @@
     <div class="lbl c-ext" data-step="9" style="left:22px;top:606px;width:112px;text-align:center">$D=\mathbb{R}^3$<br>$P,Q,R$의<br>이계편미분<br>연속</div>
     <div class="lbl c-cond" data-step="8" style="left:160px;top:606px;width:82px;text-align:right">$D$: <a class="ref" data-pop="t-open" href="#term-open" style="color:inherit;border-color:currentColor">open</a><br><a class="ref" data-pop="t-simply" href="#term-simply" style="color:inherit;border-color:currentColor">simply-<br>connected</a></div>
     <button type="button" class="lbl big c-def" data-pop="n-D" data-step="7" style="left:190px;top:778px;font-size:15.5px;background:none;border:0;cursor:pointer;padding:0">① $\displaystyle\pd{P}{y}=\pd{Q}{x}$</button>
-    <a class="qtag solo" data-step="7" href="#prob-t2" style="left:362px;top:834px">문제 · ∂P/∂y = ∂Q/∂x 판정</a>
     <button type="button" class="lbl big c-ext" data-pop="n-D" data-step="9" style="left:190px;top:828px;font-size:15.5px;background:none;border:0;cursor:pointer;padding:0">② $\curl(\F)=\mathbf 0$</button>
 
     <!-- pf: Clairaut -->
@@ -155,7 +153,6 @@
           </div>
           <p class="ann c-cond">벡터장의 각각의 점에서 국소적으로 회전하는 양</p>
           <p>$\ast\ \curl(\nabla f)=\mathbf 0\quad(\htmlData{pop=clairaut}{\text{by Clairaut's Theorem}})$ <a class="pfm" href="#m-clr">암기 카드 ▸</a></p>
-          <p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-curl">curl로 보존장 판정</a></p>
         </div>
         <div class="slot hide" id="ex-curl">
           <div class="fold"><div class="in"><div class="nb sm" style="padding:8px">
@@ -179,7 +176,6 @@
             <div class="ann c-cond">유출되는 알짜 / 부피의 양<br>빠져나가면 (+)<br>들어오면 (−)</div>
           </div>
           <p>$\ast\ \div\curl\F=0\quad(\htmlData{pop=clairaut}{\text{by Clairaut's Theorem}})$</p>
-          <p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-divcurl">div curl F = 0 활용</a></p>
         </div>
         <div class="slot hide" id="ex-div">
           <div class="fold"><div class="in"><div class="nb sm" style="padding:8px">
@@ -224,7 +220,7 @@
           <text class="t" x="140" y="90">D</text><text class="t" x="66" y="38">C</text><text class="t s condT" x="222" y="116">left</text><text class="t s condT" x="150" y="162">positively oriented ⇒ ∂D</text>
         </svg>
         </div>
-<details class="exp"><summary>설명</summary><div class="expb"><p>닫힌 곡선 $C$를 한 바퀴 도는 선적분을, $C$가 둘러싼 영역 $D$ 위의 이중적분으로 바꾼다.</p><ul><li><b>계산</b>: 둘 중 쉬운 쪽으로 바꿔 계산한다. 조각이 여러 개인 경계의 선적분이 이중적분 하나가 된다.</li><li><b>FTC의 2차원판</b>: 경계 $\partial D$에서의 값 = 내부에서 미분한 것 $\pd{Q}{x}-\pd{P}{y}$의 적분.</li><li><b>뜻</b>: $\pd{Q}{x}-\pd{P}{y}$는 각 점에서의 국소 회전 ($\curl\F$의 $\vk$ 성분)이다. 내부의 작은 회전을 모두 더하면 이웃끼리 맞닿은 부분은 상쇄되고 경계를 따라 도는 양만 남는다.</li><li><b>쓰임</b>: $\pd{P}{y}=\pd{Q}{x}$ ⟹ conservative 증명 (<a href="#pf5">도식의 빨강 ↑</a>).</li></ul><p>$C$를 반대 방향으로 돌면 부호가 바뀐다.</p></div></details><p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-g1">Green 정리로 선적분 계산</a><a class="qtag" href="#prob-hole">구멍이 있는 영역의 Green 정리</a></p>
+<details class="exp"><summary>설명</summary><div class="expb"><p>닫힌 곡선 $C$를 한 바퀴 도는 선적분을, $C$가 둘러싼 영역 $D$ 위의 이중적분으로 바꾼다.</p><ul><li><b>계산</b>: 둘 중 쉬운 쪽으로 바꿔 계산한다. 조각이 여러 개인 경계의 선적분이 이중적분 하나가 된다.</li><li><b>FTC의 2차원판</b>: 경계 $\partial D$에서의 값 = 내부에서 미분한 것 $\pd{Q}{x}-\pd{P}{y}$의 적분.</li><li><b>뜻</b>: $\pd{Q}{x}-\pd{P}{y}$는 각 점에서의 국소 회전 ($\curl\F$의 $\vk$ 성분)이다. 내부의 작은 회전을 모두 더하면 이웃끼리 맞닿은 부분은 상쇄되고 경계를 따라 도는 양만 남는다.</li><li><b>쓰임</b>: $\pd{P}{y}=\pd{Q}{x}$ ⟹ conservative 증명 (<a href="#pf5">도식의 빨강 ↑</a>).</li></ul><p>$C$를 반대 방향으로 돌면 부호가 바뀐다.</p></div></details>
 
         <div class="slot hide pfs" id="green-pf1">
           <div class="fold"><div class="in"><!--@proof green1--></div></div>
@@ -243,20 +239,9 @@
           <p><b>넓이 구하기</b></p>
           <p>$\displaystyle A(D)=\iint_D 1\,dA\ \htmlClass{c-def}{=\oint_C P\,dx+Q\,dy}$ &nbsp;&nbsp; <span class="c-cond">$\pd{Q}{x}-\pd{P}{y}=1$</span></p>
           <p class="c-def">$\displaystyle=\oint_C x\,dy=-\oint_C y\,dx=\frac12\oint_C x\,dy-y\,dx$</p>
-          <p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-g2">넓이 구하기 · 타원</a></p>
           <button type="button" class="hx" style="top:auto;bottom:6px" data-pop="n-area">해설</button>
         </div>
       </div>
     </div>
   </div></div>
-
-<div class="probs">
-  <div class="probs-h">문제 <small>제목을 누르면 펼쳐진다</small></div>
-  <div class="probs-g">선적분의 FTC · 판정</div>
-<!--@inc probs-test.html-->
-  <div class="probs-g">Curl &amp; divergence</div>
-<!--@inc probs-cd.html-->
-  <div class="probs-g">그린 정리</div>
-<!--@inc probs-green.html-->
-</div>
 </section>

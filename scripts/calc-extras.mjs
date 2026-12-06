@@ -35,34 +35,12 @@ const TERMS = [
     ['변수변환 공식', 'change of variables formula', '∫<sub>D</sub> f(x) dx = ∫<sub>G</sub> f(g(u)) |det Dg(u)| du. 함수 · 영역 · 넓이 요소 세 가지가 바뀐다.', `${lk('v:v-b6', 'B6')}, ${lk('v:v-b7', 'B7 예제')}.`],
   ]],
 ];
+// 예제 ↔ 개념: 노트(필기) 안에 있는 예시만. 노트 아래에 붙어 있던 '문제'는 2026-12-06 에 뺐다 (pages.mjs 의 dropProbs) — 그 문제와 그것만 쓰던 14단원 개념 줄도 여기서 뺌
 const CON = [
-  ['c-dir', '방향도함수 Dᵤf = ∇f · u', 'j:a5-th'], ['c-grad', 'gradient 와 그 성질', 'j:a5-grad'], ['c-tp', '접평면 · level surface', 'j:a6-tp'],
-  ['c-sdt', 'critical point · 이계도함수 판정법', 'j:a7-cp'], ['c-bd', '최대 · 최소: 내부 + 경계', 'j:a8-how'], ['c-lag', '라그랑주 승수법', 'j:a9-c1'],
   ['c-type', 'type I · type II 영역', 'j:c1-type'], ['c-use', '질량 · 관성모멘트 · 확률 공식', 'j:c1-use'],
   ['c-q', '팽창률', 'j:d-def'], ['c-jac', '야코비안 |det Dg|', 'j:d-con'], ['c-cov', '변수변환 공식', 'v:v-b6'],
 ];
 const EX = [
-  ['e-a51', '방향도함수 계산 · θ = π/6 방향', 'j:prob-a5-1', [
-    ['c-dir', '미분가능하므로 극한 정의 대신 ∇f · u 로 계산한다. u = (cos θ, sin θ) 는 단위벡터.'],
-    ['c-grad', 'fx, fy 를 구해 점을 대입한 ∇f(1, 2) = (−3, 13) 이 재료다.']]],
-  ['e-a52', 'gradient와 방향도함수 · f = x sin yz', 'j:prob-a5-2', [
-    ['c-grad', '3변수에서도 ∇f = (fx, fy, fz).'],
-    ['c-dir', 'v 를 길이 √6 으로 나눠 단위벡터로 만든 뒤 내적한다.']]],
-  ['e-a61', '접평면 구하기 · z = 2x² + y²', 'j:prob-a6-1', [
-    ['c-tp', 'F = 2x² + y² − z 로 두면 곡면이 F = 0 인 level surface 가 되고, ∇F(1, 1, 3) 이 접평면의 법선이다.'],
-    ['c-grad', '∇F 가 level surface 에 수직이라는 성질을 그대로 쓴다.']]],
-  ['e-a71', '극대 · 극소 · 안장점 찾기', 'j:prob-a7-1', [
-    ['c-sdt', 'fx = fy = 0 인 점을 모두 찾고 D = fxx·fyy − fxy² 의 부호로 가른다. (0, 0) 은 D < 0 이라 안장점.']]],
-  ['e-a81', '직사각형 위의 최대 · 최소', 'j:prob-a8-1', [
-    ['c-bd', '내부의 critical point (1, 1) 과 네 변 위의 값을 따로 구해 비교한다.'],
-    ['c-sdt', '내부의 후보는 fx = fy = 0 으로 찾는다. 판정은 하지 않고 값만 비교한다.']]],
-  ['e-a91', '원 위의 극값 (제약 1개)', 'j:prob-a9-1', [
-    ['c-lag', '∇f = λ∇g 와 제약식을 연립해 후보 (0, ±1), (±1, 0) 을 구하고 f 값을 비교한다.']]],
-  ['e-a92', '원판 위의 최대 · 최소 ★', 'j:prob-a9-2', [
-    ['c-bd', '영역이 경계를 포함하므로 내부와 경계를 따로 구한다. 원 위에서는 최솟값이 1 이지만 원판 전체에서는 내부의 0.'],
-    ['c-lag', '경계인 원 위의 극값은 라그랑주 승수법으로 구한다.']]],
-  ['e-a93', '제약조건이 2개인 경우', 'j:prob-a9-3', [
-    ['c-lag', '∇f = λ∇g + μ∇h. 미지수 x, y, z, λ, μ 5개에 식 5개.']]],
   ['e-c11', '삼각형 판의 질량 · 질량중심 · 관성모멘트', 'j:prob-c1-1', [
     ['c-type', '삼각형을 type II 로 보고 0 ≤ y ≤ 2/5, y/2 ≤ x ≤ 1 − 2y 로 적분 범위를 잡는다.'],
     ['c-use', 'm = ∬ρ dA. 질량중심은 ∬xρ dA, ∬yρ dA 를 m 으로 나누고, 관성모멘트는 y²ρ, x²ρ 를 적분한다.']]],
@@ -116,7 +94,7 @@ export const EXTRA_HTML = `
   function lk(to, text) { return '<a href="#" data-' + (to.charAt(0) === 'v' ? 'view' : 'jump') + '="' + to.slice(2) + '">' + text + '</a>'; }
   /* 예제 ↔ 개념 지도 */
   var map = $('map'), colE = map.querySelector('.col-ex'), colC = map.querySelector('.col-con'), svg = map.querySelector('svg'), det = $('map-detail');
-  var sel = { t: 'e', id: 'e-a92' }, cname = {}, cto = {};
+  var sel = { t: 'e', id: EX[0][0] }, cname = {}, cto = {};
   function node(x, cls, t) { var b = document.createElement('button'); b.type = 'button'; b.className = cls; b.id = x[0]; b.textContent = x[1]; b.onclick = function () { sel = { t: t, id: x[0] }; upd(); }; return b; }
   EX.forEach(function (e) { colE.appendChild(node(e, 'mnode', 'e')); });
   CON.forEach(function (c) { colC.appendChild(node(c, 'mnode con', 'c')); cname[c[0]] = c[1]; cto[c[0]] = c[2]; });

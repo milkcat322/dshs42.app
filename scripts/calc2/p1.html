@@ -91,7 +91,7 @@
           <text class="t condT" x="400" y="190">C</text><text class="t s defT" x="512" y="124">f(x, y)</text><text class="t s" x="512" y="162">(x, y)</text><text class="t s" x="524" y="146">y</text><text class="t s" x="322" y="26">z</text><text class="t s" x="284" y="212">x</text><text class="t s" x="318" y="202">0</text>
           </g>
         </svg>
-<details class="exp"><summary>설명</summary><div class="expb"><p>구간 $[a,b]$ 위의 적분 $\int_a^b f\,dx$를 곡선 $C$ 위로 옮긴 것이다. $C$를 $[a,b]$를 $t_0,\dots,t_n$으로 나누면 $C$도 점 $P_0,\dots,P_n$으로 나뉜다. 각 호에서 (함숫값) × (호의 길이) $f(x_i^*,y_i^*)\,\Delta s_i$를 더한 극한 (왼쪽 그림).</p><p>호의 길이는 $\Delta s\approx\sqrt{(dx/dt)^2+(dy/dt)^2}\,\Delta t=|\r'(t)|\,\Delta t$이므로 $t$에 대한 적분으로 바뀐다. $f\ge0$이면 $C$ 위에 높이 $f(x,y)$로 세운 커튼의 넓이다 (오른쪽 그림).</p></div></details><p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-li1">선적분 기본 예제</a></p>
+<details class="exp"><summary>설명</summary><div class="expb"><p>구간 $[a,b]$ 위의 적분 $\int_a^b f\,dx$를 곡선 $C$ 위로 옮긴 것이다. $C$를 $[a,b]$를 $t_0,\dots,t_n$으로 나누면 $C$도 점 $P_0,\dots,P_n$으로 나뉜다. 각 호에서 (함숫값) × (호의 길이) $f(x_i^*,y_i^*)\,\Delta s_i$를 더한 극한 (왼쪽 그림).</p><p>호의 길이는 $\Delta s\approx\sqrt{(dx/dt)^2+(dy/dt)^2}\,\Delta t=|\r'(t)|\,\Delta t$이므로 $t$에 대한 적분으로 바뀐다. $f\ge0$이면 $C$ 위에 높이 $f(x,y)$로 세운 커튼의 넓이다 (오른쪽 그림).</p></div></details>
       </div>
       <div class="cap">선적분 정의</div>
     </div>
@@ -99,7 +99,6 @@
       <div class="nb" style="font-size:15px;padding:10px 16px">
         <div class="eqn">$$m=\int_C\rho(x,y)\,ds$$</div>
         <div class="eqn">$$\bar x=\frac1m\int_C x\,\rho(x,y)\,ds\qquad \bar y=\frac1m\int_C y\,\rho(x,y)\,ds$$</div>
-        <p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-li2">C.M 구하기</a></p>
         <button type="button" class="hx" data-pop="n-cm">해설</button>
       </div>
       <div class="cap">C.M 구하기</div>
@@ -117,7 +116,7 @@
             <div class="eqn">$$\ast\ \int_{-C}\! f\,ds=\int_{C} f\,ds$$</div>
           </div>
         </div>
-<details class="exp"><summary>설명</summary><div class="expb"><p>호의 길이 $ds$ 대신 $x$의 변화량 $dx=x'(t)\,dt$, $y$의 변화량 $dy=y'(t)\,dt$를 곱해 더한 것이다.</p><p>길이는 방향과 무관하지만 변화량은 진행 방향이 반대면 부호가 바뀐다. 그래서 $-C$에서 $dx, dy$ 적분은 부호가 바뀌고 $ds$ 적분은 그대로다.</p></div></details><p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-li3">x, y에 대한 선적분</a></p>
+<details class="exp"><summary>설명</summary><div class="expb"><p>호의 길이 $ds$ 대신 $x$의 변화량 $dx=x'(t)\,dt$, $y$의 변화량 $dy=y'(t)\,dt$를 곱해 더한 것이다.</p><p>길이는 방향과 무관하지만 변화량은 진행 방향이 반대면 부호가 바뀐다. 그래서 $-C$에서 $dx, dy$ 적분은 부호가 바뀌고 $ds$ 적분은 그대로다.</p></div></details>
       </div>
       <div class="cap">x, y에 대한 선적분</div>
     </div>
@@ -125,7 +124,7 @@
       <div class="nb" style="font-size:14.5px;padding:8px 14px">
         <p style="margin:2px 0 0"><span class="dim2">(3차원)</span> $C:\ \r(t)=x(t)\,\vi+y(t)\,\vj+z(t)\,\vk$</p>
         <div class="eqn">$$\int_C f(x,y,z)\,ds=\int_a^b f(x,y,z)\sqrt{\left(\dd{x}{t}\right)^{2}+\left(\dd{y}{t}\right)^{2}+\left(\dd{z}{t}\right)^{2}}\;dt$$</div>
-        <details class="exp"><summary>설명</summary><div class="expb"><p>$z$ 성분이 하나 늘 뿐 구조는 같다. $ds=|\r'(t)|\,dt$이고, $f(x,y,z)$에는 $x(t), y(t), z(t)$를 넣는다.</p></div></details><p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-li4">공간에서 선적분</a></p>
+        <details class="exp"><summary>설명</summary><div class="expb"><p>$z$ 성분이 하나 늘 뿐 구조는 같다. $ds=|\r'(t)|\,dt$이고, $f(x,y,z)$에는 $x(t), y(t), z(t)$를 넣는다.</p></div></details>
       </div>
       <div class="cap">공간에서 선적분</div>
     </div>
@@ -148,7 +147,7 @@
             \end{aligned}$$</div>
           </div>
         </div>
-<details class="exp"><summary>설명</summary><div class="expb"><p>왼쪽은 일의 정의를 일반화하는 순서다. 일정한 힘·같은 방향 → 비스듬한 변위 (내적: 이동 방향 성분만 일을 한다) → 위치마다 달라지는 힘 (적분) → 경로가 곡선.</p><p>곡선을 잘게 나누면 조각 하나에서 한 일이 $\F\cdot\Delta\r$이고, 이를 더한 극한이 $\int_C\F\cdot d\r$다. $\Delta\r\approx\r'(t)\,\Delta t$이므로 첫 줄이 되고, 내적을 풀면 마지막 줄이 된다. 즉 $\int_C\F\cdot d\r$와 $\int_C P\,dx+Q\,dy+R\,dz$는 같은 것의 두 표기다.</p></div></details><p class="qrow"><span>관련 문제</span><a class="qtag" href="#prob-li5">벡터장의 선적분</a></p>
+<details class="exp"><summary>설명</summary><div class="expb"><p>왼쪽은 일의 정의를 일반화하는 순서다. 일정한 힘·같은 방향 → 비스듬한 변위 (내적: 이동 방향 성분만 일을 한다) → 위치마다 달라지는 힘 (적분) → 경로가 곡선.</p><p>곡선을 잘게 나누면 조각 하나에서 한 일이 $\F\cdot\Delta\r$이고, 이를 더한 극한이 $\int_C\F\cdot d\r$다. $\Delta\r\approx\r'(t)\,\Delta t$이므로 첫 줄이 되고, 내적을 풀면 마지막 줄이 된다. 즉 $\int_C\F\cdot d\r$와 $\int_C P\,dx+Q\,dy+R\,dz$는 같은 것의 두 표기다.</p></div></details>
       </div>
       <div class="cap">일</div>
     </div>
@@ -165,9 +164,4 @@
       <button type="button" class="cap">예시 · 선생님 예시</button>
     </div>
   </div></div>
-
-<div class="probs">
-  <div class="probs-h">문제 <small>제목을 누르면 펼쳐진다</small></div>
-<!--@inc probs-li.html-->
-</div>
 </section>

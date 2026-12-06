@@ -5,6 +5,7 @@
 //   · 첫 화면 도식 · 위쪽 줄 · 폰용 목록을 3묶음으로 다시 그리고
 //   · 노트 이름을 단원이 보이게 바꾼다: 14단원은 필기의 절 번호(14.5 ~ 14.8)를 살려 '14.5-2', 15단원은 '15-1', 팽창률은 '팽창률 3'.
 //     원본의 글 속 이름(A2 · B3 …)도 변환할 때 함께 바꾼다 (relabel). 화면 id(v-a1 …)는 그대로.
+//   · 노트 아래에 붙어 있던 '문제' 칸(div.probs)과 그 문제로 가는 '관련 문제' 줄을 뺀다 (dropProbs, 2026-12-06 사용자 요청)
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -216,6 +217,10 @@ ul.condl{margin:6px 0 4px;padding-left:20px;font-size:15px;line-height:1.75}
 export function threePages(body, katex) {
   const once = (a, b, what) => { if (body.split(a).length !== 2) throw new Error('문세현T 3쪽 묶기: 한 번이 아님 — ' + (what || a)); body = body.replace(a, () => b); };
 
+  // 0) 노트 아래의 '문제' 칸을 뺌
+  const dp = dropProbs(body);
+  body = dp.body;
+
   // 1) 원본 위쪽 줄에서 노트 이름을 읽음: data-view → 번호 · 이름
   const info = {};
   const navM = body.match(/<nav class="steps"[^>]*>([\s\S]*?)<\/nav>/);
@@ -270,7 +275,7 @@ export function threePages(body, katex) {
   // 팽창률 쪽 제목: '팽창률 3 · 팽창률: 정의 …' 처럼 말이 겹치면 뒤의 것을 뺌
   body = body.replace(/<h2>(팽창률 \d) · 팽창률(?:: | )/g, '<h2>$1 · ');
   for (const id of all) if (!body.includes(`<h2>${info[id].no} · `)) throw new Error('문세현T 3쪽 묶기: 제목에 새 이름이 안 들어감 ' + id + ' (' + info[id].no + ')');
-  console.log(`문세현T: 노트 ${all.length}개 · 글 속 이름 ${r.n}곳 바꿈`);
+  console.log(`문세현T: 노트 ${all.length}개 · 글 속 이름 ${r.n}곳 바꿈 · '문제' 칸 ${dp.blocks}곳(${dp.probs}문제) · '관련 문제' 줄 ${dp.rows}곳 뺌`);
   return body;
 }
 
@@ -283,6 +288,37 @@ function relabel(body, map) {
 }
 
 // 다 묶은 페이지 검사: 겹치는 id · 가리킬 곳 없는 링크(data-jump · data-view · href="#…")가 있으면 멈춤
+// 노트 아래에 붙어 있던 '문제' 칸(<div class="probs"> … 제목을 누르면 펼쳐지는 문제들)과, 노트 안에서 그 문제로 가던 '관련 문제' 줄을 뺀다.
+// 2026-12-06 사용자 요청: 노트에 덧붙인 문제는 싣지 않는다. 필기 안의 예시(팽창률 5 · 7, 15-1 활용)는 노트의 일부라 그대로 둔다.
+// 원본에 '문제' 칸이 다시 생겨도 변환할 때 빠진다.
+function dropProbs(body) {
+  const ids = new Set();
+  let blocks = 0, probs = 0;
+  for (let at; (at = body.indexOf('<div class="probs"')) >= 0;) {
+    const re = /<div\b|<\/div>/g;
+    re.lastIndex = at;
+    let depth = 0, end = -1;
+    for (let m; (m = re.exec(body));) { depth += m[0] === '</div>' ? -1 : 1; if (!depth) { end = re.lastIndex; break; } }
+    if (end < 0) throw new Error("문세현T: '문제' 칸의 끝을 못 찾음");
+    const blk = body.slice(at, end);
+    if (!blk.includes('<div class="probs-h">문제')) throw new Error("문세현T: '문제' 칸의 모양이 달라짐 → dropProbs 확인");
+    for (const m of blk.matchAll(/\sid="([^"]+)"/g)) ids.add(m[1]);
+    probs += blk.split('<details class="prob').length - 1;
+    body = body.slice(0, at).replace(/[ \t]+$/, '') + body.slice(end).replace(/^[ \t]*\n/, '');
+    blocks++;
+  }
+  // '관련 문제' 줄: 빠진 문제로 가는 링크를 빼고, 남는 링크가 없으면 줄도 뺌
+  let rows = 0;
+  body = body.replace(/[ \t]*<p class="qrow"><span>관련 문제<\/span>([\s\S]*?)<\/p>[ \t]*\n?/g, (row, links) => {
+    const keep = links.replace(/<a class="qtag" data-jump="([^"]+)">[\s\S]*?<\/a>/g, (a, id) => (ids.has(id) ? '' : a));
+    if (keep === links) return row;
+    rows++;
+    return keep.trim() ? row.replace(links, keep) : '';
+  });
+  for (const m of body.matchAll(/data-jump="([^"]+)"/g)) if (ids.has(m[1])) throw new Error("문세현T: 뺀 문제를 가리키는 링크가 남음 → " + m[1]);
+  return { body, blocks, probs, rows };
+}
+
 export function checkPage(html) {
   const body = html.replace(/<script[\s\S]*?<\/script>/g, '');
   const seen = new Set(), dup = new Set();
@@ -290,6 +326,8 @@ export function checkPage(html) {
   const miss = new Set();
   for (const [re, what] of [[/data-jump="([^"]+)"/g, 'data-jump'], [/data-view="([^"]+)"/g, 'data-view'], [/href="#([^"]+)"/g, 'href']])
     for (const m of html.matchAll(re)) if (!seen.has(m[1])) miss.add(`${what} → ${m[1]}`);
+  // 서랍(용어 표 · 예제 ↔ 개념)의 자료는 스크립트 안에 "j:자리" · "v:화면" 으로 들어 있음
+  for (const m of html.matchAll(/"[jv]:([A-Za-z0-9-]+)"/g)) if (!seen.has(m[1])) miss.add(`서랍 → ${m[1]}`);
   if (dup.size || miss.size) throw new Error('문세현T 페이지 검사:' + (dup.size ? '\n  겹치는 id: ' + [...dup].join(', ') : '') + (miss.size ? '\n  가리킬 곳 없는 링크: ' + [...miss].join(', ') : ''));
 }
 
