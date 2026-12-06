@@ -359,17 +359,21 @@ sim('tf1', 430, 232, function (c) {
   }
   eD.addEventListener('input', function () { D = +eD.value; upd(); }); upd();
   sim('tfs', 920, 304, function (c) {
-    var X1 = 110, X2 = 374, PW = 214, PH = 96, ROW = [[38, 'mono'], [172, 'white']], vD = D > 0 && D <= DMAX ? Math.pow(D / DMAX, 1 / 1.25) : -1, i, v, px, l, I;
+    var X1 = 110, X2 = 402, PW = 214, PH = 96, ROW = [[38, 'mono'], [172, 'white']], vD = D > 0 && D <= DMAX ? Math.pow(D / DMAX, 1 / 1.25) : -1, i, v, px, l, I;
     tx(c, '막 두께 일정 (D)', X1 + PW / 2, 16, C.ink, 13.5, 'center', 700);
     tx(c, '막 두께 위치마다 다름', X2 + PW / 2, 16, C.ink, 13.5, 'center', 700);
-    ln(c, 100, 160, 664, 160, C.line, 1.1, [2, 4]);   // 단색광 / 백색광 사이
-    ln(c, (X1 + PW + X2) / 2 - 6, 30, (X1 + PW + X2) / 2 - 6, 290, C.line, 1.1, [2, 4]);   // 두께 일정 / 다름 사이
+    ln(c, 100, 160, 690, 160, C.line, 1.1, [2, 4]);   // 단색광 / 백색광 사이
+    ln(c, X2 - 16, 30, X2 - 16, 290, C.line, 1.1, [2, 4]);   // 두께 일정 / 다름 사이
     ROW.forEach(function (r, ri) {
       var y = r[0], mono = r[1] === 'mono', lab = ri ? ['한 가지 색', '위치마다 여러 색 — 비눗방울'] : ['한 가지 밝기', '밝고 어두운 줄무늬'];
       tx(c, mono ? '단색광' : '백색광', 8, y + PH / 2 - (mono ? 9 : 0), ri ? C.proof : C.ink, 14, 'left', 700);
       if (mono) tx(c, '633 nm', 8, y + PH / 2 + 11, C.muted, 11.5, 'left');
       // 두께 일정: 막 전체가 한 가지
       rr(c, X1 - 3, y - 3, PW + 6, PH + 6, 7); c.fillStyle = '#0c0c10'; c.fill(); rr(c, X1, y, PW, PH, 5); c.fillStyle = mono ? monoColor(D) : filmColor(D); c.fill();
+      // 옆에서 본 두께: 어디서나 D (오른쪽 막에서 두께가 D 인 곳과 같은 폭)
+      var uw = vD >= 0 ? 1.5 + 22 * Math.pow(vD, 1.25) : 1.5, ux = X1 + PW + 12;
+      c.beginPath(); c.rect(ux, y, uw, PH); c.fillStyle = rgba(C.def, 0.2); c.fill(); c.strokeStyle = C.ink; c.lineWidth = 1.2; c.stroke();
+      tx(c, 'D', ux + uw / 2, y + PH + 13, C.ink, 12, 'center', 700);
       tx(c, '→ ' + lab[0], X1, y + PH + 15, ri ? C.proof : C.ink, 12.5, 'left', 700);
       // 두께 다름: 위가 얇고 아래가 두꺼운 막
       rr(c, X2 - 3, y - 3, PW + 6, PH + 6, 7); c.fillStyle = '#0c0c10'; c.fill();
@@ -384,7 +388,7 @@ sim('tf1', 430, 232, function (c) {
         var yy = y + PH * vD;
         ln(c, X2, yy, X2 + PW, yy, '#fff', 2.6); ln(c, X2, yy, X2 + PW, yy, '#111', 1.2, [5, 4]);
         ln(c, X2 + PW, yy, wx + 1.5 + 22 * Math.pow(vD, 1.25), yy, C.muted, 1.1, [3, 3]); tx(c, 'D', wx + 7 + 22 * Math.pow(vD, 1.25), yy, C.ink, 12, 'left', 700);
-        c.beginPath(); c.setLineDash([4, 4]); c.moveTo(X1 + PW + 4, y + PH / 2); c.bezierCurveTo(X1 + PW + 30, y + PH / 2, X2 - 30, yy, X2 - 5, yy); c.strokeStyle = C.muted; c.lineWidth = 1.2; c.stroke(); c.setLineDash([]);
+        c.beginPath(); c.setLineDash([4, 4]); c.moveTo(ux + uw + 3, y + PH / 2); c.bezierCurveTo(ux + uw + 24, y + PH / 2, X2 - 26, yy, X2 - 5, yy); c.strokeStyle = C.muted; c.lineWidth = 1.2; c.stroke(); c.setLineDash([]);
       }
     });
     /* 두께 D 에서 파장별 반사 세기 — 단색광은 그 중 한 파장, 백색광은 전부 섞은 것 */
