@@ -539,7 +539,7 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
 .hmemo:hover{border-color:var(--proof)}
 .hmemo b{font-size:15.5px}
 .hmemo span{font-size:13.5px;color:var(--muted)}
-.hcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.hcards{display:grid;grid-template-columns:minmax(0,820px);gap:10px;margin-top:14px}
 .hcard{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;display:grid;gap:2px;align-content:start;transition:border-color .2s}
 .hcard:hover{border-color:var(--accent)}
 .hcard b{font-size:15px}
@@ -928,7 +928,6 @@ svg .holeX{fill:var(--paper);stroke:var(--cond);stroke-width:1.6}
   <p class="why" id="why" hidden aria-live="polite"></p></div>
   <div class="hcards">
     <button type="button" class="hcard" data-view="v-terms"><b>용어</b><span>open · connected · simple · oriented … 영역 · 곡선 · 곡면 · 입체에 붙는 조건을 한곳에</span></button>
-    <button type="button" class="hcard" data-open="exmap"><b>예제 ↔ 개념</b><span>필기의 예제가 어떤 개념을 쓰는지</span></button>
   </div>
   <p class="homenote">박스를 누르면 그 내용이 있는 쪽이 열린다. 노트 안의 점선 버튼(▸)은 눌러서 펼친다.<br>색: <span class="c-def">파랑 정의</span>, <span class="c-cond">빨강 조건</span>, <span class="c-proof">주황 증명</span>, <span class="c-ext">보라 공간 확장</span>, <span style="background:var(--ex-bg);padding:0 6px">노랑 예시</span>.</p>
 </section>
