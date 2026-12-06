@@ -81,6 +81,16 @@ ol.nums{margin:6px 0 4px;padding-left:24px}
 ol.nums li{margin:3px 0}
 .key>b.h,.trap>b.h{display:block}
 .box dl.st{grid-template-columns:minmax(72px,max-content) minmax(0,1fr)}
+.hint0{color:var(--sub);font-size:14px;margin:0 0 8px}
+.cpts{display:grid;gap:6px;margin:0 0 4px}
+.cpts>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.cpts .cg{font-size:12.5px;font-weight:800;color:var(--sub);min-width:84px}
+.cpts button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:4px 11px;font-weight:700;font-size:14px}
+.cpts button.on{background:var(--c);border-color:var(--c);color:#fff}
+.cpx{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.6}
+.cpx .nm{font-weight:800;font-size:16px;color:var(--c)}.cpx .nm i{font-style:normal;font-weight:600;font-size:13px;color:var(--sub);margin-left:6px}
+.cpx p{margin:4px 0 0}.cpx .see{color:var(--sub);font-size:13px}
+@media(max-width:520px){.cpts .cg{min-width:0;width:100%}}
 /* 그림 */
 :root{--b1:#e07a5f;--b2:#4a90c2;--b3:#5fae86;--b4:#d9a441;--mk:#e5383b}
 figure.viz{margin:12px 0;text-align:center}
@@ -249,6 +259,35 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
 <!-- ═══════════════ Ch 22 ═══════════════ -->
 <section class="ch" id="c22" hidden>
 <div class="chhead"><h2>Ch 22 계통발생의 재구성</h2><p>Phylogeny — "누가 누구와 가까운가?" · 계통발생 = 종(또는 종 그룹)의 진화 역사 · 계통분류학 systematics</p></div>
+
+<details class="sec" open><summary>22.0 계통수 개념 이해하기 <span class="en">tree vocabulary at a glance</span></summary><div class="body">
+<p class="hint0">용어를 누르면 예시 계통수에서 그 부분이 칠해져요. 여기서는 <b>뭐가 뭔지만</b> — 자세한 내용은 뒤의 절에서.</p>
+<div class="cpts" id="cpts">
+<div><span class="cg">계통수 읽기</span><button data-k="root">뿌리</button><button data-k="node">분기점</button><button data-k="sister">자매 분류군</button><button data-k="basal">기저 분류군</button></div>
+<div><span class="cg">무리 묶기</span><button data-k="clade">분기군</button><button data-k="mono">단계통군</button><button data-k="para">측계통군</button><button data-k="poly">다계통군</button></div>
+<div><span class="cg">형질</span><button data-k="homo">상동</button><button data-k="ana">상사</button><button data-k="anc">공유 조상 형질</button><button data-k="der">공유 파생 형질</button><button data-k="out">외군 · 내군</button></div>
+<div><span class="cg">계통수 고르기</span><button data-k="mp">최대 단순성</button><button data-k="ml">최대 개연성</button></div>
+</div>
+<figure class="viz"><svg class="viz" id="vConcept" viewBox="0 0 600 290" style="max-width:640px" role="img" aria-label="고른 용어를 예시 계통수에 표시"></svg></figure>
+<div class="cpx" id="cpx"></div>
+<h4>한 줄 정리</h4>
+<div class="tw"><table class="t"><tr><th>용어</th><th>한 줄로</th></tr>
+<tr><td>뿌리 root</td><td>계통수에 나온 모든 종의 가장 최근 공통 조상</td></tr>
+<tr><td>분기점 branch point</td><td>한 조상 계통이 둘로 갈라진 곳</td></tr>
+<tr><td>자매 분류군 sister taxa</td><td>바로 앞 분기점(직계 공통 조상)을 둘만 공유하는 짝</td></tr>
+<tr><td>기저 분류군 basal taxon</td><td>그 무리에서 가장 먼저 갈라져 나간 가지</td></tr>
+<tr><td>분기군 clade = 단계통군</td><td>조상 하나 + 그 후손 <b>전부</b></td></tr>
+<tr><td>측계통군 paraphyletic</td><td>조상 하나 + 후손 <b>일부</b> (몇이 빠짐)</td></tr>
+<tr><td>다계통군 polyphyletic</td><td>공통 조상이 묶음에 <b>없음</b> (비슷해 보여 묶은 것)</td></tr>
+<tr><td>상동 homology</td><td>공통 조상에게서 물려받아 비슷함</td></tr>
+<tr><td>상사 analogy</td><td>따로 생겼는데 비슷함 (수렴 진화)</td></tr>
+<tr><td>공유 조상 형질</td><td>무리보다 더 옛 조상에게서 온 형질 → 무리를 못 가름</td></tr>
+<tr><td>공유 파생 형질</td><td>그 무리에서 새로 생긴 형질 → 분기군을 알려 줌</td></tr>
+<tr><td>외군 · 내군</td><td>비교 기준으로 쓰는, 먼저 갈라진 집단 · 관계를 알고 싶은 집단</td></tr>
+<tr><td>최대 단순성 maximum parsimony</td><td>변화가 <b>가장 적게</b> 필요한 계통수를 고름</td></tr>
+<tr><td>최대 개연성 maximum likelihood</td><td>DNA 변화 규칙으로 보아 <b>확률이 가장 높은</b> 계통수를 고름</td></tr>
+</table></div>
+</div></details>
 
 <details class="sec" open><summary>22.1 계통발생은 진화적 관계를 나타낸다 <span class="en">classification · reading trees</span></summary><div class="body">
 <ul><li><b>이명법</b>: 학명 = <b>속명</b> + <b>종소명</b>, 속명 첫 글자 대문자 · 전체 이탤릭 (예: <i>Panthera pardus</i> 표범)</li>
@@ -780,6 +819,131 @@ const L = (pts) => '<path class="ln" d="M' + pts.map((p) => p.join(',')).join(' 
   g += pop(90, 200, 40, [['r', 12], ['b', 10], ['y', 8]]) + arrow(146, 250, 200, '소수가 새 섬으로') + pop(300, 200, 14, [['r', 3], ['y', 1]]) + arrow(330, 444, 200, '새 개체군') + pop(510, 200, 38, [['r', 21], ['y', 7]]);
   g += T(90, 128, '원래: 빨강 · 파랑 · 노랑', 'text-anchor="middle" font-size="11.5" class="mut"') + T(510, 128, '빨강이 사라짐', 'text-anchor="middle" font-size="11.5" class="mut"') + T(510, 256, '파랑이 사라짐 · 빨강 ↑', 'text-anchor="middle" font-size="11.5" class="mut"');
   $('#vNeck').innerHTML = g;
+}
+
+// 22.0 계통수 개념: 용어를 누르면 예시 계통수에 칠함
+{
+  // 계통수 = [이름, [자식…]] / 잎 = 문자열. 위 → 아래 순서대로 그림
+  const TREES = {
+    A: [['개구리', [['생쥐', '사람'], ['도마뱀', ['거북', ['악어', '새']]]]]],
+    B: [['나비', ['새', ['박쥐', '사람']]]],
+    P1: [[['생쥐', '사람'], '도마뱀']],
+    P2: [[['생쥐', '도마뱀'], '사람']],
+  };
+  const tipsOf = (t) => (typeof t === 'string' ? [t] : t.flatMap(tipsOf));
+  const idOf = (t) => tipsOf(t).join('|');
+  // 직각 계통수 배치: 잎은 오른쪽 한 줄, 마디는 깊이만큼 오른쪽으로
+  const lay = (t, o) => {
+    const P = {}, E = [];
+    let i = 0;
+    const walk = (n, d, par) => {
+      const id = idOf(n);
+      if (typeof n === 'string') P[id] = { x: o.xt, y: o.y0 + i++ * o.gap, tip: true };
+      else { const ys = n.map((c) => walk(c, d + 1, id)); P[id] = { x: o.x0 + d * o.dx, y: (ys[0] + ys[ys.length - 1]) / 2 }; }
+      if (par) E.push([par, id]);
+      return P[id].y;
+    };
+    walk(t[0], 0, null);
+    return { P, E, root: idOf(t[0]) };
+  };
+  const under = (id, E) => { const out = new Set([id]); let more = true; while (more) { more = false; for (const [p, c] of E) if (out.has(p) && !out.has(c)) { out.add(c); more = true; } } return out; };
+  // 한 그루 그리기. h = { on: 칠할 가지(자식 id), dash: 점선 가지, tips: 강조 잎, dim: 흐린 잎, dot: [[id, 글, 빈 점?]], marks: [[자식 id, 글]], br: [[잎1, 잎2, 글]], root: 글, side: {잎: 글} }
+  const draw = (key, o, h = {}) => {
+    const { P, E, root } = lay(TREES[key], o);
+    const on = h.on || new Set(), dash = h.dash || new Set(), tips = h.tips || [], dim = h.dim || [];
+    let g = '';
+    const rp = P[root];
+    g += '<path class="ln" ' + (h.rootOn ? 'style="stroke:var(--mk);stroke-width:5"' : '') + ' d="M' + (rp.x - 22) + ',' + rp.y + ' H' + rp.x + '"/>';
+    for (const [p, c] of E) {
+      const a = P[p], b = P[c];
+      const st = on.has(c) ? 'style="stroke:var(--c);stroke-width:4.5"' : dash.has(c) ? 'style="stroke-dasharray:5 6;opacity:.45"' : '';
+      g += '<path class="ln" ' + st + ' d="M' + a.x + ',' + a.y + ' V' + b.y + ' H' + b.x + '"/>';
+    }
+    for (const [id, t, hollow, dy = -9] of h.dot || []) {
+      const p = P[id];
+      g += '<circle cx="' + p.x + '" cy="' + p.y + '" r="6.5" ' + (hollow ? 'fill="var(--card)" stroke="var(--mk)" stroke-width="2.5"' : 'fill="var(--mk)"') + '/>';
+      if (t) g += T(p.x - 9, p.y + dy, t, 'text-anchor="end" font-size="12" font-weight="700" style="fill:var(--mk)"');
+    }
+    for (const [c, t] of h.marks || []) {
+      const b = P[c], pe = E.find((e) => e[1] === c), ax = pe ? P[pe[0]].x : b.x - 22, mx = (ax + b.x) / 2;
+      g += '<line x1="' + mx + '" y1="' + (b.y - 9) + '" x2="' + mx + '" y2="' + (b.y + 9) + '" stroke="var(--mk)" stroke-width="5" stroke-linecap="round"/>' + T(mx, b.y - 13, t, 'text-anchor="middle" font-size="12" font-weight="700" style="fill:var(--mk)"');
+    }
+    for (const n of tipsOf(TREES[key])) {
+      const p = P[n], hi = tips.includes(n), lo = dim.includes(n);
+      g += T(p.x + 8, p.y + 5, n, 'font-weight="800"' + (o.fs ? ' font-size="' + o.fs + '"' : '') + (hi ? ' style="fill:var(--c)"' : '') + (lo ? ' opacity=".35"' : ''));
+      if (h.side && h.side[n]) g += T(p.x + (o.sx || 62), p.y + 5, h.side[n], 'font-size="12" class="mut"');
+    }
+    for (const [a, b, t] of h.br || []) {
+      const y1 = Math.min(P[a].y, P[b].y), y2 = Math.max(P[a].y, P[b].y), x = o.xt + (o.sx || 62);
+      g += '<path class="ln" style="stroke:var(--c)" d="M' + x + ',' + (y1 - 8) + ' h8 V' + (y2 + 8) + ' h-8"/>' + T(x + 14, (y1 + y2) / 2 + 5, t, 'font-size="12.5" font-weight="700" style="fill:var(--c)"');
+    }
+    if (h.root) g += T(rp.x - 24, rp.y - 9, h.root, 'font-size="12" font-weight="700" style="fill:var(--mk)"');
+    return { g, P, E };
+  };
+  // 넓은 화면 · 폰 (폰은 그림 폭을 줄여 글자가 덜 작아지게)
+  const WIDE = { W: 600, A: { x0: 60, dx: 72, xt: 400, y0: 32, gap: 37 }, B: { x0: 90, dx: 75, xt: 330, y0: 60, gap: 52 }, P: [{ x0: 50, dx: 70, xt: 190, y0: 50, gap: 50 }, { x0: 350, dx: 70, xt: 490, y0: 50, gap: 50 }], cx: [130, 430] };
+  const NARROW = { W: 400, A: { x0: 30, dx: 48, xt: 238, y0: 32, gap: 37, sx: 50, fs: 15 }, B: { x0: 40, dx: 56, xt: 230, y0: 60, gap: 52, sx: 50, fs: 15 }, P: [{ x0: 20, dx: 48, xt: 120, y0: 50, gap: 50, fs: 15 }, { x0: 215, dx: 48, xt: 315, y0: 50, gap: 50, fs: 15 }], cx: [95, 295] };
+  const OA = WIDE.A, OB = WIDE.B;
+  const E_A = lay(TREES.A, OA).E;
+  const AMN = '생쥐|사람|도마뱀|거북|악어|새', REP = '도마뱀|거북|악어|새', MAM = '생쥐|사람';
+  const C = {
+    root: { nm: '뿌리', en: 'root', t: 'A', h: { rootOn: true, dot: [['개구리|' + AMN, '', false]], root: '뿌리' },
+      d: '계통수에 나온 <b>모든 종의 가장 최근 공통 조상</b>. 뿌리가 있으면 시간은 왼쪽(뿌리) → 오른쪽(가지 끝)으로 흐른다.', see: '22.1' },
+    node: { nm: '분기점', en: 'branch point', t: 'A', h: { dot: [['악어|새', '분기점', false], [REP, '', true, 0], [MAM, '', true, 0], [AMN, '', true, 0], ['거북|악어|새', '', true, 0]] },
+      d: '한 조상 계통이 <b>둘로 갈라진</b> 곳 (= 그 둘의 공통 조상). 빨간 점: 악어와 새가 갈라진 곳. 속이 빈 점도 모두 분기점.', ex: '분기점을 축으로 가지를 돌려도 같은 계통수 — 가지 끝의 순서는 뜻이 없다.', see: '22.1' },
+    sister: { nm: '자매 분류군', en: 'sister taxa', t: 'A', h: { dot: [['악어|새', '', false], [MAM, '', false]], br: [['악어', '새', '자매'], ['생쥐', '사람', '자매']], tips: ['악어', '새', '생쥐', '사람'] },
+      d: '바로 앞 분기점(직계 공통 조상)을 <b>둘만</b> 공유하는 짝. 악어–새, 생쥐–사람.', ex: '악어는 도마뱀보다 새와 더 가깝다 — 생김새가 아니라 분기점으로 읽는다.', see: '22.1' },
+    basal: { nm: '기저 분류군', en: 'basal taxon', t: 'A', h: { on: new Set(['도마뱀']), tips: ['도마뱀'], dot: [[REP, '', false]], side: { 도마뱀: '← 파충류 중 가장 먼저' } },
+      d: '어떤 무리에서 <b>가장 먼저 갈라져 나간</b> 가지. 파충류(도마뱀 · 거북 · 악어 · 새) 무리에서는 도마뱀.', ex: '"원시적"이라는 뜻이 아니다 — 도마뱀도 오늘날까지 똑같이 오래 진화했다.', see: '22.1' },
+    clade: { nm: '분기군', en: 'clade', t: 'A', h: { on: under(AMN, E_A), tips: AMN.split('|'), dot: [[AMN, '조상', false]], dim: ['개구리'] },
+      d: '<b>조상 하나 + 그 후손 전부</b>. 분기점 바로 아래 가지를 잘랐을 때 함께 떨어져 나오는 덩어리 (여기서는 양막류).', ex: '분기군은 다른 분기군 안에 겹겹이 들어간다 (포유류 ⊂ 양막류).', see: '22.3' },
+    mono: { nm: '단계통군', en: 'monophyletic group', t: 'A', h: { on: under(REP, E_A), tips: REP.split('|'), dot: [[REP, '공통 조상', false]], dim: ['개구리', '생쥐', '사람'] },
+      d: '공통 조상과 그 <b>모든</b> 후손을 담은 묶음 = 분기군. 도마뱀 · 거북 · 악어 · <b>새</b>까지 넣어야 단계통.', see: '22.3' },
+    para: { nm: '측계통군', en: 'paraphyletic group', t: 'A', h: { on: new Set([REP, '도마뱀', '거북|악어|새', '거북', '악어|새', '악어']), dash: new Set(['새']), tips: ['도마뱀', '거북', '악어'], dim: ['개구리', '생쥐', '사람', '새'], dot: [[REP, '공통 조상', false]], side: { 새: '← 빠짐' } },
+      d: '공통 조상은 들어 있는데 후손 <b>일부가 빠진</b> 묶음. 예전 뜻의 "파충류"(도마뱀 · 거북 · 악어) — 같은 조상의 후손인 새를 뺐다.', see: '22.3' },
+    poly: { nm: '다계통군', en: 'polyphyletic group', t: 'A', h: { tips: ['생쥐', '사람', '새'], dim: ['개구리', '도마뱀', '거북', '악어'], on: new Set([MAM, '생쥐', '사람', '새']), dot: [[AMN, '공통 조상', true]], marks: [[MAM, '온혈'], ['새', '온혈']] },
+      d: '공통 조상이 묶음에 <b>들어 있지 않은</b> 묶음. "온혈동물"(포유류 + 새) — 온혈성이 두 계통에서 <b>따로</b> 생겼는데 비슷해 보여 묶은 것. 빈 점 = 묶음에 없는 공통 조상.', see: '22.3' },
+    homo: { nm: '상동', en: 'homology', t: 'B', h: { on: under('새|박쥐|사람', lay(TREES.B, OB).E), tips: ['새', '박쥐', '사람'], dim: ['나비'], marks: [['새|박쥐|사람', '앞다리 뼈']] },
+      d: '<b>공통 조상에게서 물려받아</b> 비슷한 것. 새 날개 · 박쥐 날개 · 사람 팔은 모두 같은 앞다리 뼈(위팔 · 아래팔 · 손) — 조상에서 한 번 생겨 물려받음.', see: '22.2 · Ch21' },
+    ana: { nm: '상사', en: 'analogy', t: 'B', h: { on: new Set(['나비', '새', '박쥐']), tips: ['나비', '새', '박쥐'], dim: ['사람'], marks: [['나비', '날개'], ['새', '날개'], ['박쥐', '날개']] },
+      d: '<b>따로 생겼는데</b> 비슷한 것 (수렴 진화). 나는 기능 = 날개가 세 계통에서 각각 생겼다 → 날개끼리는 상사.', ex: '새 · 박쥐 날개: 앞다리 <b>뼈</b>로 보면 상동, <b>날개</b>로 보면 상사. 계통수를 만들 땐 상동만 쓴다.', see: '22.2' },
+    anc: { nm: '공유 조상 형질', en: 'shared ancestral character', t: 'A', h: { on: new Set(E_A.map((e) => e[1])), tips: AMN.split('|'), marks: [['개구리|' + AMN, '네 다리']], side: { 개구리: '(외군도 가짐)' } },
+      d: '살펴보는 무리보다 <b>더 옛 조상</b>에게서 온 형질. 양막류 무리를 볼 때 "네 다리"는 개구리까지 모두 가져서 누가 누구와 가까운지 <b>가르지 못한다</b>.', see: '22.3' },
+    der: { nm: '공유 파생 형질', en: 'shared derived character', t: 'A', h: { on: under(MAM, E_A), tips: ['생쥐', '사람'], marks: [[MAM, '털'], [AMN, '양막']] },
+      d: '그 무리에서 <b>새로 생긴</b> 형질. "털"은 포유류 조상에서 생겨 생쥐 · 사람만 가짐 → 둘을 한 분기군으로 묶어 준다. 표시 오른쪽 가지가 모두 그 형질을 가진다.', ex: '같은 형질도 비교 대상에 따라 바뀐다: 포유류끼리 비교하면 털은 공유 <b>조상</b> 형질.', see: '22.3' },
+    out: { nm: '외군 · 내군', en: 'outgroup · ingroup', t: 'A', h: { on: under(AMN, E_A), tips: AMN.split('|'), side: { 개구리: '← 외군' }, br: [['생쥐', '새', '내군']] },
+      d: '<b>내군</b> = 관계를 알고 싶은 무리(양막류). <b>외군</b> = 내군과 가깝지만 <b>먼저 갈라진</b> 비교 기준(개구리).', ex: '외군도 가진 형질 → 공유 조상 형질, 외군엔 없고 내군 일부만 가진 형질 → 공유 파생 형질.', see: '22.3' },
+    mp: { nm: '최대 단순성', en: 'maximum parsimony', t: 'P', mp: true,
+      d: '같은 자료를 설명하는 계통수가 여러 개면, 진화적 변화(형질 출현 · 염기 바뀜)가 <b>가장 적게</b> 필요한 것을 고른다. 털: 왼쪽은 1번, 오른쪽은 2번 생겨야 함 → 왼쪽.', see: '22.3' },
+    ml: { nm: '최대 개연성', en: 'maximum likelihood', t: 'P', ml: true,
+      d: '변화 횟수를 세는 대신, DNA 가 바뀌는 <b>확률 규칙</b>(어떤 염기가 얼마나 자주 바뀌나 등)으로 보아 지금의 서열이 나올 <b>확률이 가장 높은</b> 계통수를 고른다.', ex: '최대 단순성 = 횟수 세기, 최대 개연성 = 확률 계산. 둘이 같은 계통수를 고를 때가 많다.', see: '22.3' },
+  };
+  let cur = 'sister';
+  const paint = () => {
+    const c = C[cur], svg = $('#vConcept');
+    const Z = (svg.parentNode.clientWidth || 600) < 480 ? NARROW : WIDE;
+    let g = '', vb = '0 0 ' + Z.W + ' 290';
+    if (c.t === 'A') g = draw('A', Z.A, c.h).g;
+    else if (c.t === 'B') { vb = '0 0 ' + Z.W + ' 250'; g = draw('B', Z.B, c.h).g; }
+    else {
+      vb = '0 0 ' + Z.W + ' 230';
+      const [o1, o2] = Z.P;
+      const l = draw('P1', o1, c.mp ? { marks: [['생쥐|사람', '털']], tips: ['생쥐', '사람'] } : {});
+      const r = draw('P2', o2, c.mp ? { marks: [['생쥐', '털'], ['사람', '털']], tips: ['생쥐', '사람'] } : {});
+      g = l.g + r.g;
+      const cap = c.mp ? ['털이 생긴 횟수 1번 ✓', '털이 생긴 횟수 2번'] : ['이 서열이 나올 확률 높음 ✓', '확률 낮음'];
+      g += T(Z.cx[0], 205, cap[0], 'text-anchor="middle" font-weight="800" style="fill:var(--c)"') + T(Z.cx[1], 205, cap[1], 'text-anchor="middle" font-weight="700" class="mut"');
+      g += T(Z.cx[0], 22, '가설 1', 'text-anchor="middle" font-size="12" class="mut"') + T(Z.cx[1], 22, '가설 2', 'text-anchor="middle" font-size="12" class="mut"');
+    }
+    svg.setAttribute('viewBox', vb); svg.innerHTML = g;
+    $('#cpx').innerHTML = '<div class="nm">' + c.nm + '<i>' + c.en + '</i></div><p>' + c.d + '</p>' + (c.ex ? '<p>' + c.ex + '</p>' : '') + '<p class="see">자세히 → ' + c.see + '</p>';
+    document.querySelectorAll('#cpts [data-k]').forEach((b) => { b.classList.toggle('on', b.dataset.k === cur); b.setAttribute('aria-pressed', b.dataset.k === cur); });
+  };
+  $('#cpts').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) { cur = b.dataset.k; paint(); } };
+  paint();
+  let wz = null; addEventListener('resize', () => { const w = $('#vConcept').parentNode.clientWidth < 480; if (w !== wz) { wz = w; paint(); } });
+  // 단원을 처음 열 때(숨겨져 있던 동안은 폭이 0) 다시 그림
+  document.querySelectorAll('.chs [data-ch="22"]').forEach((b) => b.addEventListener('click', () => setTimeout(paint, 0)));
 }
 
 // 사이트 테마가 바뀌면 그림 색도 다시 (단원 버튼은 CSS 변수라 그대로)
