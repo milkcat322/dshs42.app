@@ -133,6 +133,7 @@ ${inNote.has(p.id) ? `<div class="mclone" data-from="pf-${p.id}"></div>` : p.bod
   body = body.replace(/<!--@inc ([\w.-]+)-->/g, (m, f) => read(f).trimEnd())
     .replace(/<!--@proof ([\w-]+)-->/g, (m, id) => noteProof(id))
     .replace('<!--@memo-->', () => proofs.map(memoCard).join('\n'))
+    .replace('<!--@nproofs-->', String(proofs.length))
     .replace('<!--@mtoc-->', () => proofs.map((p, i) => `<a href="#m-${p.id}" data-toc="${p.id}"><i>${String(i + 1).padStart(2, '0')}</i>${p.title}</a>`).join(''))
     .replace('<!--@flow-->', FLOW).replace('<!--@mlist-->', MLIST)
     .replace('<!--@foot-->', FOOT);

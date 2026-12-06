@@ -534,7 +534,12 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
 .flowmap .pg{cursor:pointer}
 .flowmap .pg .pl{font-size:12.5px;font-weight:700;fill:var(--ink);letter-spacing:.02em}
 .flowmap .pg:hover .pl{fill:var(--accent)}
-.hcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+/* 첫 화면 맨 위의 '증명 암기' 카드. 문세현T(scripts/calc1/pages.mjs 의 .hmemo)와 같은 값 */
+.hmemo{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;width:100%;max-width:820px;text-align:left;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--proof);border-radius:12px;padding:12px 16px;margin:22px 0 0;font:inherit;color:var(--ink);cursor:pointer}
+.hmemo:hover{border-color:var(--proof)}
+.hmemo b{font-size:15.5px}
+.hmemo span{font-size:13.5px;color:var(--muted)}
+.hcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
 .hcard{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;cursor:pointer;display:grid;gap:2px;align-content:start;transition:border-color .2s}
 .hcard:hover{border-color:var(--accent)}
 .hcard b{font-size:15px}
@@ -880,7 +885,9 @@ svg .holeX{fill:var(--paper);stroke:var(--cond);stroke-width:1.6}
 <section class="view" id="home">
   <h1>벡터장 미적분학</h1>
   <p class="lead">벡터장 → 선적분 → 면적분 → 그린 / 스토크스 / 발산 정리 &nbsp;<button type="button" class="ftcx" data-pop="n-ftcx">⊕ FTC의 확장</button></p>
-  <div class="home-h">개념의 흐름 · 필기 4쪽</div>
+  <!-- 증명 암기로 들어가는 카드: 문세현T 첫 화면과 같은 자리(소개 글 아래 · 도식 위) · 같은 모양 (2026-12-06 사용자 요청) -->
+  <button type="button" class="hmemo" data-view="v-memo"><b>증명 암기</b><span>그린 정리 · 스토크스 정리처럼 필기에 pf)로 적힌 증명 13개. 한 줄씩 가리고 떠올려 보기 ▸</span></button>
+  <div class="home-h" style="margin-top:34px">개념의 흐름 · 필기 4쪽</div>
   <div class="mlist"><h4>1 · 벡터장 · 선적분</h4><button type="button" data-go="vf"><i>1.1</i><span>벡터장 정의</span></button><button type="button" data-go="grad" class="sub"><i>1.2</i><span>그레디언트 벡터장</span></button><button type="button" data-go="cons" class="sub"><i>1.3</i><span>보존 벡터장</span></button><button type="button" data-go="li-ds" class="sub"><i>1.4</i><span>선적분 정의</span></button><button type="button" data-go="li-xy" class="sub"><i>1.5</i><span>x, y에 대한 선적분</span></button><button type="button" data-go="li-work" class="sub"><i>1.6</i><span>일 · 벡터장의 선적분</span></button><h4>2 · 보존장 판정</h4><button type="button" data-go="ftc"><i>2.1</i><span>선적분의 FTC</span></button><button type="button" data-go="v-test" class="sub"><i>2.2</i><span>보존장 판정 도식<span class="star">★</span></span></button><button type="button" data-go="curl" class="sub"><i>2.3</i><span>Curl & divergence</span></button><button type="button" data-go="green" class="sub"><i>2.4</i><span>그린 정리 · 증명</span></button><button type="button" data-go="green-area" class="sub"><i>2.5</i><span>넓이 · 영역의 확장</span></button><h4>3 · 면적분</h4><button type="button" data-go="sf-param"><i>3.1</i><span>곡면의 매개화</span></button><button type="button" data-go="sf-ds" class="sub"><i>3.2</i><span>미소 면적 dS</span></button><button type="button" data-go="sf-scalar" class="sub"><i>3.3</i><span>스칼라 함수 면적분</span></button><button type="button" data-go="sf-dsv" class="sub"><i>3.4</i><span>미소 면적 벡터 dS</span></button><button type="button" data-go="sf-flux" class="sub"><i>3.5</i><span>벡터 함수 면적분</span></button><h4>4 · 그린 → 스토크스 · 발산</h4><button type="button" data-go="green-vec"><i>4.1</i><span>그린 정리의 벡터형</span></button><button type="button" data-go="stokes" class="sub"><i>4.2</i><span>스토크스 정리</span></button><button type="button" data-go="divthm" class="sub"><i>4.3</i><span>발산 정리</span></button><button type="button" data-go="shell" class="sub"><i>4.4</i><span>S₁과 S₂ 사이 영역</span></button>
 <h4>모아 보기</h4><button type="button" data-go="v-terms"><i>용어</i><span>영역 · 곡선 · 곡면 · 입체</span></button><button type="button" data-go="v-memo"><i>pf)</i><span>증명 암기</span></button></div>
   <div class="board"><svg class="flowmap" id="chain" viewBox="0 0 1100 452" role="img" aria-label="개념의 흐름 도식">
@@ -921,7 +928,6 @@ svg .holeX{fill:var(--paper);stroke:var(--cond);stroke-width:1.6}
   <p class="why" id="why" hidden aria-live="polite"></p></div>
   <div class="hcards">
     <button type="button" class="hcard" data-view="v-terms"><b>용어</b><span>open · connected · simple · oriented … 영역 · 곡선 · 곡면 · 입체에 붙는 조건을 한곳에</span></button>
-    <button type="button" class="hcard" data-view="v-memo"><b>증명 암기</b><span>필기에 pf)로 적힌 증명 전부. 한 줄씩 가리고 떠올려 보기</span></button>
     <button type="button" class="hcard" data-open="exmap"><b>예제 ↔ 개념</b><span>필기의 예제가 어떤 개념을 쓰는지</span></button>
   </div>
   <p class="homenote">박스를 누르면 그 내용이 있는 쪽이 열린다. 노트 안의 점선 버튼(▸)은 눌러서 펼친다.<br>색: <span class="c-def">파랑 정의</span>, <span class="c-cond">빨강 조건</span>, <span class="c-proof">주황 증명</span>, <span class="c-ext">보라 공간 확장</span>, <span style="background:var(--ex-bg);padding:0 6px">노랑 예시</span>.</p>
