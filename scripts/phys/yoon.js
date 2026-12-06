@@ -556,7 +556,7 @@ sim('hy2', 320, 250, function (c, t) {
     $('#hyNo').textContent = 'N = ' + N + ' · 두께 ' + th.toFixed(2) + 'λ'; $('#hyDo').textContent = DXT[di];
     ePlay.classList.toggle('on', play); ePlay.textContent = play ? '멈추기 ❚❚' : '매질을 점점 두껍게 ▶';
     var tail = N <= 2 ? '매질이 아주 얇으면 뒤로 가는 빛이 거의 지워지지 않는다 → 얇은 막에서는 일부가 반사된다.'
-      : s.abs < 0.3 ? '위상자가 원을 딱 채워 뒤로 가는 빛이 사라졌다.'
+      : s.abs < 0.3 ? '위상자가 한 바퀴에 고르게 퍼져 뒤로 가는 빛이 사라졌다.'
       : '매질이 아무리 두꺼워져도 뒤쪽 합은 원 안을 돌 뿐, 더 커지지 못한다.';
     msg.innerHTML = '<b>앞으로</b>: ' + N + '개가 모두 같은 위상 → 합 = ' + N + 'A (알갱이 수만큼 계속 커진다). <b>뒤로</b>: 하나 더할 때마다 2kΔx = ' + Math.round(s.ph * 180 / PI) + '°씩 돌아 합 = ' + s.abs.toFixed(2) + 'A' + (N > 1 ? ' (앞의 ' + (s.abs / N * 100).toFixed(0) + '%)' : '') + '. ' + tail;
   }
@@ -602,17 +602,25 @@ sim('hy2', 320, 250, function (c, t) {
     ln(c, 20, 278, 900, 278, C.line, 1.2);
     /* 뒤로 가는 빛의 위상자 */
     tx(c, '뒤로 가는 빛의 위상자 — 하나 더할 때마다 2kΔx씩 돈다', 24, 296, C.ink, 12.5, 'left', 700);
-    var pcx = 178, pcy = 396, Rc = 76, ph = s.ph, pt = function (n, cxx, cyy, rad) { return [cxx + rad * Math.sin(n * ph), cyy + rad * Math.cos(n * ph)]; }, p, q;
-    ring(c, pcx, pcy, Rc, C.line, 1.2, [3, 4]);
-    for (j = 0; j < N; j++) { p = pt(j, pcx, pcy, Rc); q = pt(j + 1, pcx, pcy, Rc); ar(c, p[0], p[1], q[0], q[1], j < 3 ? col[j] : rgba(C.ink, 0.6), j < 3 ? 2.4 : 1.7, 8); }
-    p = pt(0, pcx, pcy, Rc); q = pt(N, pcx, pcy, Rc);
-    if (Math.hypot(q[0] - p[0], q[1] - p[1]) > 4) ar(c, p[0], p[1], q[0], q[1], C.proof, 3.4, 11);
-    dot(c, p[0], p[1], 3.6, C.ink);
-    tx(c, '합 = ' + s.abs.toFixed(2) + ' A', 286, 362, C.proof, 15.5, 'left', 700);
-    tx(c, '화살표 ' + N + '개 · 하나에 ' + Math.round(ph * 180 / PI) + '°', 286, 386, C.muted, 11.5);
-    if (N > 1 && s.abs < 0.3) tx(c, '한 바퀴를 채웠다 → 합 0', 286, 410, C.cond, 12.5, 'left', 700);
-    else if (N > 2) tx(c, '원 지름보다 커질 수 없다', 286, 410, C.muted, 11.5);
+    // 모든 위상자를 한 점에서 그린다: ψⱼ 는 ψ₁ 에서 (j−1)·2kΔx 만큼 돌아간 방향
+    var pcx = 190, pcy = 392, Rc = 70, ph = s.ph, SUB = '₀₁₂₃₄₅₆₇₈₉', sub = function (n) { return ('' + n).replace(/\d/g, function (d) { return SUB.charAt(+d); }); }, pc = [C.cond, C.def, C.grn, C.ext], p;
+    ln(c, pcx - Rc - 16, pcy, pcx + Rc + 22, pcy, C.muted, 1); ln(c, pcx, pcy + Rc + 12, pcx, pcy - Rc - 14, C.muted, 1);
+    for (j = N - 1; j >= 0; j--) {
+      var an = j * ph, cl = j < 4 ? pc[j] : rgba(C.ink, 0.42);
+      ar(c, pcx, pcy, pcx + Rc * Math.cos(an), pcy - Rc * Math.sin(an), cl, j < 4 ? 2.6 : 1.5, j < 4 ? 10 : 7);
+      if (j < 4 || (j === N - 1 && N <= 30 && Math.min.apply(null, [0, 1, 2, 3].map(function (i) { var d = Math.abs(((an - i * ph) % TAU + TAU) % TAU); return Math.min(d, TAU - d); })) > 0.35)) tx(c, 'ψ' + sub(j + 1), pcx + (Rc + 15) * Math.cos(an), pcy - (Rc + 15) * Math.sin(an), j < 4 ? cl : C.muted, 13, 'center', 700);
+    }
+    if (N > 1) { arcp(c, pcx, pcy, 30, -ph, 0, false, C.ink, 1.3); tx(c, '2kΔx', pcx + 44 * Math.cos(ph / 2) + 14, pcy - 44 * Math.sin(ph / 2) - 2, C.ink, 12, 'center', 600); }
+    // 합 (÷ N 해서 같은 원 안에)
+    if (s.abs / N * Rc > 4) ar(c, pcx, pcy, pcx + Rc * s.abs / N * Math.cos(s.arg), pcy - Rc * s.abs / N * Math.sin(s.arg), C.proof, 3.6, 11);
+    dot(c, pcx, pcy, 3.4, C.ink);
+    tx(c, '합 = ' + s.abs.toFixed(2) + ' A', 300, 350, C.proof, 15.5, 'left', 700);
+    tx(c, '주황 = 합 ÷ N', 300, 372, C.proof, 11.5, 'left', 600);
+    tx(c, '화살표 ' + N + '개 · 하나에 ' + Math.round(ph * 180 / PI) + '°', 300, 394, C.muted, 11.5);
+    if (N > 1 && s.abs < 0.3) tx(c, '한 바퀴에 고르게 퍼졌다 → 합 0', 300, 418, C.cond, 12.5, 'left', 700);
+    else if (N > 2) tx(c, '여러 방향으로 퍼져 서로 지운다', 300, 418, C.muted, 11.5);
     /* 같은 축척으로 비교 */
+    var pt = function (n, cxx, cyy, rad) { return [cxx + rad * Math.sin(n * ph), cyy + rad * Math.cos(n * ph)]; }, q;
     var bx = 494, u = 370 / nmax(), rs = u / (2 * Math.sin(ph / 2)), fy = 348, by = 430;
     ln(c, 462, 290, 462, 480, C.line, 1.1);
     tx(c, '같은 축척으로 비교', bx - 12, 296, C.ink, 12.5, 'left', 700);
