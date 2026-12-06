@@ -33,7 +33,7 @@ if (!existsSync(join(src43, "js", "main.js"))) throw new Error(`43기 저장소�
 
 // 사이트 파일만 (git 에 있는 것 중 화면에 쓰는 것). 개발 · 서버 · 관리자 파일은 넣지 않습니다
 const SKIP_DIR = /^(admin|scripts|supabase|plus|\.claude|\.github|node_modules)\//;
-const KEEP = /\.(html|js|css|json|png|jpg|jpeg|svg|ico|webmanifest|woff2?|txt)$/i;
+const KEEP = /\.(html|js|css|json|png|jpg|jpeg|svg|ico|webmanifest|woff2?|txt|pdf)$/i;
 const SKIP_FILE = /^(academic-extra\.json|package(-lock)?\.json|\.gitattributes)$/;
 const siteFiles = (dir) => execFileSync("git", ["ls-files"], { cwd: dir, encoding: "utf8" }).split("\n")
   .filter((f) => f && !SKIP_DIR.test(f) && KEEP.test(f) && !SKIP_FILE.test(f.split("/").pop()));
