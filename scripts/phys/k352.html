@@ -1,0 +1,82 @@
+<!-- ═════════ 35.1 Particles, Waves and Probability · 35.2 The Schrödinger Equation ═════════ -->
+<section class="view" id="v-ksch" hidden>
+  <h2>Ch 35. Quantum Mechanics — 35.1 · 35.2</h2>
+  <p class="lead">빛의 $E$가 파동방정식을 따르듯, 물질파 $\psi$도 파동방정식(슈뢰딩거 방정식)을 따른다. $|\psi|^2$은 입자를 발견할 확률.</p>
+  <div class="sheetw"><div class="board">
+
+    <div class="nb" id="ks-1" style="--c:1/13">
+      <h3>35.1 Particles Waves and probability</h3>
+      <div class="pw">
+        <div class="pwh"><b>light wave</b><canvas id="ks1a" class="figc" role="img" aria-label="빛의 파속"></canvas></div>
+        <div>
+          <p>세기 → $E^2$ → 광자를 발견할 확률</p>
+          <p><u>$E(x,t)$</u>는 <span class="c-def">파동방정식을 따른다</span> &nbsp; <span class="c-def">$\dfrac{\partial^2E}{\partial x^2}=\mu_0\varepsilon_0\dfrac{\partial^2E}{\partial t^2}$</span></p>
+        </div>
+        <div></div>
+        <div class="pwh"><b>matter wave</b><canvas id="ks1b" class="figc" role="img" aria-label="물질파의 파속"></canvas></div>
+        <div>
+          <p>세기 → $|\psi|^2$ → 입자를 발견할 확률</p>
+          <p>$\psi(x,t)$는 <span class="c-def">파동방정식을 따른다</span> <button class="arw" data-why="w-ks1">⇒</button></p>
+          <p class="c-def">$i\hbar\dfrac{\partial\psi}{\partial t}=-\dfrac{\hbar^2}{2\htmlClass{c-cond}{m}}\dfrac{\partial^2\psi}{\partial x^2}+\htmlClass{c-cond}{U}\psi$</p>
+          <p class="c-cond ann" style="margin-top:-4px">$m$ : 입자의 질량 &nbsp;&nbsp; $U$ : 퍼텐셜에너지</p>
+        </div>
+        <div class="c-def">
+          <p>$P(x)=|\psi|^2dx$</p>
+          <p>$1=\displaystyle\int_{-\infty}^{\infty}|\psi|^2dx$</p>
+        </div>
+      </div>
+      <div class="why" id="w-ks1"><div class="in"><div class="w">빛에서 광자가 어디서 발견될지는 세기 $E^2$에 비례한다. 물질파에서는 $\psi$ 자체가 아니라 $|\psi|^2$(복소수라 절댓값의 제곱)이 그 자리에서 입자를 발견할 확률밀도다. 입자는 어딘가에는 반드시 있으므로 전체 공간에서 더하면 1 — 규격화 조건.</div></div></div>
+    </div>
+
+    <div class="nb" id="ks-2" style="--c:1/5">
+      <h3>35.2 The Schrödinger Equation</h3>
+      <p><b>1차원 비상대론적 입자</b> &nbsp;$m$, $U$</p>
+      <p>$\psi(x,t)=Ae^{i(kx-\omega t)}$</p>
+      <p class="c-def">$p=\dfrac{h}{\lambda}=\dfrac{h}{2\pi}\cdot\dfrac{2\pi}{\lambda}=\hbar k$</p>
+      <p class="c-def">$E=hf=\dfrac{h}{2\pi}\,2\pi f=\hbar\omega$</p>
+    </div>
+
+    <div class="nb" id="ks-3" style="--c:5/9">
+      <p>$i\hbar\Big(\htmlClass{c-def}{\dfrac{\partial\psi}{\partial t}}\Big)=\htmlClass{c-def}{(-i\omega\psi)}\,i\hbar$</p>
+      <p>$i\hbar\dfrac{\partial\psi}{\partial t}=\hbar\omega\psi=E\psi$</p>
+      <p>$\hbar^2\Big(\htmlClass{c-def}{\dfrac{\partial^2\psi}{\partial x^2}}\Big)=\htmlClass{c-def}{(-k^2\psi)}\,\hbar^2$</p>
+      <p>$-\hbar^2\dfrac{\partial^2\psi}{\partial x^2}=p^2\psi$ <button class="arw" data-why="w-ks3">⇒</button></p>
+      <div class="why" id="w-ks3"><div class="in"><div class="w">$\psi=Ae^{i(kx-\omega t)}$를 $t$로 미분하면 $-i\omega$가, $x$로 두 번 미분하면 $(ik)^2=-k^2$이 앞으로 나온다. 양변에 $i\hbar$, $\hbar^2$을 곱하면 $i\cdot i=-1$ 덕분에 $\hbar\omega=E$, $\hbar^2k^2=p^2$이 된다. 곧 $i\hbar\frac{\partial}{\partial t}$은 에너지를, $-\hbar^2\frac{\partial^2}{\partial x^2}$은 운동량의 제곱을 꺼낸다.</div></div></div>
+    </div>
+
+    <div class="nb" id="ks-4" style="--c:9/13">
+      <p>$E\psi=\dfrac{p^2}{2m}\psi+U\psi$</p>
+      <p><span class="core def">$i\hbar\dfrac{\partial\psi}{\partial t}=-\dfrac{\hbar^2}{2m}\dfrac{\partial^2\psi}{\partial x^2}+U\psi$</span></p>
+      <p>$\psi(x,t)=X(x)\,T(t)$</p>
+      <p style="font-size:.92em">$\dfrac{1}{XT}\Big(i\hbar\dfrac{\partial T}{\partial t}X\Big)=\Big(-\dfrac{\hbar^2}{2m}\dfrac{\partial^2X}{\partial x^2}T+UXT\Big)\dfrac{1}{XT}$</p>
+      <p style="font-size:.92em"><span class="ring">$\dfrac1T\Big(i\hbar\dfrac{dT}{dt}\Big)$</span> $=$ <span class="ring">$\dfrac1X\Big(\underbrace{-\dfrac{\hbar^2}{2m}\dfrac{d^2X}{dx^2}+UX}_{\htmlClass{c-cond}{\text{시간 무관}}}\Big)$</span> <button class="arw" data-why="w-ks4">⇒</button></p>
+      <p class="c-def">$=$ 상수 $E$</p>
+      <div class="why" id="w-ks4"><div class="in"><div class="w">왼쪽은 $t$만의 함수, 오른쪽은 $x$만의 함수다($U$가 시간에 따라 변하지 않을 때). $x$와 $t$를 따로 바꿔도 늘 같으려면 둘 다 같은 상수여야 한다. 그 상수가 에너지 $E$다. 오른쪽 식에 $X$를 곱하면 아래의 시간 무관 슈뢰딩거 방정식이 된다.</div></div></div>
+      <p class="ann" style="text-align:right;font-weight:600">시간 무관 슈뢰딩거 방정식 유도</p>
+    </div>
+
+    <div class="nb cond" id="ks-5" style="--c:3/11">
+      <p><span class="core def">$-\dfrac{\hbar^2}{2m}\dfrac{d^2\psi}{dx^2}+U\psi=E\psi$</span> &nbsp;<span class="c-def">시간 무관 슈뢰딩거 방정식</span></p>
+      <p><span class="core">$\dfrac{d^2\psi}{dx^2}+\htmlClass{c-def}{\dfrac{2m(E-U)}{\hbar^2}}\psi=0$</span> &nbsp;<span class="c-cond">★ 암기 ★</span> &nbsp;<span class="c-def ann">$E-U$ : 운동에너지</span></p>
+      <div class="two" style="margin-top:6px">
+        <div>
+          <p>① $E>U$ &nbsp; <span class="c-def">$\dfrac{2m(E-U)}{\hbar^2}=k^2$</span></p>
+          <p>$\psi(x)=Ae^{ikx}+Be^{-ikx}$</p>
+        </div>
+        <div>
+          <p>② $E<U$ &nbsp; <span class="c-def">$\dfrac{2m(U-E)}{\hbar^2}=\alpha^2$</span></p>
+          <p>$\psi(x)=Ae^{\alpha x}+Be^{-\alpha x}$</p>
+        </div>
+      </div>
+      <button class="arw q" data-why="w-ks5">① 진동 · ② 지수인 까닭</button>
+      <div class="why" id="w-ks5"><div class="in"><div class="w">① $\psi''=-k^2\psi$ : 두 번 미분해 부호가 바뀌어 돌아오는 함수 — $\sin$, $\cos$, 곧 $e^{\pm ikx}$. 파동처럼 진동한다(고전적으로 갈 수 있는 곳).<br>② $\psi''=+\alpha^2\psi$ : 두 번 미분해 그대로 돌아오는 함수 — $e^{\pm\alpha x}$. 진동하지 않고 지수적으로 커지거나 줄어든다(고전적으로는 갈 수 없는 곳).</div></div></div>
+    </div>
+
+    <button class="lk" data-a="ks-2" data-b="ks-3" data-why="y-ks1"></button>
+    <button class="lk" data-a="ks-3" data-b="ks-4" data-why="y-ks2"></button>
+    <button class="lk" data-a="ks-4" data-b="ks-5" data-why="y-ks3"></button>
+  </div></div>
+  <div class="ys" id="y-ks1"><h4>평면파에서 미분 연산 찾기</h4>운동량과 에너지가 정해진 자유 입자의 파동 $Ae^{i(kx-\omega t)}$를 미분해, 어떤 미분이 $E$와 $p^2$을 꺼내는지 본다.</div>
+  <div class="ys" id="y-ks2"><h4>에너지 보존 → 방정식</h4>에너지 $E=\frac{p^2}{2m}+U$의 양변을 $\psi$에 곱하고, $E\psi$와 $p^2\psi$ 자리에 앞에서 찾은 미분을 넣으면 슈뢰딩거 방정식이 된다.</div>
+  <div class="ys" id="y-ks3"><h4>변수분리 → 시간 무관</h4>$\psi=X(x)T(t)$로 나누면 공간 부분만 남는 식이 나온다. 퍼텐셜 문제(우물 · 장벽 · 진동자)는 모두 이 식을 푼다.</div>
+</section>

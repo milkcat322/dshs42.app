@@ -1,0 +1,20 @@
+<!--@nav 위쪽 단원 줄-->
+    <button data-go="v-kun">불확정성 · 상보성</button>
+    <button data-go="v-ksch">35 슈뢰딩거 방정식</button>
+    <button data-go="v-kwell">퍼텐셜 우물</button>
+    <button data-go="v-ktun">터널링 · 조화진동자 · 3차원</button>
+<!--@cards 첫 화면 흐름 판의 상자-->
+    <button class="nb hn star" id="h-kun" data-go="v-kun"><span class="tag">Ch 34.6–34.7 · 움직이는 그림</span><b>불확정성 원리 · 상보성</b><small>$\Delta x\Delta p\ge\frac{\hbar}{2}$ · $\Delta E\Delta t\ge\frac{\hbar}{2}$ · 예제) 최소에너지 · 관측하면 입자</small></button>
+    <button class="nb hn" id="h-ksch" data-go="v-ksch"><span class="tag">Ch 35.1–35.2</span><b>파동함수 · 슈뢰딩거 방정식</b><small>$|\psi|^2$ = 발견할 확률 · 시간 무관 슈뢰딩거 방정식 유도</small></button>
+    <button class="nb hn star" id="h-kwell" data-go="v-kwell"><span class="tag">Ch 35.3 · 움직이는 그림</span><b>무한 · 유한 퍼텐셜 우물</b><small>$\psi_n$ · $E_n$ · $P=\int|\psi|^2dx$ 직접 구간 잡기 · 벽 밖으로 이어지는 꼬리</small></button>
+    <button class="nb hn star" id="h-ktun" data-go="v-ktun"><span class="tag">Ch 35.3–35.4 · 움직이는 그림</span><b>터널링 · 조화 진동자 · 3차원</b><small>$T\approx e^{-2\alpha a}$ · $E_n=(n+\frac12)\hbar\omega$ · 축퇴</small></button>
+<!--@links 상자 사이 화살표-->
+    <button class="lk" data-a="h-kbo" data-b="h-kun" data-why="y-hk1"></button>
+    <button class="lk" data-a="h-kun" data-b="h-ksch" data-why="y-hk2"></button>
+    <button class="lk" data-a="h-ksch" data-b="h-kwell" data-why="y-hk3"></button>
+    <button class="lk" data-a="h-kwell" data-b="h-ktun" data-why="y-hk4"></button>
+<!--@ys 화살표를 누르면 뜨는 글-->
+  <div class="ys" id="y-hk1"><h4>물질파 → 불확정성</h4>전자가 파동이라면 "전자가 어디 있는가"에 한 점으로 답할 수 없다. 위치가 분명한 파동(펄스)은 파장이 여러 개 섞여 있어 운동량 $p=h/\lambda$가 퍼지고, 파장이 하나뿐인 파동은 공간 전체에 퍼져 위치가 정해지지 않는다.</div>
+  <div class="ys" id="y-hk2"><h4>파동이라면 파동방정식</h4>빛의 세기 $E^2$가 광자를 발견할 확률이듯, 물질파의 세기 $|\psi|^2$은 입자를 발견할 확률이다. 빛의 $E$가 파동방정식을 따르는 것처럼 $\psi$가 따르는 방정식이 슈뢰딩거 방정식이다.</div>
+  <div class="ys" id="y-hk3"><h4>방정식 → 퍼텐셜 하나씩</h4>시간 무관 슈뢰딩거 방정식은 $E>U$이면 진동($e^{\pm ikx}$), $E<U$이면 지수($e^{\pm\alpha x}$) 꼴로 풀린다. 퍼텐셜 $U(x)$를 우물 모양으로 정해 경계조건을 걸면 허용된 에너지가 띄엄띄엄 나온다.</div>
+  <div class="ys" id="y-hk4"><h4>꼬리 → 터널링</h4>유한한 우물에서는 파동함수가 벽 밖으로 지수적으로 새어 나갔다. 벽(장벽)이 얇으면 그 꼬리가 반대편까지 닿는다 — 고전적으로는 넘을 수 없는 장벽을 통과하는 터널링이다.</div>

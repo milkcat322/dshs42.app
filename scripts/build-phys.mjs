@@ -1,6 +1,6 @@
 // 일반물리학Ⅱ 노트(공부 탭) 만들기: 원본 HTML 하나 → phys.html(권진영T) · phys2.html(윤석민T)
 //   node scripts/build-phys.mjs <일반물리학II.html>   원본에서 두 페이지를 다시 만듦 (+ 아래 조각)
-//   node scripts/build-phys.mjs                       원본 없이: phys2.html 에 scripts/phys/ 조각만 다시 넣음
+//   node scripts/build-phys.mjs                       원본 없이: phys.html · phys2.html 에 scripts/phys/ 조각만 다시 넣음
 // 원본은 저장소 밖에 있다(두 선생님 내용이 한 파일에 든 필기 노트). 여기서 하는 일:
 //   · 선생님별로 두 페이지로 나눔 (공부 탭의 과목 → 파트(선생님) 틀에 맞춤. 단원 · 첫 화면의 흐름 판 · 위쪽 줄을 그 선생님 것만 남김)
 //   · 수식 글꼴(KaTeX)은 미적분학Ⅱ 와 같아 calc-fonts.css 를 함께 씀 (다르면 멈춤)
@@ -13,6 +13,9 @@
 //   scripts/phys/home.html                           위쪽 단원 줄 · 첫 화면 흐름 판에 더하는 것 (<!--@이름--> 으로 나눔)
 //   scripts/phys/yoon.css · yoon.js                   그 단원들의 모양 · 움직이는 그림
 // 이 조각들은 phys2.html 에서 <!--y+ 이름 … --> ~ <!--/y+--> 사이에 들어간다. phys2.html 의 그 사이를 바로 고치지 말고 조각을 고쳐 다시 만든다.
+//
+// 권진영T 34.6 ~ 35.4 (불확정성 · 상보성 · 슈뢰딩거 방정식 · 퍼텐셜 우물 · 터널링 · 조화 진동자 · 3차원, 2026-12-06 2차 지필 필기)도 같은 방식:
+//   scripts/phys/k346.html · k352.html · k353.html · k354.html · kwon-home.html · kwon.css · kwon.js → phys.html 의 <!--k+ 이름 … --> ~ <!--/k+--> 사이
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +29,7 @@ const [, , src] = process.argv;
 
 // key = 원본의 단원 id 머리글자 (v-k29 · v-y30 …)
 const PARTS = [
-  { n: 1, key: 'k', file: 'phys.html', who: '권진영T', title: '전자기파 · 빛과 전자의 이중성', views: 5 },
+  { n: 1, key: 'k', file: 'phys.html', who: '권진영T', title: '전자기파 · 빛과 전자의 이중성 · 양자역학', views: 5 },
   { n: 2, key: 'y', file: 'phys2.html', who: '윤석민T', title: '기하광학 · 파동광학', views: 4 },
 ];
 
@@ -233,9 +236,17 @@ const FIT_JS = `<script>
 })();
 </script>`;
 
-// ── 윤석민T 5 · 6 · 7: scripts/phys/ 의 조각을 phys2.html 에 넣음 ──
+// ── 저장소 안의 조각(scripts/phys/)을 페이지에 넣음: 윤석민T 5 · 6 · 7 → phys2.html, 권진영T 34.6 ~ 35.4 → phys.html ──
 const ADD = join(HERE, 'phys');
-const ADD_VIEWS = ['y32d.html', 'y32e.html', 'y32f.html'];
+// mark: 페이지 안의 표시 (<!--y+ … --> · <!--k+ … -->), at: 그 조각을 넣을 자리 (바로 뒤에 넣음, 페이지에 한 번만 있어야 함)
+const FRAGS = {
+  y: { who: '윤석민T', mark: 'y', home: 'home.html', views: ['y32d.html', 'y32e.html', 'y32f.html'], css: 'yoon.css', js: 'yoon.js',
+    at: { nav: /<button data-go="v-y32c">[^<]*<\/button>/, cards: /<button class="nb hn" id="h-y32c"[\s\S]*?<\/button>/,
+      links: /<button class="lk" data-a="h-y32b" data-b="h-y32c"[^>]*><\/button>/, ys: /<div class="ys" id="y-h7">[\s\S]*?<\/div>/ } },
+  k: { who: '권진영T', mark: 'k', home: 'kwon-home.html', views: ['k346.html', 'k352.html', 'k353.html', 'k354.html'], css: 'kwon.css', js: 'kwon.js',
+    at: { nav: /<button data-go="v-kbo">[^<]*<\/button>/, cards: /<button class="nb hn" id="h-kbo"[\s\S]*?<\/button>/,
+      links: /<button class="lk" data-a="h-kcp" data-b="h-kbo"[^>]*><\/button>/, ys: /<div class="ys" id="y-h4">[\s\S]*?<\/div>/ } },
+};
 const KATEX_VERSION = '0.19.1';   // 원본 노트의 수식과 같은 버전이어야 글자 자리가 맞음 (phys*.html 머리의 KaTeX 배치 스타일)
 
 // KaTeX 는 저장소에 넣지 않는다: 있으면 쓰고, 없으면 임시 폴더에 한 번 받아 둔다
@@ -263,29 +274,29 @@ function renderMath(html, katex) {
   return html.replace(RE, (m, d, t, at) => d !== undefined ? tex(d, true, at) : tex(t, false, at));
 }
 
-const MARK = /\n<!--y\+ [^>]*-->[\s\S]*?<!--\/y\+-->/g;
-function addYoon(html) {
+function addFrags(html, key) {
+  const F = FRAGS[key];
   const read = (f) => readFileSync(join(ADD, f), 'utf8').trimEnd();
   const katex = loadKatex();
   const tex = (t) => renderMath(t, katex);
-  html = html.replace(MARK, '');   // 전에 넣은 것을 걷어 냄
-  const wrap = (name, t) => `\n<!--y+ ${name} (scripts/phys 의 조각 · build-phys.mjs 가 넣음) -->\n${t}\n<!--/y+-->`;
+  html = html.replace(new RegExp(`\\n<!--${F.mark}\\+ [^>]*-->[\\s\\S]*?<!--\\/${F.mark}\\+-->`, 'g'), '');   // 전에 넣은 것을 걷어 냄
+  const wrap = (name, t) => `\n<!--${F.mark}+ ${name} (scripts/phys 의 조각 · build-phys.mjs 가 넣음) -->\n${t}\n<!--/${F.mark}+-->`;
   // 자리(정규식에 걸린 곳) 바로 뒤에 넣음
   const put = (re, block) => {
     const hit = html.match(new RegExp(re.source, 'g')) || [];
-    if (hit.length !== 1) throw new Error(`윤석민T 조각: ${re} 가 ${hit.length}번 (기대 1번)`);
+    if (hit.length !== 1) throw new Error(`${F.who} 조각: ${re} 가 ${hit.length}번 (기대 1번)`);
     html = html.replace(re, (m) => m + block);
   };
   const home = {};
-  read('home.html').split(/<!--@(\w+)[^>]*-->\n/).forEach((t, i, a) => { if (i % 2) home[t] = a[i + 1].trimEnd(); });
-  for (const k of ['nav', 'cards', 'links', 'ys']) if (!home[k]) throw new Error('home.html 에 <!--@' + k + '--> 가 없음');
-  put(/<button data-go="v-y32c">[^<]*<\/button>/, wrap('nav', home.nav));
-  put(/<button class="nb hn" id="h-y32c"[\s\S]*?<\/button>/, wrap('cards', tex(home.cards)));
-  put(/<button class="lk" data-a="h-y32b" data-b="h-y32c"[^>]*><\/button>/, wrap('links', home.links));
-  put(/<div class="ys" id="y-h7">[\s\S]*?<\/div>/, wrap('ys', tex(home.ys)));
-  put(/<\/section>(?=\s*<\/main>)/, wrap('views', ADD_VIEWS.map((f) => tex(read(f))).join('\n\n')));
-  put(/<\/style>(?=\s*<\/head>)/, wrap('css', `<style>\n${read('yoon.css')}\n</style>`));
-  put(/P\.start\(\);\n\}\)\(\);\n<\/script>/, wrap('js', `<script>\n${read('yoon.js')}\n</script>`));
+  read(F.home).split(/<!--@(\w+)[^>]*-->\n/).forEach((t, i, a) => { if (i % 2) home[t] = a[i + 1].trimEnd(); });
+  for (const k of ['nav', 'cards', 'links', 'ys']) if (!home[k]) throw new Error(F.home + ' 에 <!--@' + k + '--> 가 없음');
+  put(F.at.nav, wrap('nav', home.nav));
+  put(F.at.cards, wrap('cards', tex(home.cards)));
+  put(F.at.links, wrap('links', home.links));
+  put(F.at.ys, wrap('ys', tex(home.ys)));
+  put(/<\/section>(?=(?:\s*<!--[^>]*-->)*\s*<\/main>)/, wrap('views', F.views.map((f) => tex(read(f))).join('\n\n')));
+  put(/<\/style>(?=\s*<\/head>)/, wrap('css', `<style>\n${read(F.css)}\n</style>`));
+  put(/P\.start\(\);\n\}\)\(\);\n<\/script>/, wrap('js', `<script>\n${read(F.js)}\n</script>`));
   // 확인: 겹치는 id · 가리킬 곳 없는 버튼
   const page = html.slice(html.indexOf('<body'), html.indexOf('</main>'));   // 스크립트 안의 글자는 보지 않음
   const ids = new Map();
@@ -296,12 +307,14 @@ function addYoon(html) {
   return html;
 }
 
-// 원본 없이: phys2.html 의 조각만 다시 넣음
+// 원본 없이: phys.html · phys2.html 의 조각만 다시 넣음
 if (!src) {
-  const f = join(ROOT, 'phys2.html');
-  const out = addYoon(readFileSync(f, 'utf8'));
-  writeFileSync(f, out);
-  console.log('phys2.html', (out.length / 1024).toFixed(0) + ' KB', '(조각만 다시 넣음)');
+  for (const p of PARTS) {
+    const f = join(ROOT, p.file);
+    const out = addFrags(readFileSync(f, 'utf8'), p.key);
+    writeFileSync(f, out);
+    console.log(p.file, (out.length / 1024).toFixed(0) + ' KB', '(조각만 다시 넣음)');
+  }
   process.exit(0);
 }
 
@@ -337,8 +350,9 @@ for (const p of PARTS) {
   must(/<p class="hsub">([\s\S]*?)<\/p>/, (m, t) => {
     const mine = t.split(' · ').find((x) => x.startsWith(p.who + ' — '));
     if (!mine) throw new Error(`${p.who}: 한 줄 소개를 못 찾음`);
-    return `<p class="hsub">${mine}</p>`;
+    return `<p class="hsub">${mine}${p.key === 'k' ? ', 불확정성 원리에서 양자역학까지' : ''}</p>`;   // 권진영T 34.6 ~ 35.4 는 조각(scripts/phys/k*.html)
   });
+  if (p.key === 'k') must(/(<div class="home-h">권진영T · CH 29, CH 34)</, '$1, CH 35<');
   must(/<h1>일반물리학 II<\/h1>/, `<h1>일반물리학Ⅱ <small style="font-size:.5em;font-weight:500;color:var(--muted)">${p.who}</small></h1>`);
   // 위쪽 줄: 맨 앞 버튼은 어디로 가는지 알 수 있게, FIT_JS 가 찾을 id
   must(/<header class="bar">/, '<header class="bar" id="bar">');
@@ -365,7 +379,7 @@ ${HEAD_JS(p.n)}
 ${style.trimEnd()}
 ${PHYS_CSS}
 </head>${body}`;
-  const fin = p.key === 'y' ? addYoon(out) : out;
+  const fin = addFrags(out, p.key);
   writeFileSync(join(ROOT, p.file), fin);
   console.log(p.file, (fin.length / 1024).toFixed(0) + ' KB');
 }

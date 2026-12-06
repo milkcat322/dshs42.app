@@ -1,0 +1,101 @@
+<!-- ═════════ 35.3 터널링 · 조화 진동자 · 35.4 3차원 ═════════ -->
+<section class="view" id="v-ktun" hidden>
+  <h2>35.3 Quantum Tunneling · Harmonic Oscillator · 35.4 3차원</h2>
+  <p class="lead">파동함수는 장벽 속에서 지수적으로 줄어들 뿐 0이 되지 않는다. 퍼텐셜이 포물선이면 조화 진동자, 3차원 상자에서는 축퇴가 생긴다.</p>
+  <div class="sheetw"><div class="board">
+
+    <div class="nb" id="kt-1" style="--c:1/6">
+      <h3>Quantum Tunneling</h3>
+      <canvas id="kt1" class="figc" role="img" aria-label="영역 I(U=0), 장벽 II(높이 U0, 0부터 a까지), 영역 III(U=0). 왼쪽에서 온 파동이 장벽 속에서 줄어들고 오른쪽으로 작게 빠져나간다"></canvas>
+    </div>
+
+    <div class="nb" id="kt-2" style="--c:6/13">
+      <p>Ⅰ : $\psi_{\rm I}(x)=\underbrace{\htmlClass{ring}{Ae^{ikx}}}_{\htmlClass{c-def}{\text{입사}}}+\underbrace{Be^{-ikx}}_{\text{반사}}$</p>
+      <p>Ⅱ : $\psi_{\rm II}(x)=Ce^{\alpha x}+\htmlClass{ring}{De^{-\alpha x}}$ &nbsp; <span class="c-def">$C\neq0$ &nbsp;$\alpha$가 크면 감소항이 지배적</span></p>
+      <p>Ⅲ : $\psi_{\rm III}(x)=\htmlClass{ring}{Fe^{ikx}}+\htmlClass{strike}{\cancel{Ge^{-ikx}}}$ &nbsp; <span class="c-cond">3번 영역의 반사는 물리적으로 무의미</span></p>
+      <p class="c-def ann" style="margin:10px 0 2px">총에너지 $E$ 보존, 장벽 양쪽 $U=0$</p>
+      <p>① 입사파와 투과파의 <span class="wav">파장 동일</span>, <span class="wav">운동에너지 동일</span></p>
+      <p>② 투과계수 &nbsp; $T=\dfrac{|F|^2}{|A|^2}\doteq\dfrac{|De^{-\alpha a}|^2}{|D|^2}=e^{-2\alpha a}$ <button class="arw" data-why="w-kt2">⇒</button></p>
+      <div class="why" id="w-kt2"><div class="in"><div class="w">장벽 안에서는 감소항 $De^{-\alpha x}$가 지배적이라, 장벽 왼쪽 끝($x=0$)에서 $D$였던 진폭이 오른쪽 끝($x=a$)에서는 $De^{-\alpha a}$로 줄어든다. 경계에서 파동함수가 이어지므로 들어온 진폭($A\sim D$)과 나간 진폭($F\sim De^{-\alpha a}$)의 비가 이만큼이고, 확률은 진폭의 제곱이라 $T\approx e^{-2\alpha a}$.</div></div></div>
+      <div class="nb cond bx">
+        <p>두께 얇음 &nbsp;$a\downarrow$ &nbsp;⇒ $T\uparrow$ ⇒ 투과 good</p>
+        <p>$E\uparrow$, 질량 $m\downarrow$ ⇒ $\alpha=\dfrac{\sqrt{2m(U_0-E)}}{\hbar}\downarrow$ ⇒ $T\uparrow$ ⇒ 투과 good</p>
+      </div>
+    </div>
+
+    <div class="sim" id="kt-sim" style="--c:1/13">
+      <h3>장벽 두께 · 에너지 · 질량을 바꾸면</h3>
+      <p class="d">장벽 높이 $U_0=10$ eV. 왼쪽에서 들어온 파동(진폭 1)이 장벽을 지나 얼마나 남는지 본다.</p>
+      <canvas id="ktS" role="img" aria-label="장벽을 지나는 파동. 장벽이 두꺼울수록, 에너지가 낮을수록, 질량이 클수록 오른쪽으로 빠져나가는 파동이 작다"></canvas>
+      <div class="ctl">
+        <label>두께 $a$ <input type="range" id="ktA" min="0.05" max="1" step="0.01" value="0.3" style="width:170px"><output id="ktAo"></output></label>
+        <label>에너지 $E$ <input type="range" id="ktE" min="0.5" max="9.5" step="0.1" value="5" style="width:170px"><output id="ktEo"></output></label>
+        <span class="seg" role="group" aria-label="입자"><button class="pill on" data-ktm="1">전자</button><button class="pill" data-ktm="207">뮤온 (207배)</button><button class="pill" data-ktm="1836">양성자 (1836배)</button></span>
+      </div>
+      <p class="msg" id="ktMsg"></p>
+    </div>
+
+    <div class="nb" id="kh-1" style="--c:1/13">
+      <h3>Harmonic Oscillator <span class="c-proof ann">← 만약 $U$가 용수철 진동자처럼 <span style="font-size:1.25em">∪</span> 모양이라면?</span></h3>
+      <div class="figrow" style="grid-template-columns:minmax(0,.7fr) auto minmax(0,1.6fr)">
+        <div>
+          <p><b>용수철 진동자</b></p>
+          <p>$\ddot x+\dfrac km x=0$<br><span class="ann c-mute">$x(t)$</span></p>
+          <p>$E=\dfrac12kA^2$</p>
+        </div>
+        <span style="font-size:22px;color:var(--muted)">⇒</span>
+        <div>
+          <p><b>조화 진동자</b></p>
+          <p>$\dfrac{d^2\psi}{dx^2}+\dfrac{2m\big(E-\frac12kx^2\big)}{\hbar^2}\psi=0$<br><span class="ann c-mute">$\psi(x)$</span></p>
+          <p><span class="core">$E_n=\big(\htmlClass{c-cond}{n}+\frac12\big)\hbar\omega$</span> <span class="c-cond ann">$n=0,1,2,\cdots$</span></p>
+          <p class="c-def">⇒ 불확정성의 원리로 얻은 조화 진동자 최소 $E$ $(n=0)$ &nbsp;$\dfrac12\hbar\omega$ <button class="arw q" data-why="w-kh1">34.6 예제</button></p>
+          <div class="why" id="w-kh1"><div class="in"><div class="w">34.6 예제에서 $\Delta x\Delta p\ge\hbar/2$만으로 구한 최소에너지 $E_{\min}=\frac{\hbar}{2}\sqrt{k/m}=\frac12\hbar\omega$가, 슈뢰딩거 방정식을 제대로 푼 바닥상태 $E_0=(0+\frac12)\hbar\omega$와 정확히 같다.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nb" id="kh-2" style="--c:1/6">
+      <canvas id="kh1" class="figc" role="img" aria-label="포물선 퍼텐셜 안의 n=0(½ħω), n=1(3/2ħω) 준위와 파동함수. 준위 간격은 ħω로 일정하다"></canvas>
+    </div>
+
+    <div class="sim" id="kh-sim" style="--c:6/13">
+      <h3>$n$을 키우면 — 대응원리!</h3>
+      <canvas id="khS" role="img" aria-label="양자수 n인 조화 진동자의 확률밀도(빨강)와 고전적 확률분포(파랑 점선). n이 커지면 구간별로 평균 낸 분포가 고전과 비슷해진다"></canvas>
+      <div class="ctl"><label>양자수 $n$ <input type="range" id="khN" min="0" max="40" step="1" value="12" style="width:220px"><output id="khNo"></output></label></div>
+      <p><span class="c-cond">양자수($n$)가 커지니, 확률밀도는 구간별로 평균 낸 분포가 고전과 비슷해진다.</span> <button class="arw" data-why="w-kh2">⇒</button></p>
+      <div class="why" id="w-kh2"><div class="in"><div class="w">고전적인 용수철 물체는 양 끝($x=\pm A$)에서 멈췄다가 되돌아오므로 끝 근처에 가장 오래 머문다 — 발견 확률이 끝에서 가장 크다(파랑 점선). 바닥상태($n=0$)는 가운데가 가장 큰 정반대 모양이지만, $n$이 커지면 $|\psi|^2$의 봉우리가 끝으로 갈수록 높아져 고전 분포를 따라간다.</div></div></div>
+    </div>
+
+    <div class="nb" id="k3-1" style="--c:1/5">
+      <h3>35.4 Quantum Mechanics in 3 Dimensions</h3>
+      <canvas id="k3a" class="figc" role="img" aria-label="한 변이 L인 정육면체 상자. 안은 U=0, 밖은 U=무한대. 안에 질량 m, 에너지 E인 입자"></canvas>
+    </div>
+
+    <div class="nb" id="k3-2" style="--c:5/13">
+      <p>$\Big(\dfrac{\partial^2\psi}{\partial x^2}+\dfrac{\partial^2\psi}{\partial y^2}+\dfrac{\partial^2\psi}{\partial z^2}\Big)+\htmlClass{ring}{\dfrac{2mE}{\hbar^2}}\psi=0$ &nbsp; <span class="c-def">$k^2=k_x^2+k_y^2+k_z^2$</span></p>
+      <p>$\psi(x,y,z)=\psi(x)\psi(y)\psi(z)$<br>
+      $\phantom{\psi(x,y,z)}=\sqrt{\dfrac{8}{L^3}}\sin\!\Big(\dfrac{n_x\pi}{L}x\Big)\sin\!\Big(\dfrac{n_y\pi}{L}y\Big)\sin\!\Big(\dfrac{n_z\pi}{L}z\Big)$ <button class="arw" data-why="w-k32">⇒</button></p>
+      <div class="why" id="w-k32"><div class="in"><div class="w">상자 안에서는 $x$, $y$, $z$ 방향이 서로 얽히지 않아 $\psi$를 세 1차원 함수의 곱으로 놓을 수 있다. 각 방향이 폭 $L$인 1차원 무한 우물과 똑같아 $\sqrt{2/L}\sin(n\pi x/L)$가 셋 곱해지고, $(\sqrt{2/L})^3=\sqrt{8/L^3}$. 에너지는 세 방향의 에너지 합이다.</div></div></div>
+      <p>$E_{n_x,n_y,n_z}=\dfrac{\pi^2\hbar^2}{2mL^2}\big(n_x^2+n_y^2+n_z^2\big)$ &nbsp; <span class="c-def">$\dfrac{\pi^2\hbar^2}{2mL^2}=E_0$</span></p>
+    </div>
+
+    <div class="sim" id="k3-sim" style="--c:1/13">
+      <h3>축퇴 degenerate state</h3>
+      <canvas id="k3S" style="max-width:680px" role="img" aria-label="에너지 준위 그림. 정육면체에서는 E112, E121, E211이 모두 6E0로 같다(축퇴). 한 변을 2L로 늘리면 갈라진다"></canvas>
+      <div class="ctl"><span class="seg" role="group" aria-label="상자"><button class="pill on" data-k3="1">⟨L, L, L⟩ 정육면체</button><button class="pill" data-k3="2">⟨L, L, 2L⟩</button></span></div>
+      <p><span class="c-def"><u>대칭적</u>이라 축퇴가 일어난다.</span> &nbsp;<span class="c-cond">대칭성을 깨면 에너지 갈라짐 &nbsp;eg) ⟨L, L, 2L⟩</span> <button class="arw" data-why="w-k3">⇒</button></p>
+      <p class="exam">시험 출제 (정량적으로 구하기)</p>
+      <div class="why" id="w-k3"><div class="in"><div class="w">
+        <p>정육면체에서는 $(n_x,n_y,n_z)=(1,1,2),(1,2,1),(2,1,1)$이 모두 $1+1+4=6$이라 $6E_0$로 같다 — 방향만 바꾼 상태들이 같은 에너지를 가지는 축퇴. 바닥상태 $(1,1,1)$은 $3E_0$ 하나뿐이다.</p>
+        <p>$z$ 방향만 $2L$로 늘리면 $E=E_0\big(n_x^2+n_y^2+\frac{n_z^2}{4}\big)$. $(1,1,1)=2.25E_0$, $(1,1,2)=3E_0$, $(1,2,1)=(2,1,1)=5.25E_0$ … 처음 $6E_0$로 같던 셋 중 $z$로 들뜬 $(1,1,2)$만 떨어져 나간다. 남은 $(1,2,1)$, $(2,1,1)$은 $x$ · $y$가 여전히 대칭이라 계속 축퇴.</p>
+      </div></div></div>
+    </div>
+
+    <button class="lk" data-a="kt-1" data-b="kt-2" data-why="y-kt1"></button>
+    <button class="lk" data-a="kh-2" data-b="kh-sim" data-why="y-kt2"></button>
+    <button class="lk" data-a="k3-1" data-b="k3-2" data-why="y-kt3"></button>
+  </div></div>
+  <div class="ys" id="y-kt1"><h4>영역마다 해를 고른다</h4>Ⅰ · Ⅲ은 $E>U=0$이라 진동하는 해, 장벽 Ⅱ는 $E<U_0$이라 지수 해. Ⅲ에는 왼쪽으로 돌아오는 파동을 만들 것이 없으므로 $G=0$.</div>
+  <div class="ys" id="y-kt2"><h4>준위 그림 → 큰 n</h4>준위 간격은 $\hbar\omega$로 일정하다. $n$을 아주 크게 하면 확률밀도가 고전적인 용수철 물체의 분포를 닮아 간다.</div>
+  <div class="ys" id="y-kt3"><h4>1차원 → 3차원</h4>정육면체 상자는 1차원 무한 우물 세 개를 곱한 것이다. 양자수도 $n_x$, $n_y$, $n_z$ 세 개.</div>
+</section>

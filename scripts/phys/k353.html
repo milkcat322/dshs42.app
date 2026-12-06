@@ -1,0 +1,102 @@
+<!-- ═════════ 35.3 Particles and Potential — 무한 · 유한 퍼텐셜 우물 ═════════ -->
+<section class="view" id="v-kwell" hidden>
+  <h2>35.3 Particles and Potential — 퍼텐셜 우물</h2>
+  <p class="lead">입자를 우물에 가두고 물질파로 본다. 경계조건이 허용된 파수 $k$, 곧 허용된 에너지 $E_n$을 정한다.</p>
+  <div class="sheetw"><div class="board">
+
+    <div class="nb" id="kw-1" style="--c:1/5">
+      <h3>The Infinite Square Well</h3>
+      <canvas id="kw1" class="figc" role="img" aria-label="x가 0보다 작거나 L보다 큰 곳은 퍼텐셜이 무한대인 벽, 0과 L 사이는 퍼텐셜 0. 그 안에 질량 m, 에너지 E인 입자"></canvas>
+      <p style="text-align:center">$0<x<L$</p>
+    </div>
+
+    <div class="nb" id="kw-2" style="--c:5/13">
+      <p><b>Schrödinger Equation</b> &nbsp; $\dfrac{d^2\psi}{dx^2}+\htmlClass{c-cond}{\underbrace{\dfrac{2mE}{\hbar^2}}_{k^2}}\psi=0$</p>
+      <div class="par" style="grid-template-columns:auto minmax(0,1fr);justify-items:start;gap:8px 20px">
+        <b>일반해</b><span>$\psi(x)=A\sin(kx)+B\cos(kx)$</span>
+        <b>경계조건</b><span>$\psi(0)=0$, &nbsp;$\psi(L)=0$ &nbsp;→&nbsp; <span class="c-def">$B=0$</span>, &nbsp;<span class="c-def">$kL=n\pi$</span> <span class="c-cond">⇒ 허용된 파수 $k$</span> <button class="arw" data-why="w-kw2">⇒</button></span>
+        <b>규격화</b><span>$\displaystyle\int_0^L|\psi|^2dx=1$ &nbsp; <span class="c-def">$\psi(x)=A\sin\!\Big(\dfrac{n\pi}{L}x\Big)$ &nbsp;∴ $A=\sqrt{\dfrac2L}$</span> <button class="arw" data-why="w-kw3">⇒</button></span>
+        <b>파동함수</b><span>$\psi(x)=\sqrt{\dfrac2L}\sin\!\Big(\dfrac{n\pi x}{L}\Big)$</span>
+      </div>
+      <div class="why" id="w-kw2"><div class="in"><div class="w">벽 밖은 $U=\infty$라 입자가 있을 수 없다($\psi=0$). 파동함수는 이어져야 하므로 벽에서 $\psi=0$. $\psi(0)=B=0$이고, $\psi(L)=A\sin(kL)=0$에서 $A\neq0$이려면 $kL=n\pi$ — 양 끝이 고정된 줄의 정상파와 같다. $k=n\pi/L$을 $\frac{2mE}{\hbar^2}=k^2$에 넣으면 $E_n=\frac{\hbar^2k^2}{2m}=\frac{\pi^2\hbar^2}{2mL^2}n^2$.</div></div></div>
+      <div class="why" id="w-kw3"><div class="in"><div class="w">$\int_0^LA^2\sin^2\frac{n\pi x}{L}dx=A^2\cdot\frac L2=1$ ($\sin^2$의 평균이 $\frac12$). 그래서 $A=\sqrt{2/L}$.</div></div></div>
+    </div>
+
+    <div class="nb" id="kw-3" style="--c:1/6">
+      <canvas id="kw2" class="figc" role="img" aria-label="무한 우물의 E1, E2, E3 준위와 각 준위의 파동함수(파랑), 확률밀도(빨강). E2는 E1의 4배. 위쪽은 양자수가 매우 큰 경우로 확률밀도가 거의 고르게 퍼진다"></canvas>
+      <p class="ann"><span class="c-def">$\psi$</span> &nbsp; <span class="c-cond">$|\psi|^2$ ⇒ 확률</span></p>
+    </div>
+
+    <div class="nb cond" id="kw-4" style="--c:6/13">
+      <p>★ &nbsp;$\psi_n(x)=\sqrt{\dfrac2L}\sin\!\Big(\dfrac{n\pi x}{L}\Big)$</p>
+      <p>★ &nbsp;$E_n=\dfrac{\pi^2\hbar^2}{2mL^2}n^2$ &nbsp;<span class="c-def">$(n=1,2,\cdots)$</span></p>
+      <p>★ &nbsp;$P=\displaystyle\int_{x_1}^{x_2}|\psi|^2dx$</p>
+      <p class="c-cond" style="text-align:right;font-weight:700">★ 암기 ★</p>
+      <p class="c-proof">대응원리 : 양자수($n$) 증가 ⇒ 고전역학의 모습 <button class="arw" data-why="w-kw4">⇒</button></p>
+      <div class="why" id="w-kw4"><div class="in"><div class="w">고전적인 입자는 벽 사이를 같은 빠르기로 오가므로 어디서든 발견될 확률이 같다. $n$이 작으면 $|\psi|^2$에 봉우리와 0인 마디가 뚜렷하지만, $n$이 커지면 봉우리가 촘촘해져 조금만 넓게 평균 내도 고르게 퍼진 고전적 분포가 된다(그림 맨 위 물결).</div></div></div>
+    </div>
+
+    <div class="sim" id="kw-sim" style="--c:1/13">
+      <h3>$P=\int_{x_1}^{x_2}|\psi_n|^2dx$ — 구간을 직접 잡아 보기</h3>
+      <p class="exam">시험 : $0\sim L$, 첫 번째 들뜬 상태의 최대 검출확률 지점? &nbsp;바닥상태에서 $0\sim\frac L4$ 사이의 전자 발견 확률? → 적분할 수 있어야 함.</p>
+      <canvas id="kwS" role="img" aria-label="무한 우물 속 n번째 상태의 파동함수와 확률밀도. 끌어서 고른 구간의 넓이가 발견 확률"></canvas>
+      <div class="ctl">
+        <label>양자수 $n$ <input type="range" id="kwN" min="1" max="12" step="1" value="1" style="width:200px"><output id="kwNo"></output></label>
+        <button class="pill" data-kw="1,0,0.25">바닥상태 · 0 ~ L/4</button>
+        <button class="pill" data-kw="2,0.15,0.35">첫 번째 들뜬 상태</button>
+        <button class="pill" data-kw="1,0.333333,0.666667">바닥상태 · L/3 ~ 2L/3</button>
+      </div>
+      <p class="msg" id="kwMsg"></p>
+      <button class="arw q" data-why="w-kwS">적분 풀이</button>
+      <div class="why" id="w-kwS"><div class="in"><div class="w">
+        <p>$\sin^2\theta=\frac{1-\cos2\theta}{2}$를 쓰면 $\displaystyle\int_{x_1}^{x_2}\frac2L\sin^2\frac{n\pi x}{L}dx=\Big[\frac xL-\frac{1}{2n\pi}\sin\frac{2n\pi x}{L}\Big]_{x_1}^{x_2}$.</p>
+        <p>바닥상태 $0\sim\frac L4$ : $\frac14-\frac{1}{2\pi}\sin\frac\pi2=\frac14-\frac1{2\pi}\approx0.091$.</p>
+        <p>최대 검출확률 지점은 $|\psi_n|^2$이 가장 큰 곳, $\sin\frac{n\pi x}{L}=\pm1$인 곳. 첫 번째 들뜬 상태($n=2$)는 $x=\frac L4,\ \frac{3L}4$ (가운데 $\frac L2$는 마디라 확률 0).</p>
+      </div></div></div>
+    </div>
+
+    <div class="nb" id="kw-5" style="--c:1/6">
+      <h3>Finite Potential Well</h3>
+      <canvas id="kw3" class="figc" role="img" aria-label="0과 L 사이는 퍼텐셜 0, 바깥은 높이 U0인 벽. 왼쪽부터 영역 I, II, III. 안에 질량 m, 에너지 E인 입자"></canvas>
+      <p><b>고전적</b> : $0\sim L$ &nbsp;<span class="c-def">$E$ 일정</span> ⇒ 탈출 ✕</p>
+      <p><b>파동</b> : <span class="c-cond">$n$이 커지면</span> ⇒ <span class="c-def">$E$ 커질 수 있음</span> ⇒ 탈출 가능</p>
+    </div>
+
+    <div class="nb" id="kw-6" style="--c:6/13">
+      <p>Ⅰ, Ⅲ &nbsp; $\dfrac{d^2\psi}{dx^2}-\htmlClass{c-def}{\underbrace{\dfrac{2m(U_0-E)}{\hbar^2}}_{\alpha^2}}\psi=0$</p>
+      <p style="padding-left:2.2em">$\psi_{\rm I}(x)=Ae^{\alpha x}+\htmlClass{strike}{\cancel{Be^{-\alpha x}}}$ &nbsp;<span class="c-cond ann">발산항 제거</span><br>$\psi_{\rm III}(x)=\htmlClass{strike}{\cancel{Ce^{\alpha x}}}+De^{-\alpha x}$ <button class="arw" data-why="w-kw6">⇒</button></p>
+      <div class="why" id="w-kw6"><div class="in"><div class="w">영역 Ⅰ은 $x<0$이라 $x\to-\infty$로 가면 $e^{-\alpha x}$가 끝없이 커진다. 영역 Ⅲ은 $x\to+\infty$에서 $e^{\alpha x}$가 끝없이 커진다. 확률 $|\psi|^2$을 다 더해 1이 되어야 하므로 발산하는 항은 계수가 0이어야 한다.</div></div></div>
+      <p>Ⅱ &nbsp; $\dfrac{d^2\psi}{dx^2}+\htmlClass{c-cond}{\underbrace{\dfrac{2mE}{\hbar^2}}_{k^2}}\psi=0$</p>
+      <p style="padding-left:2.2em">$\psi_{\rm II}(x)=Fe^{ikx}+Ge^{-ikx}$</p>
+      <p><span class="c-def">경계조건으로 규격화</span> &nbsp;($x=0,L$ 연속, 미분도 연속 ⇒ 4개 식)<br><span class="c-def">⇒ $A$, $D$, $F$, $G$</span></p>
+    </div>
+
+    <div class="nb" id="kw-7" style="--c:1/7">
+      <canvas id="kw4" class="figc" role="img" aria-label="유한 우물의 n=1, n=2 파동함수. 벽 밖으로 꼬리가 지수적으로 줄어들며 이어진다"></canvas>
+      <ul class="dots c-def">
+        <li>유한한 개수의 파동함수</li>
+        <li>$E\uparrow\ \to\ \alpha\downarrow\ \to\ e^{-\alpha x}$<br>$n$이 클수록 꼬리가 길어진다</li>
+        <li>파동함수가 지수적으로 사라진다</li>
+      </ul>
+    </div>
+
+    <div class="sim" id="kw-8" style="--c:7/13">
+      <h3>같은 폭과 같은 바닥에서 비교한 에너지 준위</h3>
+      <p class="exam">시험 : 무한 퍼텐셜 우물과 $E$ 그래프 정성적 비교</p>
+      <canvas id="kw5" role="img" aria-label="왼쪽 무한 우물의 준위 1, 4, 9. 오른쪽 유한 우물의 준위는 같은 n에서 모두 더 낮고 개수가 유한하다. 아래는 바닥상태 파동함수: 무한 우물은 벽에서 0, 유한 우물은 벽 밖까지 꼬리가 이어진다"></canvas>
+      <div class="ctl"><label>벽 높이 $U_0$ <input type="range" id="kwU" min="1.5" max="40" step="0.25" value="6.25" style="width:190px"><output id="kwUo"></output></label></div>
+      <p class="capt">세로축은 무한 우물의 바닥상태 에너지 $E_1$을 1로 잡은 값. $U_0$를 키우면 유한 우물의 준위가 무한 우물의 1, 4, 9 …에 다가간다.</p>
+      <button class="arw q" data-why="w-kw8">왜 더 낮은가</button>
+      <div class="why" id="w-kw8"><div class="in"><div class="w">유한 우물에서는 파동함수가 벽 밖까지 새어 나가, 파동이 실제로 쓰는 폭이 $L$보다 넓다. 파장이 길어지니 $k$가 작아지고 $E=\frac{\hbar^2k^2}{2m}$도 작아진다. 또 $E>U_0$인 상태는 갇혀 있지 않으므로 갇힌 상태(준위)의 개수는 유한하다.</div></div></div>
+    </div>
+
+    <button class="lk" data-a="kw-1" data-b="kw-2" data-why="y-kw1"></button>
+    <button class="lk" data-a="kw-3" data-b="kw-4" data-why="y-kw2"></button>
+    <button class="lk" data-a="kw-5" data-b="kw-6" data-why="y-kw3"></button>
+    <button class="lk" data-a="kw-7" data-b="kw-8" data-why="y-kw4"></button>
+  </div></div>
+  <div class="ys" id="y-kw1"><h4>얘를 물질파로 보자</h4>우물 안($U=0$)에서는 $E>U$이므로 ①의 진동하는 해다. 벽에서 0이 되는 정상파만 살아남는다.</div>
+  <div class="ys" id="y-kw2"><h4>그림 → 외울 식</h4>$E_n\propto n^2$이라 $E_2=4E_1$, $E_3=9E_1$. 확률은 $|\psi|^2$을 구간에서 적분한다.</div>
+  <div class="ys" id="y-kw3"><h4>벽이 유한하면</h4>벽 안(Ⅰ, Ⅲ)은 $E<U_0$이라 ②의 지수 꼴, 우물 안(Ⅱ)은 진동 꼴. 경계에서 이어 붙인다.</div>
+  <div class="ys" id="y-kw4"><h4>무한 우물과 견주기</h4>같은 폭 · 같은 바닥이라면 유한 우물의 준위는 꼬리 때문에 모두 조금씩 낮고, 개수가 유한하다.</div>
+</section>
