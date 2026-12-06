@@ -563,6 +563,13 @@ table.wb { width: 100%; border-collapse: collapse; table-layout: fixed; }
 table.wb td { border: 1px solid var(--rule); padding: 7px 9px; vertical-align: top; line-height: 1.45; }
 table.wb td.nil { background: transparent; }
 table.wb .w { font-weight: 700; font-size: 15px; color: var(--ink); margin-right: 6px; }
+table.wb td[data-wb] { position: relative; padding-right: 30px; }
+.wb .w.imp, .wbleg .w.imp { background: linear-gradient(transparent 52%, rgba(255, 222, 0, .55) 52%, rgba(255, 222, 0, .55) 92%, transparent 92%); padding: 0 2px; }
+html[data-theme="dark"] .wb .w.imp, html[data-theme="dark"] .wbleg .w.imp { background: linear-gradient(transparent 52%, rgba(255, 214, 0, .42) 52%, rgba(255, 214, 0, .42) 92%, transparent 92%); }
+.wbleg .w.imp { font-weight: 700; color: var(--ink); }
+.wbm { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; border: 0; background: none; padding: 0; font-size: 16px; line-height: 24px; color: var(--ink-3); cursor: pointer; }
+.wbm.on { color: #f0a500; }
+.btn[aria-pressed="true"] { border-color: var(--u1); color: var(--u1); }
 table.wb .cx { display: block; font-size: 12.5px; color: var(--ink-2); }
 table.wb .lb { font-size: 11.5px; color: var(--ink-3); }
 table.wb tr.sec th { text-align: left; padding: 14px 2px 6px; font-size: 13.5px; color: var(--u1); font-weight: 700; border: 0; }
@@ -888,18 +895,36 @@ const WORDS = [
     ['새', '부분 — 형태만 같음 (명사 / 관형사)', '날아가는 새 / 새 신발'], ['한', '부분 — 형태만 같음 (관형사 / 의존 명사)', '한 사람 / 힘이 닿는 한'], ['쓰다', '부분 — 형태만 같음 (형용사 / 동사)', '약이 쓰다 / 모자를 쓰다'],
     ['그', '부분 — 형태만 같음 (관형사 / 대명사)', '그 책을 줘 / 그는 여기 있다'], ['누르다', '부분 — 둘 다 다름 (눌러 / 누르러)', '상대 팀을 누르고 / 누르고 붉게 든 단풍'], ['이르다', '부분 — 둘 다 다름 (이르러 / 일러)', '장소에 이르니 / 포기하기엔 이르니']]],
 ];
+// 형광펜: 선생님이 녹음 · 필기에서 짚었거나 체크리스트에 있는 단어 (단어|예문)
+const WORDS_KEY = ([w, , cx]) => w + '|' + (cx || '');
+const WORDS_IMP = new Set([
+  '메마르다|', '밟히다|',                                                        // 녹음 “얘 잘 봐야 돼” · 어근/어간 구분
+  '큰아버지|', '늦잠|', '덮밥|', '새해|', '부슬비|', '알아보다|', '뛰놀다|',     // 3쪽 탐구 활동
+  '논밭|', '돌다리|', '춘추|',                                                    // 대등 · 종속 · 융합 대표 예
+  '살얼음|', '벽돌집|', '민물고기|', '눈웃음|', '코웃음|', '집집이|', '놀이터|', '볶음밥|', // 4쪽 필기 “이 지문 시험에 그대로 냄”
+  '신|신을 벗다 / 신이 나다', '걸음 / 거름|', '반드시 / 반듯이|',                // 동형 · 이형 동음이의어
+  '쓰다|모자를 쓰다 / 편지를 쓰다', '묻다|땅에 묻다 / 길을 묻다', '새|날아가는 새 / 새 신발', '누르다|상대 팀을 누르고 / 누르고 붉게 든 단풍', // 절대 · 부분
+  '그|그 책을 줘 / 그는 여기 있다', '갈다|전등을 갈다 / 칼을 갈다', '걷다|커튼을 걷다 / 비를 맞으며 걷다', '한|한 사람 / 힘이 닿는 한', // 35번 예시
+  '이르다|장소에 이르니 / 포기하기엔 이르니', '이르다|장소에 이르니 / 조심하라고 이르니', '바르다|가시를 바르고 / 벽지를 바르고', // 36번 예시
+]);
 function words() {
-  const n = WORDS.reduce((a, [, ws]) => a + ws.length, 0), hide = !!st.wbHide;
-  const cell = ([w, lb, cx], k) => `<td data-wb="${k}"><span class="w">${esc(w)}</span>${cx ? `<span class="cx">${esc(cx)}</span>` : ''}<span class="lb">${esc(lb)}</span></td>`;
-  let k = 0;
-  const body = WORDS.map(([title, ws]) => {
+  const hide = !!st.wbHide, bm = st.wbBm || (st.wbBm = {}), only = !!st.wbOnly;
+  const all = WORDS.reduce((x, [, ws]) => x + ws.length, 0), nb = WORDS.reduce((x, [, ws]) => x + ws.filter((w) => bm[WORDS_KEY(w)]).length, 0);
+  const nImp = WORDS.reduce((x, [, ws]) => x + ws.filter((w) => WORDS_IMP.has(WORDS_KEY(w))).length, 0);
+  const cell = (it) => { const [w, lb, cx] = it, key = WORDS_KEY(it), on = !!bm[key];
+    return `<td data-wb><button type="button" class="wbm${on ? ' on' : ''}" data-wbm="${esc(key)}" aria-pressed="${on}" aria-label="북마크">${on ? '★' : '☆'}</button><span class="w${WORDS_IMP.has(key) ? ' imp' : ''}">${esc(w)}</span>${cx ? `<span class="cx">${esc(cx)}</span>` : ''}<span class="lb">${esc(lb)}</span></td>`; };
+  const body = WORDS.map(([title, ws0]) => {
+    const ws = only ? ws0.filter((w) => bm[WORDS_KEY(w)]) : ws0; if (!ws.length) return '';
     const rows = [];
-    for (let i = 0; i < ws.length; i += 3) rows.push('<tr>' + [0, 1, 2].map((j) => (ws[i + j] ? cell(ws[i + j], k++) : '<td class="nil"></td>')).join('') + '</tr>');
+    for (let i = 0; i < ws.length; i += 3) rows.push('<tr>' + [0, 1, 2].map((j) => (ws[i + j] ? cell(ws[i + j]) : '<td class="nil"></td>')).join('') + '</tr>');
     return `<tr class="sec"><th colspan="3">${esc(title)} <span class="n">${ws.length}</span></th></tr>` + rows.join('');
   }).join('');
-  return `<header class="phead"><div class="kicker u1">Ⅱ. 단어 · 1~6쪽</div><h1>단어 모음</h1><p>시험에 나올 수 있는 단어 ${n}개를 프린트 순서대로 모았어요. 여러 문제에 나오는 단어는 한 번만, 분류를 합쳐 적었어요.</p></header>
-    <div class="card wbc"><div class="wbbar"><button type="button" class="btn small" data-act="wbhide" aria-pressed="${hide}">${hide ? '분류 보이기' : '분류 가리기'}</button>${hide ? '<span class="small muted">칸을 누르면 그 단어의 분류가 보여요</span>' : ''}</div>
-    <div class="wbw"><table class="wb${hide ? ' hide' : ''}"><colgroup><col><col><col></colgroup><tbody>${body}</tbody></table></div></div>`;
+  return `<header class="phead"><div class="kicker u1">Ⅱ. 단어 · 1~6쪽</div><h1>단어 모음</h1><p>시험에 나올 수 있는 단어 ${all}개를 프린트 순서대로 모았어요. 여러 문제에 나오는 단어는 한 번만, 분류를 합쳐 적었어요.</p></header>
+    <div class="card wbc"><div class="wbbar"><button type="button" class="btn small" data-act="wbhide" aria-pressed="${hide}">${hide ? '분류 보이기' : '분류 가리기'}</button>
+      <button type="button" class="btn small" data-act="wbonly" aria-pressed="${only}">${only ? '모두 보기' : `★ 북마크만 (${nb})`}</button>
+      <span class="small muted wbleg"><span class="w imp">형광펜</span> = 선생님이 짚은 단어 ${nImp}개 · ☆ 를 누르면 북마크 (이 기기에 저장)</span>
+      ${hide ? '<span class="small muted">칸을 누르면 그 단어의 분류가 보여요</span>' : ''}</div>
+    ${body ? `<div class="wbw"><table class="wb${hide ? ' hide' : ''}"><colgroup><col><col><col></colgroup><tbody>${body}</tbody></table></div>` : '<p class="muted" style="margin:6px 0">아직 북마크한 단어가 없어요. 단어 칸의 ☆ 를 눌러 북마크하세요.</p>'}</div>`;
 }
 const MOCK_IDS = ['ag', 'af12', 'kd1', 'tg', 'rl', 'ic0', 'iw4', 'iw2', 'mn1', 'mn3', 'mn4', 'ss1'];
 /* ===================== 화면 (중간고사 웹과 같은 구조 · 클래스) ===================== */
@@ -1100,6 +1125,11 @@ function readInputs(root, into) { root.querySelectorAll('input.ans, textarea.ans
 document.addEventListener('click', (e) => {
   const t = e.target;
   if (t.closest('[data-act="wbhide"]')) { st.wbHide = !st.wbHide; save(); render(); return; }
+  if (t.closest('[data-act="wbonly"]')) { st.wbOnly = !st.wbOnly; save(); render(); return; }
+  const wm = t.closest('[data-wbm]'); if (wm) { const bm = st.wbBm || (st.wbBm = {}), k = wm.dataset.wbm; if (bm[k]) delete bm[k]; else bm[k] = 1; save();
+    if (st.wbOnly) { render(); return; }
+    const on = !!bm[k]; wm.classList.toggle('on', on); wm.textContent = on ? '★' : '☆'; wm.setAttribute('aria-pressed', on);
+    const ob = document.querySelector('[data-act="wbonly"]'); if (ob) ob.textContent = '★ 북마크만 (' + Object.keys(bm).length + ')'; return; }
   const wc = t.closest('.wb.hide td[data-wb]'); if (wc) { wc.classList.toggle('show'); return; }
   const md = t.closest('[data-mode]'); if (md) { const k = md.dataset.mode; go(k === 'home' ? 'home' : k === 'study' ? (modeOf(st.view) === 'study' ? st.view : 'study-word') : (modeOf(st.view) === 'test' ? st.view : 'words')); return; }
   if (t.closest('#brand')) { go('home'); return; }
