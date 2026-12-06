@@ -323,7 +323,9 @@ function printNote(id) {
   const title = 'Ch ' + id + ' 정리';
   const html = '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><base href="' + location.href.replace(/"/g, '%22') + '">' +
     '<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;800&display=swap" rel="stylesheet">' +
-    '<style>' + notesCss + '@page{size:A4;margin:6mm}html,body{margin:0;background:#2f2f2f;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    '<style>' + notesCss + '@page{size:A4;margin:0}html,body{margin:0;background:#2f2f2f;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
+    // 인쇄 여백은 배경이 안 칠해져 흰 테두리가 생김 → 여백 0, 대신 어두운 바탕 안쪽 여백 (쪽마다 위아래도)
+    '@media print{body{padding:0 6mm;box-decoration-break:clone;-webkit-box-decoration-break:clone}html{background:#2f2f2f}}' +
     '.pbar{position:sticky;top:0;z-index:9;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#1d3557;color:#fff;font:15px "Noto Sans KR",sans-serif}' +
     '.pbar button{font:inherit;font-weight:700;border:0;border-radius:8px;padding:8px 14px;background:#ffd166;color:#1d3557;cursor:pointer}@media print{.pbar{display:none}}</style></head><body>' +
     '<div class="pbar"><b>' + title + '</b><span>인쇄 창에서 대상(프린터)을 <b>PDF로 저장</b>으로 고르세요</span><button onclick="print()">🖨 다시 열기</button></div>' + box.innerHTML +
