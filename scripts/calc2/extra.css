@@ -60,6 +60,11 @@ p>.pfm{margin-left:8px}
 .st .mk .katex,.claim .cnd .katex,.pnt .katex{font-size:1em}
 .st svg,.pfig svg{display:block;max-width:100%;height:auto}
 .pfig{margin:4px 0 6px}
+/* 증명 고르기 (TYPE I · II, type 1 · 2 · 3) */
+.pvt{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}
+.pvt button{font-size:12.5px;padding:2px 12px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;line-height:1.7}
+.pvt button[aria-pressed="true"]{border-color:var(--proof);background:var(--t-proof);color:var(--proof);font-weight:600}
+.pv[hidden]{display:none}
 .pnt{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.6}
 .pfig-s{max-width:290px;margin:4px 0}
 /* 노트 상자 안에 든 접는 칸: 단추가 위, 내용이 아래 */

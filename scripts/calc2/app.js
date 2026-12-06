@@ -465,6 +465,39 @@
     return s;
   } };
 
+  /* 증명 그림 ─ 발산 정리 type 2 · type 3: type 1 과 같은 입체를 x 축 · y 축 방향으로 눕힌 것.
+     M(u, v, h) = 공간 점 (u, v: D 위의 좌표, h: 축 방향), D 는 h = 0 평면 */
+  function divSolid(o) {
+    var P = cam(o.ox, o.oy, 54), M = o.M, c = o.c, A = o.A, Bq = o.B, hb = o.hb, ht = o.ht;
+    var d0 = function (t) { return M(c[0] + A * Math.cos(t), c[1] + Bq * Math.sin(t), 0); };
+    var r1 = function (ro, th) { return M(c[0] + A * ro * Math.cos(th), c[1] + Bq * ro * Math.sin(th), hb - 0.2 * (1 - ro * ro)); };
+    var r2 = function (ro, th) { return M(c[0] + A * ro * Math.cos(th), c[1] + Bq * ro * Math.sin(th), ht + 0.42 * (1 - ro * ro)); };
+    var view = [1, 0.46, 0.34], vis = function (t) { var n = M(Math.cos(t) / A, Math.sin(t) / Bq, 0); return n[0] * view[0] + n[1] * view[1] + n[2] * view[2] > 0; };
+    var s = ax3(P, o.ax[0], o.ax[1], o.ax[2]), ring = pl(P, d0, 0, 2 * Math.PI, 48) + 'Z', pts = [], i, j;
+    s += pa('tintd', ring) + pa('def dash', ring);
+    o.tE.forEach(function (t) { var a = d0(t), b = r1(1, t); s += pa('mute dash', pl(P, function (k) { return [a[0] + k * (b[0] - a[0]), a[1] + k * (b[1] - a[1]), a[2] + k * (b[2] - a[2])]; }, 0, 1, 2)); });
+    for (i = 0; i <= 10; i++) for (j = 0; j < 48; j++) { var q = r1(i / 10, j / 48 * 2 * Math.PI), w = r2(i / 10, j / 48 * 2 * Math.PI); pts.push(P(q[0], q[1], q[2])); pts.push(P(w[0], w[1], w[2])); }
+    var h = poly(hull(pts)); s += pa('tint', h);
+    // 아래(뒤) 뚜껑의 테두리: 보이는 쪽은 실선, 가려진 쪽은 흐리게
+    var dv = '', dh = '', prev = null;
+    for (j = 0; j <= 96; j++) { var t = j / 96 * 2 * Math.PI, q2 = r1(1, t), pp = P(q2[0], q2[1], q2[2]), v = vis(t), seg = (prev === v ? 'L' : 'M') + pp[0].toFixed(1) + ',' + pp[1].toFixed(1); if (v) dv += seg; else dh += seg; prev = v; }
+    s += pa('gridl', dh) + pa('ink', dv);
+    s += dome(P, r2, { fill: 'tintd', spokes: 6, rings: [0.5] }) + pa('ink', pl(P, function (t) { return r2(1, t); }, 0, 2 * Math.PI, 48)) + pa('ink thick', h);
+    var top = r2(0, 0), bot = r1(0, 0), ax = M(0, 0, 1), sd = M(c[0] + A * Math.cos(o.ts), c[1] + Bq * Math.sin(o.ts), (hb + ht) / 2), ns = unit(M(Math.cos(o.ts) / A, Math.sin(o.ts) / Bq, 0), 0.7);
+    s += v3(P, top, add(top, ax, 0.62), 'def thick', 9) + v3(P, bot, add(bot, ax, -0.5), 'def thick', 9) + v3(P, sd, add(sd, ns), 'def thick', 9) + d3(P, top, 'def', 2.4) + d3(P, bot, 'def', 2.4) + d3(P, sd, 'def', 2.4);
+    s += t3(P, add(top, ax, 0.62), 'n', 'defT b', o.nl[0][0], o.nl[0][1]) + t3(P, add(bot, ax, -0.5), 'n', 'defT b', o.nl[1][0], o.nl[1][1]) + t3(P, add(sd, ns), 'n', 'defT b', o.nl[2][0], o.nl[2][1]);
+    s += t3(P, r2(1, o.l2[0]), o.S2, 's', o.l2[1], o.l2[2]) + t3(P, r1(1, o.l1[0]), o.S1, 's', o.l1[1], o.l1[2]) + t3(P, M(c[0] + A * Math.cos(o.l3[0]), c[1] + Bq * Math.sin(o.l3[0]), (hb + ht) / 2), 'S₃', 's', o.l3[1], o.l3[2]);
+    s += t3(P, M(c[0], c[1], (hb + ht) / 2), 'E', 'b', o.lE[0], o.lE[1]) + t3(P, M(c[0], c[1], 0), 'D', 'defT', o.lD ? o.lD[0] : -4, o.lD ? o.lD[1] : 5);
+    return s;
+  }
+  PLOTS.pfdiv2 = { W: 300, H: 256, draw: function () {
+    return divSolid({ ox: 92, oy: 166, M: function (u, v, h) { return [h, u, v]; }, c: [1.7, 1.45], A: 0.9, B: 0.75, hb: 2.0, ht: 3.0, ax: [4.1, 3.2, 2.9], tE: [0.4, 2.7], ts: Math.PI / 2,
+      nl: [[-12, 12], [6, -2], [6, 0]], S2: 'S₂ : x = u₂(y, z)', l2: [-Math.PI / 2, -10, 24], S1: 'S₁ : x = u₁(y, z)', l1: [-0.5, 6, 16], l3: [Math.PI / 2, 12, 4], lE: [-6, 4], lD: [34, -14] });
+  } };
+  PLOTS.pfdiv3 = { W: 300, H: 256, draw: function () {
+    return divSolid({ ox: 74, oy: 196, M: function (u, v, h) { return [u, h, v]; }, c: [1.0, 1.4], A: 0.8, B: 0.75, hb: 1.2, ht: 2.5, ax: [2.4, 3.95, 2.9], tE: [1.4, 4.3], ts: -Math.PI / 2,
+      nl: [[-6, -8], [-14, -8], [6, 8]], S2: 'S₂ : y = u₂(x, z)', l2: [1.2, 10, -14], S1: 'S₁ : y = u₁(x, z)', l1: [Math.PI / 2, -62, -12], l3: [-Math.PI / 2, -36, 16], lE: [-6, 4] });
+  } };
   renderPlots.n = 0;
   function renderPlots(root) {
     root.querySelectorAll('[data-plot]').forEach(function (el) {
@@ -755,6 +788,31 @@
       st.appendChild(b); hideSt(st, true);
     });
   });
+  /* ── 증명 고르기: 그린 정리 TYPE I · II, 발산 정리 type 1 · 2 · 3 (proofs.html 의 .pvs > .pv).
+     하나만 외우면 되므로 하나씩 보이고, 고른 것은 이 기기에 남겨 노트 상자 · 암기 카드에 함께 쓴다 ── */
+  var PVKEY = 'calc2-pv-v1', pvSel = {};
+  try { pvSel = JSON.parse(localStorage.getItem(PVKEY)) || {}; } catch (e) {}
+  function pvList(g) { return [].filter.call(g.children, function (c) { return c.classList.contains('pv'); }); }
+  function paintPv(k) {
+    document.querySelectorAll('.pvs[data-k="' + k + '"]').forEach(function (g) {
+      var vs = pvList(g), n = Math.min(+pvSel[k] || 0, vs.length - 1);
+      vs.forEach(function (v, i) { v.hidden = i !== n; });
+      [].forEach.call(g.querySelector('.pvt').children, function (b, i) { b.setAttribute('aria-pressed', i === n ? 'true' : 'false'); });
+    });
+  }
+  var pvKeys = {};
+  document.querySelectorAll('.pvs').forEach(function (g) {
+    var bar = document.createElement('div'); bar.className = 'pvt'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', '증명 고르기');
+    pvList(g).forEach(function (v, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = v.dataset.v; b.dataset.pv = i; bar.appendChild(b); });
+    g.insertBefore(bar, g.firstChild); pvKeys[g.dataset.k] = 1;
+  });
+  Object.keys(pvKeys).forEach(paintPv);
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.pvt>button'); if (!b) return;
+    var k = b.closest('.pvs').dataset.k; pvSel[k] = +b.dataset.pv;
+    try { localStorage.setItem(PVKEY, JSON.stringify(pvSel)); } catch (e) {}
+    paintPv(k);
+  });
   function paintDone() {
     var n = 0;
     cards.forEach(function (c) {
@@ -778,7 +836,7 @@
     if ((e = x.closest('.mcard .st.hid'))) { hideSt(e, false); return true; }
     if ((e = x.closest('[data-m]'))) {
       c = e.closest('.mcard'); var sts = [].slice.call(c.querySelectorAll('.st')), m = e.dataset.m;
-      if (m === 'next') { var nx = sts.filter(function (s) { return s.classList.contains('hid'); })[0]; if (nx) { hideSt(nx, false); nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }
+      if (m === 'next') { var nx = sts.filter(function (s) { return s.classList.contains('hid') && !s.closest('.pv[hidden]'); })[0]; if (nx) { hideSt(nx, false); nx.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } }
       else sts.forEach(function (s) { hideSt(s, m === 'hide'); });
       return true;
     }

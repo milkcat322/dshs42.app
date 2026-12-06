@@ -62,8 +62,11 @@
 <div class="st">$\displaystyle\div(\curl\F)=\pd{}{x}\Big(\pd{R}{y}-\pd{Q}{z}\Big)+\pd{}{y}\Big(\pd{P}{z}-\pd{R}{x}\Big)+\pd{}{z}\Big(\pd{Q}{x}-\pd{P}{y}\Big)$</div>
 <div class="st c"><span class="mk">(by Clairaut's Theorem)</span>$=R_{yx}-Q_{zx}+P_{zy}-R_{xy}+Q_{xz}-P_{yz}=0$</div>
 
-<!--=== green1 | 그린 정리 · TYPE I | 2쪽 · 그린 정리 | #pf-green1 ===-->
-<div class="claim keep">$\displaystyle\oint_C P\,dx=-\iint_D\pd{P}{y}\,dA$, &nbsp;$\displaystyle\oint_C Q\,dy=\iint_D\pd{Q}{x}\,dA$ &nbsp;를 증명하자. <span class="cnd">TYPE I: $D=\{(x,y)\mid a\le x\le b,\ g_1(x)\le y\le g_2(x)\}$</span></div>
+<!--=== green1 | 그린 정리 · TYPE I / TYPE II | 2쪽 · 그린 정리 | #pf-green1 ===-->
+<div class="claim keep">$\displaystyle\oint_C P\,dx=-\iint_D\pd{P}{y}\,dA$, &nbsp;$\displaystyle\oint_C Q\,dy=\iint_D\pd{Q}{x}\,dA$ &nbsp;를 증명하자.</div>
+<div class="pvs" data-k="green">
+<div class="pv" data-v="TYPE I">
+<div class="pnt">TYPE I: $D=\{(x,y)\mid a\le x\le b,\ g_1(x)\le y\le g_2(x)\}$</div>
 <div class="pfig"><div class="plot pfig-s" data-plot="type1" aria-label="type I 영역과 네 조각 경계 C1, C2, C3, C4"></div></div>
 <div class="st">① &nbsp;$\displaystyle\iint_D\pd{P}{y}\,dA=\int_a^b\!\!\int_{g_1(x)}^{g_2(x)}\pd{P}{y}(x,y)\,dy\,dx=\int_a^b\big[P(x,g_2(x))-P(x,g_1(x))\big]\,dx$</div>
 <div class="st">$C_1$: &nbsp;$\displaystyle\int_{C_1}P(x,y)\,dx=\int_a^b P(x,g_1(x))\,dx$</div>
@@ -72,16 +75,19 @@
 <div class="st">② &nbsp;$\displaystyle\oint_C P\,dx=\int_{C_1}\!P\,dx+\int_{C_2}\!P\,dx+\int_{C_3}\!P\,dx+\int_{C_4}\!P\,dx$</div>
 <div class="st c">$\displaystyle=\int_a^b\big[P(x,g_1(x))-P(x,g_2(x))\big]\,dx$</div>
 <div class="st">①② ⟹ &nbsp;$\displaystyle\oint_C P\,dx=-\iint_D\pd{P}{y}\,dA$</div>
-
-<!--=== green2 | 그린 정리 · TYPE II | 2쪽 · 그린 정리 | #pf-green2 ===-->
-<div class="claim keep">$\displaystyle\oint_C Q\,dy=\iint_D\pd{Q}{x}\,dA$ <span class="cnd">TYPE II: $D=\{(x,y)\mid a\le y\le b,\ h_1(y)\le x\le h_2(y)\}$</span></div>
+</div>
+<div class="pv" data-v="TYPE II">
+<div class="pnt">TYPE II: $D=\{(x,y)\mid a\le y\le b,\ h_1(y)\le x\le h_2(y)\}$</div>
 <div class="pfig"><div class="plot pfig-s" data-plot="type2" aria-label="type II 영역과 네 조각 경계 C1, C2, C3, C4"></div></div>
 <div class="st">① &nbsp;$\displaystyle\iint_D\pd{Q}{x}\,dA=\int_a^b\!\!\int_{h_1(y)}^{h_2(y)}\pd{Q}{x}(x,y)\,dx\,dy=\int_a^b\big[Q(h_2(y),y)-Q(h_1(y),y)\big]\,dy$</div>
 <div class="st">$C_3$: &nbsp;$\displaystyle\int_{C_3}Q(x,y)\,dy=\int_a^b Q(h_2(y),y)\,dy$</div>
 <div class="st">$C_1$: &nbsp;$\displaystyle\int_{C_1}Q(x,y)\,dy=-\int_{-C_1}Q(x,y)\,dy=-\int_a^b Q(h_1(y),y)\,dy$</div>
 <div class="st">$C_2$, $C_4$: &nbsp;$dy=0$ 이므로 $\displaystyle\int_{C_2}Q\,dy=\int_{C_4}Q\,dy=0$</div>
-<div class="st">② &nbsp;$\displaystyle\oint_C Q\,dy=\int_a^b\big[Q(h_2(y),y)-Q(h_1(y),y)\big]\,dy$</div>
+<div class="st">② &nbsp;$\displaystyle\oint_C Q\,dy=\int_{C_1}\!Q\,dy+\int_{C_2}\!Q\,dy+\int_{C_3}\!Q\,dy+\int_{C_4}\!Q\,dy$</div>
+<div class="st c">$\displaystyle=\int_a^b\big[Q(h_2(y),y)-Q(h_1(y),y)\big]\,dy$</div>
 <div class="st">①② ⟹ &nbsp;$\displaystyle\oint_C Q\,dy=\iint_D\pd{Q}{x}\,dA$</div>
+</div>
+</div>
 <div class="st">TYPE I + TYPE II ⟹ &nbsp;$\displaystyle\oint_C P\,dx+Q\,dy=\iint_D\Big(\pd{Q}{x}-\pd{P}{y}\Big)dA$</div>
 
 <!--=== green-ext | 그린 정리 · 영역의 확장 | 2쪽 · 그린 정리 | #pf-green-ext ===-->
@@ -135,15 +141,39 @@
 <div class="st c"><span class="mk">(by Clairaut)</span>$\displaystyle=\iint_D\Big[\Big(\pd{Q}{x}-\pd{P}{y}\Big)+\Big(\pd{Q}{z}-\pd{R}{y}\Big)\pd{z}{x}+\Big(\pd{R}{x}-\pd{P}{z}\Big)\pd{z}{y}\Big]dA=(\ast)$</div>
 
 <!--=== divthm | 발산 정리 | 4쪽 · 발산 정리 | #pf-divthm ===-->
-<div class="claim">$\displaystyle\iint_S\F\cdot d\mathbf S=\iiint_E\div\F\,dV$ <span class="cnd">$E$: simple solid region · $S$: $E$의 경계, 바깥 방향 · $\F=P\,\vi+Q\,\vj+R\,\vk$</span></div>
-<div class="st"><span class="mk">($R$ 성분만 보이면 됨)</span>$\displaystyle\iint_S R\,\vk\cdot\n\,dS=\iiint_E\pd{R}{z}\,dV$</div>
+<div class="claim">$\displaystyle\iint_S\F\cdot d\mathbf S=\iiint_E\div\F\,dV$ <span class="cnd">$E$: simple solid region (type 1, 2, 3 모두) · $S$: $E$의 경계, 바깥 방향 · $\F=P\,\vi+Q\,\vj+R\,\vk$</span></div>
+<div class="st">$\displaystyle\iiint_E\div\F\,dV=\iiint_E\pd{P}{x}\,dV+\iiint_E\pd{Q}{y}\,dV+\iiint_E\pd{R}{z}\,dV$</div>
+<div class="st"><span class="mk">(성분끼리 같음을 보이면 됨)</span>$\displaystyle\iint_S\F\cdot\n\,dS=\iint_S P\,\vi\cdot\n\,dS+\iint_S Q\,\vj\cdot\n\,dS+\iint_S R\,\vk\cdot\n\,dS$</div>
+<div class="pvs" data-k="divthm">
+<div class="pv" data-v="type 1 · R">
+<div class="pnt">type 1: $E=\{(x,y,z)\mid(x,y)\in D,\ u_1(x,y)\le z\le u_2(x,y)\}$</div>
 <div class="pfig"><div class="plot pfig-s" data-plot="pfdiv" aria-label="type 1 입체: 바닥 S1, 뚜껑 S2, 옆면 S3와 아래의 영역 D"></div></div>
 <div class="st">$\displaystyle\iiint_E\pd{R}{z}\,dV=\iint_D\Big[\int_{u_1(x,y)}^{u_2(x,y)}\pd{R}{z}\,dz\Big]dA=\iint_D\big[R(x,y,u_2(x,y))-R(x,y,u_1(x,y))\big]\,dA$</div>
 <div class="st">$S_3$: &nbsp;$\vk\cdot\n=0$ 이므로 $\displaystyle\iint_{S_3}R\,\vk\cdot\n\,dS=0$</div>
 <div class="st">$S_2$: &nbsp;$\displaystyle\iint_{S_2}R\,\vk\cdot\n\,dS=\iint_D R(x,y,u_2(x,y))\,dA$</div>
 <div class="st">$S_1$: &nbsp;$\displaystyle\iint_{S_1}R\,\vk\cdot\n\,dS=-\iint_D R(x,y,u_1(x,y))\,dA$</div>
 <div class="st">$\displaystyle\iint_S R\,\vk\cdot\n\,dS=\iint_D\big[R(x,y,u_2(x,y))-R(x,y,u_1(x,y))\big]\,dA=\iiint_E\pd{R}{z}\,dV$</div>
-<div class="st"><span class="mk">($P$: type 2, $Q$: type 3)</span>$P$, $Q$도 같은 방법</div>
+</div>
+<div class="pv" data-v="type 2 · P">
+<div class="pnt">type 2: $E=\{(x,y,z)\mid(y,z)\in D,\ u_1(y,z)\le x\le u_2(y,z)\}$</div>
+<div class="pfig"><div class="plot pfig-s" data-plot="pfdiv2" aria-label="type 2 입체: 뒤 S1, 앞 S2, 옆면 S3와 yz 평면의 영역 D"></div></div>
+<div class="st">$\displaystyle\iiint_E\pd{P}{x}\,dV=\iint_D\Big[\int_{u_1(y,z)}^{u_2(y,z)}\pd{P}{x}\,dx\Big]dA=\iint_D\big[P(u_2(y,z),y,z)-P(u_1(y,z),y,z)\big]\,dA$</div>
+<div class="st">$S_3$: &nbsp;$\vi\cdot\n=0$ 이므로 $\displaystyle\iint_{S_3}P\,\vi\cdot\n\,dS=0$</div>
+<div class="st">$S_2$: &nbsp;$\displaystyle\iint_{S_2}P\,\vi\cdot\n\,dS=\iint_D P(u_2(y,z),y,z)\,dA$</div>
+<div class="st">$S_1$: &nbsp;$\displaystyle\iint_{S_1}P\,\vi\cdot\n\,dS=-\iint_D P(u_1(y,z),y,z)\,dA$</div>
+<div class="st">$\displaystyle\iint_S P\,\vi\cdot\n\,dS=\iint_D\big[P(u_2(y,z),y,z)-P(u_1(y,z),y,z)\big]\,dA=\iiint_E\pd{P}{x}\,dV$</div>
+</div>
+<div class="pv" data-v="type 3 · Q">
+<div class="pnt">type 3: $E=\{(x,y,z)\mid(x,z)\in D,\ u_1(x,z)\le y\le u_2(x,z)\}$</div>
+<div class="pfig"><div class="plot pfig-s" data-plot="pfdiv3" aria-label="type 3 입체: 왼쪽 S1, 오른쪽 S2, 옆면 S3와 xz 평면의 영역 D"></div></div>
+<div class="st">$\displaystyle\iiint_E\pd{Q}{y}\,dV=\iint_D\Big[\int_{u_1(x,z)}^{u_2(x,z)}\pd{Q}{y}\,dy\Big]dA=\iint_D\big[Q(x,u_2(x,z),z)-Q(x,u_1(x,z),z)\big]\,dA$</div>
+<div class="st">$S_3$: &nbsp;$\vj\cdot\n=0$ 이므로 $\displaystyle\iint_{S_3}Q\,\vj\cdot\n\,dS=0$</div>
+<div class="st">$S_2$: &nbsp;$\displaystyle\iint_{S_2}Q\,\vj\cdot\n\,dS=\iint_D Q(x,u_2(x,z),z)\,dA$</div>
+<div class="st">$S_1$: &nbsp;$\displaystyle\iint_{S_1}Q\,\vj\cdot\n\,dS=-\iint_D Q(x,u_1(x,z),z)\,dA$</div>
+<div class="st">$\displaystyle\iint_S Q\,\vj\cdot\n\,dS=\iint_D\big[Q(x,u_2(x,z),z)-Q(x,u_1(x,z),z)\big]\,dA=\iiint_E\pd{Q}{y}\,dV$</div>
+</div>
+</div>
+<div class="st">세 식을 더하면 &nbsp;$\displaystyle\iint_S\F\cdot d\mathbf S=\iiint_E\div\F\,dV$</div>
 
 <!--=== shell | S₁과 S₂ 사이 영역의 발산 정리 | 4쪽 · S₁과 S₂ 사이 영역 | #pf-shell ===-->
 <div class="claim">$\displaystyle\iiint_E\div\F\,dV=-\iint_{S_1}\F\cdot d\mathbf S+\iint_{S_2}\F\cdot d\mathbf S$ <span class="cnd">$E$: $S_1$과 $S_2$ 사이 영역</span></div>
