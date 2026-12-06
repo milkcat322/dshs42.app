@@ -77,6 +77,46 @@ ${CHAPTERS.map((c) => group(c, c.id === 'q' ? DX : 0)).join('\n')}
 </svg>`;
 }
 
+/* ---------- 증명 암기의 '증명의 흐름' 도식 ---------- */
+// 첫 화면 '개념의 흐름'과 같은 모양(.flowmap.f3). 상자 = 증명 카드(memo.html 의 id) [x, y, w, 이름], 화살표 = 앞의 결과가 뒤의 증명에 쓰인다.
+// 14단원이 카드 8개라 넓게, 15단원 · 팽창률은 한 줄씩. memo.html 에 카드를 더하면 여기에 상자도 더한다 (없으면 변환이 멈춤)
+const MEMO_FLOW = [
+  { ch: '14', x: 20, nodes: { lin: [270, 20, 260, '선형사상이 보장하는 것'], chain: [270, 88, 260, 'Chain rule 증명'], imp: [20, 176, 200, '음함수 미분'], dir: [255, 176, 290, '방향도함수의 정리'], tan: [570, 176, 230, '∇F ⊥ level surface'], grad: [115, 256, 280, 'gradient 방향 = 최대 변화율'], lag: [570, 256, 230, '라그랑주 필요조건'], sdt: [320, 336, 270, 'Second Derivatives test'] },
+    arrows: ['M400 60V86', 'M330 128C250 140 120 146 120 174', 'M400 128V174', 'M470 128C550 140 685 146 685 174', 'M320 216C320 236 255 234 255 254', 'M455 216V334', 'M685 216V254'],
+    labels: [[410, 158, 'by chain rule'], [447, 321, 'by 방향도함수의 정리', 'end']] },
+  { ch: '15', x: 835, nodes: { jac: [835, 20, 220, '미소면적 → Jacobian'], polar: [835, 88, 220, '극좌표 dA = r dr dθ'] }, arrows: ['M945 60V86'], labels: [] },
+  { ch: 'q', x: 1120, nodes: { qthm: [1120, 20, 216, '팽창률 정리'], cov: [1120, 88, 216, '변수변환 공식'] }, arrows: ['M1228 60V86'], labels: [] },
+];
+const MEMO_CROSS = { d: 'M1055 40H1117', label: [945, 156, '이 배율이 왜 붙는가 → 팽창률'] };   // 15-3 Jacobian ⇢ 팽창률 정리
+
+function memoFlow(cards) {
+  const by = Object.fromEntries(cards.map((c) => [c.id, c])), used = new Set();
+  const node = (id, [x, y, w, name]) => {
+    const c = by[id];
+    if (!c) throw new Error('증명 암기 도식: memo.html 에 없는 카드 → ' + id);
+    used.add(id);
+    return `<a href="#m-${id}" class="nd" data-mgo="${id}"><rect x="${x}" y="${y}" width="${w}" height="40" rx="4"/><text x="${x + 14}" y="${y + 25}"><tspan class="nn">${c.list}</tspan><tspan dx="9">${name}</tspan>${c.star ? '<tspan dx="8" class="stv">★</tspan>' : ''}<tspan dx="7" class="ck">✓</tspan></text></a>`;
+  };
+  const groups = MEMO_FLOW.map((g) => `<g class="ar">${g.arrows.map((d) => `<path d="${d}" marker-end="url(#mfm)"/>`).join('')}</g>${g.labels.map(([x, y, t, anchor]) => `<text class="xl" x="${x}" y="${y}"${anchor ? ` text-anchor="${anchor}"` : ''}>${t}</text>`).join('')}
+${Object.entries(g.nodes).map(([id, n]) => node(id, n)).join('\n')}`).join('\n');
+  const left = cards.filter((c) => !used.has(c.id)).map((c) => c.id);
+  if (left.length) throw new Error('증명 암기 도식: 상자가 없는 카드 → MEMO_FLOW 에 넣을 것: ' + left.join(', '));
+  const heads = MEMO_FLOW.map((g) => { const c = CHAPTERS.find((k) => k.id === g.ch); return `<text class="pl" x="${g.x}" y="24">${c.name} · ${c.sub}${c.star ? ' ★' : ''}</text>`; }).join('');
+  const [lx, ly, lt] = MEMO_CROSS.label;
+  return `<svg class="flowmap f3 mflow" viewBox="0 0 1356 440" role="img" aria-label="증명의 흐름 도식: 14단원, 15단원, 팽창률">
+<defs><marker id="mfm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" class="fmh"/></marker>
+<marker id="mfmw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" class="fmw"/></marker></defs>
+${heads}
+<g transform="translate(0,${DY})">
+<g class="xw"><path d="${MEMO_CROSS.d}" marker-end="url(#mfmw)"/><text class="xl" x="${lx}" y="${ly}" text-anchor="middle">${lt}</text></g>
+${groups}
+</g>
+</svg>`;
+}
+// 폰용 목록 (첫 화면의 .mlist 와 같은 모양)
+const memoList = (cards) => `<div class="mlist">${MEMO_FLOW.map((g) => { const c = CHAPTERS.find((k) => k.id === g.ch); return `<h4>${c.name} · ${c.sub}</h4>` + cards.filter((k) => k.ch === g.ch).map((k) =>
+  `<button type="button" data-mgo="${k.id}"><i>${k.list}</i><span>${k.title}${k.star ? '<span class="star">★</span>' : ''}</span></button>`).join(''); }).join('')}</div>`;
+
 /* ---------- 조각 ---------- */
 const mlist = (info) => `<div class="mlist">${CHAPTERS.map((c) => `<h4>${c.name} · ${c.sub}</h4>` + c.notes.map((id) =>
   `<button type="button" data-view="${id}"><i>${info[id].list}</i><span>${info[id].short}${info[id].star ? '<span class="star">★</span>' : ''}</span></button>`).join('')).join('')}</div>`;
@@ -146,7 +186,11 @@ export const PAGES_JS = `<script>
   if (P) { P.addEventListener('scroll', onScroll, { passive: true }); window.addEventListener('pagehide', function () { P.removeEventListener('scroll', onScroll); }); }
   window.addEventListener('scroll', onScroll, { passive: true });
   // 주소에 노트(#v-a5)가 있으면 그 쪽이 이미 열려 있다: 글꼴이 놓인 뒤 그 자리로
-  function first() { var v = document.getElementById(location.hash.slice(1)); if (v && v.getAttribute('data-ch') && !v.hidden) window.calcGo(v); else spy(); }
+  function first() {
+    var v = document.getElementById(location.hash.slice(1));
+    if (v && v.classList.contains('mcard') && memo && !memo.hidden) { goEl(v); return; }   // 증명 암기 카드(#m-chain)
+    if (v && v.getAttribute('data-ch') && !v.hidden) window.calcGo(v); else spy();
+  }
   if (document.readyState === 'complete') first(); else window.addEventListener('load', first);
 
   /* ---------- 증명 암기 (#v-memo, scripts/calc1/memo.html) ---------- */
@@ -170,8 +214,9 @@ export const PAGES_JS = `<script>
     function paint() {
       var n = 0;
       cards.forEach(function (c) {
-        var id = c.getAttribute('data-pf'), d = !!done[id], a = memo.querySelector('[data-mgo="' + id + '"]'); if (d) n++;
-        c.classList.toggle('done', d); c.querySelector('[data-done]').checked = d; if (a) a.classList.toggle('done', d);
+        var id = c.getAttribute('data-pf'), d = !!done[id]; if (d) n++;
+        c.classList.toggle('done', d); c.querySelector('[data-done]').checked = d;
+        [].forEach.call(memo.querySelectorAll('[data-mgo="' + id + '"]'), function (a) { a.classList.toggle('done', d); });   // 도식의 상자 · 폰 목록
       });
       if (count) count.textContent = '외운 증명 ' + n + ' / ' + cards.length;
     }
@@ -193,7 +238,8 @@ export const PAGES_JS = `<script>
         return;
       }
       if ((e = x.closest('[data-mall]'))) { var on = e.getAttribute('data-mall') === 'hide'; cards.forEach(function (c) { lines(c).forEach(function (s) { hideSt(s, on); }); }); return; }
-      if ((e = x.closest('[data-mgo]'))) { var t = document.getElementById('m-' + e.getAttribute('data-mgo')); if (t) goEl(t); return; }
+      // 도식의 상자는 링크(#m-…)다: 주소가 바뀌면 원본 show() 가 돌므로 막고 직접 그 카드로 간다
+      if ((e = x.closest('[data-mgo]'))) { ev.preventDefault(); var t = document.getElementById('m-' + e.getAttribute('data-mgo')); if (t) goEl(t); return; }
       if ((e = x.closest('.mwhere'))) lastCard = e.closest('.mcard');   // 이동은 원본 스크립트가 한다 (data-view · data-jump)
     });
     memo.addEventListener('keydown', function (ev) {
@@ -271,19 +317,21 @@ html[data-ch=""] .steps .s2{display:none}
 .hmemo:hover{border-color:var(--proof)}
 .hmemo b{font-size:15.5px}
 .hmemo span{font-size:13.5px;color:var(--muted)}
-#v-memo .plead{font-size:15px;color:var(--muted);max-width:1000px;margin:-8px 0 18px;line-height:1.75}
+#v-memo .plead{font-size:15px;color:var(--muted);margin:0 0 6px}
 .mbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px;font-size:13.5px}
 .mbar b{font-family:var(--mono);font-weight:500;color:var(--proof)}
 .mbar label{display:inline-flex;align-items:center;gap:5px;color:var(--muted);cursor:pointer}
 .mbar button,.mctl button{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px 12px;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
 .mbar button:hover,.mctl button:hover{border-color:var(--proof);color:var(--ink)}
-.mtoc{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:6px;margin:0 0 22px}
-.mtoc button{display:flex;align-items:baseline;gap:9px;min-width:0;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:500;color:var(--ink);cursor:pointer}
-.mtoc button:hover{border-color:var(--proof)}
-.mtoc button i{flex:0 0 58px;font-family:var(--mono);font-style:normal;font-size:11.5px;color:var(--proof);white-space:nowrap}
-.mtoc button.done{color:var(--muted)}
-.mtoc button.done span::after{content:" ✓";color:#2f9e63}
-.mtoc .star,.mcard .star{color:var(--cond);margin-left:3px}
+.mcard .star{color:var(--cond);margin-left:3px}
+/* 화면 틀은 첫 화면(#home)과 같게: 큰 제목 · 소개 글 · '증명의 흐름' 도식(.board > .flowmap) */
+#v-memo>h2{font-size:32px;font-weight:900;letter-spacing:-.01em;line-height:1.3;margin:30px 0 6px}
+#v-memo>h2::before,#v-memo>h2::after{content:none}
+#v-memo .homenote{margin:8px 0 26px}
+.flowmap .ck{display:none;fill:#2f9e63;font-weight:700}
+.flowmap a.nd.done .ck{display:inline}
+.flowmap a.nd.done rect{stroke:#2f9e63}
+#v-memo .mlist button.done i::after{content:" ✓";color:#2f9e63}
 .mcard{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--proof);border-radius:12px;padding:14px 20px 12px;margin:14px 0;max-width:1040px}
 .mcard.done{border-left-color:#2f9e63}
 #mcards.todo .mcard.done{display:none}
@@ -311,7 +359,7 @@ html[data-ch=""] .steps .s2{display:none}
   .mcard{padding:12px 13px 10px}
   .mcard .mk{white-space:normal}
   .mcard .st.c{padding-left:1.2em}
-  .mtoc{grid-template-columns:1fr}
+  #v-memo>h2{font-size:24px}
   .mlist button i{flex-basis:46px}
   .chh .cht{font-size:19px}
   .view[data-ch]>h2{font-size:17px;margin-top:40px}
@@ -368,6 +416,8 @@ export function threePages(body, katex) {
   body = body.replace(fm[0], () => mlist(info) + '\n  <div class="board">' + flowSvg(info) + '</div>');
 
   // 5) 원본 스크립트의 show(): 같은 쪽의 노트를 모두 보이고, 그 노트 자리로 감 (calcGo 는 PAGES_JS)
+  once("var v=document.getElementById(id)||document.getElementById('home');id=v.id;",
+    "var v=document.getElementById(id);if(v&&!v.classList.contains('view'))v=v.closest('section.view');v=v||document.getElementById('home');id=v.id;", 'show() 의 화면 찾기');
   once('views.forEach(function(s){s.hidden=s!==v;});',
     "var ch=v.getAttribute('data-ch');views.forEach(function(s){s.hidden=ch?s.getAttribute('data-ch')!==ch:s!==v;});document.documentElement.setAttribute('data-ch',ch||'');", 'show() 의 화면 고르기');
   once("function(b){b.classList.toggle('on',b.getAttribute('data-view')===id);}",
@@ -412,7 +462,7 @@ function memoView(katex, info) {
       return `<div class="st${c || ''}"><div class="stb">${k < 0 ? inner : inner.slice(0, k)}</div>${k < 0 ? '' : inner.slice(k)}</div>`;
     });
     if (!n || !body.includes('<p class="claim">')) throw new Error('증명 암기: 증명할 것(.claim)이나 줄(.st)이 없음 → ' + id);
-    cards.push({ id, title: renderMath(title, katex, 'html'), no: info[view].no, to: at === '-' ? `data-view="${view}"` : `data-jump="${at}"`, star: star === '★', body });
+    cards.push({ id, title: renderMath(title, katex, 'html'), no: info[view].no, list: info[view].list, ch: CHAPTERS.find((c) => c.notes.includes(view)).id, to: at === '-' ? `data-view="${view}"` : `data-jump="${at}"`, star: star === '★', body });
   }
   if (!cards.length) throw new Error('증명 암기: 카드가 없음 (memo.html)');
   const star = (c) => (c.star ? '<span class="star">★</span>' : '');
@@ -420,8 +470,11 @@ function memoView(katex, info) {
 <section class="view" id="v-memo" hidden>
 <h2>증명 암기</h2>
 <p class="plead">필기에 있는 증명 · 유도 ${cards.length}개. 줄을 가려 두었다 — 떠올린 뒤 눌러서 확인한다. 옆의 작은 글은 그 줄의 힌트.</p>
+<div class="home-h">증명의 흐름 · 14단원 · 15단원 · 팽창률</div>
+${memoList(cards)}
+<div class="board">${memoFlow(cards)}</div>
+<p class="homenote">박스를 누르면 그 증명으로 간다. 화살표는 앞의 결과가 뒤의 증명에 쓰인다는 뜻. 외운 증명은 초록색 ✓ 로 바뀐다.</p>
 <div class="mbar"><b id="m-count"></b><button type="button" data-mall="show">전부 펼치기</button><button type="button" data-mall="hide">전부 가리기</button><label><input type="checkbox" id="m-hint" checked> 줄마다 힌트 보이기</label><label><input type="checkbox" id="m-todo"> 안 외운 것만</label></div>
-<nav class="mtoc" aria-label="증명 목록">${cards.map((c) => `<button type="button" data-mgo="${c.id}"><i>${c.no}</i><span>${c.title}${star(c)}</span></button>`).join('')}</nav>
 <div id="mcards">
 ${cards.map((c) => `<article class="mcard" id="m-${c.id}" data-pf="${c.id}">
 <header><span class="mno">${c.no}</span><h3>${c.title}${star(c)}</h3><button type="button" class="mwhere" ${c.to}>노트에서 보기 ▸</button><label class="mdone"><input type="checkbox" data-done="${c.id}"> 외웠다</label></header>
