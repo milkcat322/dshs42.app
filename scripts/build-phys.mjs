@@ -359,6 +359,8 @@ for (const p of PARTS) {
   must(/(<button class="home" data-go="home")>[^<]*<\/button>/, '$1 title="첫 화면">← 단원 흐름</button>');
   // 사이트 테마가 바뀌면 움직이는 그림의 색도 다시 읽게
   must(/\nreadC\(\);\n/, '\nreadC();\nwindow.__physColors = readC;\n');
+  // 흑체복사: 레일리–진스 점선이 λ→0 에서 화면 위로 수천만 px 까지 뻗어 매 프레임 점선 조각 수백만 개를 그림(심한 렉) → 그림 바로 바깥에서 자름
+  must(/return l < 0\.06 \? null : Y\(rj\(l, T\)\);/, 'return l < 0.06 ? null : Math.max(-40, Y(rj(l, T)));');
   body = body.replace(/<body[^>]*>/, (b) => b + '\n' + partsNav(p.n));
   const i = body.lastIndexOf('</body>');
   if (i < 0) throw new Error('</body> 없음');

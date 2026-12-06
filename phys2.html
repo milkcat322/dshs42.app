@@ -1448,7 +1448,7 @@ sim('em', 560, 230, function (c, t) {
     [0.5, 1, 1.5, 2, 2.5].forEach(function (l) { ln(c, X(l), y0, X(l), y0 + 5, C.ink, 1.2); tx(c, l.toFixed(1), X(l), y0 + 16, C.muted, 11.5, 'center'); });
     [4000, 5500, 7000].forEach(function (Tg) { curve(c, function (x) { var l = (x - x0) / (x1 - x0) * 3; return l < 0.06 ? null : Y(pl(l, Tg)); }, x0, x1, rgba(C.muted, 0.45), 1.2); tx(c, Tg + ' K', X(2898 / Tg) + 6, Math.max(y1 + 22, Y(pl(2898 / Tg, Tg)) - 9), C.muted, 11); });
     c.save(); c.beginPath(); c.rect(x0, y1 - 8, x1 - x0, y0 - y1 + 8); c.clip();
-    curve(c, function (x) { var l = (x - x0) / (x1 - x0) * 3; return l < 0.06 ? null : Y(rj(l, T)); }, x0, x1, C.cond, 1.8, [6, 5]);
+    curve(c, function (x) { var l = (x - x0) / (x1 - x0) * 3; return l < 0.06 ? null : Math.max(-40, Y(rj(l, T))); }, x0, x1, C.cond, 1.8, [6, 5]);
     curve(c, function (x) { var l = (x - x0) / (x1 - x0) * 3; return l < 0.06 ? null : Y(pl(l, T)); }, x0, x1, C.def, 2.6);
     c.restore();
     var lm = 2898 / T; ln(c, X(lm), y0, X(lm), Y(pl(lm, T)), C.def, 1.2, [3, 4]); dot(c, X(lm), Y(pl(lm, T)), 4, C.def);
