@@ -313,9 +313,18 @@ const notes = (tpl, css) => {
   if (!notesOn) {
     notesOn = true;
     document.addEventListener('toggle', (e) => { if (e.target.tagName === 'DETAILS' && e.target.open) fillLz(e.target, true); }, true);
-    document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-print]'); if (b) { e.preventDefault(); printNote(b.dataset.print); } });
+    document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-print]'); if (b) { e.preventDefault(); savePdf(b.dataset.print); } });
   }
 };
+// 미리 만든 A4 PDF (scripts/build-bio-pdf.mjs 가 채움). 인쇄 창은 용지(Letter 등) · 여백을 브라우저가 정해 흰 테두리가 생기므로 파일을 바로 내려받게 함
+const PDFS = /*PDFS*/{"17":"Ch17-0a56246f.pdf","18":"Ch18-ca7975ab.pdf","21":"Ch21-405227ce.pdf","22":"Ch22-49b7d705.pdf","23":"Ch23-53dddc00.pdf"}/*/PDFS*/;
+function savePdf(id) {
+  if (!PDFS[id]) { printNote(id); return; }
+  const a = document.createElement('a');
+  a.href = new URL('bio-notes/pdf/' + PDFS[id], location.href).href;
+  a.download = '일반생물학 Ch' + id + ' 정리.pdf';
+  document.body.appendChild(a); a.click(); a.remove();
+}
 // 단원 정리 PDF: 정리 전체를 새 창에 그려 인쇄 창을 띄움 (인쇄 창에서 'PDF로 저장'). 공부 탭 iframe 안에서도 그 정리만 인쇄되게 새 창으로
 function printNote(id) {
   const tp = tplOf(id); if (!tp) return;
