@@ -4,8 +4,10 @@
 //   bio-cc.js        손희창T '전체 개념' 칸 (단원별 본문 · 정리 펼치기 · 문항 팝업 자료) — bio.html 이 씀
 //   bio-notes-jang.js 장은영T 단원마다 맨 위 '정리 펼치기' — bio2.html 이 씀
 //   bio-notes/*.jpg   정리(손필기) 바탕 그림
-// 빼는 것 (CLAUDE.md): PPT 슬라이드 · 캠벨 교과서 쪽 그림 · 필기에 붙여 둔 교과서 그림(nf) — 저작권 · 개인 필기.
-//   캠벨은 몇 단원 몇 쪽인지(글)만 팝업 '캠벨' 칸에 남깁니다. 기작 그림(M…)은 저장소의 bio-img/ 와 같은 파일이라 그 주소로 바꿉니다.
+//   bio-notes/c/*.jpg 문항 팝업 '캠벨' 칸의 캠벨 쪽 그림 (C…)
+// 빼는 것 (CLAUDE.md): PPT 슬라이드 (W… · P… · N…) — 선생님 PPT · 개인 필기.
+//   캠벨 쪽 그림(C…) · 필기에 붙여 둔 교과서 그림(nf)은 2026-12-06 부터 넣습니다 (비상업 학생 사이트 — 사용자 결정).
+//   기작 그림(M…)은 저장소의 bio-img/ 와 같은 파일이라 그 주소로 바꿉니다.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -44,7 +46,7 @@ const mSrc = (key) => {
 const fromData = (uri) => { const m = uri.match(/^data:image\/[a-z]+;base64,(.+)$/); return m ? repoM[md5(Buffer.from(m[1], 'base64'))] : null; };
 
 // 본문 · 팝업의 <img data-i="…">: 기작이면 bio-img 주소, PPT(W… · P…) · 캠벨(C…)이면 그림을 감싼 칸째로 뺌
-let dropped = { ppt: 0, nf: 0 };
+let dropped = { ppt: 0, nf: 0 }, kept = { c: 0, nf: 0 };
 const fixImgs = (html) => {
   // PPT 그림이 든 .viz / .fig 칸은 통째로
   html = html.replace(/<div class="(?:viz|fig)">\s*<img data-i="(?:W|P|C|N)[^"]*"[^>]*\/?>\s*<div class="(?:pcap|cap)">[^<]*<\/div>\s*<\/div>/g, () => { dropped.ppt++; return ''; });
@@ -107,7 +109,12 @@ for (const m of S.matchAll(/<template id="tpl-([^"]+)">/g)) {
     fs.writeFileSync(path.join(ROOT, f), buf);
     return `<img class="nbase" src="${f}" loading="lazy" alt=""`;
   });
-  h = h.replace(/<img class="nf"[^>]*src="data:[^"]+"[^>]*>/g, () => { dropped.nf++; return '<div class="nf-x">📕 교과서 그림 — 저작권 때문에 싣지 않았어요 (캠벨에서 확인)</div>'; });
+  // 필기에 붙인 교과서 그림: 파일로 (같은 그림은 한 파일)
+  h = h.replace(/<img class="nf"([^>]*?)src="(data:image\/[a-z]+;base64,[^"]+)"([^>]*)>/g, (all, pre, uri, post) => {
+    const buf = Buffer.from(uri.split(',')[1], 'base64'), f = `bio-notes/nf${md5(buf).slice(0, 10)}.jpg`;
+    if (!fs.existsSync(path.join(ROOT, f))) fs.writeFileSync(path.join(ROOT, f), buf);
+    kept.nf++; return `<img class="nf"${pre}src="${f}" loading="lazy" alt=""${post}>`;
+  });
   // 기작 정리(.cmech)의 단계 그림: bio-img/ 와 같으면 그 주소, 줄여 다시 저장한 것이면 bio-notes/ 에 따로 (같은 기작 그림이라 저작권 문제 없음)
   h = h.replace(/src="(data:image\/[a-z]+;base64,[^"]+)"/g, (all, uri) => {
     let f = fromData(uri);
@@ -128,12 +135,23 @@ for (const [k, v] of Object.entries(tpls)) (/^(17|18|m-)/.test(k) ? sonTpl : jan
 for (const [name, html, t] of [['손', sonCh[17] + sonCh[18], sonTpl], ['장', Object.values(jangQn).join(''), jangTpl]])
   for (const m of html.matchAll(/data-t="([^"]+)"/g)) if (!t[m[1]]) die(`${name}: 정리 tpl-${m[1]} 없음`);
 
-// ── 손 문항 팝업 자료: 개념 설명(c) · 캠벨(쪽 · 절 이름만) · 놓칠만한 것(x). PPT(p) 는 넣지 않음
+// ── 손 문항 팝업 자료: 개념 설명(c) · 캠벨(쪽 그림 + 쪽 표시) · 놓칠만한 것(x). PPT(p) 는 넣지 않음
+fs.mkdirSync(path.join(ROOT, 'bio-notes', 'c'), { recursive: true });
+const cImg = (key) => {
+  if (!/^C/.test(key) || !IMG[key]) return null;
+  const m = IMG[key].match(/^data:image\/([a-z]+);base64,(.+)$/); if (!m) die('캠벨 그림 형식: ' + key);
+  const f = `bio-notes/c/${key}.${m[1] === 'png' ? 'png' : 'jpg'}`;
+  if (!fs.existsSync(path.join(ROOT, f))) { fs.writeFileSync(path.join(ROOT, f), Buffer.from(m[2], 'base64')); kept.c++; }
+  return f;
+};
 const items = {};
 for (const [k, it] of Object.entries(ITEMS)) {
   if (k[0] !== '손') continue;
-  items[k] = { t: it.t, c: fixImgs(it.c), x: it.x.map(fixImgs), m: (it.m || []).map((x) => x[1]), mn: it.mn || '' };
+  items[k] = { t: it.t, c: fixImgs(it.c), x: it.x.map(fixImgs), m: (it.m || []).map(([key, cap]) => [cImg(key), cap]), mn: it.mn || '', cc: 1 };
 }
+// 장은영T 문항은 bio-book.js 의 예전 문항을 그대로 쓰고, 캠벨 칸(쪽 그림 · 쪽 표시)만 덧붙임
+const jangCm = {};
+for (const [k, it] of Object.entries(ITEMS)) if (k[0] === '장' && (it.m || []).length) jangCm[k] = { m: it.m.map(([key, cap]) => [cImg(key), cap]), mn: it.mn || '' };
 for (const m of (sonCh[17] + sonCh[18]).matchAll(/data-c="([^"]+)"/g)) if (!items[m[1]]) die('본문이 가리키는 문항이 없음: ' + m[1]);
 
 // ── 정리(필기) 모양 CSS: 원본 그대로 (어두운 필기 바탕 — 사이트 테마와 상관없이 같은 모양)
@@ -155,7 +173,7 @@ const NOTE_CSS = rules(wrapCss).filter((r) => { const sel = r.slice(0, r.indexOf
 const spriteCss = '';
 const js = (name, obj, note) => `// ${note}\n// scripts/build-bio-cc.mjs 가 만든 파일 — 손으로 고치지 말고 개념모음 원본을 고쳐 다시 만드세요.\nwindow.${name} = ${JSON.stringify(obj).replace(/<\/script/gi, '<\\/script')};\n`;
 fs.writeFileSync(path.join(ROOT, 'bio-cc.js'), js('BIO_CC', { exam: fixImgs(exam), ch: sonCh, items, tpl: sonTpl, css: NOTE_CSS + spriteCss }, '일반생물학 손희창T 전체 개념 (bio.html)'));
-fs.writeFileSync(path.join(ROOT, 'bio-notes-jang.js'), js('BIO_NOTES', { qn: jangQn, tpl: jangTpl, css: NOTE_CSS + spriteCss }, '일반생물학 장은영T 단원별 정리 펼치기 (bio2.html)'));
+fs.writeFileSync(path.join(ROOT, 'bio-notes-jang.js'), js('BIO_NOTES', { qn: jangQn, cm: jangCm, tpl: jangTpl, css: NOTE_CSS + spriteCss }, '일반생물학 장은영T 단원별 정리 펼치기 (bio2.html)'));
 const kb = (f) => Math.round(fs.statSync(path.join(ROOT, f)).size / 1024) + 'KB';
-console.log(`bio-cc.js ${kb('bio-cc.js')} · bio-notes-jang.js ${kb('bio-notes-jang.js')} · 문항 ${Object.keys(items).length}개 · 정리 ${Object.keys(tpls).length}개 · 뺀 PPT 그림 ${dropped.ppt} · 뺀 교과서 그림 ${dropped.nf}`);
+console.log(`bio-cc.js ${kb('bio-cc.js')} · bio-notes-jang.js ${kb('bio-notes-jang.js')} · 문항 ${Object.keys(items).length}개 · 정리 ${Object.keys(tpls).length}개 · 뺀 PPT 그림 ${dropped.ppt} · 캠벨 그림 ${kept.c} · 교과서 그림 ${kept.nf}`);
 for (const f of fs.readdirSync(path.join(ROOT, 'bio-notes'))) console.log('  bio-notes/' + f, kb('bio-notes/' + f));

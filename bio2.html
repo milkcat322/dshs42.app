@@ -812,6 +812,8 @@ if (window.BIO_EMBED) {
 // 단원 맨 위: 개념모음의 '📒 정리 펼치기' (내 필기). 펼치면 그 부분만 잘라 보여 줌 (BioBook.notes · fillLz)
 if (window.BioBook && window.BIO_NOTES) {
   BioBook.notes(BIO_NOTES.tpl, BIO_NOTES.css);
+  // 문항 팝업에 '캠벨' 칸 (쪽 그림 · 쪽 표시)
+  for (const [k, v] of Object.entries(BIO_NOTES.cm || {})) { const it = BioBook.item(k); if (it) { it.m = v.m; it.mn = v.mn; } }
   document.querySelectorAll('section.ch[id^="c2"]').forEach((sec) => {
     const q = BIO_NOTES.qn[sec.id.slice(1)], h = sec.querySelector('.chhead');
     if (q && h) h.insertAdjacentHTML('afterend', q);

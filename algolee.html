@@ -348,8 +348,9 @@ html[data-vw=flow] .vsw [data-vw=flow],html[data-vw=code] .vsw [data-vw=code]{ba
 .vbox:not(.hasflow) .vsw{display:none}.vbox:not(.hasflow) .vlab{display:block}
 html[data-vw=flow] .vbox.hasflow pre.code{display:none}
 html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
-.vbox .flowb{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card)}
-.vbox svg.flow-svg{min-width:600px}
+.vbox .flowb{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card);overflow:hidden}
+/* 순서도 전체가 한눈에: 칸 너비 · 화면 높이 안에 맞춰 줄임 */
+.vbox svg.flow-svg{min-width:0;width:100%;max-width:none;height:auto;max-height:min(640px,78vh)}
 </style></head><body><div class="wrap">
 <a class="home" id="leeHome" href="./" hidden>← dshs+</a>
 <script>

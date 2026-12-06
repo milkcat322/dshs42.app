@@ -181,8 +181,9 @@ html[data-vw=flow] .vsw [data-vw=flow],html[data-vw=code] .vsw [data-vw=code]{ba
 .vbox:not(.hasflow) .vsw{display:none}.vbox:not(.hasflow) .vlab{display:block}
 html[data-vw=flow] .vbox.hasflow pre.code{display:none}
 html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
-.vbox .flowb{max-height:460px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card)}
-.vbox svg.flow-svg{min-width:600px}
+.vbox .flowb{border:1px solid var(--line);border-radius:10px;padding:6px;background:var(--card);overflow:hidden}
+/* 순서도 전체가 한눈에: 칸 너비 · 화면 높이 안에 맞춰 줄임 */
+.vbox svg.flow-svg{min-width:0;width:100%;max-width:none;height:auto;max-height:min(640px,78vh)}
 </style></head><body><div class="wrap">
 <h1>그래프 · 트리 · 백트래킹 정리 <small>박지훈T 기말 범위</small></h1>
 <p class="lead">프린트 예제를 그대로 넣었어요. ▶ 를 누르거나 슬라이더를 움직여 한 단계씩 넘겨 보세요. 직접 구현은 '코드 빈칸' 칸에서 해요.</p>
