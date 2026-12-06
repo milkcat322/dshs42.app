@@ -18,6 +18,9 @@ create table if not exists public.feedback_replies (
 );
 -- 관리자가 쓴 답장이면 true, 피드백을 보낸 학생이 다시 쓴 답글이면 false (아래 트리거가 채웁니다)
 alter table public.feedback_replies add column if not exists from_admin boolean not null default true;
+-- 관리자 답장에 붙는 번호(관리자1 · 관리자2 …). 관리자들이 같은 계정을 함께 써서 계정으로는 누가 썼는지 모르므로,
+-- 관리자 사이트가 기기마다 고른 번호를 보냅니다(dshs-admin-no). 학생 답글이면 아래 트리거가 비웁니다 (2026-12-06)
+alter table public.feedback_replies add column if not exists admin_no smallint check (admin_no between 1 and 9);
 create index if not exists feedback_replies_feedback_idx on public.feedback_replies (feedback_id, created_at);
 create index if not exists feedback_replies_created_idx  on public.feedback_replies (created_at desc);
 
@@ -53,6 +56,7 @@ as $$
 begin
   new.created_by := auth.uid();
   new.from_admin := coalesce(public.is_admin(), false);
+  if not new.from_admin then new.admin_no := null; end if;
   new.seen_at := null;
   return new;
 end;

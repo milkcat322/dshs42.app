@@ -3338,7 +3338,7 @@ async function loadMyFeedback() {
       <div class="fbm-head"><span class="adm-chip">${FEEDBACK_KINDS[f.kind] || "기타"}</span><span>${at(f.created_at)}</span></div>
       <div class="fbm-body">${esc(f.body)}</div>
       ${thread.map((r) => `<div class="fbm-reply${fbFromAdmin(r) ? "" : " me"}${isNew(r) ? " new" : ""}">
-        <div class="fbm-head"><b>${fbFromAdmin(r) ? "관리자 답장" : "나"}</b>${isNew(r) ? '<span class="fb-new">새 답장</span>' : ""}<span>${at(r.created_at)}</span></div>
+        <div class="fbm-head"><b>${fbFromAdmin(r) ? (r.admin_no ? `관리자${r.admin_no}` : "관리자") + " 답장" : "나"}</b>${isNew(r) ? '<span class="fb-new">새 답장</span>' : ""}<span>${at(r.created_at)}</span></div>
         <div class="fbm-body">${esc(r.body)}</div>
       </div>`).join("") || '<div class="fbm-wait">아직 답장이 없어요</div>'}
       ${thread.some(fbFromAdmin) ? `<div class="fbm-write">
