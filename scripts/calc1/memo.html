@@ -1,0 +1,106 @@
+<!-- 문세현T '증명 암기' 카드 (2026-12-06). scripts/calc1/pages.mjs 의 memoView 가 읽어 calc.html 의 #v-memo 로 만든다.
+     카드 하나 = 머리 한 줄 + 몸.   머리:  id | 제목 | 노트 화면(v-a2) | 노트 안의 자리(없으면 -) | ★(선택)
+     몸: .claim = 증명할 것(늘 보임, .cnd = 조건) · .st = 한 줄(가려짐) · .st.c = 앞 줄에서 이어지는 줄 · .mk = 옆의 짧은 까닭
+     필기에 있는 식만 나열한다 — 풀이 문장을 덧붙이지 않는다. 수식은 $…$ 안의 TeX (KaTeX 0.19.1 로 미리 그림). -->
+
+<!--=== lin | 선형사상 : $\|A\mathbf x\|\le C\|\mathbf x\|$ | v-a1 | - ===-->
+<p class="claim">선형사상 $A$ 에 대해 &nbsp;$\|A\mathbf x\|\le C\|\mathbf x\|$ 인 $C\in\mathbb R$ 존재<span class="cnd">예: $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$</span></p>
+<div class="st">$\|A\mathbf x\|=\left\|\begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}x\\y\end{pmatrix}\right\|$</div>
+<div class="st c">$\le\left\|\begin{pmatrix}4&4\\4&4\end{pmatrix}\begin{pmatrix}|x|\\|y|\end{pmatrix}\right\|$</div>
+<div class="st c">$\le 16\,\|\mathbf x\|$</div>
+
+<!--=== chain | Chain rule 증명 | v-a2 | - | ★ ===-->
+<p class="claim">$g$ : $\mathbf x$ 에서 미분가능 $(Dg=A)$, &nbsp;$f$ : $g(\mathbf x)$ 에서 미분가능 $(Df=B)$ &nbsp;⇒&nbsp; $(f\circ g)'=BA$
+<span class="cnd">곧 $\forall\varepsilon>0\ \ \exists\delta>0$ &nbsp;s.t.&nbsp; $\|\mathbf h\|<\delta\ \Rightarrow\ \|(f\circ g)(\mathbf x+\mathbf h)-(f\circ g)(\mathbf x)-BA\mathbf h\|\le\varepsilon\|\mathbf h\|$</span></p>
+<div class="st">let &nbsp;$\|A\mathbf x\|\le M\|\mathbf x\|$, &nbsp;$\|B\mathbf x\|\le N\|\mathbf x\|$, &nbsp;$\forall\varepsilon>0$<span class="mk">(선형성)</span></div>
+<div class="st">$\exists\delta_1>0$ &nbsp;s.t.&nbsp; $\|\mathbf h\|<\delta_1\ \Rightarrow\ \|g(\mathbf x+\mathbf h)-g(\mathbf x)-A\mathbf h\|<\varepsilon_1\|\mathbf h\|$, &nbsp;&nbsp;$\varepsilon_1=\min\!\left\{1,\ \dfrac{\varepsilon}{2N+1}\right\}$<span class="mk">($g$ : $\mathbf x$ 에서 미분가능)</span></div>
+<div class="st c">$\|g(\mathbf x+\mathbf h)-g(\mathbf x)\|<\|A\mathbf h\|+\varepsilon_1\|\mathbf h\|\le(M+\varepsilon_1)\|\mathbf h\|\le(M+1)\|\mathbf h\|$</div>
+<div class="st">$\exists\delta_2>0$ &nbsp;s.t.&nbsp; $\|\mathbf h_2\|<\delta_2\ \Rightarrow\ \|f(g(\mathbf x)+\mathbf h_2)-f(g(\mathbf x))-B\mathbf h_2\|\le\varepsilon_2\|\mathbf h_2\|$, &nbsp;&nbsp;$\varepsilon_2=\dfrac{\varepsilon}{2(M+1)}$<span class="mk">($f$ : $g(\mathbf x)$ 에서 미분가능)</span></div>
+<div class="st">let &nbsp;$\delta=\min\!\left\{\delta_1,\ \dfrac{\delta_2}{M+1}\right\}$ : &nbsp;$\|\mathbf h\|<\delta\ \Rightarrow\ \|g(\mathbf x+\mathbf h)-g(\mathbf x)\|<(M+1)\|\mathbf h\|\le\delta_2$</div>
+<div class="st">$\|(f\circ g)(\mathbf x+\mathbf h)-(f\circ g)(\mathbf x)-BA\mathbf h\|$</div>
+<div class="st c">$=\big\|\,f\big(g(\mathbf x)+g(\mathbf x+\mathbf h)-g(\mathbf x)\big)-f(g(\mathbf x))-B\big(g(\mathbf x+\mathbf h)-g(\mathbf x)\big)$<br>$\qquad+\ B\big(g(\mathbf x+\mathbf h)-g(\mathbf x)-A\mathbf h\big)\,\big\|$</div>
+<div class="st c">$\le\varepsilon_2\,\|g(\mathbf x+\mathbf h)-g(\mathbf x)\|+N\varepsilon_1\|\mathbf h\|$<span class="mk">($\mathbf h_2=g(\mathbf x+\mathbf h)-g(\mathbf x)$)</span></div>
+<div class="st c">$\le\varepsilon_2\,(M+1)\|\mathbf h\|+N\varepsilon_1\|\mathbf h\|\le\dfrac{\varepsilon}{2}\|\mathbf h\|+\dfrac{\varepsilon}{2}\|\mathbf h\|=\varepsilon\|\mathbf h\|$</div>
+<div class="st">$\therefore\ (f\circ g)'=BA=(Df)(Dg)$<span class="mk">(행렬곱)</span></div>
+
+<!--=== imp | 음함수 미분 : $dy/dx=-F_x/F_y$ | v-a4 | - ===-->
+<p class="claim">$\dfrac{dy}{dx}=-\dfrac{F_x}{F_y}$<span class="cnd">조건 : ① $F(a,b)=0$, &nbsp;$F_y(a,b)\ne0$ &nbsp;&nbsp;② $F_x\cdot F_y$ 연속</span></p>
+<div class="st">$F(x,y)=0\ \overset{y=f(x)}{\iff}\ F(x,f(x))=0$</div>
+<div class="st">$\dfrac{\partial F}{\partial x}\dfrac{dx}{dx}+\dfrac{\partial F}{\partial y}\dfrac{dy}{dx}=0$<span class="mk">(by chain rule)</span></div>
+<div class="st">$\Rightarrow\ \dfrac{dy}{dx}=-\dfrac{\ \dfrac{\partial F}{\partial x}\ }{\dfrac{\partial F}{\partial y}}=-\dfrac{F_x}{F_y}$</div>
+
+<!--=== dir | 방향도함수의 정리 : $D_{\mathbf u}f=\nabla f\cdot\mathbf u$ | v-a5 | a5-th ===-->
+<p class="claim">$f$ 미분가능, 단위벡터 $\mathbf u=\langle a,b\rangle$ &nbsp;⇒&nbsp; $D_{\mathbf u}f(x,y)=f_x(x,y)\,a+f_y(x,y)\,b=\nabla f(x,y)\cdot\mathbf u$
+<span class="cnd">정의 : $D_{\mathbf u}f(x_0,y_0)=\displaystyle\lim_{h\to0}\dfrac{f(x_0+ha,\ y_0+hb)-f(x_0,y_0)}{h}$</span></p>
+<div class="st">$g(h)=f(x_0+ha,\ y_0+hb)$</div>
+<div class="st">$g'(0)=D_{\mathbf u}f(x_0,y_0)$<span class="mk">(정의)</span></div>
+<div class="st c">$=f_x(x,y)\dfrac{dx}{dh}+f_y(x,y)\dfrac{dy}{dh}$<span class="mk">(by chain rule, &nbsp;$h=0$, $x=x_0$, $y=y_0$)</span></div>
+<div class="st c">$=f_x(x_0,y_0)\,a+f_y(x_0,y_0)\,b$</div>
+<div class="st c">$=\langle f_x,f_y\rangle\cdot\langle a,b\rangle=\nabla f\cdot\mathbf u$</div>
+
+<!--=== grad | gradient 방향 = 변화율이 가장 큰 방향 | v-a5 | a5-grad ===-->
+<p class="claim">$D_{\mathbf u}f$ 의 최댓값은 $|\nabla f|$ &nbsp;— $\mathbf u$ 가 $\nabla f$ 와 같은 방향일 때</p>
+<div class="st">$D_{\mathbf u}f=\nabla f\cdot\mathbf u=|\nabla f|\,|\mathbf u|\cos\theta=|\nabla f|\cos\theta$<span class="mk">($|\mathbf u|=1$)</span></div>
+<div class="st">$\theta=0$ (같은 방향) &nbsp;⇒&nbsp; 최대 $|\nabla f|$</div>
+<div class="st">$\theta=90^\circ$ &nbsp;⇒&nbsp; $D_{\mathbf u}f=0$ &nbsp;: &nbsp;$\nabla f\perp$ level curve</div>
+
+<!--=== tan | $\nabla F\perp$ level surface (접평면) | v-a6 | a6-tp ===-->
+<p class="claim">$S:\ F(x,y,z)=k$ 위의 점 $P(x_0,y_0,z_0)$ 에서 &nbsp;$\nabla F(P)$ 는 $S$ 의 접평면에 수직</p>
+<div class="st">$C:\ \mathbf r(t)=\langle x(t),y(t),z(t)\rangle$ &nbsp;($S$ 위의 곡선, $\mathbf r(t_0)=P$)</div>
+<div class="st">$F(x(t),y(t),z(t))=k$</div>
+<div class="st">$\dfrac{\partial F}{\partial x}\dfrac{dx}{dt}+\dfrac{\partial F}{\partial y}\dfrac{dy}{dt}+\dfrac{\partial F}{\partial z}\dfrac{dz}{dt}=0$<span class="mk">(by chain rule)</span></div>
+<div class="st">$\Rightarrow\ \nabla F\cdot\mathbf r'(t)=0$ &nbsp;(수직!)</div>
+<div class="st c">$\nabla F(x_0,y_0,z_0)\cdot\mathbf r'(t_0)=0$</div>
+<div class="st">그래프 $z=f(x,y)$ : &nbsp;$F(x,y,z)=f(x,y)-z=0$, &nbsp;$\nabla F=\langle f_x,\ f_y,\ -1\rangle$<span class="mk">(zero level set)</span></div>
+
+<!--=== sdt | Second Derivatives test · 정성적인 증명 (참고) | v-a7 | a7-test ===-->
+<p class="claim">$D=f_{xx}f_{yy}-[f_{xy}]^2>0$, &nbsp;$f_{xx}(a,b)>0$ &nbsp;⇒&nbsp; $f(a,b)$ 는 극솟값
+<span class="cnd">$f$ 의 이계편도함수가 $(a,b)$ 중심 원판에서 연속, &nbsp;$f_x(a,b)=0$, $f_y(a,b)=0$</span></p>
+<div class="st">$\mathbf u=\langle h,k\rangle$ : &nbsp;$D_{\mathbf u}f=f_xh+f_yk$<span class="mk">(by 방향도함수의 정리)</span></div>
+<div class="st">$D^2_{\mathbf u}f=(f_{xx}h+f_{yx}k)\,h+(f_{xy}h+f_{yy}k)\,k$<span class="mk">(한 번 더)</span></div>
+<div class="st c">$=f_{xx}h^2+2f_{xy}hk+f_{yy}k^2$<span class="mk">(Clairaut)</span></div>
+<div class="st c">$=f_{xx}\left(h+\dfrac{f_{xy}}{f_{xx}}k\right)^{2}+\dfrac{k^2}{f_{xx}}\left(f_{xx}f_{yy}-f_{xy}^{\,2}\right)$</div>
+<div class="st">$f_{xx}>0$, $D>0$ 이고 연속 &nbsp;⇒&nbsp; $(a,b)$ 근처 원판 $B$ 에서도 성립 &nbsp;⇒&nbsp; $B$ 에서 $D^2_{\mathbf u}f>0$</div>
+<div class="st">모든 방향의 단면이 아래로 볼록 &nbsp;⇒&nbsp; 그래프가 수평 접평면 위 &nbsp;⇒&nbsp; $f(x,y)\ge f(a,b)$ : 극솟값</div>
+
+<!--=== lag | 라그랑주 승수법 · 극값의 필요조건 | v-a9 | - ===-->
+<p class="claim">$S:\ g(x,y,z)=k$ 위에서 $f$ 가 $P$ 에서 극값 &nbsp;⇒&nbsp; $\nabla f(P)=\lambda\,\nabla g(P)$<span class="cnd">$\nabla g\ne\mathbf 0$</span></p>
+<div class="st">$P$ 지나는 임의의 곡선 &nbsp;$C:\ \mathbf r(t)=\langle x(t),y(t),z(t)\rangle$, &nbsp;$\mathbf r(t_0)=P$</div>
+<div class="st">① $h(t)=f(\mathbf r(t))$, &nbsp;$t=t_0$ 극값이므로 &nbsp;$h'(t_0)=\mathbf r'(t_0)\cdot\nabla f(P)=0$</div>
+<div class="st c">$\therefore\ \nabla f(P)$ 는 $S$ 의 모든 접선방향 수직</div>
+<div class="st">② $C\subset S$ 이므로 &nbsp;$g(\mathbf r(t))=k\ \Rightarrow\ \nabla g(P)\cdot\mathbf r'(t_0)=0$</div>
+<div class="st c">$\therefore\ \nabla g(P)$ 는 $S$ 의 모든 접선방향 수직</div>
+<div class="st">$\Rightarrow\ \nabla f\parallel\nabla g$ : &nbsp;$\nabla f=\lambda\nabla g$</div>
+<div class="st">제약조건 2개 ($g=k$, $h=c$) : &nbsp;$\nabla f=\lambda\nabla g+\mu\nabla h$</div>
+
+<!--=== polar | 극좌표 : $dA=r\,dr\,d\theta$ | v-c1 | c1-polar ===-->
+<p class="claim">$\displaystyle\iint_R f(x,y)\,dA=\iint_D f(r\cos\theta,\ r\sin\theta)\ r\,dr\,d\theta$</p>
+<div class="st">$x=r\cos\theta$, &nbsp;$y=r\sin\theta$</div>
+<div class="st">$\dfrac{\partial(x,y)}{\partial(r,\theta)}=\begin{vmatrix}\cos\theta&-r\sin\theta\\ \sin\theta&r\cos\theta\end{vmatrix}=r\cos^2\theta+r\sin^2\theta=r$</div>
+<div class="st">$dA=\left|\dfrac{\partial(x,y)}{\partial(r,\theta)}\right|dr\,d\theta=r\,dr\,d\theta$<span class="mk">(by 변수변환)</span></div>
+
+<!--=== jac | 변수변환의 미소면적 → Jacobian | v-c3 | c3-cov ===-->
+<p class="claim">$x=x(u,v)$, $y=y(u,v)$ &nbsp;⇒&nbsp; $dA=\left|\dfrac{\partial(x,y)}{\partial(u,v)}\right|du\,dv$</p>
+<div class="st">$\mathbf r(u,v)=x(u,v)\,\mathbf i+y(u,v)\,\mathbf j$</div>
+<div class="st">$\mathbf r_u=\dfrac{\partial x}{\partial u}\,\mathbf i+\dfrac{\partial y}{\partial u}\,\mathbf j$, &nbsp;&nbsp;$\mathbf r_v=\dfrac{\partial x}{\partial v}\,\mathbf i+\dfrac{\partial y}{\partial v}\,\mathbf j$</div>
+<div class="st">$dA=|\mathbf r_u\times\mathbf r_v|\,du\,dv$</div>
+<div class="st c">$=\left|\ \begin{vmatrix}\dfrac{\partial x}{\partial u}&\dfrac{\partial x}{\partial v}\\[3mm]\dfrac{\partial y}{\partial u}&\dfrac{\partial y}{\partial v}\end{vmatrix}\ \right|du\,dv=\left|\dfrac{\partial(x,y)}{\partial(u,v)}\right|du\,dv$</div>
+<div class="st">$\displaystyle\iint_R f(x,y)\,dA=\iint_S f\big(x(u,v),\,y(u,v)\big)\left|\dfrac{\partial(x,y)}{\partial(u,v)}\right|du\,dv$</div>
+
+<!--=== qthm | 팽창률 정리 | v-b3 | d-pf | ★ ===-->
+<p class="claim">$\forall\,\mathbf c\in B$ : 작은 영역 &nbsp;&nbsp;$q(\mathbf c)=\displaystyle\lim_{\Delta B\to0}\dfrac{\Delta g(B)}{\Delta B}=\lim_{\Delta B\to0}\dfrac{\Delta\big(Dg|_{\mathbf c}(B)\big)}{\Delta B}$</p>
+<div class="st">Let &nbsp;$Dg|_{\mathbf c}(\mathbf u)=T(\mathbf u)$, &nbsp;$\mathbf u$ 는 $\mathbf c$ 근방의 점</div>
+<div class="st">$g(\mathbf u)=g(\mathbf c)+T(\mathbf u-\mathbf c)+R(\mathbf u)$<span class="mk">($R$ : $(\mathbf u-\mathbf c)$ 에 대해 2차 이상)</span></div>
+<div class="st">따라서 &nbsp;$\displaystyle\lim_{\Delta B\to0}\dfrac{\Delta\big(g(B)-g(\mathbf c)-T(B-\mathbf c)\big)}{\Delta B}=0$</div>
+<div class="st">$g(\mathbf c)+T(B-\mathbf c)$ 와 $T(B)$ 는 서로 평행이동한 도형이라 넓이가 같다<span class="mk">(좌변 &amp; 우변 같다)</span></div>
+<div class="st">$\therefore\ \displaystyle\lim_{\Delta B\to0}\dfrac{\Delta g(B)}{\Delta B}=\lim_{\Delta B\to0}\dfrac{\Delta T(B)}{\Delta B}=\lim_{\Delta B\to0}\dfrac{\Delta\big(Dg|_{\mathbf c}(B)\big)}{\Delta B}$</div>
+<div class="st">결론 : &nbsp;$\dfrac{\Delta T(B)}{\Delta B}=|\det T|$ &nbsp;⇒&nbsp; $q(\mathbf c)=|\det Dg(\mathbf c)|$<span class="mk">(선형변환의 팽창률)</span></div>
+
+<!--=== cov | 변수변환 공식 | v-b6 | - ===-->
+<p class="claim">$\displaystyle\int_D f(\mathbf x)\,d\mathbf x=\int_{G=g^{-1}(D)}f(g(\mathbf u))\ |\det Dg(\mathbf u)|\ d\mathbf u$<span class="cnd">$g:G\to D$ 전단사 &amp; 미분가능 &amp; $g'$ 연속 ($C^1$ 조건)</span></p>
+<div class="st">$\displaystyle\sum_{i=1}^{N}f(\mathbf x_i)\,\Delta A_i\ \ne\ \sum_{i=1}^{N}f(g(\mathbf u_i))\,\Delta B_i$</div>
+<div class="st">$\displaystyle\sum_{i=1}^{N}f(\mathbf x_i)\,\Delta A_i=\sum_{i=1}^{N}f(g(\mathbf u_i))\,\dfrac{\Delta A_i}{\Delta B_i}\,\Delta B_i=\sum_{i=1}^{N}f(g(\mathbf u_i))\,\dfrac{\Delta g(B_i)}{\Delta B_i}\,\Delta B_i$</div>
+<div class="st">$\dfrac{\Delta g(B_i)}{\Delta B_i}$ : 팽창률 (넓이를 보정하는 배율) $=|\det Dg|$<span class="mk">(by 팽창률 정리)</span></div>
+<div class="st">c.f. 1차원 ($a<b$, $x=g(t)$) : &nbsp;$\displaystyle\int_a^b f(x)\,dx=\int_{g^{-1}(a)}^{g^{-1}(b)}f(g(t))\,g'(t)\,dt$</div>
+<div class="st c">$g'(t)<0$ 이면 $g^{-1}(a)>g^{-1}(b)$ 이므로 마이너스가 두 번 등장 ⇒ 양수</div>
+<div class="st c">$=\displaystyle\int_{g^{-1}([a,b])}f(g(t))\,|g'(t)|\,dt$</div>

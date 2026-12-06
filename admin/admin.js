@@ -587,7 +587,7 @@ const LEARN_SECTIONS = {
   // 미적분학Ⅱ 문세현T: 2026-12-05 부터 14단원(a1~a9) · 15단원(c1~c3) · 팽창률(b1~b7) 3쪽. 이름은 화면의 노트 이름(scripts/calc1/pages.mjs 의 noteNames)과 같게
   "calc:a1": "14.5-1 선형사상", "calc:a2": "14.5-2 Chain rule 증명", "calc:a3": "14.5-3 Chain rule 적용", "calc:a4": "14.5-4 Implicit Function", "calc:a5": "14.6-1 방향도함수 · gradient",
   "calc:a6": "14.6-2 접평면", "calc:a7": "14.7-1 Second Derivatives test", "calc:a8": "14.7-2 최대 · 최소", "calc:a9": "14.8 라그랑주 승수법",
-  "calc:c1": "15-1 이중적분", "calc:c2": "15-2 삼중적분 · 원기둥 · 구면", "calc:c3": "15-3 변수변환",
+  "calc:c1": "15-1 이중적분", "calc:c2": "15-2 삼중적분 · 원기둥 · 구면", "calc:c3": "15-3 변수변환", "calc:memo": "증명 암기",
   "calc:b1": "팽창률 1 적분가능 조건", "calc:b2": "팽창률 2 문제 제기", "calc:b3": "팽창률 3 정의 · 정리", "calc:b4": "팽창률 4 선형함수", "calc:b5": "팽창률 5 예제", "calc:b6": "팽창률 6 변수변환 공식", "calc:b7": "팽창률 7 적분 예제",
   "calc2:vf": "(예전) 벡터장", "calc2:grad": "(예전) 그레디언트 벡터장", "calc2:li": "(예전) 선적분", "calc2:test": "(예전) 보존장 판정", "calc2:cd": "(예전) curl · div", "calc2:green": "(예전) 그린 정리",
 };
