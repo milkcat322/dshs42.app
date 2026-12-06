@@ -24,3 +24,10 @@ canvas.mdisc{display:block;width:56px;height:56px;border-radius:50%}
 ol.sum{margin:2px 0 4px;padding-left:22px}
 ol.sum li{margin:5px 0}
 .core>.c-cond{font-weight:700}
+/* 얇은 막: 단색광 · 백색광 × 두께 일정 · 다름 (2 × 2) */
+table.tf4{width:100%;margin:8px 0 2px;table-layout:fixed}
+table.tf4 th,table.tf4 td{border:1.3px solid var(--line);padding:6px 9px;vertical-align:top;font-size:14px;line-height:1.55;text-align:left}
+table.tf4 thead th{font-weight:500;font-size:13px;color:var(--muted);text-align:center}
+table.tf4 thead th:first-child,table.tf4 tbody th{width:64px;font-weight:700;vertical-align:middle;text-align:center}
+table.tf4 thead th:first-child{border-top-color:transparent;border-left-color:transparent}
+table.tf4 .ann{font-size:12.5px}

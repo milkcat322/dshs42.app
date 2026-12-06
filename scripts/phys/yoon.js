@@ -158,33 +158,58 @@ $$('canvas.mdisc').forEach(function (cv) {
   });
 })();
 
-/* ═══ 보상판 ═══ */
+/* ═══ 보상판 ═══
+   빛이 유리(반거울) · 보상판에서 굴절해 꺾이는 길을 스넬 법칙으로 그대로 따라간다.
+   굴절이 잘 보이게 판을 실제보다 두껍게 그렸다 (n = 1.5). */
 (function () {
-  var why = document.getElementById('w-mc');
+  var why = document.getElementById('w-mc'), k = Math.SQRT1_2, NG = 1.5;
+  function dt(a, b) { return a[0] * b[0] + a[1] * b[1]; }
+  function hit(p, d, q, nv) { var t = ((q[0] - p[0]) * nv[0] + (q[1] - p[1]) * nv[1]) / dt(d, nv); return [p[0] + t * d[0], p[1] + t * d[1]]; }
+  function refr(d, nv, n1, n2) {   // 굴절 (nv 는 면의 법선, 방향은 상관없음)
+    var nn = dt(nv, d) < 0 ? nv : [-nv[0], -nv[1]], ci = -dt(nn, d), e = n1 / n2, k2 = 1 - e * e * (1 - ci * ci), f = e * ci - Math.sqrt(Math.max(0, k2));
+    return [e * d[0] + f * nn[0], e * d[1] + f * nn[1]];
+  }
+  function refl(d, nv) { var t = 2 * dt(d, nv); return [d[0] - t * nv[0], d[1] - t * nv[1]]; }
+  var NV = [k, k];   // 45° 판의 법선 (오른쪽 아래)
+  function faces(cx, cy, th) { return { f: [cx - th / 2 * k, cy - th / 2 * k], b: [cx + th / 2 * k, cy + th / 2 * k] }; }   // 앞면(왼쪽 위) · 뒷면(오른쪽 아래, 반사막)
+  // 판을 지나는 길: 들어간 점 · 나온 점 · 나온 방향
+  function through(p, d, F, first, second) { var A = hit(p, d, F[first], NV), d1 = refr(d, NV, 1, NG), B = hit(A, d1, F[second], NV); return { a: A, b: B, d: refr(d1, NV, NG, 1) }; }
+  function mid(c, P, Q, col) { var x = (P[0] + Q[0]) / 2, y = (P[1] + Q[1]) / 2, L = Math.hypot(Q[0] - P[0], Q[1] - P[1]); ar(c, x - (Q[0] - P[0]) / L * 6, y - (Q[1] - P[1]) / L * 6, x + (Q[0] - P[0]) / L * 6, y + (Q[1] - P[1]) / L * 6, col, 2.2, 9); }
+  function seg(c, P, Q, col, w, arrow) { ln(c, P[0], P[1], Q[0], Q[1], col, w || 2.2); if (arrow) mid(c, P, Q, col); }
   sim('mi3', 440, 330, function (c) {
-    var GX = 166, GY = 164, k = Math.SQRT1_2, TH = 26, bx = GX + TH * k, fy = GY - 2 * TH * k, MX = 392, cnt = !!(why && why.classList.contains('open'));
+    var GX = 166, GY = 164, TH = 26, MX = 392, MY = 44, SY = 304, KX = 292, SH = 5, cnt = !!(why && why.classList.contains('open'));
+    var G = faces(GX, GY, TH);
+    // 들어오는 빛 → 유리 앞면에서 꺾여 들어가 뒷면 반사막에서 둘로 나뉨
+    var S = [60, GY], A = hit(S, [1, 0], G.f, NV), d1 = refr([1, 0], NV, 1, NG), B = hit(A, d1, G.b, NV);
+    // 위쪽 팔: 반사막에서 반사 → 유리를 다시 지나 위로 → 거울 → 내려와 유리를 한 번 더 지남
+    var d2 = refl(d1, NV), Cp = hit(B, d2, G.f, NV), up = refr(d2, NV, NG, 1), M1 = [Cp[0] + up[0] * (MY - Cp[1]) / up[1], MY];
+    var r1 = through([M1[0] - SH, MY], [0, 1], G, 'f', 'b'), R1s = [r1.b[0] + r1.d[0] * (SY - 3 - r1.b[1]) / r1.d[1], SY - 3];
+    // 오른쪽 팔: 반사막을 통과 → 보상판을 지나 거울 → 보상판을 다시 지나 반사막 바깥에서 반사 → 아래로
+    var t0 = refr(d1, NV, NG, 1), K = faces(KX, B[1], TH), k1 = through(B, t0, K, 'f', 'b'), M2 = [MX, k1.b[1] + k1.d[1] * (MX - k1.b[0]) / k1.d[0]];
+    var k2 = through([MX, M2[1] - SH], [-1, 0], K, 'b', 'f'), R2 = hit(k2.b, k2.d, G.b, NV), R2s = [R2[0], SY - 3];
     // 거울 두 개 · 스크린
-    ln(c, 124, 44, 252, 44, C.ink, 2.8); hatch(c, 124, 44, 252, 44, 0, -1); tx(c, '거울', 262, 38, C.ink, 13.5, 'left', 600);
+    ln(c, 124, MY, 252, MY, C.ink, 2.8); hatch(c, 124, MY, 252, MY, 0, -1); tx(c, '거울', 262, MY - 6, C.ink, 13.5, 'left', 600);
     ln(c, MX, 98, MX, 232, C.ink, 2.8); hatch(c, MX, 98, MX, 232, 1, 0); tx(c, '거울', MX + 4, 82, C.ink, 13.5, 'center', 600);
-    ln(c, 104, 304, 280, 304, C.ink, 2.6); tx(c, '스크린', 288, 304, C.ink, 13.5, 'left', 600);
+    ln(c, 104, SY, 280, SY, C.ink, 2.6); tx(c, '스크린', 288, SY, C.ink, 13.5, 'left', 600);
     // 유리(반거울) · 보상판
     slab(c, GX, GY, 124, TH, rgba(C.def, 0.12), C.ink, 1.4);
-    ln(c, GX + TH / 2 * k - 62 * k, GY + TH / 2 * k + 62 * k, GX + TH / 2 * k + 62 * k, GY + TH / 2 * k - 62 * k, C.ink, 3.6);   // 반사막 (뒷면)
-    slab(c, 290, GY, 108, TH, rgba(C.ext, 0.14), C.ext, 1.8); tx(c, '보상판', 322, GY + 64, C.ext, 13.5, 'center', 700);
+    ln(c, G.b[0] - 62 * k, G.b[1] + 62 * k, G.b[0] + 62 * k, G.b[1] - 62 * k, C.ink, 3.6);   // 반사막 (뒷면)
+    slab(c, KX, B[1], 108, TH, rgba(C.ext, 0.14), C.ext, 1.8); tx(c, '보상판', KX + 32, B[1] + 64, C.ext, 13.5, 'center', 700);
     tx(c, '유리', GX - 66, GY + 72, C.ink, 13.5, 'center', 600); tx(c, 'n', GX + 62, GY - 56, C.ink, 15, 'center', 600);
     var dx = GX - 50 * k, dy = GY + 50 * k; ar(c, dx - 5 * k, dy - 5 * k, dx - 14 * k, dy - 14 * k, C.muted, 1.3, 6); ar(c, dx + 5 * k, dy + 5 * k, dx + 14 * k, dy + 14 * k, C.muted, 1.3, 6); tx(c, 'd', dx - 22, dy - 16, C.muted, 14, 'center', 600);
     // 레이저
     rr(c, 6, GY - 18, 54, 36, 5); c.fillStyle = C.surface; c.fill(); c.strokeStyle = C.ink; c.lineWidth = 1.5; c.stroke(); tx(c, '레이저', 33, GY, C.ink, 12.5, 'center', 600);
-    tx(c, '백색광', 33, GY + 33, C.ext, 13, 'center', 700); tx(c, '⇒ ㅠㅠ..', 33, GY + 51, C.ext, 13, 'center', 600);
+    tx(c, '백색광', 33, GY + 33, C.ext, 13, 'center', 700); tx(c, '⇒ 보상판 필요', 33, GY + 51, C.ext, 12, 'center', 600);
     // 빛: 들어오는 빛(검정) → 위쪽 팔(빨강) · 오른쪽 팔(파랑)
-    ar(c, 60, GY, bx - 1, GY, C.ink, 2, 9);
-    ar(c, bx - 3, GY, bx - 3, 47, C.cond, 2.2, 9); ar(c, bx + 2, 47, bx + 2, 301, C.cond, 2.2, 9);
-    ar(c, bx, GY - 3, MX - 3, GY - 3, C.def, 2.2, 9); ar(c, MX - 3, GY + 3, bx + 8, GY + 3, C.def, 2.2, 9); ar(c, bx + 8, GY + 3, bx + 8, 301, C.def, 2.2, 9);
-    tx(c, 'L₁', bx - 12, 94, C.cond, 16, 'right', 700); tx(c, 'L₂', 358, GY + 22, C.def, 16, 'center', 700);
-    if (cnt) {   // 유리를 지나는 횟수
-      num(c, 1, GX - 5, GY + 14, C.ink, 8);
-      num(c, 2, bx - 16, (GY + fy) / 2 - 2, C.cond, 8); num(c, 3, bx + 16, (GY + fy) / 2 - 10, C.cond, 8);
-      num(c, 2, 281, GY - 17, C.ext, 8); num(c, 3, 300, GY + 17, C.ext, 8);
+    seg(c, S, A, C.ink, 2, true); seg(c, A, B, C.ink, 2);
+    seg(c, B, Cp, C.cond, 2.2); seg(c, Cp, M1, C.cond, 2.2, true); seg(c, [M1[0] - SH, MY], r1.a, C.cond, 2.2, true); seg(c, r1.a, r1.b, C.cond, 2.2); ar(c, r1.b[0], r1.b[1], R1s[0], R1s[1], C.cond, 2.2, 9);
+    seg(c, B, k1.a, C.def, 2.2, true); seg(c, k1.a, k1.b, C.def, 2.2); seg(c, k1.b, M2, C.def, 2.2);
+    seg(c, [MX, M2[1] - SH], k2.a, C.def, 2.2, true); seg(c, k2.a, k2.b, C.def, 2.2); seg(c, k2.b, R2, C.def, 2.2, true); ar(c, R2[0], R2[1], R2s[0], R2s[1], C.def, 2.2, 9);
+    tx(c, 'L₁', M1[0] - 14, 94, C.cond, 16, 'right', 700); tx(c, 'L₂', 352, M2[1] + 22, C.def, 16, 'center', 700);
+    if (cnt) {   // 유리를 지나는 횟수: 판 안의 길 옆에 번호
+      var lab = function (n, P, Q, col, side) { num(c, n, (P[0] + Q[0]) / 2 + side * 13 * k, (P[1] + Q[1]) / 2 - side * 13 * k, col, 8); };
+      num(c, 1, A[0] - 13, A[1] - 13, C.ink, 8); num(c, 2, Cp[0] - 17, Cp[1] - 14, C.cond, 8); num(c, 3, r1.b[0] - 15, r1.b[1] + 17, C.cond, 8);   // 유리: 들어가는 · 나오는 자리 옆
+      lab(2, k1.a, k1.b, C.ext, 1.25); lab(3, k2.a, k2.b, C.ext, -1.25);
       tx(c, '반사막', GX + 66, GY - 28, C.muted, 12, 'left');
       tx(c, '위쪽 팔: 유리 ①②③', 300, 250, C.cond, 12.5, 'left', 700);
       tx(c, '오른쪽 팔: 유리 ①', 300, 268, C.def, 12.5, 'left', 700); tx(c, '+ 보상판 ②③', 322, 285, C.ext, 12.5, 'left', 700);
@@ -202,7 +227,7 @@ $$('canvas.mdisc').forEach(function (cv) {
     if (st.src === 'mono') {
       var p = st.dl / LAS, fr = Math.abs(p - Math.round(p)), s = fr < 0.08 ? '보강 → 전체가 밝다' : fr > 0.42 ? '상쇄 → 전체가 어둡다' : '보강과 상쇄 사이 → 중간 밝기';
       if (al) return '<b>단색광 · 정렬 O</b> — 빛이 겹치는 영역 어디서나 광로차가 같아서 화면 <b>전체가 함께</b> 밝아지거나 어두워진다. 줄무늬는 없다. 지금 광로차 ' + sgn(d) + ' nm = ' + p.toFixed(2) + 'λ : ' + s + '. 거울을 λ/2 움직이면(광로차 λ) 밝음 → 어두움 → 밝음을 한 번 지난다.';
-      return '<b>단색광 · 정렬 ✕</b> — 거울이 기울어 좌우 위치마다 광로차가 다르다. 광로차가 같은 점을 이으면 직선이라 <b>평행한 줄무늬</b>가 생긴다. 이웃한 밝은 줄 사이(간격 D)에서 광로차는 λ만큼 차이 난다 (D sin2θ = λ). 거울을 움직이면 줄무늬가 옆으로 흘러간다.';
+      return '<b>단색광 · 정렬 ✕</b> — 거울이 기울어 좌우 위치마다 광로차가 다르다. 광로차가 같은 점을 이으면 직선이라 <b>평행한 줄무늬</b>가 생긴다. 이웃한 밝은 줄 사이에서 광로차가 λ만큼 차이 나므로 Δx·sin2θ = λ → <b>줄 간격 Δx = λ / sin2θ ≈ λ / 2θ</b>. 더 기울이면(θ↑) 줄이 촘촘해진다. 거울을 움직이면 줄무늬가 옆으로 흘러간다.';
     }
     if (!st.comp) return al
       ? '<b>백색광 · 정렬 O · 보상판 ✕</b> — 유리에서 굴절률이 파장마다 달라, 파장마다 보강 · 상쇄 정도가 다르다(오른쪽 그래프). 그래도 어느 위치에서나 그 결과가 같아서 전체가 <b>한 가지 색조</b>로 보인다. 거울을 움직여도 색조만 바뀔 뿐, 모든 색을 한꺼번에 보강시킬 수 없다 — 흰색이 되지 않는다.'
@@ -210,7 +235,7 @@ $$('canvas.mdisc').forEach(function (cv) {
     if (al) return Math.abs(d) <= 12
       ? '<b>백색광 · 정렬 O · 보상판 O · 광로차 0</b> — 모든 파장의 광로차가 0이라 모든 색이 동시에 보강된다 → 전체가 <b>밝은 백색</b>.'
       : '<b>백색광 · 정렬 O · 보상판 O</b> — 모든 색의 광로차가 ' + sgn(d) + ' nm로 같지만 0이 아니라서, 어떤 색에겐 정수배(보강)이고 어떤 색에겐 반정수배(상쇄)다 → 전체가 한 가지 색조. 예) 660 nm이면 빨강(660 nm)은 1파장이라 보강, 파랑(440 nm)은 1.5파장이라 상쇄.';
-    return '<b>백색광 · 보상판 O · 기울임</b> — 위치마다 광로차가 다르다. 광로차가 0인 곳은 모든 색이 보강되어 <b>흰 줄</b>, 그 양옆은 색마다 밝은 줄 간격이 달라 <b>색 띤 줄무늬</b>, 더 멀어지면 색이 섞여 흐려진다.';
+    return '<b>백색광 · 보상판 O · 기울임</b> — 위치마다 광로차가 다르다. 광로차가 0인 곳은 모든 색이 보강되어 <b>흰 줄</b>, 그 양옆은 줄 간격 Δx = λ / sin2θ가 색마다 달라(빨강이 넓고 파랑이 좁음) <b>색 띤 줄무늬</b>, 더 멀어지면 색이 섞여 흐려진다.';
   }
   function upd(quick) {
     $('#miDlo').textContent = sgn(st.dl) + ' nm'; eDl.value = st.dl;
@@ -257,6 +282,16 @@ $$('canvas.mdisc').forEach(function (cv) {
     if (st.th >= 0.005) {
       var u0 = -st.dl / (KT * st.th);
       if (Math.abs(u0) < 0.97) { var zx = cx + u0 * R; c.beginPath(); c.moveTo(zx, cy - R - 12); c.lineTo(zx - 6, cy - R - 24); c.lineTo(zx + 6, cy - R - 24); c.closePath(); c.fillStyle = C.proof; c.fill(); tx(c, '광로차 0', zx, cy - R - 34, C.proof, 12, 'center', 700); }
+      if (mono) {   // 이웃한 밝은 줄 사이 = 줄 간격 Δx
+        var su = LAS / (KT * st.th), ua = (Math.ceil(st.dl / LAS - 0.5) * LAS - st.dl) / (KT * st.th), ub = ua + su;
+        if (ua > -0.84 && ub < 0.84) {
+          var bx1 = cx + ua * R, bx2 = cx + ub * R, by = cy + R * 0.5;
+          ln(c, bx1, by - 12, bx1, by + 12, '#fff', 2); ln(c, bx2, by - 12, bx2, by + 12, '#fff', 2);
+          ar(c, (bx1 + bx2) / 2, by, bx1 + 2, by, '#fff', 2, 7); ar(c, (bx1 + bx2) / 2, by, bx2 - 2, by, '#fff', 2, 7);
+          rr(c, (bx1 + bx2) / 2 - 17, by + 15, 34, 20, 5); c.fillStyle = 'rgba(12,12,16,.82)'; c.fill(); tx(c, 'Δx', (bx1 + bx2) / 2, by + 25, '#fff', 13, 'center', 700);
+        }
+        tx(c, '줄 간격  Δx = λ / sin 2θ  ≈  λ / 2θ', cx, cy + R + 50, C.proof, 13, 'center', 700);
+      }
     }
     /* 파장별 밝기 */
     var gx = 684, gw = 206, y0 = 262, H = 160, X = function (l) { return gx + (l - 400) / 300 * gw; }, I;
@@ -303,55 +338,67 @@ sim('tf1', 430, 232, function (c) {
   tx(c, '고정단 (π)', 96, y1 - 12, C.muted, 11, 'right'); tx(c, '자유단', 96, y2 + 13, C.muted, 11, 'right');
 });
 
-/* ═══ 백색광을 비추면 ═══ */
+/* ═══ 단색광 · 백색광 × 두께 일정 · 다름 (위의 2 × 2 표와 같은 배치) ═══ */
 (function () {
   var eD = $('#tfD'), msg = $('#tfMsg'); if (!eD) return;
   var NF = 1.33, DMAX = 1100, D = +eD.value, ROWS = 280;
-  function refl(l, d) { var s = Math.sin(TAU * NF * d / l); return s * s; }   // 두 반사파의 합의 세기 (최대 1)
+  function refl(l, d) { var s = Math.sin(TAU * NF * d / l); return s * s; }   // 두 반사파의 합의 세기 (최대 1): 2nD = (m+½)λ₀ 이면 1, 2nD = mλ₀ 이면 0
   function filmColor(d) { return mix(function (l) { return refl(l, d); }); }
+  function monoColor(d) { return las(refl(LAS, d)); }
   function prof(v) { return DMAX * Math.pow(v, 1.25); }   // 맨 위(v=0)에서 맨 아래(v=1)로 갈수록 두꺼움
-  var strip = document.createElement('canvas'); strip.width = 2; strip.height = ROWS;
-  (function () { var x = strip.getContext('2d'); for (var i = 0; i < ROWS; i++) { x.fillStyle = filmColor(prof((i + 0.5) / ROWS)); x.fillRect(0, i, 2, 1); } })();
+  function strip(f) { var cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = 2; cv.height = ROWS; for (var i = 0; i < ROWS; i++) { x.fillStyle = f(prof((i + 0.5) / ROWS)); x.fillRect(0, i, 2, 1); } return cv; }
+  var STRIP = { mono: strip(monoColor), white: strip(filmColor) };
   function upd() {
-    var o = 2 * NF * D, bo = [], sa = [], m, l;
+    var o = 2 * NF * D, bo = [], sa = [], m, l, p = o / LAS, I = refl(LAS, D), ms;
     for (m = 0; m < 14; m++) { l = o / (m + 0.5); if (l >= 400 && l <= 700) bo.push(Math.round(l) + ' nm'); }
     for (m = 1; m < 14; m++) { l = o / m; if (l >= 400 && l <= 700) sa.push(Math.round(l) + ' nm'); }
     $('#tfDo').textContent = 'D = ' + D + ' nm · 2nD = ' + Math.round(o) + ' nm';
-    msg.innerHTML = '2nD = ' + Math.round(o) + ' nm → <b>보강</b>되는 파장: ' + (bo.join(', ') || '보이는 빛에는 없음') + ' · <b>상쇄</b>되는 파장: ' + (sa.join(', ') || '보이는 빛에는 없음') + '. 파장마다 반사 세기가 달라, 그것들이 섞인 색이 지금 막의 색이다.';
+    ms = I > 0.85 ? '(m+½)λ₀에 가까워 <b>보강</b> → 밝다' : I < 0.15 ? 'mλ₀에 가까워 <b>상쇄</b> → 어둡다' : '보강과 상쇄 사이 → 중간 밝기';
+    msg.innerHTML = '2nD = ' + Math.round(o) + ' nm · <b>단색광</b>(633 nm): 2nD = ' + p.toFixed(2) + 'λ₀, ' + ms + '. ' +
+      '<b>백색광</b>: 보강되는 파장 ' + (bo.join(', ') || '보이는 빛에는 없음') + ' · 상쇄되는 파장 ' + (sa.join(', ') || '보이는 빛에는 없음') + ' → 파장마다 반사 세기가 달라 섞인 색이 막의 색이다.';
   }
   eD.addEventListener('input', function () { D = +eD.value; upd(); }); upd();
-  sim('tfs', 920, 356, function (c) {
-    var col = filmColor(D), px, l, I;
-    /* 두께가 일정한 막 */
-    tx(c, '두께가 어디서나 D인 막', 30, 18, C.ink, 13, 'left', 700);
-    rr(c, 30, 36, 266, 104, 8); c.fillStyle = '#0c0c10'; c.fill(); rr(c, 34, 40, 258, 96, 5); c.fillStyle = col; c.fill();
-    tx(c, '→ 어디서나 같은 색', 30, 156, C.proof, 12.5, 'left', 600);
-    var gx = 56, gw = 232, y0 = 304, H = 96, X = function (v) { return gx + (v - 400) / 300 * gw; };
-    tx(c, '파장별 반사 세기', 30, 188, C.ink, 12.5, 'left', 600);
+  sim('tfs', 920, 304, function (c) {
+    var X1 = 110, X2 = 374, PW = 214, PH = 96, ROW = [[38, 'mono'], [172, 'white']], vD = D > 0 && D <= DMAX ? Math.pow(D / DMAX, 1 / 1.25) : -1, i, v, px, l, I;
+    tx(c, '막 두께 일정 (D)', X1 + PW / 2, 16, C.ink, 13.5, 'center', 700);
+    tx(c, '막 두께 위치마다 다름', X2 + PW / 2, 16, C.ink, 13.5, 'center', 700);
+    ln(c, 100, 160, 664, 160, C.line, 1.1, [2, 4]);   // 단색광 / 백색광 사이
+    ln(c, (X1 + PW + X2) / 2 - 6, 30, (X1 + PW + X2) / 2 - 6, 290, C.line, 1.1, [2, 4]);   // 두께 일정 / 다름 사이
+    ROW.forEach(function (r, ri) {
+      var y = r[0], mono = r[1] === 'mono', lab = ri ? ['한 가지 색', '위치마다 여러 색 — 비눗방울'] : ['한 가지 밝기', '밝고 어두운 줄무늬'];
+      tx(c, mono ? '단색광' : '백색광', 8, y + PH / 2 - (mono ? 9 : 0), ri ? C.proof : C.ink, 14, 'left', 700);
+      if (mono) tx(c, '633 nm', 8, y + PH / 2 + 11, C.muted, 11.5, 'left');
+      // 두께 일정: 막 전체가 한 가지
+      rr(c, X1 - 3, y - 3, PW + 6, PH + 6, 7); c.fillStyle = '#0c0c10'; c.fill(); rr(c, X1, y, PW, PH, 5); c.fillStyle = mono ? monoColor(D) : filmColor(D); c.fill();
+      tx(c, '→ ' + lab[0], X1, y + PH + 15, ri ? C.proof : C.ink, 12.5, 'left', 700);
+      // 두께 다름: 위가 얇고 아래가 두꺼운 막
+      rr(c, X2 - 3, y - 3, PW + 6, PH + 6, 7); c.fillStyle = '#0c0c10'; c.fill();
+      c.save(); rr(c, X2, y, PW, PH, 5); c.clip(); c.drawImage(STRIP[r[1]], X2, y, PW, PH); c.restore();
+      tx(c, '→ ' + lab[1], X2, y + PH + 15, ri ? C.proof : C.ink, 12.5, 'left', 700);
+      // 옆에서 본 두께
+      var wx = X2 + PW + 10;
+      c.beginPath(); c.moveTo(wx, y); for (i = 0; i <= 30; i++) { v = i / 30; c.lineTo(wx + 1.5 + 22 * Math.pow(v, 1.25), y + PH * v); } c.lineTo(wx, y + PH); c.closePath(); c.fillStyle = rgba(C.def, 0.2); c.fill(); c.strokeStyle = C.ink; c.lineWidth = 1.2; c.stroke();
+      if (!ri) { tx(c, '얇다', wx + 8, y + 7, C.muted, 10.5); tx(c, '두껍다', wx + 26, y + PH - 6, C.muted, 10.5); }
+      // 두께가 D 인 곳 = 왼쪽 막과 같은 밝기 · 색
+      if (vD >= 0) {
+        var yy = y + PH * vD;
+        ln(c, X2, yy, X2 + PW, yy, '#fff', 2.6); ln(c, X2, yy, X2 + PW, yy, '#111', 1.2, [5, 4]);
+        ln(c, X2 + PW, yy, wx + 1.5 + 22 * Math.pow(vD, 1.25), yy, C.muted, 1.1, [3, 3]); tx(c, 'D', wx + 7 + 22 * Math.pow(vD, 1.25), yy, C.ink, 12, 'left', 700);
+        c.beginPath(); c.setLineDash([4, 4]); c.moveTo(X1 + PW + 4, y + PH / 2); c.bezierCurveTo(X1 + PW + 30, y + PH / 2, X2 - 30, yy, X2 - 5, yy); c.strokeStyle = C.muted; c.lineWidth = 1.2; c.stroke(); c.setLineDash([]);
+      }
+    });
+    /* 두께 D 에서 파장별 반사 세기 — 단색광은 그 중 한 파장, 백색광은 전부 섞은 것 */
+    var gx = 712, gw = 176, y0 = 236, H = 160, X = function (w) { return gx + (w - 400) / 300 * gw; };
+    tx(c, '두께 D에서 파장별 반사 세기', gx - 22, 16, C.ink, 13, 'left', 700);
     ln(c, gx, y0 - H, gx + gw, y0 - H, C.line, 1.1, [3, 3]); tx(c, '보강', gx - 6, y0 - H, C.muted, 10.5, 'right'); tx(c, '상쇄', gx - 6, y0 - 2, C.muted, 10.5, 'right');
-    for (px = 0; px < gw; px += 2) { l = 400 + (px + 1) / gw * 300; I = refl(l, D); c.fillStyle = hue(l, 0.92); c.fillRect(gx + px, y0 - H * I, 2.4, H * I); }
+    for (px = 0; px < gw; px += 2) { l = 400 + (px + 1) / gw * 300; I = refl(l, D); c.fillStyle = hue(l, 0.5); c.fillRect(gx + px, y0 - H * I, 2.4, H * I); }
     curve(c, function (xx) { return y0 - H * refl(400 + (xx - gx) / gw * 300, D); }, gx, gx + gw, C.ink, 1.5, null, 1.5);
+    I = refl(LAS, D); ln(c, X(LAS), y0, X(LAS), y0 - H - 4, las(1), 1.4, [3, 3]); dot(c, X(LAS), y0 - H * I, 5, las(1)); ring(c, X(LAS), y0 - H * I, 5.5, '#fff', 1.2);
+    tx(c, '단색광 = 이 한 파장', X(LAS) + 4, y0 - H - 14, C.ink, 11.5, 'center', 600);
     ln(c, gx, y0, gx + gw, y0, C.ink, 1.3);
     for (px = 0; px < gw; px += 2) { c.fillStyle = hue(400 + (px + 1) / gw * 300); c.fillRect(gx + px, y0 + 5, 2.4, 7); }
-    [400, 500, 600, 700].forEach(function (v) { tx(c, '' + v, X(v), y0 + 23, C.muted, 10.5, 'center'); }); tx(c, 'nm', gx + gw + 14, y0 + 23, C.muted, 10.5);
-    /* 두께가 위치마다 다른 막 */
-    var cx = 548, cy = 190, R = 132;
-    tx(c, '두께가 위치마다 다른 막 — 세워 둔 비눗물 막', cx - R - 8, 18, C.ink, 13, 'left', 700);
-    c.save(); c.beginPath(); c.arc(cx, cy, R, 0, TAU); c.clip(); c.drawImage(strip, cx - R, cy - R, 2 * R, 2 * R); c.restore(); ring(c, cx, cy, R + 2, C.ink, 4);
-    // 옆에서 본 두께
-    var wx = 742, wy0 = cy - R, wh = 2 * R, i, v;
-    c.beginPath(); c.moveTo(wx, wy0); for (i = 0; i <= 40; i++) { v = i / 40; c.lineTo(wx + 2 + 40 * Math.pow(v, 1.25), wy0 + wh * v); } c.lineTo(wx, wy0 + wh); c.closePath(); c.fillStyle = rgba(C.def, 0.2); c.fill(); c.strokeStyle = C.ink; c.lineWidth = 1.4; c.stroke();
-    tx(c, '옆에서 본 두께', wx - 4, wy0 - 14, C.muted, 11.5); tx(c, '얇다', wx + 12, wy0 + 12, C.muted, 11.5); tx(c, '두껍다', wx + 50, wy0 + wh - 8, C.muted, 11.5);
-    tx(c, '위치마다 두께가 다르다', 806, cy - 22, C.proof, 12.5, 'left', 600); tx(c, '⇒ 위치마다 여러 색!', 806, cy, C.proof, 13, 'left', 700); tx(c, '비눗방울..', 806, cy + 22, C.proof, 12.5, 'left', 600);
-    // 두께가 D 인 높이
-    if (D <= DMAX && D > 0) {
-      v = Math.pow(D / DMAX, 1 / 1.25); var y = wy0 + wh * v, hw = Math.sqrt(Math.max(0, R * R - (y - cy) * (y - cy)));
-      ln(c, cx - hw, y, cx + hw, y, '#fff', 2.6); ln(c, cx - hw, y, cx + hw, y, '#111', 1.2, [5, 4]);
-      ln(c, cx + hw, y, wx + 2 + 40 * Math.pow(v, 1.25), y, C.muted, 1.1, [3, 3]); tx(c, 'D', wx + 2 + 40 * Math.pow(v, 1.25) + 6, y, C.ink, 12.5, 'left', 700);
-      // 왼쪽 막과 같은 색
-      var ax = cx - hw - 6; c.beginPath(); c.setLineDash([4, 4]); c.moveTo(296, 88); c.bezierCurveTo(350, 88, 350, y, ax, y); c.strokeStyle = C.muted; c.lineWidth = 1.2; c.stroke(); c.setLineDash([]);
-      tx(c, '두께가 D인 곳', 316, 66, C.muted, 11.5); tx(c, '= 같은 색', 316, 82, C.muted, 11.5);
-    }
+    [400, 500, 600, 700].forEach(function (w) { tx(c, '' + w, X(w), y0 + 23, C.muted, 10.5, 'center'); }); tx(c, 'nm', gx + gw + 12, y0 + 23, C.muted, 10.5);
+    tx(c, '백색광 = 전부 섞은 색 →', gx + gw - 30, y0 + 52, C.proof, 12, 'right', 700); dot(c, gx + gw - 12, y0 + 52, 14, '#0c0c10'); dot(c, gx + gw - 12, y0 + 52, 11.5, filmColor(D));
   });
 })();
 

@@ -28,19 +28,24 @@
       <p class="c-def">↳ <span class="core def">보강</span> → $m\pi$ &nbsp;&nbsp; <span class="core def">상쇄</span> → $(m+\frac12)\pi$ <button class="arw" data-why="w-f1">⇒</button></p>
       <div class="why" id="w-f1"><div class="in"><div class="w">파란 $\cos$이 합성파의 진폭이다. $k_2=2\pi n/\lambda_0$ (막 속에서는 파장이 $\lambda_0/n$)을 넣으면 $\cos$ 안은 $-2\pi nD/\lambda_0+\pi/2$.<br>이 값이 $m\pi$이면 $|\cos|=1$ (보강): $2\pi nD/\lambda_0=(m+\tfrac12)\pi$ → $2nD=(m+\tfrac12)\lambda_0$.<br>$(m+\tfrac12)\pi$이면 $\cos=0$ (상쇄): $2\pi nD/\lambda_0=m\pi$ → $2nD=m\lambda_0$.<br>경로차 $2nD$만 보면 보강 · 상쇄가 뒤바뀐 것 같지만, 윗면 반사에서만 위상이 $\pi$ 바뀌어서 그렇다.</div></div></div>
       <p><span class="core"><span class="c-cond">보강</span> &nbsp; $2nD=(m+\frac12)\lambda_0$<br><span class="c-cond">상쇄</span> &nbsp; $2nD=m\lambda_0$</span></p>
-      <p class="c-proof">if 백색광 ⇒ 한 개의 색으로. <span class="ann">← 파랑이 강함 + 빨강 약함, 이런 식으로 파장별 세기 차이 남</span><br>
-      if 막 두께 다름 ⇒ 위치마다 여러 색! 비눗방울..</p>
+      <table class="tf4">
+        <thead><tr><th></th><th>막 두께 <b>일정</b></th><th>막 두께 <b>위치마다 다름</b></th></tr></thead>
+        <tbody>
+          <tr><th>단색광</th><td>막 전체가 <b>한 가지 밝기</b><br><span class="ann c-mute">그 파장이 보강이면 밝게, 상쇄면 어둡게</span></td><td><b>밝고 어두운 줄무늬</b><br><span class="ann c-mute">두께가 같은 곳끼리 같은 밝기</span></td></tr>
+          <tr class="c-proof"><th>백색광</th><td>막 전체가 <b>한 가지 색</b><br><span class="ann">← 파랑 강함 + 빨강 약함처럼 파장별 반사 세기가 달라서</span></td><td>위치마다 <b>여러 색</b><br><span class="ann">비눗방울</span></td></tr>
+        </tbody>
+      </table>
     </div>
 
     <div class="sim" id="f-sim" style="--c:1/13">
-      <h3>백색광을 비추면 — 한 가지 색, 그리고 비눗방울</h3>
-      <p class="d">막 두께 $D$가 어디서나 같으면 위치마다 간섭 조건이 같아서 막 전체가 <b>한 가지 색</b>이다. 다만 그 색은 한 파장만 남은 것이 아니라, 파장별 반사 세기가 서로 달라서(왼쪽 아래 그래프) 섞인 색이다. 두께가 위치마다 다르면 위치마다 색이 달라진다 — 비눗방울.</p>
+      <h3>위의 표를 그림으로 — 단색광 · 백색광 × 두께 일정 · 다름</h3>
+      <p class="d">위의 표와 같은 2 × 2 배치다. 반사 세기는 모두 같은 조건 $2nD=(m+\frac12)\lambda_0$ (보강) · $2nD=m\lambda_0$ (상쇄)에서 나온다. <b>가로</b>로 보면 두께가 위치마다 달라질 때 무늬가 생기고, <b>세로</b>로 보면 단색광은 오른쪽 그래프에서 한 파장(633 nm)만, 백색광은 모든 파장을 섞은 것이다.</p>
       <canvas id="tfs" role="img" aria-label="왼쪽: 두께가 일정한 막의 색과 파장별 반사 세기. 오른쪽: 아래로 갈수록 두꺼워지는 비눗물 막의 무지갯빛 띠"></canvas>
       <div class="ctl">
         <label>막 두께 $D$ <input type="range" id="tfD" min="0" max="1100" step="5" value="330" style="width:300px"><output id="tfDo" style="min-width:210px"></output></label>
       </div>
       <p class="msg" id="tfMsg"></p>
-      <p class="capt">비눗물 $n=1.33$. 오른쪽 비눗물 막에서 맨 위(아주 얇은 곳)가 검은 것은 경로차가 거의 0인데 윗면 반사에서만 위상이 $\pi$ 바뀌어 모든 파장이 상쇄되기 때문이다.</p>
+      <p class="capt">비눗물 $n=1.33$. 두께가 다른 막은 세워 둔 비눗물 막처럼 위가 얇고 아래로 갈수록 두껍다. 점선은 두께가 $D$인 곳 — 왼쪽 막과 밝기 · 색이 같다. 맨 위(아주 얇은 곳)가 검은 것은 경로차가 거의 0인데 윗면 반사에서만 위상이 $\pi$ 바뀌어 모든 파장이 상쇄되기 때문이다.</p>
     </div>
 
     <div class="nb" id="f-4" style="--c:1/6">
@@ -53,7 +58,7 @@
         <p>$n_2=\sqrt{n_1n_3}$로 고르면 두 반사파의 세기가 같아져(그림의 20, 20) 남김없이 상쇄된다.</p>
       </div></div></div>
       <p class="c-cond"><b>핵심</b>: 윗면에서 반사된 $\psi_1$과 아랫면에서 반사된 $\psi_2$가 <b>상쇄 간섭</b>을 해서, 반사되어 나오는 빛이 없다 — 반사된 빛이 안 보인다.</p>
-      <p>상쇄 당했는데 에너지 어케 됨? <button class="arw q" data-why="w-fe">에너지는</button></p>
+      <p>상쇄된 빛의 에너지는 어디로 가는가? <button class="arw q" data-why="w-fe">에너지는</button></p>
       <div class="why" id="w-fe"><div class="in"><div class="w">사라지지 않는다. 반사 쪽에서 상쇄된 만큼 투과 쪽으로 간다 — 반사가 0이면 들어온 빛이 모두 렌즈로 들어간다. 간섭은 에너지를 없애지 않고 자리만 옮긴다(3. 진동방향과 간섭의 "넓이 = 에너지 보존"과 같은 이야기). 그래서 무반사 코팅을 하면 렌즈가 더 밝아진다.</div></div></div>
     </div>
 
@@ -69,8 +74,10 @@
     </div>
 
     <button class="lk" data-a="f-1" data-b="f-3" data-why="y-f1"></button>
+    <button class="lk" data-a="f-3" data-b="f-sim" data-why="y-f2"></button>
     <button class="lk" data-a="f-4" data-b="f-ar" data-why="y-f3"></button>
   </div></div>
   <div class="ys" id="y-f1"><h4>위상차의 출처가 둘</h4>두 반사파의 위상차는 (1) 막 속을 왕복한 경로차 $2D$와 (2) 반사할 때 생기는 위상차에서 나온다. 비눗물 막은 윗면만 고정단 반사라 $\psi_1$에만 $\pi$가 붙는다.</div>
+  <div class="ys" id="y-f2"><h4>표 → 그림</h4>보강 · 상쇄 조건 $2nD=(m+\frac12)\lambda_0$ · $2nD=m\lambda_0$는 한 파장, 한 두께에 대한 것이다. 빛이 한 파장(단색광)인지 여러 파장(백색광)인지, 두께가 한 값인지 위치마다 다른지에 따라 네 가지 경우가 나온다.</div>
   <div class="ys" id="y-f3"><h4>식 → 그림</h4>$2n_2D=(m+\frac12)\lambda_0$일 때 두 반사파가 정확히 반 파장 어긋난다는 것을 파동을 직접 그려서 확인한다.</div>
 </section>

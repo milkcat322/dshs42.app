@@ -23,7 +23,7 @@
       <p class="capt">빨강은 $M_1$에서, 파랑은 $M_2$에서 온 빛. 광로차가 같은 점을 이으면 무늬가 된다. <button class="arw q" data-why="w-mpat">무늬가 생기는 까닭</button></p>
       <div class="why" id="w-mpat"><div class="in"><div class="w">
         <p><b>평행광 · 정렬 O</b>: 두 빛이 같은 방향으로 진행해 겹치는 영역 어디서나 광로차가 같다. 전체가 같은 간섭 조건이라 줄무늬가 없다(보강인지 상쇄인지 티가 안 난다).</p>
-        <p><b>평행광 · 정렬 ✕</b>: 거울을 $\theta$만큼 기울이면 반사광은 $2\theta$만큼 꺾인다. 스크린을 따라 $D$만큼 옮길 때 광로차가 $D\sin2\theta$만큼 달라지므로 좌우 위치마다 간섭 조건이 다르다. 광로차가 같은 점을 이으면 직선 — 이웃한 밝은 줄 사이는 $D\sin2\theta=\lambda$.</p>
+        <p><b>평행광 · 정렬 ✕</b>: 거울을 $\theta$만큼 기울이면 반사광은 $2\theta$만큼 꺾인다. 스크린을 따라 $x$만큼 옮길 때 광로차가 $x\sin2\theta$만큼 달라지므로 좌우 위치마다 간섭 조건이 다르다. 광로차가 같은 점을 이으면 직선 — 이웃한 밝은 줄 사이에서 광로차가 $\lambda$ 차이 나므로 $\Delta x\sin2\theta=\lambda$, 곧 줄 간격 $\Delta x=\dfrac{\lambda}{\sin2\theta}\approx\dfrac{\lambda}{2\theta}$. 더 기울일수록 줄이 촘촘해지고, 파장이 길수록(빨강) 줄 간격이 넓다.</p>
         <p><b>점광원</b>: 되돌아온 두 빛이 두 개의 점광원에서 퍼져 나온 것처럼 보인다. 정렬되어 있으면 스크린 중심에서 같은 거리인 점들의 광로차가 같아 동심원, 기울면 한쪽으로 치우친 곡선.</p>
       </div></div></div>
     </div>
@@ -33,14 +33,15 @@
       <div class="figrow" style="grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)">
         <canvas id="mi3" class="figc" role="img" aria-label="유리로 된 반거울과 보상판: 위쪽 거울로 가는 빛은 유리를 세 번, 오른쪽 거울로 가는 빛은 한 번 지난다. 오른쪽 팔에 같은 유리판(보상판)을 넣으면 양쪽이 같아진다"></canvas>
         <div>
-          <p>$2(L_1-L_2)\htmlClass{c-def}{\,+\,2nd}=m\lambda_0$</p>
-          <p class="c-ext">$2(L_1-L_2')=m\lambda_0$<br><b>같은 간섭조건!</b></p>
-          <p><button class="arw q" data-why="w-mc">유리를 몇 번 지나나</button></p>
-          <p><button class="arw q" data-why="w-mw">백색광이면 왜 ㅠㅠ</button></p>
+          <p><span class="ann c-mute">보상판이 없을 때</span><br>$2(L_1-L_2)\htmlClass{c-def}{\,+\,2nd}=m\lambda_0$</p>
+          <p class="c-ext"><span class="ann">레이저: $M_2$를 옮겨 $L_2'=L_2-nd$</span><br>$2(L_1-L_2')=m\lambda_0$<br><b>같은 간섭조건!</b></p>
+          <p class="c-ext ann">백색광: $n$이 파장마다 달라 거울로는 못 맞춘다 → 보상판</p>
+          <p><button class="arw q" data-why="w-mc">유리를 지나는 횟수</button></p>
+          <p><button class="arw q" data-why="w-mw">백색광에 보상판이 필요한 이유</button></p>
         </div>
       </div>
       <div class="why" id="w-mc"><div class="in"><div class="w">
-        <p>반사막은 유리의 뒷면(오른쪽 거울 쪽)에 있다. <span class="c-cond">위쪽 팔</span>의 빛은 유리를 지나 반사막에서 꺾이고 다시 유리를 지나 올라간 뒤(2번), 돌아올 때 한 번 더 지난다 — <b>3번</b>. <span class="c-def">오른쪽 팔</span>의 빛은 처음 들어올 때 <b>1번</b>뿐이고, 돌아와서는 유리 밖에서 반사된다.</p>
+        <p>그림의 빛은 유리 · 보상판에 비스듬히 들어갈 때 굴절해 꺾이고, 나올 때 원래 방향으로 돌아온다(옆으로만 조금 밀림 — 잘 보이게 판을 두껍게 그렸다). 반사막은 유리의 뒷면(오른쪽 거울 쪽)에 있다. <span class="c-cond">위쪽 팔</span>의 빛은 유리를 지나 반사막에서 꺾이고 다시 유리를 지나 올라간 뒤(2번), 돌아올 때 한 번 더 지난다 — <b>3번</b>. <span class="c-def">오른쪽 팔</span>의 빛은 처음 들어올 때 <b>1번</b>뿐이고, 돌아와서는 유리 밖에서 반사된다.</p>
         <p>위쪽 팔이 유리(굴절률 $n$, 두께 $d$)를 2번 더 지나므로 광로차에 $+2nd$가 붙는다. 같은 재질 · 같은 두께의 <span class="c-ext">보상판</span>을 오른쪽 팔에 나란하게 넣으면 갈 때 한 번, 올 때 한 번 더 지나 양쪽 모두 3번 → 유리 때문에 생긴 항이 사라진다.</p>
       </div></div></div>
       <div class="why" id="w-mw"><div class="in"><div class="w">
@@ -57,7 +58,7 @@
         <tbody>
           <tr class="grp"><td colspan="2">단색광 (레이저)</td></tr>
           <tr><td><canvas class="mdisc" data-k="m0" width="112" height="112"></canvas></td><td><b>정렬 O</b><br>빛이 겹치는 영역 <b>전체가 함께</b> 밝거나 어둡다. 줄무늬 ✕.<br><span class="c-mute">거울을 $\frac{\lambda}{2}$ 움직이면(광로차 $\lambda$) 밝음 → 어두움 → 밝음 한 번.</span></td></tr>
-          <tr><td><canvas class="mdisc" data-k="m1" width="112" height="112"></canvas></td><td><b>정렬 ✕</b> (거울을 기울임)<br>위치마다 광로차가 달라 <b>평행한 줄무늬</b>.</td></tr>
+          <tr><td><canvas class="mdisc" data-k="m1" width="112" height="112"></canvas></td><td><b>정렬 ✕</b> (거울을 $\theta$ 기울임)<br>위치마다 광로차가 달라 <b>평행한 줄무늬</b>.<br>줄 간격 $\Delta x=\dfrac{\lambda}{\sin2\theta}\approx\dfrac{\lambda}{2\theta}$</td></tr>
           <tr class="grp"><td colspan="2">백색광</td></tr>
           <tr><td><canvas class="mdisc" data-k="w0" width="112" height="112"></canvas></td><td><b>정렬 O · 보상판 ✕</b><br>파장마다 보강 · 상쇄 정도가 다르지만 어느 위치에서나 그 결과가 같다 → 전체가 <b>한 가지 색조</b> (여러 파장이 섞인 색).</td></tr>
           <tr><td><canvas class="mdisc" data-k="w1" width="112" height="112"></canvas></td><td><b>정렬 O · 보상판 O · 광로차 0</b><br>모든 파장이 동시에 보강 → 전체가 <b>밝은 백색</b>.</td></tr>
