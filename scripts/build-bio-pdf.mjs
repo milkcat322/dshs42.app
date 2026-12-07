@@ -61,7 +61,9 @@ try {
       window.__noteHtml = html.replace(/<base href="[^"]*">/, '');
       document.open(); document.write(html.replace(/<script>[\\s\\S]*?<\\/script>/g, '')); document.close();
       await new Promise((r) => setTimeout(r, 800));
-      await Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; }))));
+      // lazy 그림은 화면 밖이면 안 받아 끝나지 않으므로 바로 받게 하고, 그래도 안 오면 20초 뒤 넘어감
+      document.querySelectorAll('img[loading="lazy"]').forEach((i) => { i.loading = 'eager'; });
+      await Promise.race([Promise.all([...document.images].map((i) => (i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })))), new Promise((r) => setTimeout(r, 20000))]);
       if (document.fonts) await document.fonts.ready;
       return 'ok';
     })()`);
