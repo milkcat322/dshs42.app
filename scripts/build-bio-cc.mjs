@@ -91,6 +91,8 @@ const sonCh = { 17: clean(chap(son, 'c17')), 18: clean(chap(son, 'c18')) };
 const jangEnd = S.indexOf('<div id="ov">', b);
 const jang = S.slice(b, jangEnd > 0 ? jangEnd : S.indexOf('<template', b));
 const jangQn = {};
+// Ch20 은 bio2.html 에 직접 쓴 정리가 없어 개념모음 본문을 그대로 (정리 펼치기도 본문 안에 있음)
+const jangCh = { 20: clean(chap(jang, 'c20')) };
 for (const c of ['21', '22', '23']) {
   const ch = chap(jang, 'c' + c);
   const q = ch.indexOf('<details class="qn">');
@@ -152,7 +154,7 @@ const SUP_CSS = `.nsup{background:#2f2f2f;color:#e9e9e9;padding:22px 26px 16px;m
 .nsup .br>.k{flex:0 1 auto}
 @media print{.nsup{font-size:13px;line-height:1.5;padding-bottom:0;margin-bottom:0}.nsup h4{margin-top:9px}}`;
 // 패널에서 쓰는 정리가 모두 있는지
-for (const [name, html, t] of [['손', sonCh[17] + sonCh[18], sonTpl], ['장', Object.values(jangQn).join(''), jangTpl]])
+for (const [name, html, t] of [['손', sonCh[17] + sonCh[18], sonTpl], ['장', Object.values(jangQn).join('') + jangCh[20], jangTpl]])
   for (const m of html.matchAll(/data-t="([^"]+)"/g)) if (!t[m[1]]) die(`${name}: 정리 tpl-${m[1]} 없음`);
 
 // ── 손 문항 팝업 자료: 개념 설명(c) · 캠벨(쪽 그림 + 쪽 표시) · 놓칠만한 것(x). PPT(p) 는 넣지 않음
@@ -193,7 +195,7 @@ const NOTE_CSS = rules(wrapCss).filter((r) => { const sel = r.slice(0, r.indexOf
 const spriteCss = '';
 const js = (name, obj, note) => `// ${note}\n// scripts/build-bio-cc.mjs 가 만든 파일 — 손으로 고치지 말고 개념모음 원본을 고쳐 다시 만드세요.\nwindow.${name} = ${JSON.stringify(obj).replace(/<\/script/gi, '<\\/script')};\n`;
 fs.writeFileSync(path.join(ROOT, 'bio-cc.js'), js('BIO_CC', { exam: fixImgs(exam), ch: sonCh, items, tpl: sonTpl, css: NOTE_CSS + spriteCss + '\n' + SUP_CSS }, '일반생물학 손희창T 전체 개념 (bio.html)'));
-fs.writeFileSync(path.join(ROOT, 'bio-notes-jang.js'), js('BIO_NOTES', { qn: jangQn, cm: jangCm, tpl: jangTpl, css: NOTE_CSS + spriteCss }, '일반생물학 장은영T 단원별 정리 펼치기 (bio2.html)'));
+fs.writeFileSync(path.join(ROOT, 'bio-notes-jang.js'), js('BIO_NOTES', { qn: jangQn, ch: jangCh, cm: jangCm, tpl: jangTpl, css: NOTE_CSS + spriteCss }, '일반생물학 장은영T 단원별 정리 펼치기 (bio2.html)'));
 const kb = (f) => Math.round(fs.statSync(path.join(ROOT, f)).size / 1024) + 'KB';
 console.log(`bio-cc.js ${kb('bio-cc.js')} · bio-notes-jang.js ${kb('bio-notes-jang.js')} · 문항 ${Object.keys(items).length}개 · 정리 ${Object.keys(tpls).length}개 · 뺀 PPT 그림 ${dropped.ppt} · 캠벨 그림 ${kept.c} · 교과서 그림 ${kept.nf}`);
 for (const f of fs.readdirSync(path.join(ROOT, 'bio-notes'))) console.log('  bio-notes/' + f, kb('bio-notes/' + f));

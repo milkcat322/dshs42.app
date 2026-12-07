@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>일반생물학 · 장은영T 진화 · 계통발생 · 개체군의 진화</title>
+<title>일반생물학 · 장은영T 유전체 · 진화 · 계통발생 · 개체군의 진화</title>
 <script>
-// dshs42.app '공부' 탭 → 일반생물학 → 장은영T (bio2.html?embed=1). Ch21 진화 · Ch22 계통발생 · Ch23 개체군의 진화.
+// dshs42.app '공부' 탭 → 일반생물학 → 장은영T (bio2.html?embed=1). Ch20 유전체 · Ch21 진화 · Ch22 계통발생 · Ch23 개체군의 진화.
+// Ch20 은 개념모음 본문 그대로(bio-notes-jang.js 의 ch, scripts/build-bio-cc.mjs 가 만듦), 21 ~ 23 은 이 파일에 직접 쓴 정리.
 // 공부 탭 안에서는 사이트 밝기(data-tone)를 따르고 높이를 내용에 맞춘다 (bio.html 과 같은 방식). 따로 열면 기기 설정을 따른다.
 window.BIO_EMBED = new URLSearchParams(location.search).has('embed') && window.parent !== window;
 window.vocabTheme = function () {
@@ -19,13 +20,13 @@ if (window.BIO_EMBED) { document.documentElement.classList.add('embed'); window.
 <style>
 :root{--bg:#f7f8fb;--ink:#1b1e25;--sub:#5d6474;--line:rgba(20,26,40,.13);--card:#fff;--soft:rgba(20,26,40,.045);
   --acc:#2a7f62;--acc-bg:rgba(42,127,98,.13);--warn:#b7791f;--warn-bg:rgba(220,150,30,.15);--bad:#c2334f;--bad-bg:rgba(194,51,79,.12);--ok:#178a55;--ok-bg:rgba(23,138,85,.13);
-  --c21:#c0532d;--c22:#3d5a80;--c23:#7b4fa0;color-scheme:light}
+  --c20:#2b7a78;--c21:#c0532d;--c22:#3d5a80;--c23:#7b4fa0;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121418;--ink:#e8eaef;--sub:#a2a9b8;--line:rgba(255,255,255,.13);--card:#1b1e25;--soft:rgba(255,255,255,.05);
   --acc:#56c49b;--acc-bg:rgba(86,196,155,.16);--warn:#f2c46b;--warn-bg:rgba(242,196,107,.14);--bad:#ff8a9e;--bad-bg:rgba(255,138,158,.14);--ok:#5fd59a;--ok-bg:rgba(95,213,154,.15);
-  --c21:#f08a5d;--c22:#8fb3e6;--c23:#c3a1ea;color-scheme:dark}}
+  --c20:#5cc2bd;--c21:#f08a5d;--c22:#8fb3e6;--c23:#c3a1ea;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#121418;--ink:#e8eaef;--sub:#a2a9b8;--line:rgba(255,255,255,.13);--card:#1b1e25;--soft:rgba(255,255,255,.05);
   --acc:#56c49b;--acc-bg:rgba(86,196,155,.16);--warn:#f2c46b;--warn-bg:rgba(242,196,107,.14);--bad:#ff8a9e;--bad-bg:rgba(255,138,158,.14);--ok:#5fd59a;--ok-bg:rgba(95,213,154,.15);
-  --c21:#f08a5d;--c22:#8fb3e6;--c23:#c3a1ea;color-scheme:dark}
+  --c20:#5cc2bd;--c21:#f08a5d;--c22:#8fb3e6;--c23:#c3a1ea;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15.5px/1.65 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:24px 16px 48px}
@@ -40,9 +41,66 @@ button{font:inherit;color:inherit;cursor:pointer}
 html.embed .chs{position:static;background:transparent}
 .chs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 15px;font-weight:700;font-size:14.5px}
 .chs button.on{color:#fff;border-color:transparent}
-.chs button[data-ch="21"].on{background:var(--c21)}.chs button[data-ch="22"].on{background:var(--c22)}.chs button[data-ch="23"].on{background:var(--c23)}
+.chs button[data-ch="20"].on{background:var(--c20)}.chs button[data-ch="21"].on{background:var(--c21)}.chs button[data-ch="22"].on{background:var(--c22)}.chs button[data-ch="23"].on{background:var(--c23)}
 section.ch{--c:var(--acc)}
-#c21{--c:var(--c21)}#c22{--c:var(--c22)}#c23{--c:var(--c23)}
+#c20{--c:var(--c20)}#c21{--c:var(--c21)}#c22{--c:var(--c22)}#c23{--c:var(--c23)}
+/* Ch20: 개념모음(단원구조) 본문 — bio.html 의 .ccd 규칙 그대로 */
+#c20{--acc:var(--c20)}
+.ccd{font-size:15px;line-height:1.65}
+.ccd details{border-left:0;padding-left:0}
+.ccd .chh{background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-size:20px;margin:6px 0 12px}
+.ccd .toc{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14px}
+.ccd .toc ol{margin:6px 0 0;padding-left:24px;columns:2;column-gap:24px}
+.ccd .toc li{margin:2px 0;break-inside:avoid}
+.ccd .toc a{color:var(--ink);text-decoration:none}
+.ccd .toc a:hover{text-decoration:underline}
+@media(max-width:700px){.ccd .toc ol{columns:1}}
+.ccd .lowb{background:var(--card);color:var(--sub);border-radius:8px;padding:8px 12px;margin:0 0 14px;font-size:13px}
+.ccd .oi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 10px;margin:0 0 16px;scroll-margin-top:16px}
+@media(max-width:600px){.ccd .oi{padding:12px 10px 8px}}
+.ccd .oh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:8px;margin-bottom:8px}
+.ccd .onum{background:var(--acc);color:#fff;border-radius:8px;min-width:26px;text-align:center;font-weight:700;padding:2px 6px}
+.ccd .ot{font-size:17px;font-weight:700}
+.ccd .ob ul{margin:4px 0;padding-left:20px}
+.ccd .ob li{margin:3px 0}
+.ccd .ob h3,.ccd .ob h4{font-size:15px;margin:10px 0 4px}
+.ccd .en{color:light-dark(#2a6f97,#8cc4e8);font-size:.85em;font-weight:400}
+.ccd .star{color:light-dark(#d62828,#ff7b7b);font-weight:800}
+.ccd mark{background:light-dark(#fff3a3,rgba(255,213,79,.3));color:inherit;padding:0 2px;border-radius:3px}
+.ccd .box{border:1.5px solid #e9b44c;background:light-dark(#fffaf0,#2a2414);border-radius:10px;padding:8px 12px;margin:10px 0}
+.ccd .box.red{border-color:#e07a7a;background:light-dark(#fff4f4,#2c1a1c)}
+.ccd .box.blue{border-color:#8fb3d9;background:light-dark(#f3f8fd,#172331)}
+.ccd .box b.t{display:block;margin-bottom:2px}
+.ccd .box ul{margin:4px 0 0;padding-left:20px}
+.ccd .emb{background:light-dark(#fff8e6,#2a2414);border-left:4px solid #f4a261;border-radius:8px;padding:8px 12px;margin:10px 0 4px}
+.ccd .emh{font-weight:700;color:light-dark(#8a4b00,#f4b76a);margin-bottom:2px}
+.ccd .emb ul{margin:2px 0 0;padding-left:18px}
+.ccd .emb li{margin:3px 0}
+.ccd .qt{color:light-dark(#2a5d8f,#8fc0f0);font-weight:600}
+.ccd .s1{color:light-dark(#d62828,#ff7b7b)}
+.ccd .s2{color:#fff;background:#d62828;border-radius:4px;padding:0 3px}
+.ccd .dt{display:inline-block;font-size:11px;color:#fff;background:#8fa6bf;border-radius:4px;padding:0 4px;margin-right:3px}
+.ccd .bd1{font-size:12px;color:light-dark(#d62828,#ff7b7b);border:1px solid currentColor;border-radius:6px;padding:1px 6px}
+.ccd .bd2{font-size:12px;color:#fff;background:#d62828;border-radius:6px;padding:1px 6px}
+.ccd .qref{font-size:13px;color:light-dark(#2a6f97,#8cc4e8);margin-top:6px}
+.ccd .vwrap{display:flex;gap:8px;flex-wrap:wrap}
+.ccd .vwrap>.viz{flex:1 1 260px}
+.ccd .viz{text-align:center;margin:8px 0;background:var(--stage);border-radius:10px;padding:6px;color:#16181c}
+.ccd .viz svg{width:100%;height:auto;max-width:760px}
+.ccd .viz img{max-width:100%;border-radius:6px}
+.ccd .pcap{font-size:12.5px;color:#5b6470}
+.ccd table{border-collapse:collapse;font-size:14px;margin:6px 0 10px;display:block;overflow-x:auto;max-width:100%}
+.ccd th,.ccd td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+.ccd th{background:var(--card);color:var(--sub)}
+.ccd table.imgrow{display:table;width:100%}
+.ccd table.imgrow,.ccd table.imgrow td{border:0}
+.ccd table.imgrow td{width:50%}
+.ccd table.imgrow img{width:100%;border-radius:6px;background:#fff}
+.ccd .sm{color:var(--sub);font-size:13px}
+.ccd [data-c]{cursor:pointer}
+.ccd .qn[open]{width:auto;margin-left:0}
+.ccd .qn summary,.ccd .cq summary{min-height:0;display:block}
+.ccd .chh{margin-top:0}
 .chhead{border-left:5px solid var(--c);padding:2px 0 2px 14px;margin:4px 0 14px}
 .chhead h2{margin:0;font-size:22px}
 .chhead p{margin:2px 0 0;color:var(--sub);font-size:14px}
@@ -162,12 +220,15 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
   });
 })();
 </script>
-<h1>진화 · 계통발생 · 개체군의 진화 <span class="en">장은영T</span></h1>
-<p class="lead">캠벨 Ch 21 · 22 · 23 핵심 개념을 절마다 정리했어요. 🧪 칸은 값을 바꾸거나 눌러서 직접 확인해 보는 곳이고, 단원 끝에 자주 틀리는 O/X 가 있어요. <span class="star">★</span> = 수업에서 강조한 부분.</p>
-<div class="chs" role="group" aria-label="단원"><button data-ch="21">Ch 21 진화</button><button data-ch="22">Ch 22 계통발생</button><button data-ch="23">Ch 23 개체군의 진화</button></div>
+<h1>유전체 · 진화 · 계통발생 · 개체군의 진화 <span class="en">장은영T</span></h1>
+<p class="lead">Ch 20 은 개념모음 정리 그대로(단원구조 · 선생님 말씀 · 📒 정리 펼치기), 캠벨 Ch 21 · 22 · 23 은 핵심 개념을 절마다 정리했어요. 🧪 칸은 값을 바꾸거나 눌러서 직접 확인해 보는 곳이고, 단원 끝에 자주 틀리는 O/X 가 있어요. <span class="star">★</span> = 수업에서 강조한 부분.</p>
+<div class="chs" role="group" aria-label="단원"><button data-ch="20">Ch 20 유전체</button><button data-ch="21">Ch 21 진화</button><button data-ch="22">Ch 22 계통발생</button><button data-ch="23">Ch 23 개체군의 진화</button></div>
 
 
 <!-- ═══════════════ Ch 21 ═══════════════ -->
+<!-- ═══════════════ Ch 20 (개념모음 본문, 아래 스크립트가 채움) ═══════════════ -->
+<section class="ch" id="c20" hidden><div class="ccd" id="c20Doc"><p class="hint">불러오는 중…</p></div></section>
+
 <section class="ch" id="c21" hidden>
 <div class="chhead"><h2>Ch 21 진화는 어떻게 작용하는가?</h2><p>How evolution works — "생물은 왜 변하나?" · 답: 진화 = 변형을 통한 계승 (descent with modification)</p></div>
 
@@ -481,7 +542,7 @@ const rnd = (() => { let x = 20261217; return () => ((x = (x * 1103515245 + 1234
 // ───────── 단원 고르기 (이 기기에 bio2-ch 로 기억) ─────────
 {
   let at = '21';
-  try { const v = localStorage.getItem('bio2-ch'); if (['21', '22', '23'].includes(v)) at = v; } catch (e) {}
+  try { const v = localStorage.getItem('bio2-ch'); if (['20', '21', '22', '23'].includes(v)) at = v; } catch (e) {}
   const open = (k) => {
     at = k;
     document.querySelectorAll('.chs [data-ch]').forEach((b) => { b.classList.toggle('on', b.dataset.ch === k); b.setAttribute('aria-pressed', b.dataset.ch === k); });
@@ -982,6 +1043,17 @@ if (window.BioBook && window.BIO_NOTES) {
     const q = BIO_NOTES.qn[sec.id.slice(1)], h = sec.querySelector('.chhead');
     if (q && h) h.insertAdjacentHTML('afterend', q);
   });
+  // Ch20: 개념모음 본문 그대로 (단원구조 목차 · 선생님 말씀 · 개념 카드 · 📒 정리 펼치기)
+  const d20 = document.getElementById('c20Doc');
+  if (d20 && BIO_NOTES.ch && BIO_NOTES.ch[20]) {
+    d20.innerHTML = BIO_NOTES.ch[20];
+    BioBook.wrap(d20);
+    // 목차: 그 개념으로 (공부 탭 안이면 사이트가 스크롤)
+    d20.addEventListener('click', (e) => {
+      const a = e.target.closest('.toc a[href^="#"]'); if (!a) return;
+      e.preventDefault(); const t = d20.querySelector(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  } else if (d20) d20.innerHTML = '<p class="hint">불러오지 못했어요.</p>';
 }
 </script>
 <script>

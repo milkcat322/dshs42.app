@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'bio-notes', 'pdf');
-const NOTES = [['bio.html', '17'], ['bio.html', '18'], ['bio2.html', '21'], ['bio2.html', '22'], ['bio2.html', '23']];
+const NOTES = [['bio.html', '17'], ['bio.html', '18'], ['bio2.html', '20'], ['bio2.html', '21'], ['bio2.html', '22'], ['bio2.html', '23']];
 const CHROME = process.env.CHROME || [
   'C:/Program Files/Google/Chrome/Application/chrome.exe',
   'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
