@@ -9,6 +9,13 @@
 // ============================================================
 window.DSHS_UPDATES = [
   {
+    id: "2026-12-08-uf-rank", date: "2026-12-08", major: false,
+    title: "Union-Find 에 unite · rnk 설명이 생겼어요",
+    items: [
+      "공부 › 자료구조와 알고리즘 › 박지훈T › Union-Find 아래에 크루스칼 코드의 unite · rnk 를 한 줄씩 풀어 둔 표, 낮은 트리를 높은 트리 밑에 붙이는 까닭(그림), 한 단계씩 보는 재생 화면(같은 높이 → rnk +1 · swap · MST 예제)이 생겼어요",
+    ],
+  },
+  {
     id: "2026-12-08-learn-mine", date: "2026-12-08", major: true,
     title: "공부 탭에 내가 듣는 과목만 보여요",
     items: [
