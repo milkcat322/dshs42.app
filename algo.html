@@ -607,15 +607,19 @@ function checkLook(p) {
   inputs.forEach((inp, k) => {
     const b = bl[k];
     let ok, got = '', exp = '';
-    if (b.type === 'inline') { ok = squash(inp.value) === squash(b.ref); got = inp.value.trim(); exp = b.ref.trim(); }
+    if (b.type === 'inline') { ok = normCond(squash(inp.value)) === normCond(squash(b.ref)); got = inp.value.trim(); exp = b.ref.trim(); }
     else {
-      const g = lines(inp.value), e = lines(b.ref);
-      ok = g.length === e.length && g.every((x, i) => x === e[i]);
+      // 줄바꿈 위치는 따지지 않고 이어 붙여 비교 · 조건 순서 무시
+      const g = lines(inp.value).map(normCond), e = lines(b.ref).map(normCond);
+      const G = normCond(g.join('')), E = normCond(e.join(''));
+      ok = G === E;
+      delete b.at;
       if (!ok) {
-        const i = e.findIndex((x, j) => x !== g[j]); const at = i < 0 ? e.length : i;
+        let d = 0; while (d < G.length && G[d] === E[d]) d++;
+        const gi = lineAtChar(g, d), ei = lineAtChar(e, d);
         const raw = s => s.split('\n').map(l => noCom(l).trimEnd()).filter(l => l.trim());
-        got = raw(inp.value)[at]?.trim() ?? '(여기서 끝남)'; exp = raw(b.ref)[at]?.trim() ?? '(여기서 끝나야 함)';
-        b.at = at + 1;
+        got = raw(inp.value)[gi]?.trim() ?? '(여기서 끝남)'; exp = raw(b.ref)[ei]?.trim() ?? '(여기서 끝나야 함)';
+        b.at = ei + 1;
       }
     }
     inp.classList.toggle('right', ok); inp.classList.toggle('wrong', !ok);
@@ -685,18 +689,21 @@ function openCopy(p, base, id, keepScroll, scroll) {
   $('#hideRefBtn').onclick = () => setHide(!hideRef);
   $('#peekBtn').onclick = () => setHide(false);
   // 채점: 주석(// · /* */)과 띄어쓰기를 빼고, 빈 줄을 건너뛰며 한 줄씩 맞춰 봄
-  const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, '')).split('\n').map((l, i) => ({ i: i + 1, raw: l.replace(/\/\/.*$/, '').trim(), k: squash(l.replace(/\/\/.*$/, '')) })).filter((x) => x.k);
+  const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, '')).split('\n').map((l, i) => ({ i: i + 1, raw: l.replace(/\/\/.*$/, '').trim(), k: normCond(squash(l.replace(/\/\/.*$/, ''))) })).filter((x) => x.k);
   function checkCopy() {
     const r = progress[id] || {}; r.copy = ta.value; progress[id] = r;
     const g = strip(ta.value), e = strip(ref);
-    let k = 0; while (k < e.length && k < g.length && g[k].k === e[k].k) k++;
+    // 줄바꿈 위치는 따지지 않고 이어 붙여 비교 (조건 순서는 strip 에서 이미 무시) → 처음 달라진 글자가 있는 줄을 양쪽에서 찾음
+    const G = normCond(g.map((x) => x.k).join('')), E = normCond(e.map((x) => x.k).join(''));
+    let d = 0; while (d < G.length && G[d] === E[d]) d++;
+    const k = lineAtChar(e.map((x) => x.k), d), kg = lineAtChar(g.map((x) => x.k), d);
     box.querySelectorAll('.ln.on').forEach((x) => x.classList.remove('on'));
     let h;
-    if (k === e.length && g.length === e.length) {
+    if (G === E) {
       r.copyDone = true; bad = 0;
       h = `<div class="result"><span class="verdict ok">✓ ${e.length}줄 모두 맞음</span> <span class="muted">왼쪽을 가리고 다시 써 보거나, ② 빈칸 채우고 컴파일로 넘어가 보세요.</span></div>`;
     } else {
-      const gw = g[k], ew = e[k];
+      const gw = g[kg], ew = e[k];
       bad = gw ? gw.i : 0;
       h = `<div class="result"><span class="verdict bad">✗ 처음부터 ${k}줄 맞음 / ${e.length}줄</span>
         <ul class="chk-list"><li id="copyGo"><b>${ew ? `원래 ${ew.i}번째 줄` : '원래 코드는 여기서 끝나요'}${gw ? ` · 내 ${gw.i}번째 줄` : ''}부터 달라요</b>
@@ -910,6 +917,15 @@ function reveal(p) {
 /* ───────── 채점 ───────── */
 const norm = s => String(s ?? '').replace(/\r/g, '').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
 const squash = s => s.replace(/\s+/g, '');
+// 채점용: || 또는 && 하나로만 이어진 괄호 안 조건은 순서를 무시 — (a<0||b>=H) 와 (b>=H||a<0) 를 같게 (띄어쓰기를 뺀 글에 씀, 글자 수는 그대로)
+const normCond = s => s.replace(/\(([^()]*)\)/g, (m, x) => {
+  const or = x.includes('||'), and = x.includes('&&');
+  if (or === and) return m;
+  const op = or ? '||' : '&&';
+  return '(' + x.split(op).sort().join(op) + ')';
+});
+// 줄을 이어 붙인 글에서 d 번째 글자가 몇 번째 줄인지 (줄바꿈 위치가 달라도 — '}' + 'else{' = '}else{' — 맞게 채점하고, 틀린 곳은 줄로 알려 주려고)
+const lineAtChar = (arr, d) => { let c = 0; for (let j = 0; j < arr.length; j++) { c += arr[j].length; if (d < c) return j; } return arr.length; };
 
 async function submit(p) {
   const btn = $('#submitBtn');
