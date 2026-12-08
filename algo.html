@@ -564,6 +564,20 @@ function modeBarHtml() {
 function syncModeClass() { document.documentElement.classList.toggle('look-mode', mode === 'look' || mode === 'copy'); }
 // 보고 채우기: 왼쪽에 원래 코드(빈칸 자리는 노랗게) · 오른쪽 빈칸. 두 칸은 줄을 맞추고 함께 스크롤
 let lookCleanup = null;
+// 두 칸의 스크롤을 맞춤. 코드로 바꾼 쪽에서 오는 scroll 이벤트 한 번은 되돌려 보내지 않음
+// (전에는 rAF 로 잠금을 풀었는데, 바뀐 쪽의 scroll 이벤트가 다음 프레임에 와서 두 칸이 서로 끝없이 맞추며 화면이 떨렸음 — 2026-12-08)
+function syncScroll(x, y, ok) {
+  const skip = new Map();
+  const follow = (a, b) => a.addEventListener('scroll', () => {
+    if (skip.get(a)) { skip.delete(a); return; }   // 내가 맞춰 준 스크롤
+    if (ok && !ok()) return;
+    const v = a.scrollTop;
+    if (Math.abs(b.scrollTop - v) < 1) return;
+    const before = b.scrollTop; b.scrollTop = v;
+    if (b.scrollTop !== before) { skip.set(b, true); setTimeout(() => skip.delete(b), 120); }   // 끝에 닿아 안 바뀌면 이벤트도 없음
+  }, { passive: true });
+  follow(x, y); follow(y, x);
+}
 function bindLook(p) {
   if (lookCleanup) lookCleanup();
   const box = $('#refBox'), right = $('#codeBox'), look = $('#lookBox');
@@ -588,14 +602,7 @@ function bindLook(p) {
   ta.forEach(t => ['input', 'keyup', 'mouseup'].forEach(ev => t.addEventListener(ev, onTa)));   // keyup: Enter · Tab 은 input 이벤트 없이 줄을 바꿈
   // 한쪽을 스크롤하면 다른 쪽도 같은 자리로 (나란히 놓였을 때만)
   const side = () => Math.abs(box.getBoundingClientRect().top - right.getBoundingClientRect().top) < 4;
-  let lock = null;
-  const follow = (a, b) => a.addEventListener('scroll', () => {
-    if (lock === b) return;
-    if (!side()) return;
-    lock = a; b.scrollTop = a.scrollTop;
-    requestAnimationFrame(() => { if (lock === a) lock = null; });
-  }, { passive: true });
-  follow(box, right); follow(right, box);
+  syncScroll(box, right, side);
   window.addEventListener('resize', align);
   lookCleanup = () => { window.removeEventListener('resize', align); lookCleanup = null; };
   inputs.forEach((inp, k) => inp.addEventListener('focus', () => refs.forEach(r => r.classList.toggle('on', +r.dataset.k === k))));
@@ -685,13 +692,7 @@ function openCopy(p, base, id, keepScroll, scroll) {
   });
   // 한쪽을 스크롤하면 다른 쪽도 같은 자리로 (나란히 놓였을 때만) — 보고 채우기와 같음
   const side = () => Math.abs(box.getBoundingClientRect().top - right.getBoundingClientRect().top) < 4;
-  let lock = null;
-  const follow = (a, b) => a.addEventListener('scroll', () => {
-    if (lock === b || !side()) return;
-    lock = a; b.scrollTop = a.scrollTop;
-    requestAnimationFrame(() => { if (lock === a) lock = null; });
-  }, { passive: true });
-  follow(box, right); follow(right, box);
+  syncScroll(box, right, side);
   const setHide = v => { hideRef = v; store.set('hideRef', v); look.classList.toggle('hide-ref', v); $('#hideRefBtn').textContent = v ? '왼쪽 보이기' : '왼쪽 가리기'; };
   $('#hideRefBtn').onclick = () => setHide(!hideRef);
   $('#peekBtn').onclick = () => setHide(false);
