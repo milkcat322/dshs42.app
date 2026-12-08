@@ -623,8 +623,8 @@ function checkLook(p) {
     let ok, got = '', exp = '';
     if (b.type === 'inline') { ok = normCond(squash(inp.value)) === normCond(squash(b.ref)); got = inp.value.trim(); exp = b.ref.trim(); }
     else {
-      // 줄바꿈 위치는 따지지 않고 이어 붙여 비교 · 조건 순서 무시
-      const g = lines(inp.value).map(normCond), e = lines(b.ref).map(normCond);
+      // 줄바꿈 위치는 따지지 않고 이어 붙여 비교 · 조건 순서 무시 · 지역 변수 이름 바꿔 쓰기 허용
+      const g = lines(renameLike(inp.value, b.ref, p.code)).map(normCond), e = lines(b.ref).map(normCond);
       const G = normCond(g.join('')), E = normCond(e.join(''));
       ok = G === E;
       delete b.at;
@@ -700,7 +700,9 @@ function openCopy(p, base, id, keepScroll, scroll) {
   const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, '')).split('\n').map((l, i) => ({ i: i + 1, raw: l.replace(/\/\/.*$/, '').trim(), k: normCond(squash(l.replace(/\/\/.*$/, ''))) })).filter((x) => x.k);
   function checkCopy() {
     const r = progress[id] || {}; r.copy = ta.value; progress[id] = r;
-    const g = strip(ta.value), e = strip(ref);
+    // 지역 변수 이름을 한결같이 바꿔 쓴 것은 원래 이름으로 되돌려 비교 (보여 주는 줄은 내가 쓴 그대로)
+    const mine = ta.value.split('\n');
+    const g = strip(renameLike(ta.value, ref, ref)).map((x) => ({ ...x, raw: (mine[x.i - 1] || '').replace(/\/\/.*$/, '').trim() })), e = strip(ref);
     // 줄바꿈 위치는 따지지 않고 이어 붙여 비교 (조건 순서는 strip 에서 이미 무시) → 처음 달라진 글자가 있는 줄을 양쪽에서 찾음
     const G = normCond(g.map((x) => x.k).join('')), E = normCond(e.map((x) => x.k).join(''));
     let d = 0; while (d < G.length && G[d] === E[d]) d++;
@@ -936,6 +938,72 @@ const normCond = s => s.replace(/\(([^()]*)\)/g, (m, x) => {
   return '(' + x.split(op).sort().join(op) + ')';
 });
 // 줄을 이어 붙인 글에서 d 번째 글자가 몇 번째 줄인지 (줄바꿈 위치가 달라도 — '}' + 'else{' = '}else{' — 맞게 채점하고, 틀린 곳은 줄로 알려 주려고)
+// ── 변수 이름 바꿔 쓰기 허용 (2026-12-08 사용자 요청: direction 대신 dir 로 써도 맞게) ──
+// 원래 코드(ref) 안에서 선언된 지역 변수 · 매개변수만, 학생 코드 전체에서 한결같이(1:1) 바꿔 썼으면 원래 이름으로 되돌려 비교한다.
+// 함수 이름 · 구조체 멤버 · 그 칸 밖에서 선언된 이름(board, H 등)은 그대로여야 한다.
+const CPP_TOKEN = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[A-Za-z_]\w*|\d[\w.]*|->|::|<<|>>|[<>=!]=|&&|\|\||\+\+|--|\S/g;
+const CPP_KW = new Set('if else for while do return break continue switch case default goto sizeof new delete true false nullptr this operator template typename public private protected struct class using typedef namespace const static inline constexpr auto void int long short unsigned signed char bool double float string size_t std cin cout endl include define main'.split(' '));
+const STD_TYPES = 'int long short unsigned signed char bool double float void auto string size_t vector pair queue priority_queue deque stack map set multiset unordered_map unordered_set array tuple bitset greater less ll'.split(' ');
+const cppToks = s => (s.replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/\/\/[^\n]*/g, ' ').match(CPP_TOKEN) || []);
+function cppTypeNames(code) {
+  const t = new Set(STD_TYPES), k = cppToks(code);
+  k.forEach((x, i) => {
+    if ((x === 'struct' || x === 'class') && /^[A-Za-z_]/.test(k[i + 1] || '')) t.add(k[i + 1]);
+    if (x === 'using' && k[i + 2] === '=') t.add(k[i + 1]);
+    if (x === 'typedef') { let j = i; while (k[j] && k[j] !== ';') j++; if (/^[A-Za-z_]/.test(k[j - 1] || '')) t.add(k[j - 1]); }
+  });
+  return t;
+}
+// ref 안에서 선언된(이름을 바꿔도 되는) 지역 이름
+function localNames(ref, types) {
+  const k = cppToks(ref), out = new Set(), stack = [];
+  let paren = 0, tpl = 0, pendStruct = false, declAfter = false, inDecl = false;
+  for (let i = 0; i < k.length; i++) {
+    const x = k[i];
+    if (x === 'struct' || x === 'class') pendStruct = true;
+    if (x === '{') { stack.push(pendStruct ? 's' : 'b'); pendStruct = false; inDecl = false; declAfter = false; continue; }
+    if (x === '}') { stack.pop(); inDecl = false; declAfter = false; continue; }
+    if (x === ';') { pendStruct = false; inDecl = false; declAfter = false; tpl = 0; continue; }
+    if (x === '(') { paren++; inDecl = false; declAfter = false; continue; }
+    if (x === ')') { paren = Math.max(0, paren - 1); inDecl = false; declAfter = false; continue; }
+    if (types.has(x) && !(k[i - 1] === '.' || k[i - 1] === '->')) { if (k[i + 1] === '<') { tpl++; i++; } else declAfter = true; continue; }
+    if (tpl && (x === '>' || x === '>>')) { tpl = Math.max(0, tpl - (x === '>>' ? 2 : 1)); if (!tpl) declAfter = true; continue; }
+    if (tpl) continue;
+    if (declAfter && (x === '&' || x === '*' || x === '&&' || x === 'const')) continue;
+    if (x === ',' && inDecl && !paren) { declAfter = true; continue; }
+    if (x === ',' && paren) { declAfter = false; continue; }
+    if (declAfter && /^[A-Za-z_]\w*$/.test(x) && !CPP_KW.has(x) && !types.has(x)) {
+      const inStruct = stack[stack.length - 1] === 's' && !paren;
+      const isFunc = k[i + 1] === '(' && !paren && !stack.includes('b');
+      if (!inStruct && !isFunc) out.add(x);
+      inDecl = !paren; declAfter = false; continue;
+    }
+    declAfter = false;
+  }
+  return out;
+}
+// 학생 글(got)에서 한결같이 바꿔 쓴 지역 이름을 원래 이름으로 되돌린 글
+function renameLike(got, ref, code) {
+  try {
+    const types = cppTypeNames(code || ref), local = localNames(ref, types);
+    if (!local.size) return got;
+    const g = cppToks(got), e = cppToks(ref), eSet = new Set(e);
+    const e2g = new Map(), g2e = new Map(), bad = new Set();
+    const n = Math.min(g.length, e.length);
+    for (let i = 0; i < n; i++) {
+      const a = e[i], b = g[i];
+      if (a === b || !local.has(a) || !/^[A-Za-z_]\w*$/.test(b) || CPP_KW.has(b) || types.has(b) || eSet.has(b)) continue;
+      if ((e2g.has(a) && e2g.get(a) !== b) || (g2e.has(b) && g2e.get(b) !== a)) { bad.add(b); continue; }
+      e2g.set(a, b); g2e.set(b, a);
+    }
+    bad.forEach(b => g2e.delete(b));
+    // 일부만 바꾼 경우(원래 이름도 그대로 남아 있음)는 인정하지 않음. 원래 코드에 있는 다른 이름으로 바꾼 것(x ↔ y 등)도 인정하지 않음
+    const gSet = new Set(g);
+    for (const [b, a] of [...g2e]) if (gSet.has(a) && !g2e.has(a)) g2e.delete(b);
+    if (!g2e.size) return got;
+    return got.replace(/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\/)|\b[A-Za-z_]\w*\b/g, (m, lit) => lit ? m : (g2e.get(m) ?? m));
+  } catch (_) { return got; }
+}
 const lineAtChar = (arr, d) => { let c = 0; for (let j = 0; j < arr.length; j++) { c += arr[j].length; if (d < c) return j; } return arr.length; };
 
 async function submit(p) {
