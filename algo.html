@@ -1108,7 +1108,8 @@ function renderResult(p) {
     const allDone = progress[p.id]?.allDone, b = p.base || p, offN = offOf(b).length, fnN = fnsOf(b).length;
     h += ` <span class="muted">테스트 ${results.length}개 모두 통과${revealed ? ' · 정답 보기를 사용해 기록에는 반영되지 않았어요' : allDone ? ' · 푼 문제로 기록했어요' : offN < fnN ? ` · 함수 ${fnN}개 중 ${offN}개만 Off 라 아직 푼 문제는 아니에요 — 모두 Off 로 두고 맞히면 기록돼요` : ''}</span>`;
     const next = nextProblemId(p.id);
-    if (next) h += ` <button class="btn small" id="nextBtn" style="margin-left:8px">다음 문제 →</button>`;
+    // 다음 문제로 가기는 모든 함수를 Off 로 두고 맞혔을 때만 (2026-12-08 사용자 요청)
+    if (next && allDone && offN === fnN) h += ` <button class="btn small" id="nextBtn" style="margin-left:8px">다음 문제 →</button>`;
   }
   if (compileErr) {
     const errs = parseCompileErrors(compileErr, lastRun.map);
