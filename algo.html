@@ -229,7 +229,7 @@ html.look-mode .wrap { max-width: 1480px; }
 .look .pane-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin: 0 0 6px; min-height: 28px; }
 .look .pane-h .muted { font-weight: 400; font-size: 12px; }
 .look .pane-h .btn { margin-left: auto; }
-.look .code { max-height: 78vh; overflow: auto; }
+.look .code { height: 78vh; max-height: 78vh; overflow: auto; }
 .look .ref { position: relative; }
 .look .ref .ans-in, .look .ref .ans-blk { scroll-margin: 60px; }
 .look .ref .on { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -246,8 +246,8 @@ html.look-mode .wrap { max-width: 1480px; }
 .chk-list .exp { color: var(--ok); }
 @media (max-width: 900px) {
   .look { grid-template-columns: 1fr; }
-  .look .ref .code { max-height: 42vh; }
-  .look .code { max-height: none; }
+  .look .ref .code { height: auto; max-height: 42vh; }
+  .look .code { height: auto; max-height: none; }
 }
 html.embed #themeBtn { display: none; }
 html.embed #nl-badge-frame, html.embed #nl-hud-frame { display: none !important; }
@@ -541,18 +541,41 @@ function modeBarHtml() {
     <span class="modebar-h">${mode === 'look' ? '왼쪽 원래 코드를 보면서 오른쪽 빈칸을 채워요. 익숙해지면 왼쪽을 가리고 써 보세요.' : '원래 코드 없이 빈칸을 채우고, 컴파일해서 입출력 예시로 채점해요.'}</span></div>`;
 }
 function syncModeClass() { document.documentElement.classList.toggle('look-mode', mode === 'look'); }
-// 보고 채우기: 왼쪽에 원래 코드(빈칸 자리는 노랗게), 오른쪽 빈칸을 누르면 왼쪽이 그 자리로
+// 보고 채우기: 왼쪽에 원래 코드(빈칸 자리는 노랗게) · 오른쪽 빈칸. 두 칸은 줄을 맞추고 함께 스크롤
+let lookCleanup = null;
 function bindLook(p) {
-  const box = $('#refBox'), look = $('#lookBox');
+  if (lookCleanup) lookCleanup();
+  const box = $('#refBox'), right = $('#codeBox'), look = $('#lookBox');
   box.innerHTML = answerHtml(p);
   const refs = [...box.querySelectorAll('[data-k]')];
-  const go = k => {
-    refs.forEach(r => r.classList.toggle('on', +r.dataset.k === k));
-    const el = refs.find(r => +r.dataset.k === k); if (!el) return;
-    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
-    box.scrollTo({ top: Math.max(0, top - box.clientHeight / 3), behavior: 'smooth' });
+  // 구현 칸은 양쪽 높이가 달라서(왼쪽은 머리줄 + 정답 줄, 오른쪽은 입력칸) 짝마다 큰 쪽에 맞춤 → 아래 줄들이 나란히
+  const pairs = [...box.querySelectorAll('.ans-blk[data-k]')].map(l => [l, $('#blk' + l.dataset.k)]).filter(x => x[1]);
+  const align = () => {
+    pairs.forEach(([l, r]) => {
+      l.style.minHeight = r.style.minHeight = '';
+      // 칸 안의 줄도 맞춤: 입력칸 위에 왼쪽 머리줄만큼 띄우고 줄 간격을 같게
+      const head = l.querySelector('.blk-head'), ln = l.querySelector('.ln'), ta = r.querySelector('textarea');
+      if (ta && head) ta.style.paddingTop = head.getBoundingClientRect().height + 'px';
+      if (ta && ln) ta.style.lineHeight = ln.getBoundingClientRect().height + 'px';
+    });
+    pairs.forEach(([l, r]) => { const h = Math.max(l.getBoundingClientRect().height, r.getBoundingClientRect().height) + 'px'; l.style.minHeight = r.style.minHeight = h; });
   };
-  inputs.forEach((inp, k) => inp.addEventListener('focus', () => go(k)));
+  align();
+  const ro = new ResizeObserver(() => requestAnimationFrame(align));
+  right.querySelectorAll('textarea').forEach(t => ro.observe(t));
+  // 한쪽을 스크롤하면 다른 쪽도 같은 자리로 (나란히 놓였을 때만)
+  const side = () => Math.abs(box.getBoundingClientRect().top - right.getBoundingClientRect().top) < 4;
+  let lock = null;
+  const follow = (a, b) => a.addEventListener('scroll', () => {
+    if (lock === b) return;
+    if (!side()) return;
+    lock = a; b.scrollTop = a.scrollTop;
+    requestAnimationFrame(() => { if (lock === a) lock = null; });
+  }, { passive: true });
+  follow(box, right); follow(right, box);
+  window.addEventListener('resize', align);
+  lookCleanup = () => { ro.disconnect(); window.removeEventListener('resize', align); lookCleanup = null; };
+  inputs.forEach((inp, k) => inp.addEventListener('focus', () => refs.forEach(r => r.classList.toggle('on', +r.dataset.k === k))));
   const setHide = v => { hideRef = v; store.set('hideRef', v); look.classList.toggle('hide-ref', v); $('#hideRefBtn').textContent = v ? '왼쪽 보이기' : '왼쪽 가리기'; };
   $('#hideRefBtn').onclick = () => setHide(!hideRef);
   $('#peekBtn').onclick = () => setHide(false);
@@ -603,7 +626,7 @@ function openProblem(id, keepScroll) {
   const lv = '★'.repeat(p.level || 1);
   let h = `<div class="ptitle"><h2>${esc(p.title)}</h2><button class="btn small bm-btn" id="bmBtn" title="북마크 (B)"></button><span class="tag">${esc(p.cat)}</span>${p.src ? `<span class="tag">${esc(p.src)}</span>` : ''}<span class="tag">${lv}</span>
     ${p.custom ? `<button class="btn small" id="editBtn">편집</button>` : `<button class="btn small" id="dupBtn" title="이 문제를 복사해서 내 문제로 수정">복제해서 수정</button>`}</div>
-    <div class="desc">${p.desc || ''}</div>${examplesHtml(p)}${modeBarHtml()}${fnBarHtml(base)}${mode === 'look' ? '' : reqsHtml(p)}${!blanksOf(p).length && fnsOf(base).length ? '<p class="muted reqs-empty">모든 함수가 On이에요. 직접 구현할 함수를 하나 이상 Off로 바꾸세요.</p>' : ''}
+    <div class="desc">${p.desc || ''}</div>${examplesHtml(p)}${modeBarHtml()}${fnBarHtml(base)}${reqsHtml(p) || (fnsOf(base).length ? '<p class="muted reqs-empty">모든 함수가 On이에요. 직접 구현할 함수를 하나 이상 Off로 바꾸세요.</p>' : '')}
     ${mode === 'look' ? `<div class="look${hideRef ? ' hide-ref' : ''}" id="lookBox">
       <div class="pane ref"><div class="pane-h">원래 코드 <span class="muted">노란 칸 = 오른쪽에서 뚫린 곳</span><button class="btn small" id="hideRefBtn">${hideRef ? '왼쪽 보이기' : '왼쪽 가리기'}</button></div>
         <button class="btn cover" id="peekBtn">가려 둔 코드 보기</button><div class="code" id="refBox"></div></div>
@@ -617,7 +640,7 @@ function openProblem(id, keepScroll) {
     </div><div id="resultBox"></div>`;
   $('#view').innerHTML = h;
   renderCode(p, saved);
-  if (mode === 'look') bindLook(p);
+  if (mode === 'look') bindLook(p); else if (lookCleanup) lookCleanup();
   document.querySelectorAll('.modebar [data-mode]').forEach(b => b.onclick = () => {
     if (b.dataset.mode === mode) return;
     mode = b.dataset.mode; store.set('mode', mode); syncModeClass(); openProblem(id, true);
