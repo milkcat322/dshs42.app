@@ -1537,34 +1537,41 @@ function openExam() {
 //   wide: 넓은 화면용 노트 → '공부' 제목 아래 한 줄에 'PC · 아이패드 권장'을 띄움 (learnHint)
 //   fill: 높이를 내용에 맞추지 않고 화면 높이의 테두리 틀 안에서 스크롤 (과목 또는 파트에 줌. 지금은 자료구조와 알고리즘 '코드 빈칸' — 목록 · 편집기가 있는 앱이라)
 //   href: '새 창에서 크게 보기'가 page 대신 열 주소 (지금 쓰는 파트 없음)
+//   course: 시간표(SCHOOL_DATA classes)의 과목 이름. 학생에게는 듣는 과목만 보입니다 (learnList, 관리자 계정 · 명단에 없는 학생은 모두)
 // 파트 id 는 기기에 기억되므로(dshs-learn-subject) 바꾸지 않습니다. 새 페이지는 sw.js 의 PAGES 에도 넣습니다.
 const LEARN_SUBJECTS = [
   // 영어(단어장 vocab.html, 파트 atc · crit)는 2026-11-25 에 공부 탭에서 뺐다. vocab.html · learnBookmarks 는 남아 있어 이 줄을 되살리면 다시 보인다.
-  { id: "bio", name: "일반생물학", parts: [
+  { id: "bio", name: "일반생물학", course: "일반생물학", parts: [
     { id: "bio", name: "손희창T", sub: "Ch17 유전자 발현 · Ch18 유전자 발현 조절 핵심 기작 애니메이션", page: "bio.html" },
     { id: "bio2", name: "장은영T", sub: "Ch20 유전체 · Ch21 진화 · Ch22 계통발생 · Ch23 개체군의 진화 정리 · 직접 해 보기", page: "bio2.html" },
   ] },
-  { id: "calc", name: "미적분학Ⅱ", wide: true, parts: [
+  { id: "calc", name: "미적분학Ⅱ", course: "미적분학2", wide: true, parts: [
     { id: "calc", name: "문세현T", sub: "14단원 · 15단원 · 팽창률 · 증명 정리 노트", page: "calc.html" },
     { id: "calc2", name: "전경아T", sub: "벡터장 미적분학 · 개념의 흐름 노트", page: "calc2.html" },
   ] },
-  { id: "phys", name: "일반물리학Ⅱ", wide: true, parts: [
+  { id: "phys", name: "일반물리학Ⅱ", course: "일반물리2", wide: true, parts: [
     { id: "phys", name: "권진영T", sub: "맥스웰 방정식 · 전자기파 · 빛과 전자의 이중성 노트", page: "phys.html" },
     { id: "phys2", name: "윤석민T", sub: "기하광학 · 파동광학 노트", page: "phys2.html" },
   ] },
   // 자료구조와 알고리즘: 선생님별 정리(박지훈T = algograph · 이가연T = algolee, id 는 그대로) + 두 선생님 코드를 함께 푸는 코드 빈칸
-  { id: "algo", name: "자료구조와 알고리즘", wide: true, parts: [
+  { id: "algo", name: "자료구조와 알고리즘", course: "자료구조와 알고리즘", wide: true, parts: [
     { id: "algograph", name: "박지훈T", sub: "힙 · Union-Find · 트리 · MST · 위상정렬 · 최단거리 · 백트래킹을 프린트 예제로 한 단계씩", page: "algograph.html" },
     { id: "algolee", name: "이가연T", sub: "알고리즘 평가 · 복잡도 · 연산 수 세기 · 표 채우기 · 코드 정리", page: "algolee.html" },
     { id: "algo", name: "코드 빈칸", sub: "두 선생님 기말 코드를 빈칸으로 · 직접 쓰고 컴파일 채점", page: "algo.html", fill: true },
   ] },
   // 매체와 언어생활 탐구: 기말 문법 프린트 1~10쪽 + 수업 녹음 (구성은 중간고사 언어매체 웹을 따름)
-  { id: "lang", name: "매체언어", parts: [
+  { id: "lang", name: "매체언어", course: "매체언어", parts: [
     { id: "lang", name: "문법", sub: "단어의 형성 · 직접 구성 요소 · 단어의 의미 · 문장 성분 — 기말 프린트 1~10쪽", page: "lang.html" },
   ] },
 ];
 const LEARN_KEY = "dshs-learn-subject";   // 마지막으로 본 파트 id. 과목마다 마지막 파트는 dshs-learn-subject-<과목 id>
-const learnFind = (partId) => { for (const s of LEARN_SUBJECTS) { const p = s.parts.find((x) => x.id === partId); if (p) return { s, p }; } return null; };
+// 이 학생이 듣는 과목만 (시간표에 수강 과목이 없으면 — 명단에 없는 계정 — 모두 보여 줌)
+function learnList() {
+  if (!myClasses.length) return LEARN_SUBJECTS;
+  const mine = new Set(mySubjects());
+  return LEARN_SUBJECTS.filter((s) => mine.has(s.course));
+}
+const learnFind = (partId) => { for (const s of learnList()) { const p = s.parts.find((x) => x.id === partId); if (p) return { s, p }; } return null; };
 const learnSrc = (p, embed = true) => p.page ? p.page + (embed ? "?embed=1" : "") : `vocab.html${embed ? "?embed=1" : ""}#${p.id}`;
 function learnSubject() {
   let id = null;
@@ -1576,7 +1583,7 @@ function learnRowsHtml(cur) {
   const at = learnFind(cur);
   return `
     <div class="study-row learn-subjects">
-      ${LEARN_SUBJECTS.map((s) => `<button class="study-btn${at?.s === s ? " primary" : ""}" data-learn="s:${s.id}">${esc(s.name)}</button>`).join("")}
+      ${learnList().map((s) => `<button class="study-btn${at?.s === s ? " primary" : ""}" data-learn="s:${s.id}">${esc(s.name)}</button>`).join("")}
     </div>
     ${at ? `<div class="study-row learn-subjects learn-parts">
       ${at.s.parts.map((p) => `<button class="study-btn${p === at.p ? " on" : ""}" data-learn="${p.id}" title="${esc(p.sub)}">${esc(p.name)}</button>`).join("")}
@@ -1589,7 +1596,7 @@ function learnHint(at) { return !at ? "공부할 과목을 골라요" : at.s.wid
 function renderLearn(pick) {
   // 과목을 고르면 그 과목에서 마지막으로 보던 파트를, 처음이면 첫 파트를 엽니다
   if (pick?.startsWith("s:")) {
-    const s = LEARN_SUBJECTS.find((x) => x.id === pick.slice(2));
+    const s = learnList().find((x) => x.id === pick.slice(2));
     let last = null;
     try { last = localStorage.getItem(LEARN_KEY + "-" + s?.id); } catch {}
     pick = (s?.parts.find((x) => x.id === last) || s?.parts[0])?.id;
@@ -1625,7 +1632,8 @@ function renderLearn(pick) {
     <div id="learnRows">${learnRowsHtml(cur)}</div>
     ${at
       ? `<iframe id="learnFrame" class="learn-frame${fill ? " fill" : ""}" src="${learnSrc(at.p)}" title="공부"${fill ? "" : ' scrolling="no"'}></iframe>`
-      : `<div class="learn-pick">${LEARN_SUBJECTS.map((s) => `
+      : !learnList().length ? `<div class="study-sub">듣는 과목의 공부 자료가 아직 없어요.</div>`
+      : `<div class="learn-pick">${learnList().map((s) => `
           <button class="asg-card learn-card" data-learn="s:${s.id}">
             <span><span class="asg-title">${esc(s.name)}</span><span class="study-sub">${esc(s.parts.map((p) => p.name).join(" · "))}</span></span>
           </button>`).join("")}</div>`}
