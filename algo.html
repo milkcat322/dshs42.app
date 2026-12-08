@@ -611,7 +611,18 @@ function bindLook(p) {
   $('#peekBtn').onclick = () => setHide(false);
 }
 // 보고 채우기 채점: 컴파일하지 않고 글자로 맞춰 봄 (띄어쓰기 · 빈 줄은 무시)
-function checkLook(p) {
+// 채점용: 이 코드로 문제의 테스트를 모두 돌려 봄 → { ok, why } (글자가 원래와 달라도 실행 결과가 같으면 맞음으로 보려고, 2026-12-08 사용자 요청)
+const firstErr = s => ((s || '').split('\n').find(l => /error/i.test(l)) || (s || '').split('\n')[0] || '').replace(/^.*?:\d+:\d+:\s*/, '').slice(0, 160);
+async function runTestsQuiet(p, src) {
+  for (let t = 0; t < (p.tests || []).length; t++) {
+    const r = await runCode(src, p.tests[t].in);
+    if (!r.compileOk) return { ok: false, why: '컴파일 에러: ' + firstErr(r.compileOutput) };
+    if (r.timedOut) return { ok: false, why: `테스트 ${t + 1} 에서 시간 초과` };
+    if (norm(r.stdout) !== norm(p.tests[t].out)) return { ok: false, why: `컴파일은 되지만 테스트 ${t + 1} 의 출력이 달라요` };
+  }
+  return { ok: true };
+}
+async function checkLook(p) {
   const bl = blanksOf(p);
   if (!bl.length) return;
   persistAnswers(p);
@@ -639,12 +650,31 @@ function checkLook(p) {
     inp.classList.toggle('right', ok); inp.classList.toggle('wrong', !ok);
     if (!ok) wrong.push({ k, b, got, exp });
   });
+  // 글자가 다른 칸은 그 칸만 내 답으로 바꿔 넣고(나머지는 원래 코드) 실제로 컴파일 · 테스트 → 모두 통과하면 맞음
+  const viaRun = []; let runNote = '';
+  if (wrong.length && p.tests?.length) {
+    const btn = $('#submitBtn'); if (btn) btn.disabled = true;
+    $('#resultBox').innerHTML = `<div class="result"><span class="spin"></span> 원래와 글자가 다른 칸을 실제로 컴파일해 보는 중… <span class="muted" id="runProg"></span></div>`;
+    const ref = answersOf(p);
+    try {
+      for (const w of [...wrong]) {
+        const pe = $('#runProg'); if (pe) pe.textContent = `(${w.k + 1}번 칸)`;
+        const ans = ref.slice(); ans[w.k] = inputs[w.k].value;
+        const res = await runTestsQuiet(p, fillCode(p, ans));
+        if (res.ok) { wrong.splice(wrong.indexOf(w), 1); viaRun.push(w.k + 1); inputs[w.k].classList.add('right'); inputs[w.k].classList.remove('wrong'); }
+        else w.why = res.why;
+      }
+    } catch (e) { runNote = `컴파일 서버에 닿지 못해 글자로만 채점했어요 (${e.message})`; }
+    if (btn) btn.disabled = false;
+  }
   const n = bl.length, okN = n - wrong.length;
   const rec = progress[p.id] || {}; if (!wrong.length) rec.lookDone = true; progress[p.id] = rec; saveProgress();
   let h = `<div class="result"><span class="verdict ${wrong.length ? 'bad' : 'ok'}">${wrong.length ? '✗' : '✓'} ${okN} / ${n} 맞음</span>`;
   if (!wrong.length) h += ` <span class="muted">모두 맞았어요. ② 빈칸 채우고 컴파일에서 모든 함수를 Off 로 두고 맞히면 푼 문제로 기록돼요.</span>`;
   else h += `<ul class="chk-list">${wrong.map(w => `<li data-go="${w.k}"><b>${w.k + 1}번 ${w.b.type === 'block' ? '구현 칸' + (w.b.name ? ' · ' + esc(w.b.name) : '') + (w.b.at ? ` · ${w.b.at}번째 줄부터 달라요` : '') : '빈칸'}</b>
-    <span class="mono got">내 답  ${esc(w.got || '(비어 있음)')}</span><span class="mono exp">원래  ${esc(w.exp)}</span></li>`).join('')}</ul>`;
+    <span class="mono got">내 답  ${esc(w.got || '(비어 있음)')}</span><span class="mono exp">원래  ${esc(w.exp)}</span>${w.why ? `<span class="muted">${esc(w.why)}</span>` : ''}</li>`).join('')}</ul>`;
+  if (viaRun.length) h += `<p class="muted" style="margin:6px 0 0">${viaRun.join(', ')}번 칸은 원래와 글자는 다르지만, 컴파일해서 테스트를 모두 통과해 맞음으로 봤어요.</p>`;
+  if (runNote) h += `<p class="muted" style="margin:6px 0 0">${esc(runNote)}</p>`;
   $('#resultBox').innerHTML = h + '</div>';
   document.querySelectorAll('.chk-list [data-go]').forEach(li => li.onclick = () => { const t = inputs[+li.dataset.go]; if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.focus({ preventScroll: true }); } });
 }
@@ -698,7 +728,7 @@ function openCopy(p, base, id, keepScroll, scroll) {
   $('#peekBtn').onclick = () => setHide(false);
   // 채점: 주석(// · /* */)과 띄어쓰기를 빼고, 빈 줄을 건너뛰며 한 줄씩 맞춰 봄
   const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, '')).split('\n').map((l, i) => ({ i: i + 1, raw: l.replace(/\/\/.*$/, '').trim(), k: normCond(squash(l.replace(/\/\/.*$/, ''))) })).filter((x) => x.k);
-  function checkCopy() {
+  async function checkCopy() {
     const r = progress[id] || {}; r.copy = ta.value; progress[id] = r;
     // 지역 변수 이름을 한결같이 바꿔 쓴 것은 원래 이름으로 되돌려 비교 (보여 주는 줄은 내가 쓴 그대로)
     const mine = ta.value.split('\n');
@@ -709,15 +739,23 @@ function openCopy(p, base, id, keepScroll, scroll) {
     const k = lineAtChar(e.map((x) => x.k), d), kg = lineAtChar(g.map((x) => x.k), d);
     box.querySelectorAll('.ln.on').forEach((x) => x.classList.remove('on'));
     let h;
-    if (G === E) {
+    // 글자가 다르면 내 코드 전체를 실제로 컴파일 · 테스트 → 모두 통과하면 맞음
+    let run = null;
+    if (G !== E && p.tests?.length) {
+      const btn = $('#submitBtn'); if (btn) btn.disabled = true;
+      $('#resultBox').innerHTML = `<div class="result"><span class="spin"></span> 원래와 글자가 달라서 실제로 컴파일해 보는 중…</div>`;
+      try { run = await runTestsQuiet(p, ta.value); } catch (err) { run = { ok: false, why: `컴파일 서버에 닿지 못해 글자로만 채점했어요 (${err.message})` }; }
+      if (btn) btn.disabled = false;
+    }
+    if (G === E || run?.ok) {
       r.copyDone = true; bad = 0;
-      h = `<div class="result"><span class="verdict ok">✓ ${e.length}줄 모두 맞음</span> <span class="muted">왼쪽을 가리고 다시 써 보거나, ② 빈칸 채우고 컴파일에서 모든 함수를 Off 로 두고 풀어 보세요 (그래야 푼 문제로 기록돼요).</span></div>`;
+      h = `<div class="result"><span class="verdict ok">✓ ${G === E ? `${e.length}줄 모두 맞음` : '실행 결과가 모두 같아요'}</span> <span class="muted">${G === E ? '' : `원래와 글자는 다르지만 컴파일해서 테스트 ${p.tests.length}개를 모두 통과했어요. `}왼쪽을 가리고 다시 써 보거나, ② 빈칸 채우고 컴파일에서 모든 함수를 Off 로 두고 풀어 보세요 (그래야 푼 문제로 기록돼요).</span></div>`;
     } else {
       const gw = g[kg], ew = e[k];
       bad = gw ? gw.i : 0;
       h = `<div class="result"><span class="verdict bad">✗ 처음부터 ${k}줄 맞음 / ${e.length}줄</span>
         <ul class="chk-list"><li id="copyGo"><b>${ew ? `원래 ${ew.i}번째 줄` : '원래 코드는 여기서 끝나요'}${gw ? ` · 내 ${gw.i}번째 줄` : ''}부터 달라요</b>
-        <span class="mono got">내 답  ${esc(gw ? gw.raw : '(여기서 끝남)')}</span><span class="mono exp">원래  ${esc(ew ? ew.raw : '(여기서 끝나야 함)')}</span></li></ul></div>`;
+        <span class="mono got">내 답  ${esc(gw ? gw.raw : '(여기서 끝남)')}</span><span class="mono exp">원래  ${esc(ew ? ew.raw : '(여기서 끝나야 함)')}</span>${run?.why ? `<span class="muted">${esc(run.why)}</span>` : ''}</li></ul></div>`;
       if (ew) box.querySelector(`.ln[data-l="${ew.i}"]`)?.classList.add('on');
     }
     saveProgress(); size(); renderSide();
