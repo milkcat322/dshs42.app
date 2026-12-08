@@ -570,8 +570,10 @@ function bindLook(p) {
     pairs.forEach(([l, r]) => { const h = Math.max(l.getBoundingClientRect().height, r.getBoundingClientRect().height) + 'px'; l.style.minHeight = r.style.minHeight = h; });
   };
   align();
-  const ro = new ResizeObserver(() => requestAnimationFrame(align));
-  right.querySelectorAll('textarea').forEach(t => ro.observe(t));
+  // ResizeObserver 는 쓰지 않음: 입력칸이 칸 끝까지 늘어나(flex: 1) 맞출 때마다 크기가 바뀌어 끝없이 다시 맞추게 됨
+  const ta = [...right.querySelectorAll('textarea')];
+  const onTa = () => requestAnimationFrame(align);
+  ta.forEach(t => ['input', 'keyup', 'mouseup'].forEach(ev => t.addEventListener(ev, onTa)));   // keyup: Enter · Tab 은 input 이벤트 없이 줄을 바꿈
   // 한쪽을 스크롤하면 다른 쪽도 같은 자리로 (나란히 놓였을 때만)
   const side = () => Math.abs(box.getBoundingClientRect().top - right.getBoundingClientRect().top) < 4;
   let lock = null;
@@ -583,7 +585,7 @@ function bindLook(p) {
   }, { passive: true });
   follow(box, right); follow(right, box);
   window.addEventListener('resize', align);
-  lookCleanup = () => { ro.disconnect(); window.removeEventListener('resize', align); lookCleanup = null; };
+  lookCleanup = () => { window.removeEventListener('resize', align); lookCleanup = null; };
   inputs.forEach((inp, k) => inp.addEventListener('focus', () => refs.forEach(r => r.classList.toggle('on', +r.dataset.k === k))));
   const setHide = v => { hideRef = v; store.set('hideRef', v); look.classList.toggle('hide-ref', v); $('#hideRefBtn').textContent = v ? '왼쪽 보이기' : '왼쪽 가리기'; };
   $('#hideRefBtn').onclick = () => setHide(!hideRef);
