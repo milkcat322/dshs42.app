@@ -540,7 +540,7 @@ function fnBarHtml(base) {
   return `<div class="fnbar"><span class="fnbar-l">함수 구현</span>${fns.map(f => {
     const isOff = off.includes(f.name);
     return `<button class="fnchip ${isOff ? 'off' : 'on'}" data-fn="${esc(f.name)}" aria-pressed="${!isOff}" title="${isOff ? '직접 구현 (Off)' : '코드 보기 (On)'}"><code>${esc(f.name)}</code><span class="sw">${isOff ? 'Off' : 'On'}</span></button>`;
-  }).join('')}<span class="fnbar-h">Off인 함수가 빈칸이 되고 조건이 아래에 추가돼요</span></div>`;
+  }).join('')}<span class="fnbar-h">Off인 함수가 빈칸이 돼요</span></div>`;
 }
 function modeBarHtml() {
   return `<div class="modebar"><span class="modebar-l">방법</span><div class="seg" role="tablist" aria-label="공부 방법">
@@ -634,7 +634,7 @@ function openProblem(id, keepScroll) {
   const lv = '★'.repeat(p.level || 1);
   let h = `<div class="ptitle"><h2>${esc(p.title)}</h2><button class="btn small bm-btn" id="bmBtn" title="북마크 (B)"></button><span class="tag">${esc(p.cat)}</span>${p.src ? `<span class="tag">${esc(p.src)}</span>` : ''}<span class="tag">${lv}</span>
     ${p.custom ? `<button class="btn small" id="editBtn">편집</button>` : `<button class="btn small" id="dupBtn" title="이 문제를 복사해서 내 문제로 수정">복제해서 수정</button>`}</div>
-    <div class="desc">${p.desc || ''}</div>${examplesHtml(p)}${modeBarHtml()}${fnBarHtml(base)}${reqsHtml(p) || (fnsOf(base).length ? '<p class="muted reqs-empty">모든 함수가 On이에요. 직접 구현할 함수를 하나 이상 Off로 바꾸세요.</p>' : '')}
+    <div class="desc">${p.desc || ''}</div>${examplesHtml(p)}${modeBarHtml()}${fnBarHtml(base)}${!blanksOf(p).length && fnsOf(base).length ? '<p class="muted reqs-empty">모든 함수가 On이에요. 직접 구현할 함수를 하나 이상 Off로 바꾸세요.</p>' : ''}
     ${mode === 'look' ? `<div class="look${hideRef ? ' hide-ref' : ''}" id="lookBox">
       <div class="pane ref"><div class="pane-h">원래 코드 <span class="muted">노란 칸 = 오른쪽에서 뚫린 곳</span><button class="btn small" id="hideRefBtn">${hideRef ? '왼쪽 보이기' : '왼쪽 가리기'}</button></div>
         <button class="btn cover" id="peekBtn">가려 둔 코드 보기</button><div class="code" id="refBox"></div></div>
