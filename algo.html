@@ -585,7 +585,16 @@ function bindLook(p) {
   const refs = [...box.querySelectorAll('[data-k]')];
   // 구현 칸은 양쪽 높이가 달라서(왼쪽은 머리줄 + 정답 줄, 오른쪽은 입력칸) 짝마다 큰 쪽에 맞춤 → 아래 줄들이 나란히
   const pairs = [...box.querySelectorAll('.ans-blk[data-k]')].map(l => [l, $('#blk' + l.dataset.k)]).filter(x => x[1]);
+  // 높이를 맞출 때 잠깐 칸 높이를 풀었다(minHeight '') 다시 재므로, 그 사이 스크롤 칸이 짧아져 스크롤 자리가 밀렸음
+  // → 타자할 때마다 화면이 위아래로 튐 (2026-12-08). 맞추기 전 스크롤 자리를 기억했다가 되돌림
   const align = () => {
+    const main = $('#main'), keep = [box.scrollTop, right.scrollTop, main ? main.scrollTop : 0];
+    alignNow();
+    if (box.scrollTop !== keep[0]) box.scrollTop = keep[0];
+    if (right.scrollTop !== keep[1]) right.scrollTop = keep[1];
+    if (main && main.scrollTop !== keep[2]) main.scrollTop = keep[2];
+  };
+  const alignNow = () => {
     pairs.forEach(([l, r]) => {
       l.style.minHeight = r.style.minHeight = '';
       // 칸 안의 줄도 맞춤: 입력칸 위에 왼쪽 머리줄만큼 띄우고 줄 간격을 같게
