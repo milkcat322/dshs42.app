@@ -115,7 +115,8 @@ main { overflow-y: auto; padding: 22px 28px 60px; }
 /* 정답 보기 팝업: 내가 쓴 코드는 그대로 두고 정답 코드를 따로 보여 줌. 빈칸 자리는 빈칸과 같은 색으로 */
 #ansDlg { width: min(900px, calc(100vw - 24px)); }
 .code .ans-in { background: var(--blank); border: 1px solid var(--blank-line); border-radius: 4px; padding: 0 3px; }
-.code .ans-blk { margin: 4px 16px 6px 44px; border: 1px solid var(--blank-line); border-radius: 8px; background: var(--blank); overflow: hidden; }
+/* 구현 칸: 긴 줄이 칸 끝에서 잘리지 않게 칸이 줄 길이만큼 늘어남 → 코드 칸을 옆으로 밀어 끝까지 봄 (보고 채우기 왼쪽 · 정답 보기) */
+.code .ans-blk { margin: 4px 16px 6px 44px; border: 1px solid var(--blank-line); border-radius: 8px; background: var(--blank); min-width: max-content; }
 .code .ans-blk .blk-head { border-bottom: 1px solid var(--blank-line); }
 .code .ans-blk .ln { padding: 0 0 0 4px; }
 .code .ans-blk .no { width: 26px; }
