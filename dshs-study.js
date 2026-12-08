@@ -680,6 +680,7 @@ function renderNav() {
     nav.querySelectorAll("[data-page]").forEach((b) => b.onclick = () =>
       (b.dataset.page === "mytt" ? openMyTimetable() : b.dataset.page === "moved" ? openAdminMoved() : openStudy(b.dataset.page)));
     if (sb && !me.is_admin) { autoPush(); loadStatus(); }
+    if (!me.is_admin) setTimeout(learnPrefetch, 8000);   // 듣는 과목의 공부 페이지를 오프라인용으로 받아 둠 (한 시간에 한 번)
   }
   applyAccess();
 }
@@ -691,6 +692,8 @@ let netDown = false;   // 와이파이에 붙어 있어도(navigator.onLine) 서
 function applyAccess(guest = !me) {
   const off = !navigator.onLine || netDown;
   document.body.classList.toggle("offline", off);
+  // 공부하다가 인터넷이 끊겨도 공부 화면은 그대로 (오프라인 화면은 공부 탭 밖의 것만 숨김)
+  if (off && page === "learn" && $("studyView").style.display === "block") document.body.classList.add("offline-learn");
   document.body.classList.toggle("need-login", !off && guest);
   if (!off && guest && !me) logGate("seen");
 }
@@ -1578,6 +1581,44 @@ function learnList() {
 const learnPeekBtn = () => !learnHasOther() ? ""
   : `<button class="study-btn learn-peek" data-learn="${learnPeek ? "peek:off" : "peek:on"}">${learnPeek ? "내 과목만" : "👀 다른 과목 구경"}</button>`;
 const learnFind = (partId) => { for (const s of learnList()) { const p = s.parts.find((x) => x.id === partId); if (p) return { s, p }; } return null; };
+// ---------- 오프라인 공부 ----------
+// 서비스 워커(sw.js 의 KEEP · learnPrefetch)가 공부 페이지를 버전이 바뀌어도 남겨 두어, 인터넷이 없을 때도 열립니다.
+// 듣는 과목의 페이지와 그 페이지가 불러오는 파일을 인터넷이 될 때 미리 받아 둡니다 (바뀌지 않았으면 거의 받지 않음).
+// 그림은 페이지 · 스크립트 안에 주소가 적힌 것(bio-img · bio-notes)만 함께 받고, 그 밖의 그림은 한 번 본 것만 남습니다.
+// 새 공부 페이지가 따로 불러오는 파일이 있으면 LEARN_DEPS 에 더합니다.
+const LEARN_DEPS = {
+  "bio.html": ["bio-book.js", "bio-cc.js"], "bio2.html": ["bio-book.js", "bio-notes-jang.js"],
+  "calc.html": ["calc-fonts.css"], "calc2.html": ["calc-fonts.css"], "phys.html": ["calc-fonts.css"], "phys2.html": ["calc-fonts.css"],
+};
+const LEARN_PREFETCH_KEY = "dshs-learn-prefetch";   // { at, sig } — 마지막으로 받아 둔 때와 과목
+function learnPrefetch() {
+  const ctl = navigator.serviceWorker?.controller, conn = navigator.connection;
+  if (DEMO || !me || me.is_admin || !ctl || !navigator.onLine || netDown) return;
+  if (conn && (conn.saveData || conn.type === "cellular")) return;   // 데이터 절약 · 모바일 데이터(안드로이드만 알 수 있음)에서는 받지 않음
+  const files = new Set(["learn-track.js"]);
+  for (const s of LEARN_SUBJECTS.filter(learnIsMine)) for (const p of s.parts) {
+    const pg = p.page || "vocab.html";
+    files.add(pg); (LEARN_DEPS[pg] || []).forEach((f) => files.add(f));
+  }
+  const sig = [...files].sort().join(",");
+  let last = {};
+  try { last = JSON.parse(localStorage.getItem(LEARN_PREFETCH_KEY) || "{}"); } catch {}
+  if (last.sig === sig && Date.now() - (last.at || 0) < 3600 * 1000) return;
+  try { localStorage.setItem(LEARN_PREFETCH_KEY, JSON.stringify({ at: Date.now(), sig })); } catch {}
+  ctl.postMessage({ type: "learn-prefetch", files: [...files] });
+}
+// 인터넷이 없을 때 이 기기에 없는 공부 페이지를 열면, 빈 오류 화면 대신 안내를 띄웁니다
+function learnOfflineCheck(p) {
+  const frame = $("learnFrame"), msg = $("learnOffMsg");
+  if (msg) msg.remove();
+  if (frame) frame.style.display = "";
+  if (!frame || !document.body.classList.contains("offline") || !window.caches) return;
+  caches.match(p.page || "vocab.html").then((hit) => {
+    if (hit || learnFind(learnSubject())?.p !== p || $("learnOffMsg") || $("learnFrame") !== frame) return;
+    frame.style.display = "none";
+    frame.insertAdjacentHTML("afterend", `<p class="learn-empty" id="learnOffMsg">📵 이 페이지는 아직 이 기기에 저장되지 않아서 인터넷이 없을 때는 열 수 없어요. 인터넷에 연결된 상태에서 공부 탭을 한 번 열어 두면 다음부터는 인터넷 없이도 열려요.</p>`);
+  }).catch(() => {});
+}
 const learnSrc = (p, embed = true) => p.page ? p.page + (embed ? "?embed=1" : "") : `vocab.html${embed ? "?embed=1" : ""}#${p.id}`;
 function learnSubject() {
   let id = null;
@@ -1627,6 +1668,7 @@ function renderLearn(pick) {
     const src = learnSrc(at.p), samePage = src.split(/[?#]/)[0] === (frame.getAttribute("src") || "").split(/[?#]/)[0];
     if (!samePage) frame.src = src;
     else if (src.startsWith("vocab.html")) { try { frame.contentWindow.vocabSubject(cur); } catch { frame.src = src; } }
+    learnOfflineCheck(at.p);
     return;
   }
   $("studyView").innerHTML = `
@@ -1646,6 +1688,8 @@ function renderLearn(pick) {
           </button>`).join("")}</div>`}
 `;
   bind();
+  if (at) learnOfflineCheck(at.p);
+  learnPrefetch();
 }
 
 // ---------- 급식 ----------
