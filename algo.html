@@ -120,7 +120,7 @@ main { overflow-y: auto; padding: 22px 28px 60px; }
 .code .ans-blk .ln { padding: 0 0 0 4px; }
 .code .ans-blk .no { width: 26px; }
 @media (max-width: 640px) { .code .ans-blk { margin-left: 8px; margin-right: 8px; } }
-.blk { margin: 4px 16px 6px 44px; border: 1px solid var(--blank-line); border-radius: 8px; background: var(--blank); overflow: hidden; }
+.blk { margin: 4px 16px 6px 44px; border: 1px solid var(--blank-line); border-radius: 8px; background: var(--blank); overflow: hidden; display: flex; flex-direction: column; }
 .fnbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 12px; }
 .fnbar-l { font-size: 13px; font-weight: 700; margin-right: 4px; }
 .fnbar-h { font-size: 12px; color: var(--muted); margin-left: 4px; }
@@ -146,7 +146,8 @@ main { overflow-y: auto; padding: 22px 28px 60px; }
 .blk-guide > b { font-size: 12px; color: var(--blank-line); }
 .blk-guide ul { margin: 2px 0 0; padding-left: 18px; }
 .blk-guide code { font-size: 12.5px; background: var(--code-bg); padding: 0 3px; border-radius: 3px; }
-.blk-code { display: block; width: 100%; border: 0; outline: none; resize: vertical; background: var(--code-bg); color: var(--ink); padding: 8px 12px; font-size: 13.5px; line-height: 1.6; tab-size: 4; white-space: pre; overflow-x: auto; }
+/* 입력칸도 빈칸 색 그대로 (한 줄 빈칸 · 정답 쪽 칸과 같게) · 보고 채우기에서 칸이 왼쪽에 맞춰 길어지면 입력칸이 끝까지 참 */
+.blk-code { display: block; width: 100%; flex: 1 1 auto; border: 0; outline: none; resize: vertical; background: transparent; color: var(--ink); padding: 8px 12px; font-size: 13.5px; line-height: 1.6; tab-size: 4; white-space: pre; overflow-x: auto; }
 .blk-code:focus { box-shadow: inset 0 0 0 2px var(--accent); }
 .blk-code.reveal { box-shadow: inset 3px 0 0 var(--blank-line); }
 .code .bn { font-size: 10px; color: var(--blank-line); vertical-align: super; margin-right: 1px; user-select: none; }
