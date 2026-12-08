@@ -1274,7 +1274,7 @@ int main() {
   },
   {
     id: "maze", cat: "미로", level: 3, src: G, title: "미로 (BFS 최단 경로)",
-    desc: "S 에서 G 까지 벽(#)을 피해 가는 최단 경로를 BFS 로 찾는다. nodes[k] = 거리 k 인 칸들, dist = 각 칸의 거리, arrow = 그 칸으로 오기 직전 칸. G 에서 arrow 를 거슬러 올라가며 경로를 o 로 표시한다.\n입력: H W, 다음 H줄에 미로 (S 시작, G 도착, # 벽, . 길) / 출력: 경로를 표시한 미로와 길이 (못 가면 No Path)",
+    desc: "S 에서 G 까지 벽(#)을 피해 가는 최단 경로를 BFS 로 찾는다. nodes[k] = 거리 k 인 칸들, dist = 각 칸의 거리, arrow = 그 칸으로 오기 직전 칸. G 에서 arrow 를 거슬러 올라가며 경로를 o 로 표시한다.\n위쪽에서 직접 구현할 함수를 Off 로 고르면 그 함수가 빈칸이 된다.\n입력: H W, 다음 H줄에 미로 (S 시작, G 도착, # 벽, . 길) / 출력: 경로를 표시한 미로와 길이 (못 가면 No Path)",
     tests: [
       { in: "5 7\nS.#....\n.##.##.\n...#...\n.#...#.\n...#..G\n" },
       { in: "3 4\nS#..\n.#.#\n.#.G\n" },
@@ -1299,6 +1299,11 @@ const int NOTIN = -1;
 // start: 시작 칸 좌표, goal: 도착 칸 좌표
 void solve(const vector<string>& board,
            const Cor& start, const Cor& goal) {
+@@@fn 초기화
+Store the board size \`H\`, \`W\`
+Make \`nodes\` (cells per number), \`dist\` (H x W, all \`NOTIN\`) and \`arrow\` (H x W, all \`Cor(NOTIN, NOTIN)\`)
+Put \`{start}\` into \`nodes\` and set the start's \`dist\` to 0
+@@@code
     // 보드의 세로, 가로 크기
     int H = board.size(), W = board[0].size();
 
@@ -1314,8 +1319,9 @@ void solve(const vector<string>& board,
     // 시작 칸 정보를 이용하여 탐색 정보 초기화
     nodes.push_back(vector<Cor>(1, start));
     dist[start.first][start.second] = 0;
+@@@end
 
-@@@begin
+@@@fn! BFS
 BFS: repeat while the newest set \`nodes.back()\` is not empty
 For each cell in it, look at the 4 neighbours (\`DIR\`); skip cells outside the board, walls \`'#'\`, and cells whose \`dist\` is already set
 For a new cell set \`dist = dist[x][y] + 1\`, \`arrow = Cor(x, y)\`, and collect it in \`nex\`; after the loop push \`nex\` into \`nodes\`
@@ -1364,7 +1370,7 @@ For a new cell set \`dist = dist[x][y] + 1\`, \`arrow = Cor(x, y)\`, and collect
         return;
     }
 
-@@@begin
+@@@fn! 경로 복원
 Copy \`board\` into \`res\` and start at the goal
 While the current cell has an arrow (the start has none), mark it \`'o'\` and move to \`arrow[cur_x][cur_y]\`
 @@@code
@@ -1400,6 +1406,9 @@ int main() {
 
     // 시작 칸과 도착 칸 찾기
     Cor start, goal;
+@@@fn S·G 찾기
+Scan every cell \`(x, y)\`: \`'S'\` gives \`start = Cor(x, y)\`, \`'G'\` gives \`goal = Cor(x, y)\`
+@@@code
     for (int x = 0; x < H; ++x) {
         for (int y = 0; y < W; ++y) {
             if (board[x][y] == 'S')
@@ -1408,6 +1417,7 @@ int main() {
                 goal = Cor(x, y);
         }
     }
+@@@end
 
     // 미로 해결
     solve(board, start, goal);
@@ -1533,7 +1543,7 @@ int main() {
 `,
   },  {
     id: "tiling", cat: "타일링 (이분 매칭)", level: 3, src: G, title: "도미노 타일링 (이분 매칭)",
-    desc: "보드의 빈칸('.')을 1×2 도미노로 최대한 많이 채운다. 체스판처럼 칸을 검은 칸 · 흰 칸으로 나누면 도미노 하나는 늘 검은 칸 하나와 흰 칸 하나를 덮으므로, 검은 칸(왼쪽) – 이웃한 흰 칸(오른쪽)을 잇는 이분 그래프의 최대 매칭 = 놓을 수 있는 도미노의 최대 개수.\n최대 매칭은 증가 경로(augmenting path)를 DFS 로 찾아 더 이상 없을 때까지 반복한다. 'x' 칸은 못 씀\n입력: 세로 H 가로 W, 다음 H줄에 보드 / 출력: 도미노 수와 채운 보드 (가로 '-' · 세로 '|')",
+    desc: "보드의 빈칸('.')을 1×2 도미노로 최대한 많이 채운다. 체스판처럼 칸을 검은 칸 · 흰 칸으로 나누면 도미노 하나는 늘 검은 칸 하나와 흰 칸 하나를 덮으므로, 검은 칸(왼쪽) – 이웃한 흰 칸(오른쪽)을 잇는 이분 그래프의 최대 매칭 = 놓을 수 있는 도미노의 최대 개수.\n최대 매칭은 증가 경로(augmenting path)를 DFS 로 찾아 더 이상 없을 때까지 반복한다. 'x' 칸은 못 씀\n위쪽에서 직접 구현할 함수를 Off 로 고르면 그 함수가 빈칸이 된다.\n입력: 세로 H 가로 W, 다음 H줄에 보드 / 출력: 도미노 수와 채운 보드 (가로 '-' · 세로 '|')",
     tests: [{ in: "3 4\n....\n.x..\n....\n" }, { in: "2 3\n...\n...\n" }, { in: "4 4\n.x..\n....\n..x.\n....\n" }],
     code: `#include <iostream>
 #include <vector>
@@ -1600,6 +1610,13 @@ Return \`false\` if no augmenting path was found
     // 이분 매칭 문제를 해결한다
     // 반환값: (왼쪽 정점, 오른쪽 정점) 쌍으로 이루어진 매칭 간선들의 집합
     vector<pair<int, int>> solve() {
+@@@fn! solve()
+Make the result list \`res\` and reset \`l2r\`, \`r2l\` to -1 (\`assign\`)
+Repeat until no augmenting path is found: set \`bool update = false\` and make \`vector<bool> seen(size_left, false)\`
+For each left vertex \`l\` that is not matched yet (\`l2r[l] == -1\`), if \`dfs(l, seen)\` succeeds, set \`update = true\` and break
+If nothing was updated, stop the loop
+Finally push \`(l, l2r[l])\` for every matched left vertex into \`res\` and return it
+@@@code
         // 매칭 간선 목록
         vector<pair<int, int>> res;
 
@@ -1607,11 +1624,6 @@ Return \`false\` if no augmenting path was found
         l2r.assign(size_left, -1);
         r2l.assign(size_right, -1);
 
-@@@begin
-Repeat until no augmenting path is found: set \`bool update = false\` and make \`vector<bool> seen(size_left, false)\`
-For each left vertex \`l\` that is not matched yet (\`l2r[l] == -1\`), if \`dfs(l, seen)\` succeeds, set \`update = true\` and break
-If nothing was updated, stop the loop
-@@@code
         // 더 이상 증가 경로를 찾을 수 없을 때까지 반복한다
         while (true) {
             // 매칭이 갱신되었는지 나타내는 플래그 변수
@@ -1635,13 +1647,13 @@ If nothing was updated, stop the loop
             // 더 이상 증가 경로가 없으면 반복을 종료한다
             if (!update) break;
         }
-@@@end
 
         // 최종적으로 매칭된 간선들을 모아 반환한다
         for (int l = 0; l < size_left; ++l) {
             if (l2r[l] != -1) res.emplace_back(l, l2r[l]);
         }
         return res;
+@@@end
     }
 };
 
@@ -1657,13 +1669,18 @@ int solve(vector<string>& board) {
 
     // 이분 그래프를 구성한다
     BipartiteMatching bm(H * W, H * W);
+@@@fn 그래프 만들기
+For every cell \`(i, j)\`: skip \`'x'\` cells and white cells (\`(i + j) % 2 != 0\`)
+For a black cell look at the 4 neighbours (\`dx\`, \`dy\`); skip ones outside the board or \`'x'\`
+Otherwise add the edge \`bm.add_edge(i * W + j, ni * W + nj)\`
+@@@code
     for (int i = 0; i < H; ++i) {
         for (int j = 0; j < W; ++j) {
             // 'x'인 칸은 사용할 수 없으므로 건너뛴다
             if (board[i][j] == 'x') continue;
 
             // 흑백 체스판 색칠에서 검은 칸이 아닌 경우 건너뛴다
-            if (@@(i + j) % 2@@) continue;
+            if ((i + j) % 2) continue;
 
             // 상하좌우 인접 칸을 확인한다
             for (int dir = 0; dir < 4; ++dir) {
@@ -1677,15 +1694,20 @@ int solve(vector<string>& board) {
                 if (board[ni][nj] == 'x') continue;
 
                 // 이분 그래프의 간선을 추가한다
-                bm.add_edge(@@i * W + j, ni * W + nj@@);
+                bm.add_edge(i * W + j, ni * W + nj);
             }
         }
     }
+@@@end
 
     // 이분 매칭의 결과(최대 매칭)를 구한다
     const vector<pair<int, int>>& res = bm.solve();
 
     // 매칭 결과를 보드 위 도미노 배치로 반영한다
+@@@fn 도미노 그리기
+For each matched pair \`(l, r)\` in \`res\`, turn the numbers back into cells: row \`l / W\`, column \`l % W\` (same for \`r\`)
+Same row: mark both cells \`'-'\` (horizontal); otherwise mark both \`'|'\` (vertical)
+@@@code
     for (const pair<int, int>& lr : res) {
         int l = lr.first, r = lr.second;
         int li = l / W, lj = l % W;
@@ -1701,6 +1723,7 @@ int solve(vector<string>& board) {
             board[ri][rj] = '|';
         }
     }
+@@@end
     return res.size();
 }
 

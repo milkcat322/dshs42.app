@@ -27,7 +27,7 @@ const CACHE = path.join(ROOT, "scripts", "algo-outputs.json");
 const fresh = process.argv.includes("--fresh");
 
 // 빈칸을 모두 정답으로 채운 코드 (algo.html 의 fillCode 와 같은 규칙)
-const BLOCK_RE = /^[ \t]*@@@(?:begin|fn!?)(?:[ \t]+\S+)?[ \t]*\n[\s\S]*?\n[ \t]*@@@code\n([\s\S]*?)\n[ \t]*@@@end[ \t]*(?:\n|$)/gm;
+const BLOCK_RE = /^[ \t]*@@@(?:begin|fn!?)(?:[ \t]+[^\n]*?\S)?[ \t]*\n[\s\S]*?\n[ \t]*@@@code\n([\s\S]*?)\n[ \t]*@@@end[ \t]*(?:\n|$)/gm;
 const refCode = (code) => code.replace(BLOCK_RE, (_, ref) => ref + "\n").replace(/@@([^\n]+?)@@/g, "$1");
 
 const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, "utf8")) : {};
