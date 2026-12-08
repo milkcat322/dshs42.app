@@ -217,6 +217,38 @@ legend { font-size: 13px; font-weight: 700; padding: 0 6px; }
   .tcase .cols { grid-template-columns: 1fr; }
   .actions .hintk { display: none; }
 }
+/* 방법: ① 보고 채우기 (왼쪽 원래 코드를 보며 오른쪽 빈칸에 쓰기 · 글자로 채점) / ② 빈칸 채우고 컴파일 */
+.modebar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.modebar-l { font-size: 13px; font-weight: 700; margin-right: 2px; }
+.modebar .seg { margin-top: 0; display: inline-flex; }
+.modebar .seg-b { flex: none; padding: 5px 12px; }
+.modebar-h { font-size: 12px; color: var(--muted); }
+html.look-mode .wrap { max-width: 1480px; }
+.look { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.look .pane { min-width: 0; }
+.look .pane-h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; margin: 0 0 6px; min-height: 28px; }
+.look .pane-h .muted { font-weight: 400; font-size: 12px; }
+.look .pane-h .btn { margin-left: auto; }
+.look .code { max-height: 78vh; overflow: auto; }
+.look .ref { position: relative; }
+.look .ref .ans-in, .look .ref .ans-blk { scroll-margin: 60px; }
+.look .ref .on { outline: 2px solid var(--accent); outline-offset: 1px; }
+.look.hide-ref .ref .code { filter: blur(7px); user-select: none; pointer-events: none; }
+.look .ref .cover { display: none; position: absolute; left: 50%; top: 90px; transform: translateX(-50%); z-index: 1; }
+.look.hide-ref .ref .cover { display: inline-block; }
+.code input.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.blk-code.right { box-shadow: inset 3px 0 0 var(--ok); }
+.blk-code.wrong { box-shadow: inset 3px 0 0 var(--bad); }
+.chk-list { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+.chk-list li { padding: 6px 0; border-top: 1px dashed var(--line); cursor: pointer; }
+.chk-list .mono { font-size: 12.5px; white-space: pre; overflow-x: auto; display: block; margin-top: 2px; }
+.chk-list .got { color: var(--bad); }
+.chk-list .exp { color: var(--ok); }
+@media (max-width: 900px) {
+  .look { grid-template-columns: 1fr; }
+  .look .ref .code { max-height: 42vh; }
+  .look .code { max-height: none; }
+}
 html.embed #themeBtn { display: none; }
 html.embed #nl-badge-frame, html.embed #nl-hud-frame { display: none !important; }
 </style>
@@ -348,6 +380,8 @@ let progress = store.get('progress', {});
 let custom = store.get('custom', []);
 let bookmarks = store.get('bookmarks', []);
 let sideView = store.get('sideView', 'all');
+let mode = store.get('mode', 'look') === 'blank' ? 'blank' : 'look';   // look = ① 보고 채우기 · blank = ② 빈칸 채우고 컴파일
+let hideRef = store.get('hideRef', false);   // 보고 채우기에서 왼쪽 원래 코드 가리기
 const BM_SVG = '<svg class="bm-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h8a.5.5 0 0 1 .5.5v12.2a.3.3 0 0 1-.48.24L8 11.5l-4.02 2.94a.3.3 0 0 1-.48-.24V2a.5.5 0 0 1 .5-.5z"/></svg>';
 const isBm = id => bookmarks.includes(id);
 function toggleBookmark(id) {
@@ -481,7 +515,8 @@ function savedAnswers(p) {
   const rec = progress[p.id] || {};
   const bl = blanksOf(p);
   if (!rec.ans && Array.isArray(rec.answers)) { rec.ans = {}; bl.forEach((b, k) => rec.ans[b.key] = rec.answers[k]); delete rec.answers; }
-  return bl.map(b => rec.ans?.[b.key]);
+  const box = mode === 'look' ? rec.look : rec.ans;
+  return bl.map(b => box?.[b.key]);
 }
 // 문제 설명 아래 '입출력 예시': 채점에 쓰는 테스트를 그대로 보여 줍니다 (기본 문제는 build-algo.mjs 가 정답 코드로 돌린 출력)
 function examplesHtml(p) {
@@ -499,6 +534,63 @@ function fnBarHtml(base) {
     return `<button class="fnchip ${isOff ? 'off' : 'on'}" data-fn="${esc(f.name)}" aria-pressed="${!isOff}" title="${isOff ? '직접 구현 (Off)' : '코드 보기 (On)'}"><code>${esc(f.name)}</code><span class="sw">${isOff ? 'Off' : 'On'}</span></button>`;
   }).join('')}<span class="fnbar-h">Off인 함수가 빈칸이 되고 조건이 아래에 추가돼요</span></div>`;
 }
+function modeBarHtml() {
+  return `<div class="modebar"><span class="modebar-l">방법</span><div class="seg" role="tablist" aria-label="공부 방법">
+    <button class="seg-b${mode === 'look' ? ' on' : ''}" data-mode="look" role="tab">① 보고 채우기</button>
+    <button class="seg-b${mode === 'blank' ? ' on' : ''}" data-mode="blank" role="tab">② 빈칸 채우고 컴파일</button></div>
+    <span class="modebar-h">${mode === 'look' ? '왼쪽 원래 코드를 보면서 오른쪽 빈칸을 채워요. 익숙해지면 왼쪽을 가리고 써 보세요.' : '원래 코드 없이 빈칸을 채우고, 컴파일해서 입출력 예시로 채점해요.'}</span></div>`;
+}
+function syncModeClass() { document.documentElement.classList.toggle('look-mode', mode === 'look'); }
+// 보고 채우기: 왼쪽에 원래 코드(빈칸 자리는 노랗게), 오른쪽 빈칸을 누르면 왼쪽이 그 자리로
+function bindLook(p) {
+  const box = $('#refBox'), look = $('#lookBox');
+  box.innerHTML = answerHtml(p);
+  const refs = [...box.querySelectorAll('[data-k]')];
+  const go = k => {
+    refs.forEach(r => r.classList.toggle('on', +r.dataset.k === k));
+    const el = refs.find(r => +r.dataset.k === k); if (!el) return;
+    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    box.scrollTo({ top: Math.max(0, top - box.clientHeight / 3), behavior: 'smooth' });
+  };
+  inputs.forEach((inp, k) => inp.addEventListener('focus', () => go(k)));
+  const setHide = v => { hideRef = v; store.set('hideRef', v); look.classList.toggle('hide-ref', v); $('#hideRefBtn').textContent = v ? '왼쪽 보이기' : '왼쪽 가리기'; };
+  $('#hideRefBtn').onclick = () => setHide(!hideRef);
+  $('#peekBtn').onclick = () => setHide(false);
+}
+// 보고 채우기 채점: 컴파일하지 않고 글자로 맞춰 봄 (띄어쓰기 · 빈 줄은 무시)
+function checkLook(p) {
+  const bl = blanksOf(p);
+  if (!bl.length) return;
+  persistAnswers(p);
+  const noCom = l => l.replace(/\/\/.*$/, '');   // 주석은 채점에서 뺌
+  const lines = s => s.split('\n').map(l => squash(noCom(l))).filter(Boolean);
+  const wrong = [];
+  inputs.forEach((inp, k) => {
+    const b = bl[k];
+    let ok, got = '', exp = '';
+    if (b.type === 'inline') { ok = squash(inp.value) === squash(b.ref); got = inp.value.trim(); exp = b.ref.trim(); }
+    else {
+      const g = lines(inp.value), e = lines(b.ref);
+      ok = g.length === e.length && g.every((x, i) => x === e[i]);
+      if (!ok) {
+        const i = e.findIndex((x, j) => x !== g[j]); const at = i < 0 ? e.length : i;
+        const raw = s => s.split('\n').map(l => noCom(l).trimEnd()).filter(l => l.trim());
+        got = raw(inp.value)[at]?.trim() ?? '(여기서 끝남)'; exp = raw(b.ref)[at]?.trim() ?? '(여기서 끝나야 함)';
+        b.at = at + 1;
+      }
+    }
+    inp.classList.toggle('right', ok); inp.classList.toggle('wrong', !ok);
+    if (!ok) wrong.push({ k, b, got, exp });
+  });
+  const n = bl.length, okN = n - wrong.length;
+  const rec = progress[p.id] || {}; if (!wrong.length) rec.lookDone = true; progress[p.id] = rec; saveProgress();
+  let h = `<div class="result"><span class="verdict ${wrong.length ? 'bad' : 'ok'}">${wrong.length ? '✗' : '✓'} ${okN} / ${n} 맞음</span>`;
+  if (!wrong.length) h += ` <span class="muted">모두 맞았어요. 왼쪽을 가리고 다시 써 보거나, ② 빈칸 채우고 컴파일로 넘어가 보세요.</span>`;
+  else h += `<ul class="chk-list">${wrong.map(w => `<li data-go="${w.k}"><b>${w.k + 1}번 ${w.b.type === 'block' ? '구현 칸' + (w.b.name ? ' · ' + esc(w.b.name) : '') + (w.b.at ? ` · ${w.b.at}번째 줄부터 달라요` : '') : '빈칸'}</b>
+    <span class="mono got">내 답  ${esc(w.got || '(비어 있음)')}</span><span class="mono exp">원래  ${esc(w.exp)}</span></li>`).join('')}</ul>`;
+  $('#resultBox').innerHTML = h + '</div>';
+  document.querySelectorAll('.chk-list [data-go]').forEach(li => li.onclick = () => { const t = inputs[+li.dataset.go]; if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.focus({ preventScroll: true }); } });
+}
 function openProblem(id, keepScroll) {
   const base = findProblem(id);
   if (!base) return;
@@ -511,15 +603,25 @@ function openProblem(id, keepScroll) {
   const lv = '★'.repeat(p.level || 1);
   let h = `<div class="ptitle"><h2>${esc(p.title)}</h2><button class="btn small bm-btn" id="bmBtn" title="북마크 (B)"></button><span class="tag">${esc(p.cat)}</span>${p.src ? `<span class="tag">${esc(p.src)}</span>` : ''}<span class="tag">${lv}</span>
     ${p.custom ? `<button class="btn small" id="editBtn">편집</button>` : `<button class="btn small" id="dupBtn" title="이 문제를 복사해서 내 문제로 수정">복제해서 수정</button>`}</div>
-    <div class="desc">${p.desc || ''}</div>${examplesHtml(p)}${fnBarHtml(base)}${reqsHtml(p) || (fnsOf(base).length ? '<p class="muted reqs-empty">모든 함수가 On이에요. 직접 구현할 함수를 하나 이상 Off로 바꾸세요.</p>' : '')}<div class="code" id="codeBox"></div>
+    <div class="desc">${p.desc || ''}</div>${examplesHtml(p)}${modeBarHtml()}${fnBarHtml(base)}${mode === 'look' ? '' : reqsHtml(p)}${!blanksOf(p).length && fnsOf(base).length ? '<p class="muted reqs-empty">모든 함수가 On이에요. 직접 구현할 함수를 하나 이상 Off로 바꾸세요.</p>' : ''}
+    ${mode === 'look' ? `<div class="look${hideRef ? ' hide-ref' : ''}" id="lookBox">
+      <div class="pane ref"><div class="pane-h">원래 코드 <span class="muted">노란 칸 = 오른쪽에서 뚫린 곳</span><button class="btn small" id="hideRefBtn">${hideRef ? '왼쪽 보이기' : '왼쪽 가리기'}</button></div>
+        <button class="btn cover" id="peekBtn">가려 둔 코드 보기</button><div class="code" id="refBox"></div></div>
+      <div class="pane"><div class="pane-h">뚫린 코드 <span class="muted">빈칸에 직접 쓰기</span></div><div class="code" id="codeBox"></div></div>
+    </div>` : '<div class="code" id="codeBox"></div>'}
     <div class="actions">
-      <button class="btn primary" id="submitBtn">제출 · 채점</button>
-      <button class="btn" id="clearBtn">비우기</button>
+      <button class="btn primary" id="submitBtn">${mode === 'look' ? '채점' : '제출 · 채점'}</button>
+      <button class="btn" id="clearBtn">${mode === 'look' ? '다시' : '비우기'}</button>
       <button class="btn" id="revealBtn">정답 보기</button>
-      <span class="hintk">Tab 들여쓰기 · Ctrl+Enter 제출</span>
+      <span class="hintk">${mode === 'look' ? 'Tab 들여쓰기 · Ctrl+Enter 채점 · 띄어쓰기 · 주석은 채점에서 무시' : 'Tab 들여쓰기 · Ctrl+Enter 제출'}</span>
     </div><div id="resultBox"></div>`;
   $('#view').innerHTML = h;
   renderCode(p, saved);
+  if (mode === 'look') bindLook(p);
+  document.querySelectorAll('.modebar [data-mode]').forEach(b => b.onclick = () => {
+    if (b.dataset.mode === mode) return;
+    mode = b.dataset.mode; store.set('mode', mode); syncModeClass(); openProblem(id, true);
+  });
   syncBmBtn();
   $('#bmBtn').onclick = () => toggleBookmark(id);
   document.querySelectorAll('.fnchip').forEach(b => b.onclick = () => {
@@ -533,11 +635,12 @@ function openProblem(id, keepScroll) {
   document.querySelectorAll('.req[data-go]').forEach(r => r.onclick = () => {
     const t = inputs[+r.dataset.go]; if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.focus({ preventScroll: true }); }
   });
-  $('#submitBtn').onclick = () => submit(p);
+  $('#submitBtn').onclick = () => mode === 'look' ? checkLook(p) : submit(p);
   $('#clearBtn').onclick = () => {
     if (inputs.some(i => i.tagName === 'TEXTAREA' && i.value.trim()) && !confirm('작성한 코드를 모두 지울까요?')) return;
     const bl = blanksOf(p);
-    inputs.forEach((i, k) => { i.value = bl[k].type === 'block' ? bl[k].indent : ''; i.classList.remove('right', 'reveal'); fit(i); });
+    inputs.forEach((i, k) => { i.value = bl[k].type === 'block' ? bl[k].indent : ''; i.classList.remove('right', 'wrong', 'reveal'); fit(i); });
+    $('#resultBox').innerHTML = '';
     persistAnswers(p); inputs[0]?.focus(); };
   $('#revealBtn').onclick = () => reveal(p);
   if (base.custom) $('#editBtn').onclick = () => openEditor(base);
@@ -588,7 +691,7 @@ function renderCode(p, saved) {
     fit(inp);
     inp.addEventListener('input', () => { fit(inp); inp.classList.remove('right', 'reveal'); persistAnswers(p); });
     inp.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(p); return; }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); mode === 'look' ? checkLook(p) : submit(p); return; }
       if (!isBlock) { if (e.key === 'Enter') { e.preventDefault(); (inputs[k + 1] || inputs[0]).focus(); } return; }
       editorKeys(e, inp, () => { fit(inp); persistAnswers(p); });
     });
@@ -630,8 +733,9 @@ function editorKeys(e, ta, changed) {
 function persistAnswers(p) {
   const rec = progress[p.id] || {};
   const bl = blanksOf(p);
-  rec.ans = rec.ans || {};
-  inputs.forEach((i, k) => rec.ans[bl[k].key] = i.value);
+  const f = mode === 'look' ? 'look' : 'ans';
+  rec[f] = rec[f] || {};
+  inputs.forEach((i, k) => rec[f][bl[k].key] = i.value);
   delete rec.answers;
   progress[p.id] = rec; saveProgress();
 }
@@ -644,12 +748,12 @@ function answerHtml(p) {
     const bm = ln.match(/^\u0001(\d+)\u0001$/);
     if (bm) {
       const b = blanks[+bm[1]];
-      html += `<div class="ans-blk"><div class="blk-head">${+bm[1] + 1}. 구현${b.name ? ' · ' + esc(b.name) : ''}</div>` +
+      html += `<div class="ans-blk" data-k="${bm[1]}"><div class="blk-head">${+bm[1] + 1}. 구현${b.name ? ' · ' + esc(b.name) : ''}</div>` +
         b.ref.split('\n').map(l => `<div class="ln"><span class="no"></span><span class="tx">${highlight(l) || ' '}</span></div>`).join('') + '</div>';
       return;
     }
     no++;
-    const t = ln.split(/\u0000(\d+)\u0000/).map((sg, j) => j % 2 === 0 ? highlight(sg) : `<span class="bn">${+sg + 1}</span><span class="ans-in">${highlight(blanks[+sg].ref)}</span>`).join('');
+    const t = ln.split(/\u0000(\d+)\u0000/).map((sg, j) => j % 2 === 0 ? highlight(sg) : `<span class="bn">${+sg + 1}</span><span class="ans-in" data-k="${sg}">${highlight(blanks[+sg].ref)}</span>`).join('');
     html += `<div class="ln"><span class="no">${no}</span><span class="tx">${t || ' '}</span></div>`;
   });
   return html;
@@ -1346,6 +1450,7 @@ document.addEventListener('keydown', e => {
 });
 /* ───────── 시작 ───────── */
 renderSide();
+syncModeClass();
 const last = store.get('last', null);
 if (findProblem(last)) openProblem(last);
 else if (allProblems().length) openProblem(allProblems()[0].id);

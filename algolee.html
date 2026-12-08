@@ -442,16 +442,18 @@ html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
   <h2>충식산 (벌레 먹은 곱셈)</h2>
   <div class="grid2">
     <div class="card"><h3>무슨 문제?</h3><ul>
-      <li>곱셈 필산의 몇 칸이 <code>*</code> 로 지워져 있을 때, 맞는 <b>피승수 × 승수</b> 를 모두 찾음</li>
-      <li>입력: 피승수 · 승수 자릿수 <code>A B</code> → 피승수 · 승수 → <b>부분곱 B 줄 (승수의 오른쪽 자리부터)</b> → 곱</li>
-      <li>숫자는 <b>오른쪽 자리부터</b> <code>vec</code> 에 들어감 (<code>vec[0]</code> = 일의 자리)</li>
+      <li>손으로 쓴 곱셈 필산에서 □(입력에서는 <code>*</code>)로 가려진 숫자를 채워 <b>원래 식을 복원</b>하는 퍼즐</li>
+      <li>용어: <b>피승수 × 승수 = 곱</b>, 그 사이 줄들은 <b>부분곱</b> (승수의 한 자리 × 피승수)</li>
+      <li>□ 에는 0~9 가 들어가지만 <b>맨 왼쪽 □ 에는 0 이 못 들어감</b> (코드 편의상 승수에는 0 이 없다고 봄)</li>
+      <li>피승수와 승수를 다 채우면 부분곱과 곱은 저절로 정해짐 ⇒ 충식산 = <b>어느 숫자도 어긋나지 않는 피승수 · 승수 조합 찾기</b></li>
+      <li>숫자는 <b>1의 자리가 0번째</b>로 저장: <code>{3, 1, 4, 1, 5}</code> = 정수 <b>51413</b></li>
     </ul></div>
     <div class="card"><h3>흐름 한눈에</h3>
       <div class="flow"><span>main</span><i>→</i><span>solve</span><i>→</i><span class="o">rec_plicand</span><i>피승수 다 채우면 →</i><span class="o">rec_plier</span><i>승수 다 채우면 →</i><span>곱 확인 · 저장</span></div>
       <ul>
-        <li><b>rec_plicand</b>: 피승수의 칸을 0~9 로 <b>모두</b> 넣어 봄 (지워지지 않은 숫자와 다르면 건너뜀)</li>
-        <li><b>rec_plier</b>: 승수에 1~9 를 한 자리 넣을 때마다 <b>그 자리의 부분곱</b>이 맞는지 바로 확인 → 안 맞으면 그 아래는 안 봄 (<b>가지치기</b>)</li>
-        <li>도우미: <code>is_valid</code> (수 전체가 패턴에 맞나) · <code>is_valid_sub</code> (한 자리가 맞나) · <code>decode</code> (vec → 정수)</li>
+        <li><b>재귀</b>: <code>rec_plicand</code> 가 vector 에 숫자를 하나씩 넣어 <b>피승수</b>를 만들고, 다 채우면 <code>rec_plier</code> 를 불러 같은 방법으로 <b>승수</b>를 만듦 → 승수도 다 채우면 검사 (스도쿠 풀이와 비슷)</li>
+        <li><b>가지치기</b>: 다 채운 다음에 확인하면 너무 느림 → 승수에 숫자를 하나 넣을 때마다 <b>그 자리 부분곱</b>이 맞는지 보고, <b>모순이면 바로 continue</b> (나머지 자리는 볼 필요 없음)</li>
+        <li>이 세 함수부터 이해하기: <code>is_valid</code> (정수가 패턴과 일치?) · <code>is_valid_sub</code> (한 자리가 일치?) · <code>decode</code> (vector → 정수)</li>
       </ul></div>
   </div>
   <div class="sim" id="simMu"></div>
@@ -465,15 +467,17 @@ html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
 <section class="view" id="v-maze" hidden>
   <h2>미로 — BFS 로 최단 경로</h2>
   <div class="grid2">
-    <div class="card"><h3>무슨 문제?</h3><ul>
-      <li>미로에서 <b>S</b> 부터 <b>G</b> 까지 벽(<code>#</code>)을 피해 가는 가장 짧은 경로</li>
-      <li>칸 = 좌표 <code>Cor = pair&lt;int, int&gt;</code> = (행 x, 열 y) · 4방향 <code>DIR</code> = 아래 · 오른쪽 · 위 · 왼쪽</li>
-      <li>출력: 경로를 <code>o</code> 로 표시한 미로와 길이 (못 가면 <code>No Path</code>)</li>
+    <div class="card"><h3>무슨 문제? · 원리</h3><ul>
+      <li>H × W 미로에서 <b>S</b> 부터 <b>G</b> 까지 <b>가장 짧은 길</b> 찾기 — 벽(<code>#</code>)은 못 지나가고 상하좌우로만 한 칸씩</li>
+      <li><b>① 길이 (BFS)</b>: 시작점에서 <b>가까운 칸부터</b> 차례로 숫자(0, 1, 2, …)를 적음. 한 번 적은 칸은 <b>다시 안 바꿈</b> — 먼저 도착했다 = 더 가까운 길로 왔다는 뜻 → 칸의 숫자 = S 에서 그 칸까지 최단 길이</li>
+      <li><b>② 길 (화살표)</b>: 숫자를 적을 때 <b>바로 전 칸</b> 쪽으로 화살표를 남김 → G 에서 화살표를 따라가면 최단 경로</li>
+      <li>좌표: 왼쪽 맨 위가 <code>(0, 0)</code>, <b>아래로 x</b>(행) · <b>오른쪽으로 y</b>(열)가 커짐 — 예시 1 은 S = (0, 0), G = (4, 6)</li>
     </ul></div>
-    <div class="card"><h3>변수 세 개가 핵심</h3><ul>
-      <li><code>nodes[k]</code> = 숫자 <b>k</b> 가 적힌 칸들 (S 에서 k 번 만에 가는 칸) — 큐 대신 <b>단계별 묶음</b></li>
-      <li><code>dist[x][y]</code> = 그 칸에 적힌 숫자 (<code>-1</code> = 아직 안 감)</li>
-      <li><code>arrow[x][y]</code> = 그 칸에 오기 <b>직전 칸</b> → G 에서 거꾸로 따라가면 경로</li>
+    <div class="card"><h3>먼저 볼 것 · 변수 세 개가 핵심</h3><ul>
+      <li><code>Cor</code> = 좌표 <code>pair&lt;int, int&gt;</code> · <code>NOTIN</code> = 아직 안 정해진 값 -1 · <code>DIR</code> = 살펴볼 방향 아래 · 오른쪽 · 위 · 왼쪽</li>
+      <li><code>nodes[k]</code> = 숫자 <b>k</b> 를 적은 칸들. 한 바퀴 돌 때마다 새로 적은 칸 묶음을 맨 뒤에 붙임 → <b>빈 묶음이 붙으면 BFS 끝</b></li>
+      <li><code>dist[x][y]</code> = 그 칸에 적은 숫자 = 최단 길이 (처음엔 모두 NOTIN)</li>
+      <li><code>arrow[x][y]</code> = 그 칸에 오기 <b>바로 전 칸</b> (화살표). S 는 화살표가 없음 (-1, -1)</li>
     </ul></div>
   </div>
   <div class="sim" id="simMaze"></div>
@@ -487,30 +491,30 @@ html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
   <h2>도미노 타일링 — 이분 매칭</h2>
   <div class="grid2">
     <div class="card"><h3>왜 이분 매칭?</h3><ul>
-      <li>보드의 빈칸('.')을 1×2 도미노로 <b>최대한 많이</b> 덮기 ('x' 칸은 못 씀)</li>
-      <li>체스판처럼 칠하면 도미노 하나 = 항상 <b>짙은 칸 하나 + 밝은 칸 하나</b></li>
-      <li>짙은 칸(<code>(i + j) % 2 == 0</code>) = 왼쪽 정점, 밝은 칸 = 오른쪽 정점, 이웃이면 간선</li>
-      <li>→ 놓을 수 있는 도미노 최대 개수 = 이 이분 그래프의 <b>최대 매칭</b></li>
+      <li>1 × 2 · 2 × 1 도미노로 보드의 빈칸('.')을 덮기 ('x' 칸은 못 씀) — 체크무늬로 칠해 <b>검은 칸 수 = 흰 칸 수</b>인지만 봐서는 알 수 없음</li>
+      <li><b>칸 → 정점</b>, 이웃한 두 칸 → <b>간선</b>으로 바꾸면, 도미노를 놓는 것 = 겹치지 않는 간선 고르기 = <b>매칭</b> → 가장 많이 놓기 = <b>최대 매칭</b> (최대 매칭이 완전 매칭이면 보드를 다 덮을 수 있음)</li>
+      <li>보드는 체스판의 일부라 검 · 흰을 번갈아 칠할 수 있음 = <b>이분 그래프</b>. 검은 칸(<code>(i + j) % 2 == 0</code>)은 <b>왼쪽 정점</b>, 흰 칸은 <b>오른쪽 정점</b> — 이제부터는 검 / 흰 대신 <b>왼쪽 / 오른쪽</b>으로 생각</li>
+      <li>⇒ 이분 그래프에서 만들 수 있는 왼쪽–오른쪽 짝의 최대 개수 = 놓을 수 있는 도미노 최대 개수 (<code>bm.solve()</code> 가 구함)</li>
     </ul>
     <div class="tilebox" id="tile"></div></div>
-    <div class="card"><h3>증가 경로 (augmenting path)</h3><ul>
-      <li>짝 없는 왼쪽 l 에서 시작해 오른쪽 r 로 감</li>
-      <li>r 이 비어 있으면 → 바로 짝 (l, r)</li>
-      <li>r 에 이미 짝 l′ 이 있으면 → <b>l′ 를 다른 오른쪽으로 옮길 수 있나</b> 재귀(<code>dfs(r2l[r])</code>)로 확인 → 되면 l′ 는 새 짝으로, l 은 r 과 짝</li>
-      <li>짝이 하나 늘 때마다 처음부터 다시 (<code>seen</code> 초기화), <b>더 못 늘리면 끝</b></li>
-      <li>칸 번호 = <code>i * W + j</code> → 되돌릴 때 행 <code>l / W</code>, 열 <code>l % W</code></li>
+    <div class="card"><h3>확장 경로 (증가 경로) — dfs 가 하는 일</h3><ul>
+      <li>짝 없는 왼쪽 정점 l 을 짝 지어 주고 싶음 → l 과 이어진 오른쪽 r 을 차례로 봄</li>
+      <li>r 이 <b>비어 있으면</b> → 바로 짝 (l, r)</li>
+      <li>r 이 이미 l′ 과 짝이면 → l′ 에게 <b>"r 말고 다른 오른쪽이랑 짝 할 수 있어?"</b> 하고 물어봄 = <code>dfs(r2l[r])</code>. l′ 이 비어 있는 곳을 찾으면 l′ 는 그리로 옮기고, l 이 r 을 가짐</li>
+      <li>이렇게 지나온 길(안 짝 – 짝 – 안 짝 – … – 안 짝)이 <b>확장 경로</b>. 경로 위 간선을 모두 뒤집으면(짝 ↔ 안 짝) <b>짝이 1개 늘어남</b></li>
+      <li>짝이 하나 늘 때마다 <code>seen</code> 을 지우고 처음부터 → <b>확장 경로를 더 못 찾으면</b> 그게 최대 매칭</li>
     </ul></div>
   </div>
   <div class="card steps3" id="tileSteps"><h3>풀이 과정 — 세 단계 <span class="tag">단계를 누르면 위 시뮬레이션으로</span></h3>
     <ol>
       <li><button class="btn" data-step="0">① 타일 → 이분 그래프</button>
-        <span>보드를 훑으며 <code>(i + j) % 2 == 0</code> 인 짙은 칸은 <b>L</b>, 밝은 칸은 <b>R</b>. 짙은 칸마다 상하좌우의 쓸 수 있는 칸(보드 안 · 'x' 아님)과 <code>add_edge(i * W + j, ni * W + nj)</code> → <code>list[l]</code> 에 R 번호가 쌓임. <i>코드: solve(board) 앞부분</i></span></li>
+        <span>칸 (i, j) 는 번호 <code>i * W + j</code> 로 부름. 보드를 훑으며 'x' 칸과 흰 칸은 건너뛰고, <b>검은 칸(왼쪽)</b>만 상하좌우를 봄 → 이웃이 보드 안이고 'x' 가 아니면 <code>add_edge(왼쪽 번호, 이웃 번호)</code> = <code>list[l]</code> 에 오른쪽 번호 추가. <i>코드: solve(board) 앞부분</i></span></li>
       <li><button class="btn" data-step="1">② 이분 매칭 (L · R 에서)</button>
-        <span>짝 없는 L 에서 <code>dfs</code>: R 이 비었으면 짝, R 에 짝 L′ 이 있으면 <code>dfs(L′)</code> 로 L′ 를 다른 R 로 옮겨 봄(증가 경로). 짝이 하나 늘면 <code>seen</code> 을 지우고 처음부터, 더 못 늘리면 끝 → <code>res</code> = (l, r) 쌍들. <i>코드: BipartiteMatching 의 dfs · solve</i></span></li>
+        <span>처음엔 짝이 하나도 없음(<code>l2r</code> · <code>r2l</code> 모두 -1). 짝 없는 왼쪽 정점마다 <code>dfs</code> 로 확장 경로를 찾고, 찾으면 짝 +1 하고 처음부터 다시. 한 바퀴를 다 돌아도 못 찾으면 끝 → <code>res</code> = (l, r) 짝들. <i>코드: BipartiteMatching 의 dfs · solve</i></span></li>
       <li><button class="btn" data-step="2">③ 이분 매칭 → 타일</button>
-        <span>짝 (l, r) 마다 번호를 칸으로 되돌림: 행 = <code>l / W</code>, 열 = <code>l % W</code>. 두 칸이 같은 행이면 가로 <code>'-'</code>, 같은 열이면 세로 <code>'|'</code>. 도미노 수 = <code>res.size()</code>. <i>코드: solve(board) 뒷부분</i></span></li>
+        <span>짝 (l, r) 의 번호를 다시 칸으로: 행 = <code>번호 / W</code>, 열 = <code>번호 % W</code> (<code>i * W + j</code> 를 거꾸로). 두 칸이 같은 행이면 가로 <code>'-'</code>, 아니면(위아래) 세로 <code>'|'</code>. 놓은 도미노 수 = <code>res.size()</code>. <i>코드: solve(board) 뒷부분</i></span></li>
     </ol>
-    <p class="muted" style="margin:6px 0 0">답이 '최대'인 이유: 도미노 하나 = 짙은 칸 하나 + 밝은 칸 하나 = L–R 간선 하나이고, 도미노끼리 칸을 같이 쓸 수 없음 = 짝끼리 정점을 같이 쓸 수 없음 → 도미노 배치 = 매칭.</p>
+    <p class="muted" style="margin:6px 0 0">답이 '최대'인 이유: 도미노 하나 = 검은 칸 하나 + 흰 칸 하나 = 왼쪽–오른쪽 간선 하나이고, 도미노끼리 칸을 같이 쓸 수 없음 = 짝끼리 정점을 같이 쓸 수 없음 → 도미노 배치 = 매칭.</p>
   </div>
   <div class="sim" id="simTile"></div>
   <h2>단계별 · 함수별로 이해하기</h2>
@@ -1381,129 +1385,129 @@ function fnCards(box, items) {
 
 // ═════════ 함수별 설명 ═════════
 fnCards($('#fnMu'), [
-  { id: 'mushikuizan', name: 'is_valid(val, str)', role: '정수 val 이 패턴 str 에 맞나 (* 는 아무 숫자)', from: 'bool is_valid(int64_t', notes: [
-    ['string sval = to_string(val);', null, '정수를 <b>문자열</b>로 바꿔서 한 글자씩 비교할 수 있게 함'],
-    ['if (sval.size() != str.size()) return false;', null, '<b>자릿수부터</b> 같아야 함 — 예: 부분곱 패턴이 <code>*1*</code> (3자리)인데 값이 1234 면 바로 false'],
-    ['for (int i = 0; i < sval.size(); ++i) {', 'if (sval[i] != str[i]) return false;', '왼쪽부터 한 글자씩: 패턴이 <code>*</code> 면 무엇이든 OK(continue), 숫자가 적혀 있으면 같아야 함'],
-    ['return true;', null, '끝까지 어긋난 곳이 없으면 맞음'],
-    ['bool is_valid(int64_t', null, '쓰는 곳: rec_plier 에서 <b>부분곱</b>(plicand × add)과 <b>곱</b>(plicand × plier) 확인'],
+  { id: 'mushikuizan', name: 'is_valid(val, str)', role: '정수 val 이 문자열 str 과 일치하나? (예: 4649 와 *6*9 → true)', from: 'bool is_valid(int64_t', notes: [
+    ['string sval = to_string(val);', null, '정수를 <b>문자열</b>로 바꿔 한 글자씩 비교할 수 있게 함 (4649 → "4649")'],
+    ['if (sval.size() != str.size()) return false;', null, '먼저 <b>길이(자릿수)가 같아야</b> 함 — 예: 패턴 <code>*1*</code> 은 3자리인데 값이 1234 면 바로 false'],
+    ['for (int i = 0; i < sval.size(); ++i) {', 'if (sval[i] != str[i]) return false;', '길이가 같으면 각 자리를 비교: <code>*</code> 는 □ 라서 신경 쓰지 않고(continue), 적힌 숫자가 <b>하나라도 다르면</b> false'],
+    ['return true;', null, '끝까지 다른 곳이 없으면 일치'],
+    ['bool is_valid(int64_t', null, '쓰는 곳: rec_plier 에서 <b>부분곱</b>(피승수 × 승수 한 자리)과 마지막 <b>곱</b>(피승수 × 승수) 확인'],
   ] },
-  { id: 'mushikuizan', name: 'is_valid_sub(v, k, str)', role: '한 자리 수 v 를 오른쪽에서 k 번째 자리에 넣어도 되나', from: 'bool is_valid_sub(', notes: [
-    ['char c = str[str.size() - 1 - k];', null, '<b>오른쪽에서 k 번째</b> 글자 = 인덱스 <code>size - 1 - k</code> (vec 이 일의 자리부터라서 k = vec.size())'],
-    ["if (c == '*') return true;", null, '지워진 자리면 아무 수나 OK'],
-    ["int real_val = c - '0';", 'return (v == real_val);', "적혀 있는 숫자면 문자 → 정수(<code>c - '0'</code>)로 바꿔 같은지 확인"],
-    ['bool is_valid_sub(', null, '쓰는 곳: 피승수 · 승수에 수를 넣기 <b>전에</b> 이미 적힌 숫자와 모순인지 걸러 냄'],
+  { id: 'mushikuizan', name: 'is_valid_sub(v, k, str)', role: '문자열 str 의 k 번째 자리(1의 자리가 0번째)가 숫자 v 와 일치하나?', from: 'bool is_valid_sub(', notes: [
+    ['char c = str[str.size() - 1 - k];', null, 'k 번째 자리 글자를 꺼냄 — 문자열은 왼쪽부터지만 k 는 <b>1의 자리부터</b> 세므로 <code>size - 1 - k</code>. 예: <code>4*6*</code> 의 1번째 자리 = <b>6</b>'],
+    ["if (c == '*') return true;", null, '<code>*</code> 면 □ 라서 무엇이든 OK'],
+    ["int real_val = c - '0';", 'return (v == real_val);', "적힌 숫자면 문자 → 정수(<code>c - '0'</code>)로 바꿔 v 와 같은지 확인"],
+    ['bool is_valid_sub(', null, '쓰는 곳: 피승수 · 승수에 숫자를 넣기 <b>전에</b>, 그 자리에 이미 적힌 숫자와 부딪히지 않는지 확인 (k = 지금 vec 의 크기 = 이번에 채울 자리)'],
   ] },
-  { id: 'mushikuizan', name: 'decode(vec)', role: '오른쪽 자리부터 모은 수 배열 → 정수', from: 'int64_t decode(', notes: [
-    ['int64_t res = 0;', 'int64_t order = 1;', '<code>res</code> = 답, <code>order</code> = 1, 10, 100, … (지금 자리의 크기)'],
-    ['for (int v : vec) {', 'order *= 10;', 'vec[0] 이 일의 자리 → 예: [4, 2, 1] → 4·1 + 2·10 + 1·100 = <b>124</b>'],
+  { id: 'mushikuizan', name: 'decode(vec)', role: 'vector → 정수 (예: {3, 1, 4, 1, 5} → 51413)', from: 'int64_t decode(', notes: [
+    ['int64_t res = 0;', 'int64_t order = 1;', '<code>res</code> = 만들 정수, <code>order</code> = 지금 자리의 크기 1, 10, 100, …'],
+    ['for (int v : vec) {', 'order *= 10;', 'vec[0] 이 1의 자리라서 앞에서부터 <code>v × order</code> 를 더하고 order 를 10배 → 3·1 + 1·10 + 4·100 + 1·1000 + 5·10000 = <b>51413</b>'],
   ] },
-  { id: 'mushikuizan', name: 'rec_plicand(vec)', role: '피승수의 칸을 0~9 로 모두 채우는 재귀', from: 'void rec_plicand(', notes: [
-    ['if (vec.size() == multiplicand_.size()) {', 'return;', '<b>종료 조건</b>: 피승수 자리를 다 채웠으면 그 수로 <b>승수 채우기 시작</b> — <code>rec_plier(decode(vec), 빈 vec2)</code>'],
-    ['for (int add = 0; add <= 9; ++add) {', null, '새 자리에 0 ~ 9 를 차례로'],
-    ['if (vec.size() == multiplicand_.size() - 1 && add == 0) continue;', null, '마지막에 채우는 자리 = <b>맨 왼쪽</b> → 0 이면 자릿수가 줄어드니 X'],
-    ['if (!is_valid_sub(add, vec.size(), multiplicand_))', 'continue;', '이미 적힌 숫자와 다르면 건너뜀'],
-    ['vec.push_back(add);', 'vec.pop_back();', '넣고 → 재귀 → <b>빼기</b> (돌아와서 다음 수를 넣을 수 있게 원래대로) — 백트래킹의 기본 모양'],
+  { id: 'mushikuizan', name: 'rec_plicand(vec)', role: '① 피승수 만들기 — 재귀로 vec 에 한 자리씩', from: 'void rec_plicand(', notes: [
+    ['if (vec.size() == multiplicand_.size()) {', 'return;', '피승수를 <b>다 채웠으면</b> <code>decode(vec)</code> 로 정수로 바꿔, 빈 vec 와 함께 <b>승수 만들기</b>(<code>rec_plier</code>)로 넘김'],
+    ['for (int add = 0; add <= 9; ++add) {', null, '이번 자리에 0 ~ 9 를 차례로 넣어 봄'],
+    ['if (vec.size() == multiplicand_.size() - 1 && add == 0) continue;', null, '마지막으로 채우는 자리 = <b>맨 왼쪽</b> → 0 은 못 들어감'],
+    ['if (!is_valid_sub(add, vec.size(), multiplicand_))', 'continue;', '피승수에 이미 적힌 숫자와 부딪히면 건너뜀'],
+    ['vec.push_back(add);', 'vec.pop_back();', '넣고 → 다음 자리 재귀 → <b>다시 빼기</b> (돌아와서 다음 숫자를 넣어 볼 수 있게)'],
   ] },
-  { id: 'mushikuizan', name: 'rec_plier(plicand, vec)', role: '승수를 채우며 부분곱으로 가지치기 — 핵심', from: 'void rec_plier(', notes: [
-    ['if (vec.size() == multiplier_.size()) {', 'int64_t plier = decode(vec);', '<b>종료 조건</b>: 승수를 다 채우면 <code>decode</code> 로 승수를 만듦'],
-    ['if (!is_valid(plicand * plier, product_)) return;', 'return;#2', '마지막으로 <b>곱</b>이 패턴에 맞는지 → 맞으면 <code>res_</code> 에 (피승수, 승수) 저장'],
-    ['for (int add = 1; add <= 9; ++add) {', null, '승수에는 0 을 넣지 않음 (부분곱이 0 이 되므로) → 1 ~ 9'],
-    ['if (!is_valid_sub(add, vec.size(), multiplier_))', 'continue;', '승수에 이미 적힌 숫자와 모순이면 건너뜀'],
-    ['if (!is_valid(plicand * add, middle_[vec.size()]))', 'continue;#2', '<b>가지치기</b>: 이 자리의 부분곱 = plicand × add 가 <code>middle_[vec.size()]</code> 에 맞아야 다음 자리로 — 안 맞으면 그 아래 경우는 아예 안 봄'],
-    ['vec.push_back(add);', 'vec.pop_back();', '넣고 → 재귀 → 빼기'],
+  { id: 'mushikuizan', name: 'rec_plier(plicand, vec)', role: '② 승수 만들기 — 넣을 때마다 부분곱으로 가지치기 (핵심)', from: 'void rec_plier(', notes: [
+    ['if (vec.size() == multiplier_.size()) {', 'int64_t plier = decode(vec);', '승수를 <b>다 채웠으면</b> <code>decode(vec)</code> 로 승수 plier 를 만듦 — 이제 피승수 plicand 와 승수 plier 가 다 만들어짐'],
+    ['if (!is_valid(plicand * plier, product_)) return;', 'return;#2', '③ 최종 확인: <b>피승수 × 승수 가 곱과 일치</b>하나? 맞으면 <code>res_</code> 에 (피승수, 승수) 저장'],
+    ['for (int add = 1; add <= 9; ++add) {', null, '승수에는 0 이 없다고 보므로 1 ~ 9'],
+    ['if (!is_valid_sub(add, vec.size(), multiplier_))', 'continue;', '승수에 이미 적힌 숫자와 부딪히면 건너뜀'],
+    ['if (!is_valid(plicand * add, middle_[vec.size()]))', 'continue;#2', '<b>가지치기</b>: 승수의 이 자리 × 피승수 = 부분곱 <code>middle_[vec.size()]</code> 과 일치해야 함 → <b>모순이면 continue</b>, 남은 자리는 아예 안 봄'],
+    ['vec.push_back(add);', 'vec.pop_back();', '넣고 → 다음 자리 재귀 → 다시 빼기'],
   ] },
-  { id: 'mushikuizan', name: 'solve()', role: '답 배열을 비우고 피승수부터 채우기 시작', from: 'vector<pair<int64_t, int64_t>> solve()', notes: [
-    ['res_.clear();', null, '이전 답을 지움'],
-    ['vector<int> vec;', 'rec_plicand(vec);', '빈 배열로 <code>rec_plicand</code> 시작 → 그 안에서 rec_plier 까지 이어짐'],
-    ['return res_;', null, '모은 (피승수, 승수) 쌍을 돌려줌 → main 이 개수와 해를 출력'],
+  { id: 'mushikuizan', name: 'solve()', role: '답을 비우고 피승수 만들기부터 시작', from: 'vector<pair<int64_t, int64_t>> solve()', notes: [
+    ['res_.clear();', null, '전에 구한 답을 지움'],
+    ['vector<int> vec;', 'rec_plicand(vec);', '빈 vec 로 <code>rec_plicand</code> 시작 → 그 안에서 rec_plier 까지 이어짐'],
+    ['return res_;', null, '모은 (피승수, 승수) 쌍을 돌려줌 → main 이 개수와 해를 모두 출력'],
   ] },
   { id: 'mushikuizan', name: 'main()', role: '입력 순서와 출력', from: 'int main()', notes: [
     ['cin >> A >> B;', null, '피승수 · 승수 자릿수'],
-    ['cin >> hijou >> jou;', 'cin >> seki;', '피승수 · 승수 패턴 → 부분곱 B 줄 (<b>승수의 오른쪽 자리부터</b>) → 곱 패턴'],
+    ['cin >> hijou >> jou;', 'cin >> seki;', '각 줄을 문자열로 저장 (□ 는 <code>*</code>): 첫째 줄 피승수 → 둘째 줄 승수 → 부분곱 B 줄 (<b>승수의 1의 자리 것부터</b>) → 마지막 줄 곱'],
     ['Mushikuizan mu(hijou, jou, seki, middle);', 'const vector<pair<int64_t, int64_t>>& res = mu.solve();', '클래스를 만들고 solve'],
     ['cout << "The num of solutions: "', null, '해의 개수와 i 번째 해 <code>피승수 * 승수 = 곱</code> 출력'],
   ] },
 ]);
 fnCards($('#fnMaze'), [
-  { id: 'maze', name: '준비: Cor · DIR · NOTIN', role: '좌표 타입 · 4방향 · 안 간 칸 표시', from: 'using Cor = pair<int, int>;', to: 'const int NOTIN = -1;', notes: [
-    ['using Cor = pair<int, int>;', null, '칸 = (행 x, 열 y) 쌍. <code>board[x][y]</code> 로 읽음'],
-    ['const vector<Cor> DIR', null, '0 아래 (1, 0) · 1 오른쪽 (0, 1) · 2 위 (-1, 0) · 3 왼쪽 (0, -1) — 이웃 = (x + DIR[d].first, y + DIR[d].second)'],
-    ['const int NOTIN = -1;', null, '<code>dist</code> 가 -1 이면 아직 숫자가 안 적힌 칸'],
+  { id: 'maze', name: '준비: Cor · DIR · NOTIN', role: '좌표 · 살펴볼 방향 · 아직 안 정해진 값', from: 'using Cor = pair<int, int>;', to: 'const int NOTIN = -1;', notes: [
+    ['using Cor = pair<int, int>;', null, '좌표 (x, y) 를 <code>Cor</code> 라는 이름으로 씀 — x = 몇 번째 행(아래로), y = 몇 번째 열(오른쪽으로). <code>board[x][y]</code>'],
+    ['const vector<Cor> DIR', null, '살펴볼 방향: 아래 (1, 0) → 오른쪽 (0, 1) → 위 (-1, 0) → 왼쪽 (0, -1). 이웃 칸 = (x + DIR[d].first, y + DIR[d].second)'],
+    ['const int NOTIN = -1;', null, '아직 정해지지 않은 값 -1 — <code>dist</code> 가 NOTIN 이면 아직 숫자를 안 적은 칸'],
   ] },
-  { id: 'maze', name: 'solve: 초기화', role: 'nodes · dist · arrow 만들기', from: 'int H = board.size()', to: 'dist[start.first][start.second] = 0;', notes: [
-    ['vector<vector<Cor>> nodes;', null, '<code>nodes[k]</code> = S 에서 k 번 만에 가는 칸들 (큐 대신 단계별로 모음)'],
-    ['vector<vector<int>> dist(H', null, 'H × W 를 모두 NOTIN(-1)'],
-    ['vector<vector<Cor>> arrow(H', null, '각 칸에 오기 직전 칸 — 처음엔 모두 (-1, -1)'],
-    ['nodes.push_back(vector<Cor>(1, start));', 'dist[start.first][start.second] = 0;', 'nodes[0] = {S}, S 에 0'],
+  { id: 'maze', name: 'solve: 초기화', role: '세 vector 를 만들고 S 로 시작', from: 'int H = board.size()', to: 'dist[start.first][start.second] = 0;', notes: [
+    ['vector<vector<Cor>> nodes;', null, '<code>nodes[k]</code> = 숫자 k 를 적은 좌표들의 묶음 — 예시 1: nodes[0] = {(0, 0)}, nodes[1] = {(1, 0), (0, 1)}, …'],
+    ['vector<vector<int>> dist(H', null, '<code>dist[x][y]</code> = 그 칸에 적은 숫자 = S 에서의 최단 길이. 처음엔 H × W 전부 NOTIN'],
+    ['vector<vector<Cor>> arrow(H', null, '<code>arrow[x][y]</code> = 그 칸에 오기 바로 전 칸 (화살표). 처음엔 전부 (NOTIN, NOTIN)'],
+    ['nodes.push_back(vector<Cor>(1, start));', 'dist[start.first][start.second] = 0;', 'BFS 전에 S 로 초기화: nodes 에 {S} 를 넣고, S 에 0 을 적음'],
   ] },
-  { id: 'maze', name: 'solve: BFS', role: '한 단계씩 숫자를 넓혀 가기', from: 'while (!nodes.back().empty())', to: 'nodes.push_back(nex);', notes: [
-    ['while (!nodes.back().empty())', null, '마지막 단계에 칸이 하나라도 있으면 계속 — 새 칸이 안 생기면 끝'],
-    ['const vector<Cor>& cur = nodes.back();', 'vector<Cor> nex;', '<code>cur</code> = 지금 단계의 칸들, <code>nex</code> = 다음 단계 칸을 모을 곳'],
-    ['for (int direction = 0; direction < 4; ++direction) {', 'int nex_y = y + DIR[direction].second;', '각 칸의 상하좌우'],
-    ['if (nex_x < 0 || nex_x >= H) continue;', 'if (dist[nex_x][nex_y] != NOTIN) continue;', '건너뛰는 세 경우: <b>보드 밖 · 벽 · 이미 숫자가 적힌 칸</b> (이미 더 짧게 간 칸)'],
-    ['dist[nex_x][nex_y] = dist[x][y] + 1;', 'nex.push_back(Cor(nex_x, nex_y));', '새 칸: 숫자 = 지금 칸 + 1, <b>arrow = 지금 칸</b>, nex 에 모음'],
-    ['nodes.push_back(nex);', null, '모은 칸들이 다음 단계'],
+  { id: 'maze', name: 'solve: BFS', role: '① 최단 길이 — 가까운 칸부터 숫자 적기', from: 'while (!nodes.back().empty())', to: 'nodes.push_back(nex);', notes: [
+    ['while (!nodes.back().empty())', null, 'nodes 의 <b>맨 뒤 묶음이 빌 때까지</b> 반복 — 더 갈 칸이 없으면 빈 묶음이 붙어서 끝남. G 에 도착해도 바로 멈추지 않고 갈 수 있는 칸을 다 채움'],
+    ['const vector<Cor>& cur = nodes.back();', 'vector<Cor> nex;', '<code>cur</code> = 가장 최근에 숫자를 적은 칸들(같은 숫자), <code>nex</code> = 이번에 새로 적을 칸을 모을 곳'],
+    ['for (int direction = 0; direction < 4; ++direction) {', 'int nex_y = y + DIR[direction].second;', 'cur 의 칸마다 DIR 순서대로 아래 · 오른쪽 · 위 · 왼쪽 칸을 살핌'],
+    ['if (nex_x < 0 || nex_x >= H) continue;', 'if (dist[nex_x][nex_y] != NOTIN) continue;', '건너뛰는 세 경우: <b>판 밖 · 벽(#) · 이미 숫자가 적힌 칸</b> (먼저 적혔다 = 더 가까운 길이 있었다)'],
+    ['dist[nex_x][nex_y] = dist[x][y] + 1;', 'nex.push_back(Cor(nex_x, nex_y));', '아니면 ① 숫자 = 지금 칸 + 1 ② 화살표 = 지금 칸 (x, y) ③ nex 에 넣기'],
+    ['nodes.push_back(nex);', null, 'nex 를 nodes 맨 뒤에 붙이고 다시 while 조건 확인'],
   ] },
-  { id: 'maze', name: 'solve: 경로 복원 · 출력', role: 'G 에서 화살표를 거꾸로', from: 'if (dist[goal.first][goal.second] == NOTIN)', to: 'cout << "length = "', notes: [
-    ['if (dist[goal.first][goal.second] == NOTIN)', 'return;', 'G 에 숫자가 없으면 못 가는 것 → <code>No Path</code>'],
-    ['vector<string> res = board;', 'int cur_x = goal.first, cur_y = goal.second;', '보드를 복사하고 G 에서 시작'],
-    ['while (arrow[cur_x][cur_y] != Cor(NOTIN, NOTIN))', null, 'S 만 화살표가 없음 → S 에 닿으면 멈춤 (S 는 \'o\' 로 안 바뀜, G 는 바뀜)'],
-    ["res[cur_x][cur_y] = 'o';", 'cur_x = nex_x, cur_y = nex_y;', "'o' 를 적고 arrow 가 가리키는 칸으로 이동"],
-    ['cout << "length = "', null, '길이 = G 에 적힌 숫자 <code>dist[goal]</code>'],
+  { id: 'maze', name: 'solve: 경로 복원 · 출력', role: '② 최단 경로 — G 에서 화살표를 거꾸로', from: 'if (dist[goal.first][goal.second] == NOTIN)', to: 'cout << "length = "', notes: [
+    ['if (dist[goal.first][goal.second] == NOTIN)', 'return;', 'G 에 아무 숫자도 없으면 G 까지 가는 길이 없음 → <code>No Path</code> 출력하고 끝'],
+    ['vector<string> res = board;', 'int cur_x = goal.first, cur_y = goal.second;', '답을 그릴 판 <code>res</code> 에 board 를 복사하고, G 의 좌표부터 시작'],
+    ['while (arrow[cur_x][cur_y] != Cor(NOTIN, NOTIN))', null, '화살표가 없을 때(= S)까지 반복 — S 는 while 에 안 들어가서 \'S\' 그대로 남음'],
+    ["res[cur_x][cur_y] = 'o';", 'cur_x = nex_x, cur_y = nex_y;', "지금 칸을 'o' 로 채우고, 화살표가 가리키는 칸으로 한 칸 이동"],
+    ['cout << "length = "', null, '<code>res</code> 를 줄마다 출력하고, 최단 길이 = G 에 적힌 숫자 <code>dist[goal]</code>'],
   ] },
   { id: 'maze', name: 'main()', role: '입력 · S 와 G 찾기', from: 'int main()', notes: [
-    ['cin >> H >> W;', 'for (int x = 0; x < H; ++x) cin >> board[x];', '세로 H 가로 W, 미로 H 줄'],
-    ['for (int x = 0; x < H; ++x) {#2', 'goal = Cor(x, y);', "보드를 훑어 'S' · 'G' 의 좌표를 찾음"],
-    ['solve(board, start, goal);', null, '풀기'],
+    ['cin >> H >> W;', 'for (int x = 0; x < H; ++x) cin >> board[x];', '세로 H, 가로 W 와 미로 H 줄을 입력받음'],
+    ['for (int x = 0; x < H; ++x) {#2', 'goal = Cor(x, y);', "board 전체를 돌며 'S' 면 start, 'G' 면 goal 에 좌표 저장 — 예시 1: start = (0, 0), goal = (4, 6)"],
+    ['solve(board, start, goal);', null, 'solve 를 부름'],
   ] },
 ]);
 fnCards($('#fnTile1'), [
-  { id: 'tiling', name: 'solve(board) — 그래프 만들기', role: '칸 → 정점, 이웃 → 간선', from: 'int solve(vector<string>& board)', to: 'const vector<pair<int, int>>& res = bm.solve();', notes: [
-    ['static const vector<int> dx', 'static const vector<int> dy', '아래 · 오른쪽 · 위 · 왼쪽'],
-    ['BipartiteMatching bm(H * W, H * W);', null, '칸 (i, j) 의 번호 = <code>i * W + j</code>'],
-    ["if (board[i][j] == 'x') continue;", null, "'x' 칸은 못 씀"],
-    ['if ((i + j) % 2) continue;', null, '<b>(i + j) 가 짝수인 칸(짙은 칸)만</b> 왼쪽 정점 — 홀수면 건너뜀'],
-    ['for (int dir = 0; dir < 4; ++dir) {', "if (board[ni][nj] == 'x') continue;", '상하좌우 이웃 중 보드 안 · x 가 아닌 칸'],
-    ['bm.add_edge(i * W + j, ni * W + nj);', null, '짙은 칸 → 이웃한 밝은 칸 간선 (이웃은 늘 (i + j) 가 홀수)'],
+  { id: 'tiling', name: 'solve(board) — 그래프 만들기', role: '칸 → 정점, 이웃한 칸 → 간선', from: 'int solve(vector<string>& board)', to: 'const vector<pair<int, int>>& res = bm.solve();', notes: [
+    ['static const vector<int> dx', 'static const vector<int> dy', '살펴볼 방향: 아래 · 오른쪽 · 위 · 왼쪽'],
+    ['BipartiteMatching bm(H * W, H * W);', null, '이분 그래프 bm 을 만듦. 칸 (i, j) 는 번호 <code>i * W + j</code> — 번호가 0 ~ H*W-1 이라 어떤 칸 번호든 쓸 수 있게 왼쪽 · 오른쪽 정점 수를 둘 다 H*W 로 넉넉하게'],
+    ["if (board[i][j] == 'x') continue;", null, "'x' 칸은 못 쓰니 건너뜀"],
+    ['if ((i + j) % 2) continue;', null, '<b>흰 칸(오른쪽 정점)도 건너뜀</b> → (i + j) 가 짝수인 <b>검은 칸(왼쪽 정점)</b>에서만 간선을 만듦'],
+    ['for (int dir = 0; dir < 4; ++dir) {', "if (board[ni][nj] == 'x') continue;", '검은 칸의 상하좌우를 보고, 판 밖이거나 \'x\' 면 건너뜀'],
+    ['bm.add_edge(i * W + j, ni * W + nj);', null, '<code>add_edge(l, r)</code> = <code>list[l]</code> 에 r 추가 — 검은 칸의 이웃은 늘 흰 칸이라 항상 왼쪽 → 오른쪽 간선'],
   ] },
-  { id: 'tiling', name: 'class BipartiteMatching', role: '멤버 변수 · 생성자 · add_edge', from: 'class BipartiteMatching {', to: 'void add_edge(int l, int r)', notes: [
-    ['int size_left, size_right;', null, '왼쪽 · 오른쪽 정점 수 (타일링에서는 둘 다 H × W — 칸 번호를 그대로 정점 번호로 씀)'],
-    ['vector<vector<int>> list;', null, '<code>list[l]</code> = l 과 이어진 오른쪽 정점들 (인접 리스트)'],
-    ['vector<int> l2r, r2l;', null, '<code>l2r[l]</code> = l 의 짝, <code>r2l[r]</code> = r 의 짝 · 짝이 없으면 -1'],
-    ['BipartiteMatching(int sl, int sr) :', 'size_left(sl), size_right(sr), list(sl) {}', '생성자: 크기를 정하고 list 를 sl 칸으로'],
-    ['void add_edge(int l, int r)', null, '왼쪽 l → 오른쪽 r 간선 (한 방향만 저장)'],
+  { id: 'tiling', name: 'class BipartiteMatching', role: 'list · l2r · r2l 이 핵심', from: 'class BipartiteMatching {', to: 'void add_edge(int l, int r)', notes: [
+    ['int size_left, size_right;', null, '왼쪽 정점 수 · 오른쪽 정점 수 (도미노에서는 둘 다 H * W)'],
+    ['vector<vector<int>> list;', null, '<code>list[l]</code> = 왼쪽 정점 l 과 이어진 <b>오른쪽 정점들</b>'],
+    ['vector<int> l2r, r2l;', null, '<code>l2r[l]</code> = 왼쪽 l 과 짝인 오른쪽 정점 <b>하나</b>, <code>r2l[r]</code> = 오른쪽 r 과 짝인 왼쪽 정점 하나 — <b>항상 둘이 함께 바뀜</b>. 짝이 없으면 -1'],
+    ['BipartiteMatching(int sl, int sr) :', 'size_left(sl), size_right(sr), list(sl) {}', '생성자: 크기를 정하고 list 를 왼쪽 정점 수만큼 만듦'],
+    ['void add_edge(int l, int r)', null, '왼쪽 l → 오른쪽 r 간선 = <code>list[l].push_back(r)</code>'],
   ] },
 ]);
 fnCards($('#fnTile2'), [
-  { id: 'tiling', name: 'dfs(l, seen)', role: 'l 에서 증가 경로 찾기 — 핵심', from: 'bool dfs(int l', notes: [
-    ['if (seen[l]) return false;', 'seen[l] = true;', '이번 반복에서 이미 본 왼쪽 정점이면 false (같은 정점을 두 번 옮기려다 무한 반복 방지)'],
-    ['for (int r : list[l]) {', null, 'l 과 이어진 오른쪽 r 을 차례로'],
-    ['if (r2l[r] == -1 || dfs(r2l[r], seen)) {', null, '① r 이 비어 있으면 OK ② 아니면 r 의 짝 <code>r2l[r]</code> 을 <b>다른 r 로 옮길 수 있으면</b> OK — <code>||</code> 라서 ①이면 재귀 안 함'],
-    ['l2r[l] = r;', 'return true;', 'l 과 r 을 짝 짓고 true — 재귀에서 돌아오면서 경로 위의 짝들이 한 칸씩 바뀜'],
+  { id: 'tiling', name: 'dfs(l, seen)', role: 'l 에서 확장 경로가 있으면 짝을 바꾸고 true (핵심)', from: 'bool dfs(int l', notes: [
+    ['if (seen[l]) return false;', 'seen[l] = true;', '이번 바퀴에 이미 dfs 를 돌린 왼쪽 정점이면 false, 아니면 봤다고 표시 — 같은 정점에게 계속 물어보는 <b>무한 루프 방지</b>'],
+    ['for (int r : list[l]) {', null, 'l 과 이어진 오른쪽 정점 r 을 차례로 (흰 칸이면 list 가 비어 있어 바로 false)'],
+    ['if (r2l[r] == -1 || dfs(r2l[r], seen)) {', null, '① r 이 아무와도 짝이 아니거나 ② r 의 짝 <code>r2l[r]</code> 에게 "<b>다른 짝 할 수 있어?</b>" 물어봐서(<code>dfs</code>) 된다고 하면'],
+    ['l2r[l] = r;', 'return true;', 'l 과 r 을 짝으로 (<code>l2r</code> · <code>r2l</code> 함께) 하고 true — 재귀가 돌아오면서 경로 위의 짝들이 한 칸씩 바뀜'],
     ['return false;#2', null, '어느 r 로도 안 되면 false'],
   ] },
-  { id: 'tiling', name: 'solve() (매칭)', role: '증가 경로가 없을 때까지 반복', from: 'vector<pair<int, int>> solve() {', notes: [
-    ['l2r.assign(size_left, -1);', 'r2l.assign(size_right, -1);', '처음엔 짝이 하나도 없음'],
-    ['while (true) {', 'vector<bool> seen(size_left, false);', '반복마다 update = false, <b>seen 초기화</b>'],
-    ['for (int l = 0; l < size_left; ++l) {', 'if (l2r[l] != -1) continue;', '짝 없는 왼쪽 정점만 시작점으로'],
-    ['if (dfs(l, seen)) {', 'break;', '증가 경로를 하나 찾으면 짝이 1 늘어남 → break 하고 처음부터'],
-    ['if (!update) break;', null, '한 번도 못 늘렸으면 최대 매칭 → 끝'],
-    ['for (int l = 0; l < size_left; ++l) {#2', 'return res;', '(l, l2r[l]) 쌍을 모아 돌려줌'],
+  { id: 'tiling', name: 'solve() (매칭)', role: '확장 경로를 못 찾을 때까지 반복', from: 'vector<pair<int, int>> solve() {', notes: [
+    ['l2r.assign(size_left, -1);', 'r2l.assign(size_right, -1);', '처음엔 아무것도 짝이 아니니 전부 -1'],
+    ['while (true) {', 'vector<bool> seen(size_left, false);', '바퀴마다 <code>update = false</code>, <code>seen</code> 을 모두 false 로'],
+    ['for (int l = 0; l < size_left; ++l) {', 'if (l2r[l] != -1) continue;', '왼쪽 정점을 차례로 — 이미 짝이 있으면 건너뜀'],
+    ['if (dfs(l, seen)) {', 'break;', 'l 에서 확장 경로를 찾으면 짝이 1 늘어남 → <code>update = true</code> 하고 for 를 나가 while 을 다시'],
+    ['if (!update) break;', null, '왼쪽 정점을 다 봤는데 확장 경로가 없으면 최대 매칭 → 끝'],
+    ['for (int l = 0; l < size_left; ++l) {#2', 'return res;', '<code>l2r[l]</code> 이 -1 이 아닌 l 마다 <code>{l, l2r[l]}</code> 를 res 에 넣어 돌려줌'],
   ] },
 ]);
 fnCards($('#fnTile3'), [
-  { id: 'tiling', name: 'solve(board) — 보드에 반영', role: '짝 → 도미노 모양', from: 'const vector<pair<int, int>>& res = bm.solve();', to: 'return res.size();', notes: [
-    ['const vector<pair<int, int>>& res = bm.solve();', null, '최대 매칭'],
-    ['int li = l / W, lj = l % W;', 'int ri = r / W, rj = r % W;', '정점 번호 → 행 = 번호 / W, 열 = 번호 % W'],
-    ['if (li == ri) {', "board[ri][rj] = '-';", "같은 행 → 가로 도미노 '-'"],
-    ['} else {', "board[ri][rj] = '|';", "같은 열 → 세로 도미노 '|'"],
-    ['return res.size();', null, '도미노 수 = 매칭 수'],
+  { id: 'tiling', name: 'solve(board) — 보드에 반영', role: '짝 → 도미노 모양 (- 또는 |)', from: 'const vector<pair<int, int>>& res = bm.solve();', to: 'return res.size();', notes: [
+    ['const vector<pair<int, int>>& res = bm.solve();', null, '이분 매칭의 답 res = (왼쪽 l, 짝 r) 쌍들'],
+    ['int li = l / W, lj = l % W;', 'int ri = r / W, rj = r % W;', '칸 번호를 다시 좌표로 (<code>i * W + j</code> 를 거꾸로): 행 = 번호 / W, 열 = 번호 % W'],
+    ['if (li == ri) {', "board[ri][rj] = '-';", "같은 행이면 <b>가로</b> 도미노 → 두 칸에 '-'"],
+    ['} else {', "board[ri][rj] = '|';", "아니면(위아래) <b>세로</b> 도미노 → 두 칸에 '|'"],
+    ['return res.size();', null, '놓은 도미노 수 = 짝의 수. board 는 <b>참조</b>로 받아서 바꾼 것이 main 에도 남음'],
   ] },
   { id: 'tiling', name: 'main()', role: '입력 · 출력', from: 'int main()', notes: [
-    ['cin >> H >> W;', 'for (string& row : board) cin >> row;', '세로 H 가로 W, 보드 H 줄'],
-    ['int max_num = solve(board);', null, 'solve 가 ① ② ③ 을 모두 하고 보드를 고쳐 둠 (board 를 참조로 받음)'],
-    ['cout << "num of domino: "', 'for (const string& row : board) cout << row << endl;', '도미노 수와 고쳐진 보드 출력'],
+    ['cin >> H >> W;', 'for (string& row : board) cin >> row;', '세로 H, 가로 W 와 보드 H 줄'],
+    ['int max_num = solve(board);', null, 'solve 가 ① ② ③ 을 모두 하고 board 를 도미노 모양으로 바꿔 둠'],
+    ['cout << "num of domino: "', 'for (const string& row : board) cout << row << endl;', '도미노 수와 바뀐 board 를 줄마다 출력'],
   ] },
 ]);
 
