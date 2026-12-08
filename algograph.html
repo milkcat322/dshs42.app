@@ -43,6 +43,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 시험에 문제로 바로 나오지 않는 칸(Union-Find · 한눈에)은 연하게 */
 .nav button.soft{opacity:.5;font-weight:500;border-style:dashed}
 .nav button.soft:hover,.nav button.soft.on{opacity:.85}
+/* 큰 탭(최단거리 · 백트래킹) 아래 작은 탭 */
+.nav.sub{margin:-8px 0 16px;padding:8px 0 0 12px;border-left:3px solid var(--acc);gap:5px}
+.nav.sub[hidden]{display:none}
+.nav.sub button{padding:4px 12px;font-size:13px}
+.nav.sub button.on{background:var(--acc-bg);border-color:var(--acc);color:var(--acc)}
 section.view>h2{font-size:20px;margin:6px 0 10px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media(max-width:820px){.grid2{grid-template-columns:1fr}}
@@ -191,6 +196,7 @@ html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
 <h1>그래프 · 백트래킹 정리 <small>박지훈T 기말 범위</small></h1>
 <p class="lead">프린트 예제를 그대로 넣었어요. ▶ 를 누르거나 슬라이더를 움직여 한 단계씩 넘겨 보세요. 직접 구현은 '코드 빈칸' 칸에서 해요.</p>
 <div class="nav" id="nav"></div>
+<div class="nav sub" id="subnav" hidden></div>
 
 <!-- ───────── Union-Find ───────── -->
 <section class="view" id="v-uf" hidden>
@@ -1269,22 +1275,33 @@ for (const [key, list] of Object.entries(IO_EX)) {
 }
 
 // ───────── 칸 고르기 (이 기기에 기억) ─────────
+// 큰 탭: 시험 네 문제(MST · DAG · 최단거리 · 백트래킹) 순서. 최단거리 · 백트래킹은 아래 줄에 작은 탭(칸)을 둔다.
+// 기억(algograph-tab)과 공부 기록(learn-track)은 지금처럼 칸 이름(dij · bf · nm · nq …)으로 남는다.
 {
-  // 2026-12-08 기말 범위(MST · DAG · 최단거리 · 백트래킹)에 맞춰 힙 · 트리 · DFS·BFS 칸을 뺌 — 예전에 기억된 칸은 가까운 칸으로
-  const TABS = [['mst', 'MST'], ['uf', 'Union-Find'], ['topo', '위상정렬'], ['dij', '다익스트라'], ['bf', '벨만포드'], ['nm', 'N과 M'], ['nq', 'N-Queen'], ['sum', '한눈에']];
+  // 2026-12-08 기말 범위에 맞춰 힙 · 트리 · DFS·BFS 칸을 뺌 — 예전에 기억된 칸은 가까운 칸으로
+  const TABS = [['mst', 'MST'], ['uf', 'Union-Find'], ['topo', '위상정렬'], ['sp', '최단거리', [['dij', '다익스트라'], ['bf', '벨만포드']]], ['bt', '백트래킹', [['nm', 'N과 M'], ['nq', 'N-Queen']]], ['sum', '한눈에']];
   const SOFT = { uf: '크루스칼 안에서만 나와요 (따로 나오는 문제 아님)', sum: '전체 요약' };   // 시험에 문제로 바로 나오지 않는 칸 → 연하게
+  const VIEWS = TABS.flatMap(([k, , sub]) => (sub ? sub.map((x) => x[0]) : [k]));
+  const groupOf = (v) => TABS.find(([k, , sub]) => (sub ? sub.some((x) => x[0] === v) : k === v));
+  const last = {};   // 큰 탭마다 마지막에 본 작은 탭
   let at = 'mst';
-  try { let s = localStorage.getItem('algograph-tab'); s = { sp: 'dij', bt: 'nm', dfs: 'nm', heap: 'mst', tree: 'mst' }[s] || s; if (TABS.some((t) => t[0] === s)) at = s; } catch (e) {}
-  const nav = $('#nav');
+  try { let s = localStorage.getItem('algograph-tab'); s = { sp: 'dij', bt: 'nm', dfs: 'nm', heap: 'mst', tree: 'mst' }[s] || s; if (VIEWS.includes(s)) at = s; } catch (e) {}
+  const nav = $('#nav'), subnav = $('#subnav');
   nav.innerHTML = TABS.map(([k, l]) => `<button data-t="${k}"${SOFT[k] ? ` class="soft" title="${SOFT[k]}"` : ''}>${l}</button>`).join('');
   const open = (k) => {
+    if (!VIEWS.includes(k)) { const g = TABS.find((t) => t[0] === k); k = g && g[2] ? last[k] || g[2][0][0] : 'mst'; }   // 큰 탭 이름이 오면 그 안의 칸으로
     at = k;
-    nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === k));
+    const g = groupOf(k);
+    if (g[2]) last[g[0]] = k;
+    nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === g[0]));
+    subnav.hidden = !g[2];
+    if (g[2]) subnav.innerHTML = g[2].map(([sk, sl]) => `<button data-t="${sk}"${sk === k ? ' class="on"' : ''}>${sl}</button>`).join('');
     document.querySelectorAll('section.view').forEach((s) => (s.hidden = s.id !== 'v-' + k));
     try { localStorage.setItem('algograph-tab', k); } catch (e) {}
   };
-  window.agOpen = (k) => { open(k); scrollTo({ top: 0 }); if (window.AG_EMBED) try { window.frameElement.scrollIntoView({ block: 'start' }); } catch (x) {} };
-  nav.onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { open(b.dataset.t); if (window.AG_EMBED) try { window.frameElement.scrollIntoView({ block: 'start' }); } catch (x) {} } };
+  const toTop = () => { if (window.AG_EMBED) try { window.frameElement.scrollIntoView({ block: 'start' }); } catch (x) {} };
+  window.agOpen = (k) => { open(k); scrollTo({ top: 0 }); toTop(); };
+  nav.onclick = subnav.onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { open(b.dataset.t); toTop(); } };
   open(at);
 }
 
