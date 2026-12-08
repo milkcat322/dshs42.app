@@ -83,6 +83,18 @@ table.t{border-collapse:collapse;font-size:13px;margin:4px 0 8px;max-width:100%}
 table.t th,table.t td{border:1px solid var(--line);padding:3px 8px;text-align:center}
 table.t th{background:var(--soft);font-weight:600;color:var(--muted)}
 table.t td.hi{background:var(--acc-bg);color:var(--acc);font-weight:700}
+/* Union-Find: unite · rnk */
+.ufr-h{margin-top:26px}
+table.ufl td{text-align:left;vertical-align:top}
+table.ufl td:first-child{white-space:nowrap}
+.ufcmp-q{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
+.ufcmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.ufcmp figure{margin:0}
+.ufcmp svg.g{max-width:240px;margin:0 auto}
+.ufcmp figcaption{margin-top:6px;font-size:13px;text-align:center}
+.ufcmp figcaption.ok{color:var(--ok)}
+.ufcmp figcaption.no{color:var(--bad, #d9534f)}
+@media(max-width:520px){.ufcmp{grid-template-columns:1fr}}
 table.t td.ok{background:var(--ok-bg);color:var(--ok);font-weight:700}
 table.t td.bad{background:var(--bad-bg);color:var(--bad)}
 table.t td.dim{color:var(--muted)}
@@ -233,8 +245,43 @@ html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
     </ul></div>
   </div>
   <div class="player" id="p-uf"></div>
+
+  <!-- 크루스칼 코드의 find · unite · rnk (코드 빈칸 '크루스칼' 의 struct UnionFind 와 같은 코드) -->
+  <h2 class="ufr-h">크루스칼 코드의 <code>unite</code> · <code>rnk</code> 이해하기</h2>
+  <div class="grid2">
+    <div class="card"><h3><code>rnk</code> 는 뭐예요?</h3><ul>
+      <li><code>rnk[x]</code> = x 가 <b>루트</b>인 트리의 <b>높이</b>(루트에서 가장 아래 노드까지 몇 칸 내려가는지)를 적어 둔 값</li>
+      <li>처음엔 모두 <b>0</b> — 점 하나짜리 트리라 높이 0 (<code>rnk(n + 1, 0)</code>)</li>
+      <li><b>루트의 rnk 만</b> 봐요 — 다른 루트 밑에 붙은 노드의 rnk 는 다시 쓰지 않아요 (아래 그림에서 루트 밑에만 <code>r=…</code> 표시)</li>
+      <li>find 의 경로 압축으로 트리가 실제로 낮아져도 rnk 는 안 줄여요 → 정확한 높이가 아니라 <b>높이의 상한</b>이라서 이름이 height 가 아니라 rank</li>
+      <li>쓰는 까닭: 트리가 낮을수록 find 가 루트까지 빨리 올라가요</li>
+    </ul></div>
+    <div class="card"><h3><code>unite(a, b)</code> 한 줄씩</h3>
+      <div class="tw"><table class="t ufl">
+        <tr><th>코드</th><th>뜻</th></tr>
+        <tr><td><code>a = find(a);</code><br><code>b = find(b);</code></td><td>a, b 를 <b>각자의 루트</b>로 바꿔요 — 합치는 건 정점이 아니라 <b>루트끼리</b></td></tr>
+        <tr><td><code>if (a == b) return false;</code></td><td>루트가 같음 = 이미 같은 집합 → 이 간선을 넣으면 <b>사이클</b> → 크루스칼은 이 간선을 버림</td></tr>
+        <tr><td><code>if (rnk[a] &lt; rnk[b])</code><br><code>&nbsp;&nbsp;swap(a, b);</code></td><td>a 가 <b>더 높은(같거나)</b> 트리의 루트가 되게 바꿔 둠</td></tr>
+        <tr><td><code>parent[b] = a;</code></td><td><b>낮은 트리(b)</b> 를 <b>높은 트리(a)</b> 밑에 붙임</td></tr>
+        <tr><td><code>if (rnk[a] == rnk[b])</code><br><code>&nbsp;&nbsp;rnk[a]++;</code></td><td>높이가 <b>같았을 때만</b> 붙인 뒤 한 층 높아짐 (다르면 높이 그대로)</td></tr>
+        <tr><td><code>return true;</code></td><td>합쳤음 → 크루스칼은 이 간선을 고름</td></tr>
+      </table></div>
+    </div>
+  </div>
+  <div class="card ufcmp-card"><h3>왜 낮은 트리를 높은 트리 밑에 붙일까?</h3>
+    <p class="ufcmp-q">높이 2 인 트리(루트 1, <code>rnk[1] = 2</code>)와 점 하나(4, <code>rnk[4] = 0</code>)를 합칠 때</p>
+    <div class="ufcmp">
+      <figure><svg class="g" id="ufc-good"></svg><figcaption class="ok">✓ 높은 쪽(1) 밑에 낮은 쪽(4) → 높이 <b>2 그대로</b></figcaption></figure>
+      <figure><svg class="g" id="ufc-bad"></svg><figcaption class="no">✕ 낮은 쪽(4) 밑에 높은 쪽(1) → 높이 <b>3</b> 으로 늘어남</figcaption></figure>
+    </div>
+    <ul>
+      <li>그래서 <code>rnk[a] &lt; rnk[b]</code> 면 <code>swap</code> 해서 a 를 높은 쪽으로 만든 뒤, 늘 <code>parent[b] = a</code> 로 붙여요</li>
+      <li>높이가 같으면(둘 다 k) 어느 쪽을 붙여도 한 층 늘어나 k+1 → <code>rnk[a]++</code></li>
+    </ul>
+  </div>
+  <div class="player" id="p-ufr"></div>
   <div class="card exam"><h3>시험 범위</h3><ul>
-    <li>Union-Find 만 따로 구현하는 문제는 안 나와요 — <b>크루스칼 코드 안의</b> <code>find</code> · <code>unite</code> 로 나와요</li>
+    <li>Union-Find 만 따로 구현하는 문제는 안 나와요 — <b>크루스칼 코드 안의</b> <code>find</code> · <code>unite</code> 로 나와요 (위 'unite · rnk 따라가기' 의 코드가 그 코드)</li>
   </ul></div>
 </section>
 
@@ -604,6 +651,20 @@ const FLOWG = [
       ...ord.map((k, i) => [T[k][0], 0, 2 + i, 'p', T[k][1], T[k][2]])],
       e: [['s', 'nil'], ['nil', 'ret', '예'], ['nil', ord[0], '아니오'], [ord[0], ord[1]], [ord[1], ord[2]]] };
   }),
+  { sig: 'int find(int x) {', n: [
+    ['g0', 0, 0, 's', '루트 찾기 (x)', []],
+    ['g1', 0, 1, 'p', 'x 가 루트가 아니면 부모의 루트를 찾아 x 를 루트에 바로 붙이기 (경로 압축)', ['g1']],
+    ['g2', 0, 2, 'e', '루트 돌려주기', []],
+    ['n0', 1, 0, 's', '두 집합 합치기 (a, b)', []],
+    ['n1', 1, 1, 'p', 'a, b 를 각자의 루트로 바꾸기', ['n1']],
+    ['n2', 1, 2, 'd', '루트가 같나? (이미 같은 집합)', ['n2']],
+    ['nf', 2, 2, 'e', 'false — 사이클이라 버림', []],
+    ['n3', 1, 3, 'p', '높은 트리의 루트가 a 가 되게 (낮으면 swap)', ['n3']],
+    ['n4', 1, 4, 'p', '낮은 트리 b 를 a 밑에 붙이기', ['n4']],
+    ['n5', 1, 5, 'd', '높이가 같았나?', ['n5']],
+    ['n6', 2, 5, 'p', 'a 의 rnk 한 칸 올리기', ['n5']],
+    ['nt', 1, 6, 'e', 'true — 합침', ['n6']],
+  ], e: [['g0', 'g1'], ['g1', 'g2'], ['n0', 'n1'], ['n1', 'n2'], ['n2', 'nf', '예'], ['n2', 'n3', '아니오'], ['n3', 'n4'], ['n4', 'n5'], ['n5', 'n6', '예'], ['n5', 'nt', '아니오'], ['n6', 'nt', '', 'R', 16]] },
   { sig: 'sort(edges.begin()', n: [
     ['k0', 0, 0, 's', '간선을 가중치 작은 순으로 줄 세우기', ['k0']],
     ['k1', 0, 1, 'p', '다음 간선 보기', ['k1']],
@@ -832,6 +893,101 @@ bool isUnion(int x,int y){
   scenBtns(p, ['프린트 예제', '경로 압축 Find(8)', '필기: 1→2→3→4 에서 Find(1)'], (k) => p.set(S[k]()));
   p.set(S[0]());
   MINI.push({ key: 'uf', render: p.render, frames: S[0] });
+}
+
+// ═════════ Union-Find: 크루스칼 코드의 unite · rnk ═════════
+// 코드 빈칸 '크루스칼' 의 struct UnionFind 와 같은 코드. 루트 밑의 r=… 는 rnk (루트만 표시)
+{
+  // 비교 그림 (같은 트리 두 가지로 붙이기)
+  const cmp = (id, par) => { const svg = $('#' + id); if (svg) drawGraph(svg, forest(par, [1, 2, 3, 4], 240), { sub: Object.fromEntries([1, 2, 3, 4].filter((i) => par[i] === i).map((i) => [i, 'r=' + (id === 'ufc-good' ? 2 : 3)])) }); };
+  cmp('ufc-good', [0, 1, 1, 2, 1]);
+  cmp('ufc-bad', [0, 4, 1, 2, 4]);
+
+  const RK_CODE = `
+int find(int x) {
+    if (parent[x] != x) parent[x] = find(parent[x]); //@g1
+    return parent[x]; //@g1
+}
+bool unite(int a, int b) {
+    a = find(a); //@n1
+    b = find(b); //@n1
+    if (a == b) return false; //@n2
+    if (rnk[a] < rnk[b]) swap(a, b); //@n3
+    parent[b] = a; //@n4
+    if (rnk[a] == rnk[b]) rnk[a]++; //@n5
+    return true; //@n6
+}`;
+  // ops: [[a, b], …] = unite(a, b) 를 부르는 순서 · names: 정점 이름 (없으면 번호) · tail: 끝 메시지
+  function rkFrames(n, ops, names, tail) {
+    const ids = Array.from({ length: n }, (_, k) => k + 1), N = (i) => names ? names[i - 1] : String(i);
+    const par = [0, ...ids], rnk = Array(n + 1).fill(0);
+    let at = -1, va = null, vb = null; const ret = [];
+    const F = [], fr = (hi, msg, ln = []) => F.push({ par: par.slice(), rnk: rnk.slice(), ids, hi, msg, ln, ops, at, va, vb, ret: ret.slice(), N });
+    fr({}, '처음: 모두 자기 자신이 루트 (<code>parent[i] = i</code>) · 모든 <code>rnk</code> 가 0 (점 하나짜리 트리)');
+    const find = (x) => {
+      const path = [x]; while (par[path[path.length - 1]] !== path[path.length - 1]) path.push(par[path[path.length - 1]]);
+      const root = path[path.length - 1], moved = [];
+      for (const v of path) if (v !== root && par[v] !== root) { par[v] = root; moved.push(v); }
+      return { root, path, moved };
+    };
+    for (const [x, y] of ops) {
+      at++; va = x; vb = y;
+      fr({ [x]: 'seen', [y]: 'seen' }, `<code>unite(${N(x)}, ${N(y)})</code> — ${N(x)} 와 ${N(y)} 를 같은 집합으로 합치려 해요`);
+      const fa = find(x), fb = find(y), a = fa.root, b = fb.root;
+      va = a; vb = b;
+      const pth = (f, v) => f.path.length > 1 ? `${f.path.map(N).join(' → ')} 따라 올라가 ` : `${N(v)} 가 바로 루트라 `;
+      const mv = [...fa.moved, ...fb.moved];
+      fr({ [x]: 'seen', [y]: 'seen', [a]: 'cur', [b]: 'cur' },
+        `<code>a = find(${N(x)})</code>: ${pth(fa, x)}<b>${N(a)}</b> · <code>b = find(${N(y)})</code>: ${pth(fb, y)}<b>${N(b)}</b> → 이제 a, b 는 <b>루트</b>`
+        + (mv.length ? ` (find 가 지나간 ${mv.map(N).join(', ')} 를 루트에 바로 붙였어요 — 경로 압축)` : ''), ['g1', 'n1']);
+      if (a === b) {
+        ret.push(false);
+        fr({ [a]: 'bad' }, `루트가 둘 다 <b>${N(a)}</b> → 이미 같은 집합 → <code>return false</code> (크루스칼: 넣으면 사이클이라 이 간선은 버림)`, ['n2']);
+        continue;
+      }
+      fr({ [a]: 'cur', [b]: 'cur' }, `루트가 다름 (${N(a)} ≠ ${N(b)}) → 다른 집합이라 합쳐요`, ['n2']);
+      let A = a, B = b;
+      if (rnk[A] < rnk[B]) {
+        [A, B] = [B, A]; va = A; vb = B;
+        fr({ [A]: 'done', [B]: 'cur' }, `<code>rnk[${N(a)}] = ${rnk[a]}</code> &lt; <code>rnk[${N(b)}] = ${rnk[b]}</code> → <code>swap</code>: 이제 <b>a = ${N(A)}</b> (높은 쪽) · b = ${N(B)} (낮은 쪽)`, ['n3']);
+      } else {
+        fr({ [A]: 'done', [B]: 'cur' }, `<code>rnk[${N(A)}] = ${rnk[A]}</code> ${rnk[A] === rnk[B] ? '=' : '&gt;'} <code>rnk[${N(B)}] = ${rnk[B]}</code> → swap 안 함 (a = ${N(A)} 가 ${rnk[A] === rnk[B] ? '같은 높이' : '이미 높은 쪽'})`, ['n3']);
+      }
+      par[B] = A;
+      fr({ [A]: 'done', [B]: 'seen' }, `<code>parent[${N(B)}] = ${N(A)}</code> → ${N(B)} 트리를 ${N(A)} 밑에 붙였어요`, ['n4']);
+      if (rnk[A] === rnk[B]) {
+        rnk[A]++;
+        fr({ [A]: 'done' }, `높이가 같았어요 (둘 다 ${rnk[A] - 1}) → 한 층 높아짐: <code>rnk[${N(A)}]++</code> → <b>${rnk[A]}</b> · <code>return true</code>`, ['n5', 'n6']);
+      } else {
+        fr({ [A]: 'done' }, `높이가 달랐어요 (${rnk[A]} &gt; ${rnk[B]}) → 낮은 트리가 밑에 들어가서 높이 그대로 · <code>rnk[${N(A)}] = ${rnk[A]}</code> · <code>return true</code>`, ['n6']);
+      }
+      ret.push(true);
+    }
+    at = ops.length; va = vb = null;
+    fr({}, tail || '모두 실행했어요');
+    return F;
+  }
+  const p = makePlayer($('#p-ufr'), 'unite · rnk 따라가기 (크루스칼 코드)', (f) => {
+    const G = forest(f.par, f.ids);
+    G.nodes.forEach((nd) => { nd.label = f.N(nd.id); });
+    const sub = Object.fromEntries(f.ids.filter((i) => f.par[i] === i).map((i) => [i, 'r=' + f.rnk[i]]));
+    const row = (lab, v, cls) => `<tr><th>${lab}</th>${f.ids.map((i) => `<td class="${cls(i)}">${v(i)}</td>`).join('')}</tr>`;
+    return { code: RK_CODE, G, fr: { n: f.hi, sub }, msg: f.msg,
+      panel: `<div class="lab">부르는 순서 (크루스칼이 고르는 간선 순)</div><ul class="el mono">${f.ops.map(([x, y], k) =>
+          `<li class="${k === f.at ? 'hi' : k < f.at ? 'ok' : ''}">unite(${f.N(x)}, ${f.N(y)})${k < f.ret.length ? ` → ${f.ret[k] ? 'true' : '<b>false</b>'}` : ''}</li>`).join('')}</ul>`
+        + (f.va !== null ? `<div class="lab">지금 변수</div><div class="mono" style="font-size:13px;margin-bottom:6px">a = ${f.N(f.va)} · b = ${f.N(f.vb)}</div>` : '')
+        + `<div class="lab">배열 (rnk 는 루트 것만 의미 있음 · 흐린 칸은 안 씀)</div><div class="tw"><table class="t"><tr><th>i</th>${f.ids.map((i) => `<th>${f.N(i)}</th>`).join('')}</tr>`
+        + row('parent', (i) => f.N(f.par[i]), (i) => f.par[i] !== i ? 'hi' : 'dim')
+        + row('rnk', (i) => f.rnk[i], (i) => f.par[i] === i ? (f.rnk[i] ? 'hi' : '') : 'dim') + `</table></div>` };
+  });
+  const MST_NM = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];   // MST 칸의 프린트 그래프 (A~G = 1~7), 가중치 오름차순
+  const S = [
+    () => rkFrames(4, [[1, 2], [3, 4], [1, 3], [2, 4]], null, '같은 높이끼리 합칠 때만 rnk 가 1 늘어요 · 마지막 unite(2, 4) 는 이미 같은 집합이라 false'),
+    () => rkFrames(5, [[1, 2], [3, 1], [4, 5], [5, 3]], null, 'unite(3, 1) 은 swap 해서 3 을 1 밑에 · unite(5, 3) 은 5, 3 이 아니라 루트 4, 1 끼리 합쳤어요'),
+    () => rkFrames(7, [[5, 7], [1, 2], [5, 6], [2, 4], [1, 4], [3, 6], [4, 5]], MST_NM, 'MST 칸의 크루스칼과 같은 순서 — false 인 (A, D) 만 버려지고 간선 6 개를 골랐어요'),
+  ];
+  scenBtns(p, ['같은 높이 → rnk +1', '높이가 다르면 swap', 'MST 예제 (A~G)'], (k) => p.set(S[k]()));
+  p.set(S[0]());
 }
 
 // ═════════ MST ═════════
