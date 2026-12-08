@@ -274,11 +274,7 @@ html.embed #nl-badge-frame, html.embed #nl-hud-frame { display: none !important;
     <div class="progress"><span id="progText"></span><div class="bar"><i id="progBar"></i></div></div>
     <div id="cats"></div>
     <div class="side-actions">
-      <button class="btn small" id="newBtn">+ 문제 추가</button>
-      <button class="btn small" id="exportBtn">내보내기</button>
-      <button class="btn small" id="importBtn">가져오기</button>
-      <button class="btn small ghost" id="resetProgBtn">기록 초기화</button>
-      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button class="btn small" id="resetProgBtn" title="모든 문제의 풀이 기록과 입력한 답을 지워요">문제 초기화</button>
     </div>
   </aside>
   <main id="main"><div class="wrap" id="view"></div></main>
@@ -635,8 +631,7 @@ function openProblem(id, keepScroll) {
   renderSide();
   const saved = savedAnswers(p);
   const lv = '★'.repeat(p.level || 1);
-  let h = `<div class="ptitle"><h2>${esc(p.title)}</h2><button class="btn small bm-btn" id="bmBtn" title="북마크 (B)"></button><span class="tag">${esc(p.cat)}</span>${p.src ? `<span class="tag">${esc(p.src)}</span>` : ''}<span class="tag">${lv}</span>
-    ${p.custom ? `<button class="btn small" id="editBtn">편집</button>` : `<button class="btn small" id="dupBtn" title="이 문제를 복사해서 내 문제로 수정">복제해서 수정</button>`}</div>
+  let h = `<div class="ptitle"><h2>${esc(p.title)}</h2><button class="btn small bm-btn" id="bmBtn" title="북마크 (B)"></button><span class="tag">${esc(p.cat)}</span>${p.src ? `<span class="tag">${esc(p.src)}</span>` : ''}<span class="tag">${lv}</span></div>
     <div class="desc">${p.desc || ''}</div>${examplesHtml(p)}${modeBarHtml()}${fnBarHtml(base)}${!blanksOf(p).length && fnsOf(base).length ? '<p class="muted reqs-empty">모든 함수가 On이에요. 직접 구현할 함수를 하나 이상 Off로 바꾸세요.</p>' : ''}
     ${mode === 'look' ? `<div class="look${hideRef ? ' hide-ref' : ''}" id="lookBox">
       <div class="pane ref"><div class="pane-h">원래 코드 <span class="muted">노란 칸 = 오른쪽에서 뚫린 곳</span><button class="btn small" id="hideRefBtn">${hideRef ? '왼쪽 보이기' : '왼쪽 가리기'}</button></div>
@@ -677,8 +672,6 @@ function openProblem(id, keepScroll) {
     $('#resultBox').innerHTML = '';
     persistAnswers(p); inputs[0]?.focus(); };
   $('#revealBtn').onclick = () => reveal(p);
-  if (base.custom) $('#editBtn').onclick = () => openEditor(base);
-  else $('#dupBtn').onclick = () => openEditor(Object.assign({}, base, { id: null, title: base.title + ' (내 버전)', custom: true }));
   $('#main').scrollTop = keepScroll ? scroll : 0;
   if (!keepScroll) inputs[0]?.focus({ preventScroll: true });
 }
@@ -1439,40 +1432,8 @@ $('#deleteProb').onclick = () => {
   bookmarks = bookmarks.filter(x => x !== editing.id); store.set('bookmarks', bookmarks);
   $('#editDlg').close(); currentId = null; renderSide(); openProblem(allProblems()[0].id);
 };
-$('#newBtn').onclick = () => openEditor(null);
 
-/* ───────── 내보내기 · 가져오기 ───────── */
-$('#exportBtn').onclick = () => {
-  const data = { app: 'code-blank-practice', version: 1, custom, progress, bookmarks };
-  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-  a.download = `자구알_백업_${new Date().toISOString().slice(0, 10)}.json`; a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-$('#importBtn').onclick = () => $('#importFile').click();
-$('#importFile').onchange = async e => {
-  const f = e.target.files[0]; e.target.value = '';
-  if (!f) return;
-  try {
-    const j = JSON.parse(await f.text());
-    const list = Array.isArray(j) ? j : (j.custom || []);
-    let n = 0;
-    for (const q of list) {
-      if (!q || !q.title || !q.code || !Array.isArray(q.tests)) continue;
-      const item = { id: q.id && !BUILTIN.some(b => b.id === q.id) ? q.id : 'c-' + Date.now().toString(36) + n,
-        title: String(q.title), cat: String(q.cat || '내 문제'), level: +q.level || 1, desc: esc(String(q.desc || '').replace(/<\/?b>/g, '')),
-        code: String(q.code), tests: q.tests.map(t => ({ in: String(t.in ?? ''), out: String(t.out ?? '') })), custom: true };
-      const i = custom.findIndex(c => c.id === item.id);
-      if (i >= 0) custom[i] = item; else custom.push(item);
-      n++;
-    }
-    if (j.progress && typeof j.progress === 'object' && confirm('백업에 들어 있는 풀이 기록과 북마크도 합칠까요?')) {
-      progress = Object.assign({}, j.progress, progress); saveProgress();
-      if (Array.isArray(j.bookmarks)) { bookmarks = [...new Set(bookmarks.concat(j.bookmarks.map(String)))]; store.set('bookmarks', bookmarks); }
-    }
-    store.set('custom', custom); renderSide(); toast(`문제 ${n}개를 가져왔어요`);
-  } catch (err) { toast('파일을 읽지 못했어요: ' + err.message); }
-};
+/* 문제 추가 · 복제 · 내보내기 · 가져오기 버튼은 2026-12-08 사용자 요청으로 없앰 (문제 초기화만 남김) */
 $('#resetProgBtn').onclick = () => {
   if (!confirm('모든 문제의 풀이 기록과 입력한 답을 지울까요? (내가 만든 문제는 남아요)')) return;
   progress = {}; saveProgress(); renderSide(); if (currentId) openProblem(currentId);
@@ -1488,7 +1449,7 @@ syncModeClass();
 const last = store.get('last', null);
 if (findProblem(last)) openProblem(last);
 else if (allProblems().length) openProblem(allProblems()[0].id);
-else $('#view').innerHTML = '<div class="empty">왼쪽 아래 "+ 문제 추가"로 첫 문제를 만들어 보세요.</div>';
+else $('#view').innerHTML = '<div class="empty">문제가 없어요.</div>';
 if (!store.get('seenIntro', false)) { store.set('seenIntro', true); setTimeout(() => toast('AI 오답 분석을 쓰려면 오른쪽 위 "설정"에서 무료 API 키를 넣어 주세요'), 600); }
 </script>
 <!-- 공부 페이지 사용 기록 (learnuse.sql) -->
