@@ -469,6 +469,8 @@
   .exam-item.other { background: color-mix(in srgb, var(--text) 3%, transparent); border: 1px solid var(--border); color: var(--text-muted); font-weight: 400; }
   .exam-item .ban { white-space: nowrap; margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; opacity: 0.85; }
   .exam-item .chk { font-size: 11px; }
+  .exam-item .nm { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .exam-item .room { font-size: 10.5px; font-weight: 500; opacity: 0.85; }
   .exam-foot { font-size: 11.5px; color: var(--text-muted); line-height: 1.7; margin-top: 12px; padding: 11px 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
   .exam-line { font-size: 12px; color: var(--accent2); margin-top: 6px; font-weight: 600; }
   .late-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
@@ -2238,36 +2240,37 @@ function buildGpaPanel(name, keepState) {
 // ===== 기말고사 (2026-12-14 ~ 18, 학사일정 '2차 지필평가') =====
 // 중간고사 탭(ea4b701 에서 지움)과 같은 모양. 시험이 끝나면 탭 · 과목 화면의 기말고사 줄을 함께 지웁니다.
 // key 는 SCHOOL_DATA 의 과목 이름 (student.classes 의 키)
+// rooms: 분반 → 고사실 (학교 '2학년 2차 지필평가 응시 현황' 의 응시 표시 = 분반). 한 분반이 두 교실로 나뉘면 { 반: 교실 } (examRoom)
 const EXAM_TITLE = '2026학년도 2학기 기말고사';
 const EXAM_SCHEDULE = [
   { date: '12/14', iso: '2026-12-14', dow: '월', slots: [
     { band: '2교시', time: '09:20~10:10', items: [
-      { name: '자료구조와 알고리즘', key: '자료구조와 알고리즘' } ] },
+      { name: '자료구조와 알고리즘', key: '자료구조와 알고리즘', rooms: {"A반":"2-1 교실","B반":"2-2 교실","C반":"2-3 교실"} } ] },
     { band: '4교시', time: '11:20~12:10', items: [
-      { name: '매체와 언어생활 탐구', key: '매체언어' },
-      { name: '화법과 의사소통', key: '화법소통' } ] }
+      { name: '매체와 언어생활 탐구', key: '매체언어', rooms: {"A반":"2-1 교실","B반":"2-2 교실","C반":"2-3 교실","D반":"2-4 교실"} },
+      { name: '화법과 의사소통', key: '화법소통', rooms: {"A반":"2-5 교실 (집현전)","B반":"2-6 교실 (훈민정음)"} } ] }
   ]},
   { date: '12/15', iso: '2026-12-15', dow: '화', slots: [
     { band: '3·4교시', time: '10:50~12:10<br>(80분)', items: [
-      { name: '미적분학II', key: '미적분학2' },
-      { name: '응용수학', key: '응용수학' } ] }
+      { name: '미적분학II', key: '미적분학2', rooms: {"A반":"2-1 교실","B반":"2-2 교실","C반":"2-3 교실","D반":"2-4 교실"} },
+      { name: '응용수학', key: '응용수학', rooms: {"A반":"2-5 교실 (집현전)","B반":"2-6 교실 (훈민정음)"} } ] }
   ]},
   { date: '12/16', iso: '2026-12-16', dow: '수', slots: [
     { band: '2교시', time: '09:20~10:10', items: [
-      { name: '일반지구과학', key: '일반지구과학' } ] },
+      { name: '일반지구과학', key: '일반지구과학', rooms: {"A반":"2-5 교실 (집현전)"} } ] },
     { band: '3·4교시', time: '10:50~12:10<br>(80분)', items: [
-      { name: '일반화학I', key: '일반화학1' } ] }
+      { name: '일반화학I', key: '일반화학1', rooms: {"A반":"2-1 교실","B반":{"1":"2-2 교실","2":"2-2 교실","3":"2-2 교실","4":"2-2 또는 2-3 교실 (명단 확인)","5":"2-3 교실","6":"2-3 교실"},"C반":"2-4 교실","D반":"2-5 교실 (집현전)"} } ] }
   ]},
   { date: '12/17', iso: '2026-12-17', dow: '목', slots: [
     { band: '2교시', time: '09:20~10:10', items: [
-      { name: '인공지능 기반 정보과학 탐구', key: '인공지능정보' } ] },
+      { name: '인공지능 기반 정보과학 탐구', key: '인공지능정보', rooms: {"A반":{"1":"2-5 교실 (집현전)","2":"2-5 교실 (집현전)","3":"2-5 또는 2-6 교실 (명단 확인)","4":"2-6 교실 (훈민정음)","5":"2-6 교실 (훈민정음)","6":"2-6 교실 (훈민정음)"}} } ] },
     { band: '3·4교시', time: '10:50~12:10<br>(80분)', items: [
-      { name: '일반생물학', key: '일반생물학' },
-      { name: '일반화학II', key: '일반화학2' } ] }
+      { name: '일반생물학', key: '일반생물학', rooms: {"A반":"2-5 교실 (집현전)","B반":"2-6 교실 (훈민정음)"} },
+      { name: '일반화학II', key: '일반화학2', rooms: {"A반":"2-4 교실"} } ] }
   ]},
   { date: '12/18', iso: '2026-12-18', dow: '금', slots: [
     { band: '3·4교시', time: '10:50~12:10<br>(80분)', items: [
-      { name: '일반물리학II', key: '일반물리2' } ] }
+      { name: '일반물리학II', key: '일반물리2', rooms: {"A반":"2-1 교실","B반":"2-2 교실","C반":"2-3 교실","D반":"2-4 교실","E반":"2-5 교실 (집현전)"} } ] }
   ]}
 ];
 const EXAM_DOW_COLOR = { '월': '#a78bfa', '화': '#60a5fa', '수': '#34d399', '목': '#fb923c', '금': '#f472b6' };
@@ -2282,6 +2285,13 @@ function examDDay() {
   return { label: '종료', sub: '기말고사가 끝났어요' };
 }
 
+// 이 학생의 고사실 (분반 → 교실, 반으로 나뉘는 분반은 학번의 반으로)
+function examRoom(student, it) {
+  const r = it.rooms && it.rooms[student.classes[it.key]];
+  if (!r || typeof r === 'string') return r || '';
+  return r[Math.floor(student.id / 100) % 10] || '';
+}
+
 // 이 학생이 보는 시험만, 시작 · 끝 시각과 함께 (내 일정 달력 · 목록용)
 function myExams(name) {
   const student = SCHOOL_DATA[name], out = [];
@@ -2289,7 +2299,7 @@ function myExams(name) {
   EXAM_SCHEDULE.forEach(d => d.slots.forEach(sl => {
     const t = sl.time.match(/(\d\d:\d\d)~(\d\d:\d\d)/);
     sl.items.forEach(it => {
-      if (student.classes[it.key]) out.push({ name: it.name, date: d.date, dow: d.dow, band: sl.band, start: `${d.iso}T${t[1]}:00`, end: `${d.iso}T${t[2]}:00` });
+      if (student.classes[it.key]) out.push({ name: it.name, room: examRoom(student, it), date: d.date, dow: d.dow, band: sl.band, start: `${d.iso}T${t[1]}:00`, end: `${d.iso}T${t[2]}:00` });
     });
   }));
   return out;
@@ -2311,7 +2321,7 @@ function buildExamPanel(name) {
   const dd = examDDay();
   const mine = [];
   EXAM_SCHEDULE.forEach(d => d.slots.forEach(sl => sl.items.forEach(it => {
-    if (student.classes[it.key]) mine.push({ ...it, date: d.date, dow: d.dow, band: sl.band });
+    if (student.classes[it.key]) mine.push({ ...it, room: examRoom(student, it), date: d.date, dow: d.dow, band: sl.band });
   })));
 
   const days = EXAM_SCHEDULE.map(d => {
@@ -2320,7 +2330,7 @@ function buildExamPanel(name) {
       const items = sl.items.map(it => {
         const ban = student.classes[it.key];
         return ban
-          ? `<div class="exam-item mine"><span class="chk">✔</span>${it.name}<span class="ban">${ban}</span></div>`
+          ? `<div class="exam-item mine"><span class="chk">✔</span><span class="nm">${it.name}${examRoom(student, it) ? `<span class="room">📍 ${examRoom(student, it)}</span>` : ''}</span><span class="ban">${ban}</span></div>`
           : `<div class="exam-item other">${it.name}</div>`;
       }).join('');
       return `<div class="exam-slot"><div class="exam-band"><div class="bd">${sl.band}</div><div class="tm">${sl.time}</div></div><div class="exam-items">${items}</div></div>`;
@@ -2345,7 +2355,7 @@ function buildExamPanel(name) {
       const items = sl.items.map(it => {
         const ban = student.classes[it.key];
         return ban
-          ? `<div class="exam-item mine"><span class="chk">✔</span>${it.name}<span class="ban">${ban}</span></div>`
+          ? `<div class="exam-item mine"><span class="chk">✔</span><span class="nm">${it.name}${examRoom(student, it) ? `<span class="room">📍 ${examRoom(student, it)}</span>` : ''}</span><span class="ban">${ban}</span></div>`
           : `<div class="exam-item other">${it.name}</div>`;
       }).join('');
       return `<div class="eg-cell" style="grid-column:${c + 2};grid-row:${+n[0] + 1} / span ${n.length}"><div class="tm">${sl.time.replace('<br>', ' ')}</div>${items}</div>`;
@@ -2353,7 +2363,7 @@ function buildExamPanel(name) {
   </div>`;
 
   const myList = mine.length
-    ? mine.map(m => `<div class="exam-item mine" style="margin-bottom:6px"><span class="chk">✔</span>${m.name}<span class="ban">${m.date}(${m.dow}) ${m.band}</span></div>`).join('')
+    ? mine.map(m => `<div class="exam-item mine" style="margin-bottom:6px"><span class="chk">✔</span>${m.name}<span class="ban">${m.date}(${m.dow}) ${m.band}${m.room ? ` · ${m.room}` : ''}</span></div>`).join('')
     : '<div style="color:var(--text-dim);font-size:0.83rem">이번 기말고사에 보는 과목이 없어요.</div>';
 
   return `
@@ -2375,6 +2385,7 @@ function buildExamPanel(name) {
     ${grid}
     <div class="exam-foot">
       80분 시험(수학 · 화학 · 생물 · 물리)은 10:50에 시작합니다.<br>
+      📍 고사실은 학교 '2학년 2차 지필평가 응시 현황'의 분반별 교실이에요.<br>
       실기·수행평가는 이 표에 없으며, 최종 일정은 학교 공지를 확인하세요.
     </div>`;
 }

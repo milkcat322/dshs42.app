@@ -1499,13 +1499,13 @@ function examList() {
 }
 function examEvents() {
   return examList().map((x, i) => ({
-    id: `exam:${i}`, title: `📝 ${x.name}`, start: x.start, end: x.end, allDay: false, editable: false,
+    id: `exam:${i}`, title: `📝 ${x.name}${x.room ? ` · ${x.room}` : ""}`, start: x.start, end: x.end, allDay: false, editable: false,
     classNames: ["c-school"], extendedProps: { kind: "exam" },
   }));
 }
 function examAgenda() {
   return examList().map((x, i) => ({
-    kind: "exam", id: String(i), title: `📝 ${x.name}`, at: new Date(x.start), end: new Date(x.end), allDay: false, done: false, color: "school", tag: x.band,
+    kind: "exam", id: String(i), title: `📝 ${x.name}${x.room ? ` · ${x.room}` : ""}`, at: new Date(x.start), end: new Date(x.end), allDay: false, done: false, color: "school", tag: x.band,
   }));
 }
 function examBanner() {
@@ -1518,7 +1518,7 @@ function examBanner() {
     <span class="exam-dday">${dd.label}</span>
     <span class="exam-hero-tx">
       <span class="exam-hero-title">기말고사 · 내 시험 ${list.length}과목</span>
-      <span class="exam-hero-sub">${next ? `다음 시험 ${esc(next.date)}(${next.dow}) ${esc(next.band)} ${esc(next.name)}` : esc(dd.sub)}</span>
+      <span class="exam-hero-sub">${next ? `다음 시험 ${esc(next.date)}(${next.dow}) ${esc(next.band)} ${esc(next.name)}${next.room ? ` · ${esc(next.room)}` : ""}` : esc(dd.sub)}</span>
     </span>
     <span class="exam-bar-go" aria-hidden="true">›</span>
   </button>`;
