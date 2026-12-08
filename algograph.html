@@ -40,6 +40,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
 .nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
 .nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+/* 시험에 문제로 바로 나오지 않는 칸(Union-Find · 한눈에)은 연하게 */
+.nav button.soft{opacity:.5;font-weight:500;border-style:dashed}
+.nav button.soft:hover,.nav button.soft.on{opacity:.85}
 section.view>h2{font-size:20px;margin:6px 0 10px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 @media(max-width:820px){.grid2{grid-template-columns:1fr}}
@@ -1269,10 +1272,11 @@ for (const [key, list] of Object.entries(IO_EX)) {
 {
   // 2026-12-08 기말 범위(MST · DAG · 최단거리 · 백트래킹)에 맞춰 힙 · 트리 · DFS·BFS 칸을 뺌 — 예전에 기억된 칸은 가까운 칸으로
   const TABS = [['mst', 'MST'], ['uf', 'Union-Find'], ['topo', '위상정렬'], ['dij', '다익스트라'], ['bf', '벨만포드'], ['nm', 'N과 M'], ['nq', 'N-Queen'], ['sum', '한눈에']];
+  const SOFT = { uf: '크루스칼 안에서만 나와요 (따로 나오는 문제 아님)', sum: '전체 요약' };   // 시험에 문제로 바로 나오지 않는 칸 → 연하게
   let at = 'mst';
   try { let s = localStorage.getItem('algograph-tab'); s = { sp: 'dij', bt: 'nm', dfs: 'nm', heap: 'mst', tree: 'mst' }[s] || s; if (TABS.some((t) => t[0] === s)) at = s; } catch (e) {}
   const nav = $('#nav');
-  nav.innerHTML = TABS.map(([k, l]) => `<button data-t="${k}">${l}</button>`).join('');
+  nav.innerHTML = TABS.map(([k, l]) => `<button data-t="${k}"${SOFT[k] ? ` class="soft" title="${SOFT[k]}"` : ''}>${l}</button>`).join('');
   const open = (k) => {
     at = k;
     nav.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === k));
