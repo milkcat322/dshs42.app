@@ -8,21 +8,18 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { PROBLEMS } from "./algo-problems.mjs";
+import { PROBLEMS as ALL } from "./algo-problems.mjs";
+const PROBLEMS = ALL.filter((p) => !p.skip);   // skip = 시험에 안 나와 뺀 문제
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HTML = path.join(ROOT, "algo.html");
 const GRAPH = path.join(ROOT, "algograph.html");
 // 원리 이해(algograph.html) 재생 화면 → 같은 코드의 문제와, 재생 화면과 같은 입력인 테스트 번호(0부터 · 값은 표시할 말)
 const IO_MAP = {
-  heap: { "heap-max": {} },
-  uf: { "union-find": { 0: true } },
-  tree: { "tree-order": { 0: true } },
-  mst: { "mst-kruskal": { 1: "A~G = 1~7" }, "mst-prim": { 1: "A~G = 1~7" } },
+  mst: { "mst-kruskal": { 1: "A~G = 1~7" } },
   topo: { "topo-work": { 0: true } },
-  dij: { "sp-dijkstra": { 0: true }, "sp-dijkstra-path": { 0: true } },
+  dij: { "sp-dijkstra": { 0: true } },
   bf: { "sp-timemachine": { 0: "타임머신 예제 1", 1: "예제 2 (음수 사이클)" } },
-  dfs: { "dfs-bfs": { 0: true } },
   nm: { "n-m1": { 1: true } },
   nq: { "n-queen": { 0: true } },
 };
@@ -70,7 +67,7 @@ for (const p of PROBLEMS) {
     }
     tests.push({ in: t.in, out: cache[k] });
   }
-  const { tests: _, ...rest } = p;
+  const { tests: _, skip: __, ...rest } = p;
   out.push({ ...rest, tests });
 }
 for (const k of Object.keys(cache)) if (!used.has(k)) delete cache[k];   // 지금 문제에 없는 결과는 지움

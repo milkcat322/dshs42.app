@@ -8,12 +8,15 @@
 //   @@@fn 이름 / @@@fn! 이름   함수별 On/Off 칸 (! 는 처음에 Off = 직접 구현)
 //   @@정답@@            한 줄 빈칸
 // tests: [{ in }] — out 은 build-algo.mjs 가 채운다.
+// skip: "까닭" — 시험에 안 나와 코드 빈칸 · 원리 이해 입출력 예시에서 뺀 문제 (2026-12-08 선생님이 짚어 주신 기말 범위:
+//   MST = 크루스칼 · DAG = 작업 · 최단거리 = 최소비용 · 타임머신 · 웜홀 · 백트래킹 = N과 M (1) · N-Queen). 코드는 남겨 둔다.
 
 const P = "박지훈T 프린트", G = "이가연T 코드";
 
 export const PROBLEMS = [
   // ───────── 힙 ─────────
   {
+    skip: "힙은 시험 범위 밖",
     id: "heap-max", cat: "힙", level: 2, src: P, title: "최대 힙 (배열로 구현)",
     desc: "배열 heap[1..hn] 으로 최대 힙을 만든다. 자연수 x 가 들어오면 넣고(push), 0 이 들어오면 가장 큰 값을 빼서 출력한다(pop, 비어 있으면 0).\n부모 i/2 · 왼쪽 자식 i*2 · 오른쪽 자식 i*2+1\n입력: 연산 수 t, 다음 t줄에 x / 출력: 0 이 들어올 때마다 한 줄",
     tests: [
@@ -77,6 +80,7 @@ int main(){
 
   // ───────── Union-Find ─────────
   {
+    skip: "Union-Find 는 크루스칼 안에서만 (따로 안 나옴)",
     id: "union-find", cat: "Union-Find", level: 1, src: P, title: "Union-Find (경로 압축)",
     desc: "parent[i] 로 집합을 나타낸다. 루트는 parent[x] == x. Find 는 루트를 찾으면서 거쳐 간 노드를 루트에 바로 붙이고(경로 압축), Union 은 y 쪽 루트를 x 쪽 루트 밑에 붙인다.\nmain 은 프린트 그대로: Union(1,2) · Union(4,5) · Union(5,6) 뒤 parent 를 출력하고, Union(1,4) 전후로 2와 4가 같은 집합인지 출력한다.\n입력 없음",
     tests: [{ in: "" }],
@@ -130,6 +134,7 @@ int main(){
 
   // ───────── 트리 ─────────
   {
+    skip: "트리는 시험 범위 밖",
     id: "tree-level", cat: "트리", level: 1, src: P, title: "완전이진트리 레벨별 출력",
     desc: "완전이진트리를 배열 T[1..n] 에 넣었을 때 같은 깊이(레벨)의 노드를 한 줄씩 출력한다. 레벨 k 의 첫 번호는 1, 2, 4, 8 … 이고 그 레벨의 마지막 번호는 2*k-1.\n입력: n, 다음 줄에 n개의 수 / 출력: 레벨마다 한 줄 (수 뒤에 공백)",
     tests: [{ in: "7\n1 2 3 4 5 6 7\n" }, { in: "10\n9 4 7 1 3 6 2 8 5 10\n" }],
@@ -157,6 +162,7 @@ For each level print \`T[i]\` for \`i = k ... 2*k-1\` (but not past \`n\`) with 
 `,
   },
   {
+    skip: "트리는 시험 범위 밖",
     id: "tree-order", cat: "트리", level: 2, src: P, title: "트리 순회 (전위 · 중위 · 후위)",
     desc: "노드 A, B, C … 를 0, 1, 2 … 로 바꿔 a[x][0] = 왼쪽 자식, a[x][1] = 오른쪽 자식(없으면 -1)에 저장하고, A 에서 시작해 전위 · 중위 · 후위 순회 결과를 출력한다.\n전위 Root-L-R · 중위 L-Root-R · 후위 L-R-Root\n입력: n, 다음 n줄에 노드 왼쪽 오른쪽 (없으면 .) / 출력: 세 줄",
     tests: [
@@ -235,6 +241,7 @@ Store the left child \`y\` in \`a[x][0]\` and the right child \`z\` in \`a[x][1]
 
   // ───────── MST ─────────
   {
+    skip: "프림은 구현이 안 나옴 (원리만)",
     id: "mst-prim", cat: "MST", level: 2, src: P, title: "프림 (Prim)",
     desc: "1번 정점에서 시작해, 트리와 맞닿은 간선 중 가장 가벼운 것으로 아직 트리에 없는 정점을 하나씩 붙인다. priority_queue 는 큰 값이 먼저 나오므로 가중치에 - 를 붙여 넣는다 (pair 의 first = -가중치, second = 정점).\n입력: 정점 수 n, 간선 수 m, 다음 m줄에 a b c (무방향) / 출력: 최소 신장 트리의 가중치 합",
     tests: [
@@ -400,6 +407,7 @@ int main() {
 
   // ───────── 위상정렬 ─────────
   {
+    skip: "위상정렬은 작업만 나옴",
     id: "topo-line", cat: "위상정렬", level: 2, src: P, title: "줄 세우기 (위상정렬)",
     desc: "x 가 y 앞에 서야 한다는 비교 m개로 학생 n명을 줄 세운다. ind[y] = y 앞에 와야 하는 사람 수(진입 차수). 진입 차수가 0인 사람을 큐에 넣고, 꺼낼 때마다 출력하고 그 뒤 사람들의 진입 차수를 줄인다.\n입력: n m, 다음 m줄에 x y / 출력: 줄 선 순서 (수 뒤에 공백)",
     tests: [{ in: "3 2\n1 3\n2 3\n" }, { in: "4 2\n4 2\n3 1\n" }, { in: "6 6\n1 2\n1 3\n2 4\n3 4\n4 5\n6 5\n" }],
@@ -451,6 +459,7 @@ Repeat \`n\` times: take \`x\` from the front, print it (\`cout << x << ' '\`), 
 `,
   },
   {
+    skip: "위상정렬은 작업만 나옴",
     id: "topo-pq", cat: "위상정렬", level: 2, src: P, title: "문제집 (위상정렬 + 우선순위 큐)",
     desc: "줄 세우기와 같지만, 풀 수 있는 문제가 여러 개면 번호가 작은 것부터 푼다. priority_queue 는 큰 값이 먼저 나오므로 -번호를 넣는다.\n입력: n m, 다음 m줄에 x y (x 를 y 보다 먼저) / 출력: 푸는 순서 (수 뒤에 공백)",
     tests: [{ in: "4 2\n4 2\n3 1\n" }, { in: "6 5\n6 1\n5 1\n4 2\n3 2\n2 1\n" }],
@@ -643,6 +652,7 @@ For every edge \`x → y\` with cost \`a[x][i].cost\`, lower \`dist[y]\` if goin
 `,
   },
   {
+    skip: "최소비용 구하기 2 는 안 나옴",
     id: "sp-dijkstra-path", cat: "최단거리", level: 3, src: P, title: "최소비용 구하기 2 (다익스트라 · 경로 출력)",
     desc: "다익스트라에 from[y] = (y 로 오기 직전 정점)을 더해 경로를 복원한다. end 에서 from 을 따라 start 까지 거슬러 올라가며 stack 에 쌓았다가 꺼내면 start → end 순서가 된다.\n입력: 최소비용 구하기와 같음 / 출력: 최소 비용, 경로의 정점 수, 경로 (수 뒤에 공백)",
     tests: [
@@ -864,6 +874,7 @@ If an update happens in round \`n\`, set \`ok = true\` (negative cycle)
 
   // ───────── 백트래킹 (박지훈T 프린트 33~40쪽) ─────────
   {
+    skip: "DFS · BFS 는 시험 범위 밖",
     id: "dfs-bfs", cat: "백트래킹", level: 2, src: P, title: "DFS와 BFS (백준 1260)",
     desc: "정점 n개 · 간선 m개인 무방향 그래프를 시작 정점에서 DFS 와 BFS 로 방문한 순서를 출력한다. 방문할 수 있는 정점이 여러 개면 번호가 작은 것부터 (그래서 인접 리스트를 정렬).\nDFS 는 재귀로 끝까지 들어가고, BFS 는 큐로 가까운 것부터 — 백트래킹의 바탕이 되는 완전 탐색\n입력: n m 시작 정점, 다음 m줄에 간선 / 출력: 첫 줄 DFS, 둘째 줄 BFS (수 뒤에 공백)",
     tests: [{ in: "4 5 1\n1 2\n1 3\n1 4\n2 4\n3 4\n" }, { in: "5 5 3\n5 4\n5 2\n1 2\n3 4\n3 1\n" }, { in: "1000 1 1000\n999 1000\n" }],
@@ -1262,7 +1273,7 @@ int main() {
 `,
   },
   {
-    id: "maze", cat: "미로 · 기름", level: 3, src: G, title: "미로 (BFS 최단 경로)",
+    id: "maze", cat: "미로", level: 3, src: G, title: "미로 (BFS 최단 경로)",
     desc: "S 에서 G 까지 벽(#)을 피해 가는 최단 경로를 BFS 로 찾는다. nodes[k] = 거리 k 인 칸들, dist = 각 칸의 거리, arrow = 그 칸으로 오기 직전 칸. G 에서 arrow 를 거슬러 올라가며 경로를 o 로 표시한다.\n입력: H W, 다음 H줄에 미로 (S 시작, G 도착, # 벽, . 길) / 출력: 경로를 표시한 미로와 길이 (못 가면 No Path)",
     tests: [
       { in: "5 7\nS.#....\n.##.##.\n...#...\n.#...#.\n...#..G\n" },
@@ -1404,6 +1415,7 @@ int main() {
 `,
   },
   {
+    skip: "기름 나누기는 시험 범위 밖 (이가연T)",
     id: "oil", cat: "미로 · 기름", level: 3, src: G, title: "기름 나누기 (BFS 상태 탐색)",
     desc: "용기 3개의 기름 양을 하나의 상태(vector<int>)로 보고, 한 용기에서 다른 용기로 붓는 것을 한 번의 이동으로 BFS 한다. 붓다가 받는 용기가 가득 차면 거기서 멈춘다. dist 와 arrow(이전 상태)는 map 에 저장한다.\n입력: 세 용기의 용량, 처음 양, 목표 양 / 출력: 목표까지 가는 상태들 (못 가면 Impossible)",
     tests: [{ in: "10 7 3\n10 0 0\n5 5 0\n" }, { in: "8 5 3\n8 0 0\n4 4 0\n" }],
