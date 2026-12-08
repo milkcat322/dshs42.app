@@ -1566,11 +1566,17 @@ const LEARN_SUBJECTS = [
 ];
 const LEARN_KEY = "dshs-learn-subject";   // 마지막으로 본 파트 id. 과목마다 마지막 파트는 dshs-learn-subject-<과목 id>
 // 이 학생이 듣는 과목만 (시간표에 수강 과목이 없으면 — 명단에 없는 계정 — 모두 보여 줌)
+// '다른 과목 구경'(learnPeek)을 누르면 이 화면을 여는 동안만 모든 과목을 보여 줍니다 (기기에 기억하지 않음)
+let learnPeek = false;
+const learnMine = () => myClasses.length ? new Set(mySubjects()) : null;   // null = 모두 내 과목으로 봄
+const learnIsMine = (s) => { const m = learnMine(); return !m || m.has(s.course); };
+const learnHasOther = () => LEARN_SUBJECTS.some((s) => !learnIsMine(s));
 function learnList() {
-  if (!myClasses.length) return LEARN_SUBJECTS;
-  const mine = new Set(mySubjects());
-  return LEARN_SUBJECTS.filter((s) => mine.has(s.course));
+  return learnPeek ? LEARN_SUBJECTS : LEARN_SUBJECTS.filter(learnIsMine);
 }
+// 과목 줄 끝의 '다른 과목 구경' / '내 과목만' 버튼
+const learnPeekBtn = () => !learnHasOther() ? ""
+  : `<button class="study-btn learn-peek" data-learn="${learnPeek ? "peek:off" : "peek:on"}">${learnPeek ? "내 과목만" : "👀 다른 과목 구경"}</button>`;
 const learnFind = (partId) => { for (const s of learnList()) { const p = s.parts.find((x) => x.id === partId); if (p) return { s, p }; } return null; };
 const learnSrc = (p, embed = true) => p.page ? p.page + (embed ? "?embed=1" : "") : `vocab.html${embed ? "?embed=1" : ""}#${p.id}`;
 function learnSubject() {
@@ -1583,7 +1589,8 @@ function learnRowsHtml(cur) {
   const at = learnFind(cur);
   return `
     <div class="study-row learn-subjects">
-      ${learnList().map((s) => `<button class="study-btn${at?.s === s ? " primary" : ""}" data-learn="s:${s.id}">${esc(s.name)}</button>`).join("")}
+      ${learnList().map((s) => `<button class="study-btn${at?.s === s ? " primary" : ""}${learnIsMine(s) ? "" : " learn-other"}" data-learn="s:${s.id}"${learnIsMine(s) ? "" : ' title="듣지 않는 과목"'}>${esc(s.name)}</button>`).join("")}
+      ${learnPeekBtn()}
     </div>
     ${at ? `<div class="study-row learn-subjects learn-parts">
       ${at.s.parts.map((p) => `<button class="study-btn${p === at.p ? " on" : ""}" data-learn="${p.id}" title="${esc(p.sub)}">${esc(p.name)}</button>`).join("")}
@@ -1594,6 +1601,7 @@ function learnRowsHtml(cur) {
 // '공부' 제목 아래 한 줄: 넓은 화면용 노트(wide)면 PC · 아이패드 권장을 강조 (폰은 제목 줄이 숨겨져 있어 파트 줄 아래 .learn-hint-m 에 한 번 더)
 function learnHint(at) { return !at ? "공부할 과목을 골라요" : at.s.wide ? `<b class="learn-wide">💻 PC · 아이패드 권장</b> 노트가 넓어서 큰 화면에서 보기 좋아요` : "과목과 파트를 위에서 골라요"; }
 function renderLearn(pick) {
+  if (pick === "peek:on" || pick === "peek:off") { learnPeek = pick === "peek:on"; pick = undefined; }
   // 과목을 고르면 그 과목에서 마지막으로 보던 파트를, 처음이면 첫 파트를 엽니다
   if (pick?.startsWith("s:")) {
     const s = learnList().find((x) => x.id === pick.slice(2));
@@ -1632,10 +1640,9 @@ function renderLearn(pick) {
     <div id="learnRows">${learnRowsHtml(cur)}</div>
     ${at
       ? `<iframe id="learnFrame" class="learn-frame${fill ? " fill" : ""}" src="${learnSrc(at.p)}" title="공부"${fill ? "" : ' scrolling="no"'}></iframe>`
-      : !learnList().length ? `<div class="study-sub">듣는 과목의 공부 자료가 아직 없어요.</div>`
-      : `<div class="learn-pick">${learnList().map((s) => `
-          <button class="asg-card learn-card" data-learn="s:${s.id}">
-            <span><span class="asg-title">${esc(s.name)}</span><span class="study-sub">${esc(s.parts.map((p) => p.name).join(" · "))}</span></span>
+      : `<div class="learn-pick">${!learnList().length ? `<p class="learn-empty">듣는 과목의 공부 자료가 아직 없어요. 위의 다른 과목 구경으로 둘러볼 수 있어요.</p>` : ""}${learnList().map((s) => `
+          <button class="asg-card learn-card${learnIsMine(s) ? "" : " learn-other"}" data-learn="s:${s.id}">
+            <span><span class="asg-title">${esc(s.name)}</span><span class="study-sub">${esc(s.parts.map((p) => p.name).join(" · "))}${learnIsMine(s) ? "" : " · 듣지 않는 과목"}</span></span>
           </button>`).join("")}</div>`}
 `;
   bind();

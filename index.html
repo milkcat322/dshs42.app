@@ -586,6 +586,9 @@
   .study-foot { font-size: 11.5px; color: var(--text-muted); line-height: 1.7; margin-top: 12px; text-align: center; }
   /* 공부 탭: 과목 고르기 + 단어장(vocab.html) */
   .learn-subjects .study-btn { flex: 1 1 auto; }
+  .learn-subjects .learn-other:not(.primary), .learn-card.learn-other { opacity: .62; border-style: dashed; }   /* 듣지 않는 과목 (다른 과목 구경) */
+  .learn-subjects .learn-peek { flex: 0 0 auto; font-size: 12.5px; color: var(--text-dim); }
+  .learn-empty { margin: 0 0 4px; font-size: 13px; color: var(--text-dim); }
   .learn-parts { margin-top: -10px; margin-bottom: 12px; }   /* 묶음(영어) 안의 과목 줄: 위쪽 줄 바로 아래 */
   .learn-parts .study-btn { padding: 7px 12px; font-size: 12.5px; }
   .learn-parts { flex-wrap: wrap !important; }
@@ -1175,6 +1178,8 @@
     .study-head .study-btn { padding: 6px 10px; font-size: 12px; }
     .study-row { flex-wrap: nowrap; gap: 6px; margin-bottom: 12px; }
     .study-row .study-btn { flex: 1 1 auto; min-width: 0; padding: 9px 4px; font-size: 12.5px; white-space: nowrap; }
+    .learn-subjects:not(.learn-parts) { flex-wrap: wrap; }   /* 다른 과목 구경을 켜면 과목이 많아 두 줄로 */
+    .learn-subjects .learn-peek { flex: 0 0 auto; padding: 9px 10px; }
     .study-btn.small { min-height: 34px; }
 
     .cal-bar { gap: 8px; margin-bottom: 8px; }
