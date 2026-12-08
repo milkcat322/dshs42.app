@@ -360,7 +360,7 @@ html.embed #nl-badge-frame, html.embed #nl-hud-frame { display: none !important;
 <!-- 정답 보기: 내 코드는 그대로, 정답 코드를 팝업으로 -->
 <dialog id="ansDlg">
   <div class="dlg-h"><h3 id="ansTitle">정답 코드</h3><button class="btn ghost" data-close>✕</button></div>
-  <div class="dlg-b"><p class="muted" style="margin:0 0 8px">노란 칸이 빈칸 자리예요 (번호 = 빈칸 번호). 내가 쓴 코드는 그대로 있어요. 정답 보기를 쓴 문제는 맞혀도 '푼 문제'로 기록되지 않아요.</p><div class="code" id="ansCode"></div></div>
+  <div class="dlg-b"><p class="muted" style="margin:0 0 8px">노란 칸이 빈칸 자리예요 (번호 = 빈칸 번호). 내가 쓴 코드는 그대로 있어요. '푼 문제'는 ③ 전부 옮겨 적기를 모두 맞혔을 때 기록돼요.</p><div class="code" id="ansCode"></div></div>
   <div class="dlg-f"><button class="btn" id="ansCopy">정답 코드 복사</button><button class="btn primary" data-close>닫기</button></div>
 </dialog>
 
@@ -500,16 +500,16 @@ function renderSide() {
   for (const c of cats) {
     const items = list.filter(p => p.cat === c && (!q || (p.title + ' ' + p.cat + ' ' + (p.desc || '')).toLowerCase().includes(q)));
     if (!items.length) continue;
-    const solved = items.filter(p => progress[p.id]?.status === 'solved').length;
+    const solved = items.filter(p => isSolved(p.id)).length;
     html += `<div class="cat"><h3><span>${esc(c)}</span><span>${solved}/${items.length}</span></h3><ul class="plist">`;
     for (const p of items) {
-      const st = progress[p.id]?.status || '';
+      const st = dotState(p.id);
       html += `<li data-id="${esc(p.id)}" class="${p.id === currentId ? 'active' : ''}"><span class="dot ${st}"></span><span>${esc(p.title)}</span><span class="lv">${p.custom ? '<span class="cust" title="내가 만든 문제">✎</span>' : ''}<button class="bm-tog${isBm(p.id) ? ' on' : ''}" data-bm="${esc(p.id)}" title="${isBm(p.id) ? '북마크 해제' : '북마크'}" aria-label="북마크" aria-pressed="${isBm(p.id)}">${BM_SVG}</button></span></li>`;
     }
     html += '</ul></div>';
   }
   $('#cats').innerHTML = html || `<p class="muted" style="margin:16px 4px">${sideView === 'bm' && !q ? '북마크한 문제가 없어요. 문제 제목 옆의 북마크 버튼을 눌러 추가하세요.' : '검색 결과가 없습니다.'}</p>`;
-  const total = all.length, done = all.filter(p => progress[p.id]?.status === 'solved').length;
+  const total = all.length, done = all.filter(p => isSolved(p.id)).length;
   $('#progText').textContent = `푼 문제 ${done} / ${total}`;
   $('#progBar').style.width = total ? (done / total * 100) + '%' : '0';
 }
@@ -635,7 +635,7 @@ function checkLook(p) {
   const n = bl.length, okN = n - wrong.length;
   const rec = progress[p.id] || {}; if (!wrong.length) rec.lookDone = true; progress[p.id] = rec; saveProgress();
   let h = `<div class="result"><span class="verdict ${wrong.length ? 'bad' : 'ok'}">${wrong.length ? '✗' : '✓'} ${okN} / ${n} 맞음</span>`;
-  if (!wrong.length) h += ` <span class="muted">모두 맞았어요. 왼쪽을 가리고 다시 써 보거나, ② 빈칸 채우고 컴파일로 넘어가 보세요.</span>`;
+  if (!wrong.length) h += ` <span class="muted">모두 맞았어요. ③ 전부 옮겨 적기까지 맞히면 푼 문제로 기록돼요.</span>`;
   else h += `<ul class="chk-list">${wrong.map(w => `<li data-go="${w.k}"><b>${w.k + 1}번 ${w.b.type === 'block' ? '구현 칸' + (w.b.name ? ' · ' + esc(w.b.name) : '') + (w.b.at ? ` · ${w.b.at}번째 줄부터 달라요` : '') : '빈칸'}</b>
     <span class="mono got">내 답  ${esc(w.got || '(비어 있음)')}</span><span class="mono exp">원래  ${esc(w.exp)}</span></li>`).join('')}</ul>`;
   $('#resultBox').innerHTML = h + '</div>';
@@ -708,7 +708,7 @@ function openCopy(p, base, id, keepScroll, scroll) {
     let h;
     if (G === E) {
       r.copyDone = true; bad = 0;
-      h = `<div class="result"><span class="verdict ok">✓ ${e.length}줄 모두 맞음</span> <span class="muted">왼쪽을 가리고 다시 써 보거나, ② 빈칸 채우고 컴파일로 넘어가 보세요.</span></div>`;
+      h = `<div class="result"><span class="verdict ok">✓ ${e.length}줄 모두 맞음</span> <span class="muted">푼 문제로 기록했어요. 왼쪽을 가리고 다시 써 봐도 좋아요.</span></div>`;
     } else {
       const gw = g[kg], ew = e[k];
       bad = gw ? gw.i : 0;
@@ -717,7 +717,7 @@ function openCopy(p, base, id, keepScroll, scroll) {
         <span class="mono got">내 답  ${esc(gw ? gw.raw : '(여기서 끝남)')}</span><span class="mono exp">원래  ${esc(ew ? ew.raw : '(여기서 끝나야 함)')}</span></li></ul></div>`;
       if (ew) box.querySelector(`.ln[data-l="${ew.i}"]`)?.classList.add('on');
     }
-    saveProgress(); size();
+    saveProgress(); size(); renderSide();
     $('#resultBox').innerHTML = h;
     const go = $('#copyGo');
     if (go) go.onclick = () => {
@@ -924,6 +924,9 @@ function reveal(p) {
 /* ───────── 채점 ───────── */
 const norm = s => String(s ?? '').replace(/\r/g, '').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
 const squash = s => s.replace(/\s+/g, '');
+// '푼 문제' = ③ 전부 옮겨 적기를 모두 맞힌 문제 (2026-12-08 사용자 결정). 다른 방법으로 풀어 본 문제는 '시도'(노란 점)
+const isSolved = id => !!progress[id]?.copyDone;
+const dotState = id => { const r = progress[id] || {}; return r.copyDone ? 'solved' : (r.status || r.lookDone || r.copy) ? 'tried' : ''; };
 // 채점용: || 또는 && 하나로만 이어진 괄호 안 조건은 순서를 무시 — (a<0||b>=H) 와 (b>=H||a<0) 를 같게 (띄어쓰기를 뺀 글에 씀, 글자 수는 그대로)
 const normCond = s => s.replace(/\(([^()]*)\)/g, (m, x) => {
   const or = x.includes('||'), and = x.includes('&&');
@@ -1044,7 +1047,7 @@ function renderResult(p) {
 }
 function nextProblemId(id) {
   const list = allProblems(); const i = list.findIndex(p => p.id === id);
-  for (let k = 1; k <= list.length; k++) { const q = list[(i + k) % list.length]; if (progress[q.id]?.status !== 'solved') return q.id; }
+  for (let k = 1; k <= list.length; k++) { const q = list[(i + k) % list.length]; if (!isSolved(q.id)) return q.id; }
   return null;
 }
 function diffHtml(got, exp) {
