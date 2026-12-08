@@ -240,6 +240,13 @@ html.look-mode .wrap { max-width: 1480px; }
 .look.hide-ref .ref .code { filter: blur(7px); user-select: none; pointer-events: none; }
 .look .ref .cover { display: none; position: absolute; left: 50%; top: 90px; transform: translateX(-50%); z-index: 1; }
 .look.hide-ref .ref .cover { display: inline-block; }
+/* ③ 전부 옮겨 적기: 오른쪽은 빈 편집기 하나 (줄 번호 + 입력칸, 왼쪽과 같은 줄 높이라 줄이 나란히) */
+.copyed { display: flex; min-width: max-content; min-height: 100%; }
+.copyed .gut { width: 44px; flex: none; text-align: right; padding-right: 14px; color: var(--com); user-select: none; white-space: pre; }
+.copyed .gut b { color: var(--bad); }
+.copyed textarea { flex: 1 1 auto; min-width: 48ch; border: 0; outline: none; resize: none; background: transparent; color: var(--ink); padding: 0 16px 0 0; font: inherit; line-height: inherit; white-space: pre; overflow: hidden; tab-size: 4; }
+.copyed textarea::placeholder { color: var(--com); }
+.look .ref .ln.on { background: color-mix(in srgb, var(--bad) 18%, transparent); }
 .code input.wrong { border-color: var(--bad); background: var(--bad-bg); }
 .blk-code.right { box-shadow: inset 3px 0 0 var(--ok); }
 .blk-code.wrong { box-shadow: inset 3px 0 0 var(--bad); }
@@ -380,7 +387,7 @@ let progress = store.get('progress', {});
 let custom = store.get('custom', []);
 let bookmarks = store.get('bookmarks', []);
 let sideView = store.get('sideView', 'all');
-let mode = store.get('mode', 'look') === 'blank' ? 'blank' : 'look';   // look = ① 보고 채우기 · blank = ② 빈칸 채우고 컴파일
+let mode = ['look', 'blank', 'copy'].includes(store.get('mode', 'look')) ? store.get('mode', 'look') : 'look';   // look = ① 보고 채우기 · blank = ② 빈칸 채우고 컴파일 · copy = ③ 전부 옮겨 적기
 let hideRef = store.get('hideRef', false);   // 보고 채우기에서 왼쪽 원래 코드 가리기
 const BM_SVG = '<svg class="bm-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.5h8a.5.5 0 0 1 .5.5v12.2a.3.3 0 0 1-.48.24L8 11.5l-4.02 2.94a.3.3 0 0 1-.48-.24V2a.5.5 0 0 1 .5-.5z"/></svg>';
 const isBm = id => bookmarks.includes(id);
@@ -543,10 +550,11 @@ function fnBarHtml(base) {
 function modeBarHtml() {
   return `<div class="modebar"><span class="modebar-l">방법</span><div class="seg" role="tablist" aria-label="공부 방법">
     <button class="seg-b${mode === 'look' ? ' on' : ''}" data-mode="look" role="tab">① 보고 채우기</button>
-    <button class="seg-b${mode === 'blank' ? ' on' : ''}" data-mode="blank" role="tab">② 빈칸 채우고 컴파일</button></div>
-    <span class="modebar-h">${mode === 'look' ? '왼쪽 원래 코드를 보면서 오른쪽 빈칸을 채워요. 익숙해지면 왼쪽을 가리고 써 보세요.' : '원래 코드 없이 빈칸을 채우고, 컴파일해서 입출력 예시로 채점해요.'}</span></div>`;
+    <button class="seg-b${mode === 'blank' ? ' on' : ''}" data-mode="blank" role="tab">② 빈칸 채우고 컴파일</button>
+    <button class="seg-b${mode === 'copy' ? ' on' : ''}" data-mode="copy" role="tab">③ 전부 옮겨 적기</button></div>
+    <span class="modebar-h">${mode === 'look' ? '왼쪽 원래 코드를 보면서 오른쪽 빈칸을 채워요. 익숙해지면 왼쪽을 가리고 써 보세요.' : mode === 'copy' ? '왼쪽 원래 코드 전체를 오른쪽 빈 칸에 처음부터 끝까지 옮겨 적어요. 익숙해지면 왼쪽을 가리고 써 보세요.' : '원래 코드 없이 빈칸을 채우고, 컴파일해서 입출력 예시로 채점해요.'}</span></div>`;
 }
-function syncModeClass() { document.documentElement.classList.toggle('look-mode', mode === 'look'); }
+function syncModeClass() { document.documentElement.classList.toggle('look-mode', mode === 'look' || mode === 'copy'); }
 // 보고 채우기: 왼쪽에 원래 코드(빈칸 자리는 노랗게) · 오른쪽 빈칸. 두 칸은 줄을 맞추고 함께 스크롤
 let lookCleanup = null;
 function bindLook(p) {
@@ -622,6 +630,104 @@ function checkLook(p) {
   $('#resultBox').innerHTML = h + '</div>';
   document.querySelectorAll('.chk-list [data-go]').forEach(li => li.onclick = () => { const t = inputs[+li.dataset.go]; if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.focus({ preventScroll: true }); } });
 }
+// ③ 전부 옮겨 적기: 왼쪽 = 원래 코드 전체 (빈칸 없이) · 오른쪽 = 빈 편집기. 채점은 줄마다 글자로 (띄어쓰기 · 주석 · 빈 줄 무시)
+// 쓴 글은 기기에 progress[id].copy, 모두 맞으면 copyDone
+function openCopy(p, base, id, keepScroll, scroll) {
+  if (lookCleanup) lookCleanup();
+  inputs = [];
+  const ref = fillCode(p, answersOf(p)).replace(/\n+$/, '');
+  const refLines = ref.split('\n');
+  const rec = progress[id] || {};
+  const lv = '★'.repeat(p.level || 1);
+  $('#view').innerHTML = `<div class="ptitle"><h2>${esc(p.title)}</h2><button class="btn small bm-btn" id="bmBtn" title="북마크 (B)"></button><span class="tag">${esc(p.cat)}</span>${p.src ? `<span class="tag">${esc(p.src)}</span>` : ''}<span class="tag">${lv}</span></div>
+    <div class="desc">${p.desc || ''}</div>${examplesHtml(p)}${modeBarHtml()}
+    <div class="look${hideRef ? ' hide-ref' : ''}" id="lookBox">
+      <div class="pane ref"><div class="pane-h">원래 코드 <span class="muted">전체 ${refLines.length}줄</span><button class="btn small" id="hideRefBtn">${hideRef ? '왼쪽 보이기' : '왼쪽 가리기'}</button></div>
+        <button class="btn cover" id="peekBtn">가려 둔 코드 보기</button>
+        <div class="code" id="refBox">${refLines.map((l, i) => `<div class="ln" data-l="${i + 1}"><span class="no">${i + 1}</span><span class="tx">${highlight(l) || ' '}</span></div>`).join('')}</div></div>
+      <div class="pane"><div class="pane-h">옮겨 적기 <span class="muted" id="copyCount"></span></div>
+        <div class="code" id="codeBox"><div class="copyed"><div class="gut" id="copyGut"></div><textarea id="copyTa" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" placeholder="여기에 처음부터 끝까지 옮겨 적어요" aria-label="코드 옮겨 적기"></textarea></div></div></div>
+    </div>
+    <div class="actions">
+      <button class="btn primary" id="submitBtn">채점</button>
+      <button class="btn" id="clearBtn">다시</button>
+      <span class="hintk">Tab 들여쓰기 · Ctrl+Enter 채점 · 띄어쓰기 · 주석 · 빈 줄은 채점에서 무시</span>
+    </div><div id="resultBox"></div>`;
+  const ta = $('#copyTa'), gut = $('#copyGut'), box = $('#refBox'), right = $('#codeBox'), look = $('#lookBox');
+  ta.value = rec.copy || '';
+  let bad = 0;   // 채점에서 처음 달라진 내 줄 번호 (줄 번호를 빨갛게)
+  const size = () => {
+    const ls = ta.value.split('\n');
+    const n = Math.max(ls.length, refLines.length) + 2;
+    ta.rows = n;
+    ta.style.width = Math.max(48, ...ls.map(l => l.replace(/\t/g, '    ').length + 2)) + 'ch';
+    gut.innerHTML = Array.from({ length: n }, (_, i) => i + 1 === bad ? `<b>${i + 1}</b>` : i < ls.length ? String(i + 1) : ' ').join('\n');
+    $('#copyCount').textContent = `${ls.length}줄 / 원래 ${refLines.length}줄`;
+  };
+  size();
+  let saveT = null;
+  const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { const r = progress[id] || {}; r.copy = ta.value; progress[id] = r; saveProgress(); }, 400); };
+  ta.addEventListener('input', () => { bad = 0; size(); save(); });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); checkCopy(); return; }
+    editorKeys(e, ta, () => { size(); save(); });
+  });
+  // 한쪽을 스크롤하면 다른 쪽도 같은 자리로 (나란히 놓였을 때만) — 보고 채우기와 같음
+  const side = () => Math.abs(box.getBoundingClientRect().top - right.getBoundingClientRect().top) < 4;
+  let lock = null;
+  const follow = (a, b) => a.addEventListener('scroll', () => {
+    if (lock === b || !side()) return;
+    lock = a; b.scrollTop = a.scrollTop;
+    requestAnimationFrame(() => { if (lock === a) lock = null; });
+  }, { passive: true });
+  follow(box, right); follow(right, box);
+  const setHide = v => { hideRef = v; store.set('hideRef', v); look.classList.toggle('hide-ref', v); $('#hideRefBtn').textContent = v ? '왼쪽 보이기' : '왼쪽 가리기'; };
+  $('#hideRefBtn').onclick = () => setHide(!hideRef);
+  $('#peekBtn').onclick = () => setHide(false);
+  // 채점: 주석(// · /* */)과 띄어쓰기를 빼고, 빈 줄을 건너뛰며 한 줄씩 맞춰 봄
+  const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, '')).split('\n').map((l, i) => ({ i: i + 1, raw: l.replace(/\/\/.*$/, '').trim(), k: squash(l.replace(/\/\/.*$/, '')) })).filter((x) => x.k);
+  function checkCopy() {
+    const r = progress[id] || {}; r.copy = ta.value; progress[id] = r;
+    const g = strip(ta.value), e = strip(ref);
+    let k = 0; while (k < e.length && k < g.length && g[k].k === e[k].k) k++;
+    box.querySelectorAll('.ln.on').forEach((x) => x.classList.remove('on'));
+    let h;
+    if (k === e.length && g.length === e.length) {
+      r.copyDone = true; bad = 0;
+      h = `<div class="result"><span class="verdict ok">✓ ${e.length}줄 모두 맞음</span> <span class="muted">왼쪽을 가리고 다시 써 보거나, ② 빈칸 채우고 컴파일로 넘어가 보세요.</span></div>`;
+    } else {
+      const gw = g[k], ew = e[k];
+      bad = gw ? gw.i : 0;
+      h = `<div class="result"><span class="verdict bad">✗ 처음부터 ${k}줄 맞음 / ${e.length}줄</span>
+        <ul class="chk-list"><li id="copyGo"><b>${ew ? `원래 ${ew.i}번째 줄` : '원래 코드는 여기서 끝나요'}${gw ? ` · 내 ${gw.i}번째 줄` : ''}부터 달라요</b>
+        <span class="mono got">내 답  ${esc(gw ? gw.raw : '(여기서 끝남)')}</span><span class="mono exp">원래  ${esc(ew ? ew.raw : '(여기서 끝나야 함)')}</span></li></ul></div>`;
+      if (ew) box.querySelector(`.ln[data-l="${ew.i}"]`)?.classList.add('on');
+    }
+    saveProgress(); size();
+    $('#resultBox').innerHTML = h;
+    const go = $('#copyGo');
+    if (go) go.onclick = () => {
+      const lines = ta.value.split('\n'), at = gw_at();
+      const st = lines.slice(0, at - 1).reduce((a, l) => a + l.length + 1, 0);
+      ta.focus({ preventScroll: true }); ta.setSelectionRange(st, st + (lines[at - 1] || '').length);
+      right.scrollTop = Math.max(0, (at - 4) * parseFloat(getComputedStyle(ta).lineHeight));
+    };
+    function gw_at() { return bad || ta.value.split('\n').length; }
+  }
+  $('#submitBtn').onclick = checkCopy;
+  $('#clearBtn').onclick = () => {
+    if (ta.value.trim() && !confirm('옮겨 적은 코드를 모두 지울까요?')) return;
+    ta.value = ''; bad = 0; size(); save(); $('#resultBox').innerHTML = ''; ta.focus();
+  };
+  document.querySelectorAll('.modebar [data-mode]').forEach(b => b.onclick = () => {
+    if (b.dataset.mode === mode) return;
+    mode = b.dataset.mode; store.set('mode', mode); syncModeClass(); openProblem(id, true);
+  });
+  syncBmBtn();
+  $('#bmBtn').onclick = () => toggleBookmark(id);
+  $('#main').scrollTop = keepScroll ? scroll : 0;
+  if (!keepScroll) ta.focus({ preventScroll: true });
+}
 function openProblem(id, keepScroll) {
   const base = findProblem(id);
   if (!base) return;
@@ -630,6 +736,7 @@ function openProblem(id, keepScroll) {
   currentId = id; store.set('last', id); document.documentElement.dataset.p = id;
   lastRun = null; aiChat = [];
   renderSide();
+  if (mode === 'copy') return openCopy(p, base, id, keepScroll, scroll);
   const saved = savedAnswers(p);
   const lv = '★'.repeat(p.level || 1);
   let h = `<div class="ptitle"><h2>${esc(p.title)}</h2><button class="btn small bm-btn" id="bmBtn" title="북마크 (B)"></button><span class="tag">${esc(p.cat)}</span>${p.src ? `<span class="tag">${esc(p.src)}</span>` : ''}<span class="tag">${lv}</span></div>
