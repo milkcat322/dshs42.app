@@ -82,6 +82,7 @@ button:hover { filter: brightness(1.08); }
 .ans .final { font-size: 16px; font-weight: 700; }
 .ans ol { margin: 6px 0 0; padding-left: 20px; }
 .ans li { margin: 2px 0; }
+.ans .one { margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--surface, transparent); border: 1px solid var(--border, #8884); overflow-x: auto; }
 .ans .tip { color: var(--dim); font-size: 12.5px; margin-top: 6px; }
 .hidden { display: none; }
 @media (max-width: 520px) { .wrap { padding: 12px 8px 30px; } .q { padding: 11px; } }
@@ -106,7 +107,7 @@ button:hover { filter: brightness(1.08); }
     <span class="score" id="score"></span>
   </div>
   <div id="list"></div>
-  <p class="note">· 정답과 0.2% 안이면 정답, 2% 안이면 '거의 맞음'(중간 반올림 · 상수 차이)으로 봐요. 부호(+ / −)가 다르면 틀림이에요.<br>
+  <p class="note">· 답은 <b>유효숫자 4자리</b>로 쓰고, 4자리가 모두 맞아야 정답이에요. 중간값을 반올림하지 말고 식 하나에 숫자를 모두 넣어 한 번에 계산하세요(풀이의 '한 식으로'). 부호(+ / −)가 다르면 틀림이에요.<br>
   · 일은 계(기체)가 받은 일을 +로 쓰는 기준(w = −P<sub>ex</sub>ΔV)이에요. 팽창이면 음수.<br>
   · 물의 몰질량은 18.02 g/mol 로 계산했고, 18 g/mol 로 푼 답도 정답으로 봐요. 25 ℃ = 298 K. 선생님 풀이와 기준이 다르면 풀이 과정을 보고 맞춰 보세요.</p>
 </div>
@@ -130,7 +131,8 @@ function sig(v, n = 4) {
   }
   return Number(v.toPrecision(n)).toFixed(Math.max(0, n - 1 - ex)).replace(/^-0\.0+$/, '0');
 }
-const f = (v, n = 4) => sig(v, n);   // 풀이 속 중간값
+// 풀이 속 중간값: 반올림하지 않고 이어서 계산한다는 뜻으로 6자리까지 (끝의 0 은 뺌). 답만 4자리(sig).
+const f = (v) => sig(v, 6).replace(/(\.\d*?)0+(?=$|×)/, '$1').replace(/\.(?=$|×)/, '');
 const g = (v) => Number(v.toPrecision(6)).toString();   // 대입한 수 (정확한 수)
 const V = (s) => `<span class="v">${s}</span>`;
 
@@ -141,7 +143,7 @@ const Q = [
   solve: (x, y, z) => {
     const U = (400 * x + 10 * y + 3 * z) * 1000, A = 1.74756, pi = 3.142;
     const d = NA * A * e * e / (4 * pi * eps0 * U);
-    return { a: d * 1e10, u: 'Å', steps: [
+    return { a: d * 1e10, u: 'Å', one: `d = (6.022×10²³ × 1.74756 × (1.602×10⁻¹⁹)²) / (4 × 3.142 × 8.854×10⁻¹² × ${g(U)}) × 10¹⁰ Å`, steps: [
       `M⁺, X⁻ (전하 ±1) → U = N<sub>A</sub>·A·e² / (4πε₀·d)`,
       `d = N<sub>A</sub>·A·e² / (4πε₀·U) = (6.022×10²³)(1.74756)(1.602×10⁻¹⁹)² / (4·3.142·8.854×10⁻¹²·${g(U)} J/mol)`,
       `d = ${f(d)} m = ${f(d * 1e10)} Å`] };
@@ -149,7 +151,7 @@ const Q = [
 { text: (x, y, z) => `HX에서 H 원자의 부분 전하는 ${V(g(0.02 * y + 0.02 * z))}, H−X 결합 길이는 ${V(g(0.5 * x + 0.1 * y + 0.03 * z) + ' Å')}이다. 쌍극자 모멘트 μ(D)는? (1 D = 3.336×10⁻³⁰ C·m)`,
   solve: (x, y, z) => {
     const q = 0.02 * y + 0.02 * z, r = 0.5 * x + 0.1 * y + 0.03 * z, mu = q * e * r * 1e-10;
-    return { a: mu / 3.336e-30, u: 'D', steps: [
+    return { a: mu / 3.336e-30, u: 'D', one: `μ = (${g(q)} × 1.602×10⁻¹⁹ × ${g(r)}×10⁻¹⁰) / 3.336×10⁻³⁰ D`, steps: [
       `μ = δ·e·r = ${g(q)} × 1.602×10⁻¹⁹ C × ${g(r)}×10⁻¹⁰ m = ${f(mu)} C·m`,
       `μ = ${f(mu)} / 3.336×10⁻³⁰ = ${f(mu / 3.336e-30)} D`] };
   } },
@@ -157,7 +159,7 @@ const Q = [
   solve: (x, y, z) => {
     const DXX = 1 + 0.1 * x + 0.02 * y + 0.04 * z, DHX = 3 + 0.3 * x + 0.02 * y + 0.01 * z;
     const del = DHX - (4.392 + DXX) / 2, dchi = Math.sqrt(del);
-    return { a: 2.20 + dchi, u: '', steps: [
+    return { a: 2.20 + dchi, u: '', one: `χ<sub>X</sub> = 2.20 + √(${g(DHX)} − (4.392 + ${g(DXX)}) / 2)`, steps: [
       `Δ = D(H−X) − ½[D(H−H) + D(X−X)] = ${g(DHX)} − ½(4.392 + ${g(DXX)}) = ${f(del)} eV`,
       `|χ<sub>X</sub> − χ<sub>H</sub>| = √Δ (eV 단위) = ${f(dchi)}`,
       `X 는 할로젠(H 보다 전기음성도 큼) → χ<sub>X</sub> = 2.20 + ${f(dchi)} = ${f(2.20 + dchi)}`],
@@ -166,7 +168,7 @@ const Q = [
 { text: (x, y, z) => `X₂ 분자에서 ∫ψ<sub>A</sub>ψ<sub>B</sub>dτ = ${V(g(0.2 * x + 0.02 * y + 0.006 * z))}일 때, 결합 오비탈(ψ₊ = αψ<sub>A</sub> + αψ<sub>B</sub>)과 반결합 오비탈(ψ₋ = γψ<sub>A</sub> − γψ<sub>B</sub>) 계수의 비 α/γ는?`,
   solve: (x, y, z) => {
     const S = 0.2 * x + 0.02 * y + 0.006 * z, a = 1 / Math.sqrt(2 * (1 + S)), c = 1 / Math.sqrt(2 * (1 - S));
-    return { a: a / c, u: '', steps: [
+    return { a: a / c, u: '', one: `α/γ = √((1 − ${g(S)}) / (1 + ${g(S)}))`, steps: [
       `정규화: α²(1 + 1 + 2S) = 1 → α = 1/√(2(1+S)) = ${f(a)}`,
       `γ²(2 − 2S) = 1 → γ = 1/√(2(1−S)) = ${f(c)}`,
       `α/γ = √((1−S)/(1+S)) = √(${g(1 - S)}/${g(1 + S)}) = ${f(a / c)}`] };
@@ -175,16 +177,16 @@ const Q = [
   text: (x, y, z) => `피스톤 안 He(g) ${V(g(z) + ' L')} (25 ℃)가 일정한 외부 압력 ${V(g(x + y) + ' atm')}에 맞서 ${V(g(z / 100) + ' L')} 더 팽창한다. 팽창에서 한 일(J)은?`,
   solve: (x, y, z) => {
     const P = x + y, dV = z / 100, w = -P * dV * LATM;
-    return { a: w, u: 'J', steps: [
+    return { a: w, u: 'J', one: `w = −${g(P)} × ${g(dV)} × 101.325 J`, steps: [
       `w = −P<sub>ex</sub>ΔV = −(${g(P)} atm)(${g(dV)} L) = ${f(-P * dV)} L·atm`,
       `× 101.325 J/(L·atm) → w = ${f(w)} J`],
-      tip: `계가 한 일의 크기는 ${f(-w)} J (부호는 받은 일 기준으로 −).` };
+      tip: `계가 한 일의 크기는 ${sig(-w)} J (부호는 받은 일 기준으로 −).` };
   } },
 { text: (x, y, z) => `물과 반응하지 않는 금속 ${V(g(2 * x) + ' mol')} (100 ℃)를 물 ${V(g(y) + ' mol')} (22 ℃, C = 4.18 J/g·℃)에 넣었더니 최종 온도가 ${V(g(22 + z) + ' ℃')}였다. 금속의 몰 열용량 C<sub>m</sub>은?`,
   mw: true,   // 물 18 g/mol 로 푼 답도 정답
   solve: (x, y, z, M = MW) => {
     const Tf = 22 + z, m = y * M, qw = m * 4.18 * (Tf - 22), Cm = qw / (2 * x * (100 - Tf));
-    return { a: Cm, u: 'J/(K·mol)', steps: [
+    return { a: Cm, u: 'J/(K·mol)', one: `C<sub>m</sub> = (${g(y)} × ${g(M)} × 4.18 × (${g(Tf)} − 22)) / (${g(2 * x)} × (100 − ${g(Tf)})) J/(K·mol)`, steps: [
       `물이 받은 열 = 금속이 잃은 열`,
       `물: q = (${g(y)} mol × ${g(M)} g/mol)(4.18 J/g·℃)(${g(Tf)} − 22) = ${f(qw)} J`,
       `금속: ${g(2 * x)} mol × C<sub>m</sub> × (100 − ${g(Tf)}) = ${f(qw)} J`,
@@ -193,7 +195,7 @@ const Q = [
 { text: (x, y, z) => `100 W 전기 히터가 ${V(g(z) + ' min')} 동안 실린더 속 이상 기체를 데우고, 그동안 기체가 1 bar 대기압에 맞서 ${V(g(x + y) + ' L')}에서 ${V(g(x * (y + z)) + ' L')}로 팽창한다. 기체의 내부 에너지 변화(kJ)는?`,
   solve: (x, y, z) => {
     const q = 100 * z * 60, dV = x * (y + z) - (x + y), w = -1e5 * dV * 1e-3, dU = q + w;
-    return { a: dU / 1000, u: 'kJ', steps: [
+    return { a: dU / 1000, u: 'kJ', one: `ΔU = (100 × ${g(z * 60)} − 10⁵ × ${g(dV)}×10⁻³) / 1000 kJ`, steps: [
       `q = 100 W × ${g(z * 60)} s = ${g(q)} J`,
       `w = −P<sub>ex</sub>ΔV = −(10⁵ Pa)(${g(dV)}×10⁻³ m³) = ${f(w)} J`,
       `ΔU = q + w = ${g(q)} + (${f(w)}) = ${f(dU)} J = ${f(dU / 1000)} kJ`] };
@@ -201,7 +203,7 @@ const Q = [
 { text: (x, y, z) => `T = ${V(g(100 * x + 10 * y + z) + ' K')}, P = ${V(g(x - z / 100) + ' atm')}, V = ${V(g(y + z / 100) + ' L')}인 기체가 등온 · 가역으로 9.19 L 까지 팽창할 때의 일(J)은?`,
   solve: (x, y, z) => {
     const P = x - z / 100, Vi = y + z / 100, nRT = P * Vi, w = -nRT * Math.log(9.19 / Vi) * LATM;
-    return { a: w, u: 'J', steps: [
+    return { a: w, u: 'J', one: `w = −${g(P)} × ${g(Vi)} × 101.325 × ln(9.19 / ${g(Vi)}) J`, steps: [
       `등온 가역: w = −nRT ln(V<sub>f</sub>/V<sub>i</sub>),  nRT = P<sub>i</sub>V<sub>i</sub> (T 는 따로 필요 없음)`,
       `nRT = ${g(P)} atm × ${g(Vi)} L = ${f(nRT)} L·atm = ${f(nRT * LATM)} J`,
       `w = −${f(nRT * LATM)} × ln(9.19/${g(Vi)}) = −${f(nRT * LATM)} × ${f(Math.log(9.19 / Vi))} = ${f(w)} J`],
@@ -210,7 +212,7 @@ const Q = [
 { text: (x, y, z) => `298 K, 1.00 atm 의 Ne(g) ${V(g((10 * y + z) / 100) + ' mol')}에 부피 일정 조건에서 열 ${V(g(x + y / 10) + ' kJ')}을 주었다. 엔탈피 변화(kJ)는? (이상 기체)`,
   solve: (x, y, z) => {
     const q = x + y / 10, dH = q * 5 / 3;
-    return { a: dH, u: 'kJ', steps: [
+    return { a: dH, u: 'kJ', one: `ΔH = (5/3) × ${g(q)} kJ`, steps: [
       `부피 일정 → w = 0 → ΔU = q<sub>V</sub> = ${g(q)} kJ`,
       `단원자 이상 기체: ΔU = n(3/2)RΔT → nRΔT = (2/3)ΔU`,
       `ΔH = ΔU + Δ(PV) = ΔU + nRΔT = (5/3)ΔU = ${f(dH)} kJ  (몰수와 상관없음)`] };
@@ -218,7 +220,7 @@ const Q = [
 { text: (x, y, z) => `얼음 ${V(g(x) + ' mol')} (${V(g(-z) + ' ℃')})을 1 bar 에서 ${V(g(100 + 10 * y) + ' ℃')} 수증기로 바꾸는 데 필요한 열(kJ)은?`,
   solve: (x, y, z) => {
     const s1 = x * Cs * z / 1000, s2 = x * Hfus, s3 = x * Cl * 100 / 1000, s4 = x * Hvap, s5 = x * Cpg * 10 * y / 1000, q = s1 + s2 + s3 + s4 + s5;
-    return { a: q, u: 'kJ', steps: [
+    return { a: q, u: 'kJ', one: `q = ${g(x)} × (36.2 × ${g(z)} + 75.2 × 100 + 36.5 × ${g(10 * y)}) / 1000 + ${g(x)} × (6.01 + 40.7) kJ`, steps: [
       `얼음 데우기: ${g(x)} × 36.2 × ${g(z)} = ${f(s1)} kJ`,
       `녹이기: ${g(x)} × 6.01 = ${f(s2)} kJ`,
       `물 데우기(0 → 100 ℃): ${g(x)} × 75.2 × 100 = ${f(s3)} kJ`,
@@ -230,7 +232,7 @@ const Q = [
   mw: true,   // 물 18 g/mol 로 푼 답도 정답
   solve: (x, y, z, M = MW) => {
     const T0 = x + y + z, n = 100 * z / M, q1 = n * Cl * (100 - T0) / 1000, q2 = n * Hvap, q = q1 + q2;
-    return { a: q / 2878, u: 'mol', steps: [
+    return { a: q / 2878, u: 'mol', one: `n = (${g(100 * z)} / ${g(M)}) × (75.2 × (100 − ${g(T0)}) / 1000 + 40.7) / 2878 mol`, steps: [
       `물 = ${g(100 * z)} g / ${g(M)} g/mol = ${f(n)} mol`,
       `데우기: ${f(n)} × 75.2 × (100 − ${g(T0)}) = ${f(q1)} kJ`,
       `끓이기: ${f(n)} × 40.7 = ${f(q2)} kJ  → 합 ${f(q)} kJ`,
@@ -239,7 +241,7 @@ const Q = [
 { text: (x, y, z) => `Glu⁻(aq) + NH₄⁺(aq) → Gln(aq) + H₂O(l), ΔH° = +21.8 kJ (298 K). ${V(g(80 - z) + ' ℃')}에서의 반응 엔탈피(kJ)는? (C<sub>P,m</sub>: Gln 187, Glu 177, NH₄⁺ 79.9 J/K·mol)`,
   solve: (x, y, z) => {
     const dCp = 187 + Cl - 177 - 79.9, dT = (80 - z) - 25, dH = 21.8 + dCp * dT / 1000;
-    return { a: dH, u: 'kJ', steps: [
+    return { a: dH, u: 'kJ', one: `ΔH = 21.8 + (187 + 75.2 − 177 − 79.9) × ${g(dT)} / 1000 kJ`, steps: [
       `ΔC<sub>P</sub> = (187 + 75.2) − (177 + 79.9) = ${f(dCp)} J/K  (H₂O(l) 75.2 는 표에서)`,
       `키르히호프: ΔH(T₂) = ΔH(T₁) + ΔC<sub>P</sub>(T₂ − T₁),  T₂ − T₁ = ${g(80 - z)} − 25 = ${g(dT)} K`,
       `ΔH = 21.8 + ${f(dCp)}×10⁻³ × ${g(dT)} = ${f(dH)} kJ`] };
@@ -258,21 +260,21 @@ const Q = [
   text: (x, y, z) => `이상 기체 원자 ${V(g(x + z / 10) + ' mol')}이 ${V(g(x + y) + ' L')}에서 ${V(g(x + y + z) + ' L')}로 등온 팽창할 때 엔트로피 변화(J/K)는?`,
   solve: (x, y, z) => {
     const n = x + z / 10, r = (x + y + z) / (x + y), s = n * R * Math.log(r);
-    return { a: s, u: 'J/K', steps: [
+    return { a: s, u: 'J/K', one: `ΔS = ${g(n)} × 8.314 × ln(${g(x + y + z)} / ${g(x + y)}) J/K`, steps: [
       `ΔS = nR ln(V₂/V₁) = ${g(n)} × 8.314 × ln(${g(x + y + z)}/${g(x + y)})`,
       `= ${g(n)} × 8.314 × ${f(Math.log(r))} = ${f(s)} J/K`] };
   } },
 { text: (x, y, z) => `이상 기체 ${V(g(y + z / 10) + ' mol')}의 압력을 등온으로 ${V(g(y + z) + ' atm')}에서 ${V(g(x + y + z) + ' atm')}로 높일 때 엔트로피 변화(J/K)는?`,
   solve: (x, y, z) => {
     const n = y + z / 10, s = n * R * Math.log((y + z) / (x + y + z));
-    return { a: s, u: 'J/K', steps: [
+    return { a: s, u: 'J/K', one: `ΔS = ${g(n)} × 8.314 × ln(${g(y + z)} / ${g(x + y + z)}) J/K`, steps: [
       `ΔS = nR ln(P₁/P₂) = ${g(n)} × 8.314 × ln(${g(y + z)}/${g(x + y + z)})`,
       `= ${g(n)} × 8.314 × ${f(Math.log((y + z) / (x + y + z)))} = ${f(s)} J/K  (압축 → 음수)`] };
   } },
 { text: (x, y, z) => `이상 기체 원자 ${V(g(x) + ' mol')}을 ${V(g(x + y + z) + ' ℃')}에서 ${V(g(x * (y + z) + 15) + ' ℃')}로 <b>압력 일정</b>하게 가역적으로 데울 때 엔트로피 변화(J/K)는?`,
   solve: (x, y, z) => {
     const T1 = x + y + z + 273.15, T2 = x * (y + z) + 15 + 273.15, s = x * 2.5 * R * Math.log(T2 / T1);
-    return { a: s, u: 'J/K', steps: [
+    return { a: s, u: 'J/K', one: `ΔS = ${g(x)} × (5/2) × 8.314 × ln(${g(T2)} / ${g(T1)}) J/K`, steps: [
       `단원자: C<sub>P,m</sub> = (5/2)R`,
       `T₁ = ${g(T1)} K, T₂ = ${g(T2)} K`,
       `ΔS = n·(5/2)R·ln(T₂/T₁) = ${g(x)} × 20.785 × ${f(Math.log(T2 / T1))} = ${f(s)} J/K`] };
@@ -280,7 +282,7 @@ const Q = [
 { text: (x, y, z) => `이상 기체 원자 ${V(g(x) + ' mol')}을 ${V(g(x + y + z) + ' ℃')}에서 ${V(g(x * (y + z) + 15) + ' ℃')}로 <b>부피 일정</b>하게 가역적으로 데울 때 엔트로피 변화(J/K)는?`,
   solve: (x, y, z) => {
     const T1 = x + y + z + 273.15, T2 = x * (y + z) + 15 + 273.15, s = x * 1.5 * R * Math.log(T2 / T1);
-    return { a: s, u: 'J/K', steps: [
+    return { a: s, u: 'J/K', one: `ΔS = ${g(x)} × (3/2) × 8.314 × ln(${g(T2)} / ${g(T1)}) J/K`, steps: [
       `단원자: C<sub>V,m</sub> = (3/2)R`,
       `T₁ = ${g(T1)} K, T₂ = ${g(T2)} K`,
       `ΔS = n·(3/2)R·ln(T₂/T₁) = ${g(x)} × 12.471 × ${f(Math.log(T2 / T1))} = ${f(s)} J/K`] };
@@ -295,7 +297,7 @@ const Q = [
 { text: (x, y, z) => `끓는점에서 ΔS<sub>vap</sub>° = ${V(g(x * (y + z)) + ' J/K·mol')}, ΔH<sub>vap</sub>° = ${V(g(x + y + z) + ' kJ/mol')}이다. 끓는점(℃)은?`,
   solve: (x, y, z) => {
     const Tb = (x + y + z) * 1000 / (x * (y + z));
-    return { a: Tb - 273.15, u: '℃', steps: [
+    return { a: Tb - 273.15, u: '℃', one: `T<sub>b</sub> = ${g((x + y + z) * 1000)} / ${g(x * (y + z))} − 273.15 ℃`, steps: [
       `끓는점에서 ΔG = 0 → T<sub>b</sub> = ΔH/ΔS = ${g((x + y + z) * 1000)} / ${g(x * (y + z))} = ${f(Tb)} K`,
       `℃ 로: ${f(Tb)} − 273.15 = ${f(Tb - 273.15)} ℃`] };
   } },
@@ -327,23 +329,33 @@ function parseNum(s) {
   if (!m) return NaN;
   return parseFloat(m[1]) * Math.pow(10, m[2] ? parseInt(m[2], 10) : 0);
 }
+// 쓴 숫자의 유효숫자 개수 (앞의 0 은 빼고, 소수점 뒤 끝의 0 은 셈)
+function sigCount(s) {
+  s = String(s || '').trim().replace(/,/g, '').replace(/[−–]/g, '-').replace(/\s+/g, '');
+  const m = s.match(/^[-+]?(\d*\.?\d+)/);
+  return m ? m[1].replace('.', '').replace(/^0+/, '').length : 0;
+}
+const same4 = (u, a) => isFinite(a) && u.toPrecision(4) === a.toPrecision(4);
 
 // 물 몰질량을 18 g/mol 로 쓴 답도 정답 (선생님 채점 기준) — mw: true 인 문항
 function solveAll(q, x, y, z) {
   const sol = q.solve(x, y, z);
+  if (sol.one) sol.one += ` = ${f(sol.a)} → <b>${sig(sol.a)}</b>`;
   if (q.mw) sol.alt = q.solve(x, y, z, 18).a;
   return sol;
 }
 function judge(sol, raw) {
   const u = parseNum(raw);
-  if (!isFinite(u)) return { c: 'warn', t: '숫자로 읽을 수 없어요 (예: 1.234, -5.6e3, 2.1×10^4)' };
+  if (!isFinite(u)) return { c: 'warn', t: '숫자로 읽을 수 없어요 (예: 1.234, -5.678e3, 2.135×10^4)' };
   const a = sol.a;
   if (sol.int) return u === a ? { c: 'ok', t: '✓ 정답' } : { c: 'bad', t: '✗ 틀림' };
-  if (a !== 0 && Math.sign(u) !== Math.sign(a) && Math.abs(Math.abs(u) - Math.abs(a)) <= 0.002 * Math.abs(a)) return { c: 'bad', t: '✗ 크기는 맞지만 부호가 반대예요' };
-  const rel = Math.abs(u - a) / (Math.abs(a) || 1);
-  if (rel <= 0.002) return { c: 'ok', t: '✓ 정답' };
-  if (sol.alt != null && Math.abs(u - sol.alt) <= 0.002 * Math.abs(sol.alt)) return { c: 'ok', t: '✓ 정답 (물 18 g/mol)' };
-  if (rel <= 0.02) return { c: 'warn', t: '△ 거의 맞음 (반올림 · 유효숫자 확인)' };
+  // 답은 무조건 유효숫자 4자리 — 중간에 반올림하지 않고 한 식으로 계산한 값과 4자리가 모두 같아야 정답
+  const n = sigCount(raw), near = (b) => isFinite(b) && Math.abs(u - b) <= 0.02 * Math.abs(b);
+  if (n === 4 && same4(u, a)) return { c: 'ok', t: '✓ 정답' };
+  if (n === 4 && sol.alt != null && same4(u, sol.alt)) return { c: 'ok', t: '✓ 정답 (물 18 g/mol)' };
+  if (a !== 0 && Math.sign(u) !== Math.sign(a) && near(-a)) return { c: 'bad', t: '✗ 틀림 — 부호가 반대예요' };
+  if (n !== 4 && (near(a) || near(sol.alt))) return { c: 'bad', t: `✗ 틀림 — 유효숫자 4자리로 써야 해요 (지금 ${n}자리)` };
+  if (near(a) || near(sol.alt)) return { c: 'bad', t: '✗ 틀림 — 값이 조금 달라요. 중간에 반올림하지 말고 한 식으로 계산해 보세요' };
   return { c: 'bad', t: '✗ 틀림' };
 }
 
@@ -371,6 +383,7 @@ function render() {
       <div class="ans hidden">
         <div class="final">답: ${sol.int ? sol.a : sig(sol.a)} ${sol.u}${sol.alt != null ? ` <span class="unit">(물 18 g/mol 로 풀면 ${sig(sol.alt)} — 이것도 정답)</span>` : ''}</div>
         <ol>${sol.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+        ${sol.one ? `<div class="one"><b>한 식으로</b> ${sol.one}</div>` : ''}
         ${sol.tip ? `<div class="tip">💡 ${sol.tip}</div>` : ''}
       </div>
     </div>`;
