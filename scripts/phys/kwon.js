@@ -247,11 +247,27 @@ sim('kw4', 440, 330, function (c) {
     [1, 4, 9].forEach(function (E, i) { ln(c, a1, Y(E), b1, Y(E), C.def, 2.2); tx(c, 'E' + sub(i + 1) + ' = ' + E, (a1 + b1) / 2, Y(E) - 9, C.def, 11.5, 'center', 600); });
     // 유한 우물
     tx(c, '유한 퍼텐셜 우물', (a2 + b2) / 2, 16, C.cond, 13, 'center', 700);
-    var yU = Y(Math.min(U0, Emax));
-    if (U0 <= Emax) { c.fillStyle = rgba(C.def, 0.08); c.fillRect(a2 - 50, top - 8, b2 - a2 + 100, yU - top + 8); tx(c, '연속 에너지 영역', (a2 + b2) / 2, Math.max(top + 4, yU - 22), C.muted, 11.5, 'center'); }
-    ln(c, a2 - 50, yU, a2, yU, C.ink, 1.4); ln(c, a2, yU, a2, base, C.ink, 1.4); ln(c, a2, base, b2, base, C.ink, 1.4); ln(c, b2, base, b2, yU, C.ink, 1.4); ln(c, b2, yU, b2 + 50, yU, C.ink, 1.4);
-    if (U0 <= Emax) tx(c, 'U₀', b2 + 40, yU - 10, C.ink, 12, 'center', 700);
-    st.forEach(function (s, i) { if (s.E > Emax) return; ln(c, a2, Y(s.E), b2, Y(s.E), C.cond, 2.2); tx(c, 'E' + sub(i + 1) + ' = ' + s.E.toFixed(2), (a2 + b2) / 2, Y(s.E) - 9, C.cond, 11.5, 'center', 600); });
+    // U₀ 가 세로축(Emax)보다 높으면 벽을 위쪽에서 끊어 그리고(≈), 실제 U₀ 와 그림 밖 준위를 적는다
+    var cut = U0 > Emax, yU = cut ? top - 2 : Y(U0);
+    if (!cut) { c.fillStyle = rgba(C.def, 0.08); c.fillRect(a2 - 50, top - 8, b2 - a2 + 100, yU - top + 8); tx(c, '연속 에너지 영역', (a2 + b2) / 2, Math.max(top + 4, yU - 22), C.muted, 11.5, 'center'); }
+    ln(c, a2 - 50, yU, a2, yU, C.ink, 1.4); ln(c, a2, base, b2, base, C.ink, 1.4); ln(c, b2, yU, b2 + 50, yU, C.ink, 1.4);
+    [a2, b2].forEach(function (x) {
+      if (!cut) { ln(c, x, yU, x, base, C.ink, 1.4); return; }
+      var g1 = top + 10, g2 = top + 18;   // 끊긴 틈
+      ln(c, x, g2, x, base, C.ink, 1.4); ln(c, x, yU, x, g1, C.ink, 1.4);
+      ln(c, x - 6, g2 + 3, x + 6, g2 - 3, C.ink, 1.4); ln(c, x - 6, g1 + 3, x + 6, g1 - 3, C.ink, 1.4);
+    });
+    tx(c, cut ? 'U₀ = ' + U0.toFixed(1) : 'U₀', cut ? b2 + 30 : b2 + 40, yU - 10, C.ink, 12, 'center', 700);
+    var hid = [];
+    st.forEach(function (s, i) {
+      if (s.E > (cut ? 9.6 : Emax)) { hid.push('E' + sub(i + 1) + ' = ' + s.E.toFixed(2)); return; }
+      ln(c, a2, Y(s.E), b2, Y(s.E), C.cond, 2.2); tx(c, 'E' + sub(i + 1) + ' = ' + s.E.toFixed(2), (a2 + b2) / 2, Y(s.E) - 9, C.cond, 11.5, 'center', 600);
+    });
+    if (cut) {
+      var cx = (a2 + b2) / 2;
+      tx(c, hid.length ? '↑ 벽은 위로 잘림 · 갇힌 상태 ' + hid.length + '개 더' : '↑ 벽은 위로 잘림', cx, top + 14, C.muted, 10.5, 'center');
+      for (var h = 0; h < hid.length; h += 2) tx(c, hid.slice(h, h + 2).join(' · '), cx, top + 30 + h / 2 * 15, C.cond, 10.5, 'center', 600);
+    }
     tx(c, '0', a1, base + 14, C.ink, 11, 'center'); tx(c, 'L', b1, base + 14, C.ink, 11, 'center'); tx(c, '0', a2, base + 14, C.ink, 11, 'center'); tx(c, 'L', b2, base + 14, C.ink, 11, 'center');
     // 바닥상태 파동함수
     var gb = 440, gh = 96;

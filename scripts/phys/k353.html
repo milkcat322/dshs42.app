@@ -18,7 +18,7 @@
         <b>규격화</b><span>$\displaystyle\int_0^L|\psi|^2dx=1$ &nbsp; <span class="c-def">$\psi(x)=A\sin\!\Big(\dfrac{n\pi}{L}x\Big)$ &nbsp;∴ $A=\sqrt{\dfrac2L}$</span> <button class="arw" data-why="w-kw3">⇒</button></span>
         <b>파동함수</b><span>$\psi(x)=\sqrt{\dfrac2L}\sin\!\Big(\dfrac{n\pi x}{L}\Big)$</span>
       </div>
-      <div class="why" id="w-kw2"><div class="in"><div class="w">벽 밖은 $U=\infty$라 입자가 있을 수 없다($\psi=0$). 파동함수는 이어져야 하므로 벽에서 $\psi=0$. $\psi(0)=B=0$이고, $\psi(L)=A\sin(kL)=0$에서 $A\neq0$이려면 $kL=n\pi$ — 양 끝이 고정된 줄의 정상파와 같다. $k=n\pi/L$을 $\frac{2mE}{\hbar^2}=k^2$에 넣으면 $E_n=\frac{\hbar^2k^2}{2m}=\frac{\pi^2\hbar^2}{2mL^2}n^2$.</div></div></div>
+      <div class="why" id="w-kw2"><div class="in"><div class="w">벽 밖은 $U=\infty$라 입자가 있을 수 없다($\psi=0$). 파동함수는 이어져야 하므로 벽에서 $\psi=0$. $\psi(0)=B=0$이고, $\psi(L)=A\sin(kL)=0$에서 $A\neq0$이려면 $kL=n\pi$ — 양 끝이 고정된 줄의 정상파와 같다. $k=n\pi/L$을 $\frac{2mE}{\hbar^2}=k^2$에 넣으면 $E_n=\frac{\hbar^2k^2}{2m}=\frac{\pi^2\hbar^2}{2mL^2}n^2$.<br><b>$n$은 무엇인가</b> : 방정식만 풀면 $E$는 아무 값이어도 된다(일반해에 $E$ 제한이 없음). 경계조건이 그중 <b>허용된 $E$만 골라내고</b>, 골라진 해에 작은 것부터 $n=1,2,3,\cdots$ 번호를 붙인 것이 $n$이다. $n$번째 해는 우물 안에 볼록한 배가 $n$개 — 배가 많을수록 파장이 짧고 $k$, $E$가 크다.</div></div></div>
       <div class="why" id="w-kw3"><div class="in"><div class="w">$\int_0^LA^2\sin^2\frac{n\pi x}{L}dx=A^2\cdot\frac L2=1$ ($\sin^2$의 평균이 $\frac12$). 그래서 $A=\sqrt{2/L}$.</div></div></div>
     </div>
 
@@ -59,16 +59,23 @@
       <h3>Finite Potential Well</h3>
       <canvas id="kw3" class="figc" role="img" aria-label="0과 L 사이는 퍼텐셜 0, 바깥은 높이 U0인 벽. 왼쪽부터 영역 I, II, III. 안에 질량 m, 에너지 E인 입자"></canvas>
       <p><b>고전적</b> : $0\sim L$ &nbsp;<span class="c-def">$E$ 일정</span> ⇒ 탈출 ✕</p>
-      <p><b>파동</b> : <span class="c-cond">$n$이 커지면</span> ⇒ <span class="c-def">$E$ 커질 수 있음</span> ⇒ 탈출 가능</p>
+      <p><b>파동</b> : <span class="c-cond">$n$이 커지면</span> ⇒ <span class="c-def">$E$ 커질 수 있음</span> ⇒ 탈출 가능 <button class="arw" data-why="w-kw5">⇒</button></p>
+      <div class="why" id="w-kw5"><div class="in"><div class="w">
+        <p><b>갇힘 · 탈출의 정의</b> : 아주 먼 곳($x\to\pm\infty$)에서 $\psi\to0$이면 입자는 우물 근처에만 있다 — <b>갇힘</b>. 먼 곳에서도 $\psi$가 줄지 않고 진동하면 얼마든지 멀리서 발견될 수 있다 — <b>탈출</b>.</p>
+        <p><b>$E<U_0$이면 갇힘</b> : 벽 속은 ② 꼴($e^{-\alpha x}$)이라 멀리 가면 $\psi\to0$. 허용된 $E$는 띄엄띄엄하고, $U_0$ 아래에 들어가는 것만 있으므로 개수가 유한하다.</p>
+        <p><b>$E>U_0$이면 탈출</b> : 벽 속도 $E-U_0>0$이라 ① 꼴(진동)이 되어 끝없이 퍼진다. 맞춰야 할 꼬리가 없어 $E$는 아무 값이나 된다(연속).</p>
+        <p>그래서 '$n$이 커지면 탈출 가능'은 : 높은 준위일수록 $E$가 $U_0$에 가깝고, 에너지(광자 등)를 받아 $E>U_0$로 올라가면 우물을 넘어 탈출한다는 뜻. 준위 사이를 오갈 때는 차이 $E_m-E_n$만큼 정확히 흡수 · 방출하고, $U_0-E_n$ 이상을 받으면 탈출한다. 무한 우물($U_0=\infty$)은 넘을 수 없어 탈출이 없다.</p>
+      </div></div></div>
     </div>
 
     <div class="nb" id="kw-6" style="--c:6/13">
       <p>Ⅰ, Ⅲ &nbsp; $\dfrac{d^2\psi}{dx^2}-\htmlClass{c-def}{\underbrace{\dfrac{2m(U_0-E)}{\hbar^2}}_{\alpha^2}}\psi=0$</p>
       <p style="padding-left:2.2em">$\psi_{\rm I}(x)=Ae^{\alpha x}+\htmlClass{strike}{\cancel{Be^{-\alpha x}}}$ &nbsp;<span class="c-cond ann">발산항 제거</span><br>$\psi_{\rm III}(x)=\htmlClass{strike}{\cancel{Ce^{\alpha x}}}+De^{-\alpha x}$ <button class="arw" data-why="w-kw6">⇒</button></p>
-      <div class="why" id="w-kw6"><div class="in"><div class="w">영역 Ⅰ은 $x<0$이라 $x\to-\infty$로 가면 $e^{-\alpha x}$가 끝없이 커진다. 영역 Ⅲ은 $x\to+\infty$에서 $e^{\alpha x}$가 끝없이 커진다. 확률 $|\psi|^2$을 다 더해 1이 되어야 하므로 발산하는 항은 계수가 0이어야 한다.</div></div></div>
+      <div class="why" id="w-kw6"><div class="in"><div class="w"><b>$\alpha$는 어디서</b> : 35.2의 $\frac{d^2\psi}{dx^2}+\frac{2m(E-U)}{\hbar^2}\psi=0$에 벽 속의 $U=U_0$를 넣는다. 갇힌 입자는 $E<U_0$라 $\frac{2m(U_0-E)}{\hbar^2}$가 양수 — 이것을 $\alpha^2$이라 부른 것($k^2$을 정한 것과 같은 방식)이고, 식은 $\psi''=\alpha^2\psi$, 해는 ②의 $e^{\pm\alpha x}$. 루트 안이 우물 안에서는 $E$(운동에너지), 벽 속에서는 $U_0-E$(모자란 에너지)인 것만 다르다.<br>영역 Ⅰ은 $x<0$이라 $x\to-\infty$로 가면 $e^{-\alpha x}$가 끝없이 커진다. 영역 Ⅲ은 $x\to+\infty$에서 $e^{\alpha x}$가 끝없이 커진다. 확률 $|\psi|^2$을 다 더해 1이 되어야 하므로 발산하는 항은 계수가 0이어야 한다.</div></div></div>
       <p>Ⅱ &nbsp; $\dfrac{d^2\psi}{dx^2}+\htmlClass{c-cond}{\underbrace{\dfrac{2mE}{\hbar^2}}_{k^2}}\psi=0$</p>
       <p style="padding-left:2.2em">$\psi_{\rm II}(x)=Fe^{ikx}+Ge^{-ikx}$</p>
-      <p><span class="c-def">경계조건으로 규격화</span> &nbsp;($x=0,L$ 연속, 미분도 연속 ⇒ 4개 식)<br><span class="c-def">⇒ $A$, $D$, $F$, $G$</span></p>
+      <p><span class="c-def">경계조건으로 규격화</span> &nbsp;($x=0,L$ 연속, 미분도 연속 ⇒ 4개 식)<br><span class="c-def">⇒ $A$, $D$, $F$, $G$</span> <button class="arw" data-why="w-kw6b">⇒</button></p>
+      <div class="why" id="w-kw6b"><div class="in"><div class="w">무한 우물의 경계조건은 '벽에서 $\psi=0$'이었다. 유한 우물은 '<b>우물 안의 진동하는 해와 벽 속의 꼬리가 벽에서 매끄럽게 이어진다</b>'(값 · 기울기가 같음)로 바뀐다. 꼬리 $e^{-\alpha x}$는 어디서나 (기울기) ÷ (값) $=-\alpha$이므로, 우물 안 파동이 벽에 닿을 때 이 비가 맞는 $E$만 통과한다 → 여전히 띄엄띄엄(양자화). 통과한 해에 작은 것부터 $n=1,2,3,\cdots$을 붙이는 것도 무한 우물과 같다.<br><b>$E_n$ 공식이 없는 까닭</b> : 이 조건을 쓰면 (가운데 대칭인 해) $k\tan\frac{kL}{2}=\alpha$. $k=\frac{\sqrt{2mE}}{\hbar}$, $\alpha=\frac{\sqrt{2m(U_0-E)}}{\hbar}$ 둘 다 $E$로 되어 있어 '$E=\cdots$'로 풀리지 않는다 — 그래프 · 수치로 푼다. 그래서 시험도 정성적 비교를 묻는다.<br>$U_0\to\infty$면 $\alpha\to\infty$라 (기울기) ÷ (값) $=-\infty$, 곧 벽에서 $\psi=0$ — 무한 우물의 조건으로 돌아간다.</div></div></div>
     </div>
 
     <div class="nb" id="kw-7" style="--c:1/7">
@@ -78,6 +85,14 @@
         <li>$E\uparrow\ \to\ \alpha\downarrow\ \to\ e^{-\alpha x}$<br>$n$이 클수록 꼬리가 길어진다</li>
         <li>파동함수가 지수적으로 사라진다</li>
       </ul>
+      <button class="arw q" data-why="w-kw7">꼬리의 의미</button>
+      <div class="why" id="w-kw7"><div class="in"><div class="w">
+        <p><b>꼬리란</b> : 벽 속에서도 $|\psi|^2\neq0$ — 고전적으로는 운동에너지가 음수라 못 가는 곳(고전적 금지 영역)에서도 입자가 작은 확률로 발견된다. 대략 $\frac1\alpha$(침투 깊이)만 들어가면 $\psi$가 $\frac1e$로 줄어든다.</p>
+        <p><b>$n\uparrow \to E\uparrow \to U_0-E\downarrow \to \alpha\downarrow \to$ 꼬리가 길어진다</b> : 높은 준위일수록 벽 속으로 더 깊이 스며든다.</p>
+        <p><b>꼬리가 길어도 갇혀 있다</b> : 벽이 끝없이 이어지면 $e^{-\alpha x}$는 결국 0이 되고 꼬리 아래 넓이(벽 속에서 발견될 확률)도 유한하다. $E<U_0$인 한 꼬리는 '스며든 것'일 뿐 빠져나가는 것이 아니다. $E\to U_0$이면 $\alpha\to0$, 꼬리 길이 $\to\infty$ — 느슨하게 갇혀 탈출(넘어서)에 가까워지고, $E=U_0$가 갇힘과 탈출의 경계다.</p>
+        <p><b>벽이 두께 $a$로 끝나면 → 터널링</b> : 꼬리가 다 줄기 전에 벽이 끝나 반대편에 $\psi\neq0$으로 닿으면, 그 너머($U=0$)는 $E>U$라 다시 진동하며 퍼져 나간다. <b>$E<U_0$인데도 벽을 뚫고 탈출하는 것, 이것이 터널링이다.</b> 확률은 끝에 남은 꼬리의 제곱 $T\approx e^{-2\alpha a}$. <button class="pill" data-go="v-ktun">35.3 터널링 →</button></p>
+        <p>정리 : 탈출은 <b>넘어서</b>($E>U_0$) 또는 <b>뚫고</b>(얇은 벽, 터널링) 두 가지. 이 그림처럼 벽이 끝없이 두꺼우면 $E<U_0$인 입자는 꼬리가 아무리 길어도 갇혀 있다.</p>
+      </div></div></div>
     </div>
 
     <div class="sim" id="kw-8" style="--c:7/13">
@@ -87,6 +102,8 @@
       <div class="ctl"><label>벽 높이 $U_0$ <input type="range" id="kwU" min="1.5" max="40" step="0.25" value="6.25" style="width:190px"><output id="kwUo"></output></label></div>
       <p class="capt">세로축은 무한 우물의 바닥상태 에너지 $E_1$을 1로 잡은 값. $U_0$를 키우면 유한 우물의 준위가 무한 우물의 1, 4, 9 …에 다가간다.</p>
       <button class="arw q" data-why="w-kw8">왜 더 낮은가</button>
+      <button class="arw q" data-why="w-kw8a">서술형 답안</button>
+      <div class="why" id="w-kw8a"><div class="in"><div class="w">같은 폭 $L$, 같은 바닥에서 비교하면, 무한 퍼텐셜 우물은 벽에서 $\psi=0$이어야 하므로 $kL=n\pi$인 해만 허용되어 $E_n=\frac{\pi^2\hbar^2}{2mL^2}n^2$, 곧 $1:4:9:\cdots$의 준위가 무한히 많다. 유한 퍼텐셜 우물은 벽 속($E<U_0$)에서 슈뢰딩거 방정식의 해가 $\psi\propto e^{-\alpha x}$ $\big(\alpha=\frac{\sqrt{2m(U_0-E)}}{\hbar}\big)$로 지수적으로 줄어드는 꼬리가 되어, 파동함수가 벽에서 0이 되지 않고 벽 속으로 스며든다. 우물 안의 진동하는 해와 이 꼬리가 경계에서 매끄럽게 이어지는 $E$만 허용되므로 에너지는 여전히 양자화되고, 허용된 해에 작은 것부터 $n=1,2,3,\cdots$을 붙인다. 꼬리 때문에 파동이 실제로 차지하는 폭이 $L$보다 넓어져 파장이 길어지고 $k$가 작아지므로, 같은 $n$에서 유한 우물의 $E_n$은 무한 우물보다 낮다. $n$이 클수록 $E$가 커져 $U_0-E$와 $\alpha$가 작아지고 꼬리가 길어지므로, 높은 준위일수록 무한 우물보다 더 많이 낮아진다. 또 $E<U_0$인 상태만 갇혀 있을 수 있으므로 갇힌 준위의 개수는 유한하고, $E>U_0$에서는 에너지가 연속인 갇히지 않은 상태가 된다. $U_0\to\infty$이면 $\alpha\to\infty$가 되어 꼬리가 사라지고 무한 우물과 같아진다.</div></div></div>
       <div class="why" id="w-kw8"><div class="in"><div class="w">유한 우물에서는 파동함수가 벽 밖까지 새어 나가, 파동이 실제로 쓰는 폭이 $L$보다 넓다. 파장이 길어지니 $k$가 작아지고 $E=\frac{\hbar^2k^2}{2m}$도 작아진다. 또 $E>U_0$인 상태는 갇혀 있지 않으므로 갇힌 상태(준위)의 개수는 유한하다.</div></div></div>
     </div>
 
