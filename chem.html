@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>화학 xyz 퀴즈 답 확인</title>
+<script>
+// dshs42.app '공부' 탭 → 일반화학 → 'xyz 퀴즈' (chem.html?embed=1).
+// 학년(x) · 반(y) · 번호(z)가 숫자로 들어가는 퀴즈(Q1~Q20: 결합 · 열역학 제1법칙 · 엔트로피)의 답을 내 학번으로 계산해 주고,
+// 내가 쓴 답을 넣으면 맞는지 확인한다. 문제를 고치려면 아래 Q 배열의 한 항목(text · solve)만 고친다.
+// 색은 lang.html 과 같은 방식으로 사이트 테마를 따른다 (사이트 색 변수를 읽어 --bg … 에 넣음).
+window.CHEM_EMBED = new URLSearchParams(location.search).has('embed') && window.parent !== window;
+(function () {
+  var BASE = {
+    light: { tone: 'light', bg: '#f5f5fa', surface: '#ffffff', card: '#eeeef5', border: '#d9d9e6', accent: '#6a5cd6', accent3: '#1fae8c', text: '#1b1b28', dim: '#5a5a76' },
+    dark: { tone: 'dark', bg: '#0a0a0f', surface: '#12121a', card: '#1a1a26', border: '#2a2a3d', accent: '#7c6fe0', accent3: '#6fe0c4', text: '#e8e8f0', dim: '#8888aa' }
+  };
+  var TONE = { dark: 'dark', light: 'light', ocean: 'dark', forest: 'dark', coco: 'light', sakura: 'light' };
+  function siteTheme() {
+    var t = null;
+    try { t = localStorage.getItem('dshs-theme'); } catch (e) {}
+    return TONE[t] ? t : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  }
+  window.vocabTheme = function () {
+    var r = document.documentElement, pal = null;
+    if (window.CHEM_EMBED) {
+      try {
+        var p = window.parent.document.documentElement, cs = window.parent.getComputedStyle(p);
+        var v = function (k) { return cs.getPropertyValue(k).trim(); };
+        pal = { theme: p.dataset.theme, tone: p.dataset.tone === 'light' ? 'light' : 'dark', bg: v('--bg'), surface: v('--surface'), card: v('--card'), border: v('--border'), accent: v('--accent1'), accent3: v('--accent3'), text: v('--text'), dim: v('--text-dim') };
+        if (!pal.bg || !pal.text) pal = null;
+        else { try { localStorage.setItem('dshs-lang-pal', JSON.stringify(pal)); } catch (e) {} }
+      } catch (e) {}
+    }
+    if (!pal) {
+      var th = siteTheme();
+      try { var s = JSON.parse(localStorage.getItem('dshs-lang-pal')); if (s && s.theme === th && s.bg) pal = s; } catch (e) {}
+      if (!pal) pal = BASE[TONE[th]];
+    }
+    r.dataset.theme = pal.tone; r.style.colorScheme = pal.tone;
+    var set = { '--bg': pal.bg, '--surface': pal.surface, '--card': pal.card, '--border': pal.border, '--ac': pal.accent, '--ac3': pal.accent3 || pal.accent, '--text': pal.text, '--dim': pal.dim };
+    for (var k in set) if (set[k]) r.style.setProperty(k, set[k]);
+    try { if (window.CHEM_EMBED && window.frameElement) window.frameElement.style.colorScheme = pal.tone; } catch (e) {}
+  };
+  if (window.CHEM_EMBED) document.documentElement.classList.add('embed');
+  window.vocabTheme();
+})();
+</script>
+<style>
+:root { --ok: #1fa67a; --bad: #e0565b; --warn: #d9962b; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+html.embed body { background: transparent; }
+html.embed #nl-badge-frame, html.embed #nl-hud-frame { display: none !important; }
+.wrap { max-width: 860px; margin: 0 auto; padding: 18px 14px 40px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.lead { color: var(--dim); font-size: 13.5px; margin: 0 0 14px; }
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.xyz { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.xyz label { display: flex; flex-direction: column; font-size: 12.5px; color: var(--dim); gap: 3px; }
+.xyz input { width: 74px; }
+input { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 7px 9px; }
+input:focus { outline: 2px solid var(--ac); outline-offset: -1px; }
+button { font: inherit; font-size: 13.5px; cursor: pointer; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 7px 12px; }
+button.pri { background: var(--ac); border-color: var(--ac); color: #fff; }
+button:hover { filter: brightness(1.08); }
+.note { font-size: 12.5px; color: var(--dim); margin: 8px 0 0; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
+.score { margin-left: auto; font-size: 13.5px; color: var(--dim); }
+.score b { color: var(--text); }
+.sec { font-size: 13px; color: var(--dim); margin: 18px 2px 8px; font-weight: 600; }
+.q { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+.q.ok { border-color: var(--ok); }
+.q.bad { border-color: var(--bad); }
+.qh { display: flex; gap: 8px; align-items: baseline; }
+.qn { font-weight: 700; color: var(--ac); flex: none; }
+.qt { flex: 1; }
+.qt .v { background: color-mix(in srgb, var(--ac) 16%, transparent); border-radius: 5px; padding: 0 4px; font-weight: 600; white-space: nowrap; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.row input { flex: 1; min-width: 140px; max-width: 260px; }
+.unit { font-size: 13px; color: var(--dim); }
+.res { font-size: 13.5px; font-weight: 600; }
+.res.ok { color: var(--ok); } .res.bad { color: var(--bad); } .res.warn { color: var(--warn); }
+.ans { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card); font-size: 14px; }
+.ans .final { font-size: 16px; font-weight: 700; }
+.ans ol { margin: 6px 0 0; padding-left: 20px; }
+.ans li { margin: 2px 0; }
+.ans .tip { color: var(--dim); font-size: 12.5px; margin-top: 6px; }
+.hidden { display: none; }
+@media (max-width: 520px) { .wrap { padding: 12px 8px 30px; } .q { padding: 11px; } }
+</style>
+</head><body>
+<div class="wrap">
+  <h1>⚗️ xyz 퀴즈 답 확인</h1>
+  <p class="lead">학년(x) · 반(y) · 번호(z)를 넣으면 Q1~Q20 답(유효숫자 4자리 · 단위 포함)을 계산해요. 내 답을 넣고 '확인'을 누르면 맞는지 알려 주고, '풀이'에서 계산 과정을 볼 수 있어요.</p>
+  <div class="box">
+    <div class="xyz">
+      <label>학년 x<input id="vx" type="number" inputmode="numeric" min="1" max="3"></label>
+      <label>반 y<input id="vy" type="number" inputmode="numeric" min="1" max="9"></label>
+      <label>번호 z<input id="vz" type="number" inputmode="numeric" min="1" max="40"></label>
+      <button class="pri" id="apply">적용</button>
+    </div>
+    <p class="note" id="who"></p>
+  </div>
+  <div class="bar">
+    <button id="checkAll">내 답 모두 확인</button>
+    <button id="showAll">모든 풀이 펼치기</button>
+    <button id="clearAll">내 답 지우기</button>
+    <span class="score" id="score"></span>
+  </div>
+  <div id="list"></div>
+  <p class="note">· 정답과 0.2% 안이면 정답, 2% 안이면 '거의 맞음'(중간 반올림 · 상수 차이)으로 봐요. 부호(+ / −)가 다르면 틀림이에요.<br>
+  · 일은 계(기체)가 받은 일을 +로 쓰는 기준(w = −P<sub>ex</sub>ΔV)이에요. 팽창이면 음수.<br>
+  · 물의 몰질량은 18.02 g/mol, 25 ℃ = 298 K 로 계산했어요. 선생님 풀이와 기준이 다르면 풀이 과정을 보고 맞춰 보세요.</p>
+</div>
+<script>
+(function () {
+'use strict';
+const $ = (id) => document.getElementById(id);
+// ---- 상수 (문제지 표) ----
+const e = 1.602e-19, eps0 = 8.854e-12, NA = 6.022e23, R = 8.314, Ratm = 0.08206, kB = 1.381e-23, ATM = 101325;
+const Cpg = 36.5, Cl = 75.2, Cs = 36.2, Hvap = 40.7, Hfus = 6.01, MW = 18.02, LATM = 101.325;   // J/(L·atm)
+
+// 4자리 유효숫자
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function sig(v, n = 4) {
+  if (!isFinite(v)) return '계산 불가';
+  if (v === 0) return '0.000';
+  const ex = Math.floor(Math.log10(Math.abs(v)));
+  if (ex >= 5 || ex <= -4) {
+    const m = (v / Math.pow(10, ex)).toFixed(n - 1);
+    return `${m}×10${String(ex).split('').map((c) => SUP[c]).join('')}`;
+  }
+  return Number(v.toPrecision(n)).toFixed(Math.max(0, n - 1 - ex)).replace(/^-0\.0+$/, '0');
+}
+const f = (v, n = 4) => sig(v, n);   // 풀이 속 중간값
+const g = (v) => Number(v.toPrecision(6)).toString();   // 대입한 수 (정확한 수)
+const V = (s) => `<span class="v">${s}</span>`;
+
+// ---- 문제: text(x,y,z) 는 숫자를 넣은 문제, solve(x,y,z) 는 { a: 답(수), u: 단위, steps: [풀이], tip } ----
+const Q = [
+{ sec: '결합 (M, X 는 미지 원소)',
+  text: (x, y, z) => `MX(s)는 암염 구조(마델룽 상수 1.74756)이고, 쿨롱 법칙과 마델룽 상수로 구한 격자 에너지가 ${V(g(400 * x + 10 * y + 3 * z) + ' kJ/mol')}이다. 이온 중심 사이 거리(Å)는? (π = 3.142)`,
+  solve: (x, y, z) => {
+    const U = (400 * x + 10 * y + 3 * z) * 1000, A = 1.74756, pi = 3.142;
+    const d = NA * A * e * e / (4 * pi * eps0 * U);
+    return { a: d * 1e10, u: 'Å', steps: [
+      `M⁺, X⁻ (전하 ±1) → U = N<sub>A</sub>·A·e² / (4πε₀·d)`,
+      `d = N<sub>A</sub>·A·e² / (4πε₀·U) = (6.022×10²³)(1.74756)(1.602×10⁻¹⁹)² / (4·3.142·8.854×10⁻¹²·${g(U)} J/mol)`,
+      `d = ${f(d)} m = ${f(d * 1e10)} Å`] };
+  } },
+{ text: (x, y, z) => `HX에서 H 원자의 부분 전하는 ${V(g(0.02 * y + 0.02 * z))}, H−X 결합 길이는 ${V(g(0.5 * x + 0.1 * y + 0.03 * z) + ' Å')}이다. 쌍극자 모멘트 μ(D)는? (1 D = 3.336×10⁻³⁰ C·m)`,
+  solve: (x, y, z) => {
+    const q = 0.02 * y + 0.02 * z, r = 0.5 * x + 0.1 * y + 0.03 * z, mu = q * e * r * 1e-10;
+    return { a: mu / 3.336e-30, u: 'D', steps: [
+      `μ = δ·e·r = ${g(q)} × 1.602×10⁻¹⁹ C × ${g(r)}×10⁻¹⁰ m = ${f(mu)} C·m`,
+      `μ = ${f(mu)} / 3.336×10⁻³⁰ = ${f(mu / 3.336e-30)} D`] };
+  } },
+{ text: (x, y, z) => `수소의 전기음성도가 2.20일 때 X의 폴링 전기음성도는? (D(H−H) = 4.392 eV, D(X−X) = ${V(g(1 + 0.1 * x + 0.02 * y + 0.04 * z) + ' eV')}, D(H−X) = ${V(g(3 + 0.3 * x + 0.02 * y + 0.01 * z) + ' eV')})`,
+  solve: (x, y, z) => {
+    const DXX = 1 + 0.1 * x + 0.02 * y + 0.04 * z, DHX = 3 + 0.3 * x + 0.02 * y + 0.01 * z;
+    const del = DHX - (4.392 + DXX) / 2, dchi = Math.sqrt(del);
+    return { a: 2.20 + dchi, u: '', steps: [
+      `Δ = D(H−X) − ½[D(H−H) + D(X−X)] = ${g(DHX)} − ½(4.392 + ${g(DXX)}) = ${f(del)} eV`,
+      `|χ<sub>X</sub> − χ<sub>H</sub>| = √Δ (eV 단위) = ${f(dchi)}`,
+      `X 는 할로젠(H 보다 전기음성도 큼) → χ<sub>X</sub> = 2.20 + ${f(dchi)} = ${f(2.20 + dchi)}`],
+      tip: 'kJ/mol 로 바꿔 0.102√Δ 를 쓰면 거의 같은 값(약 0.2% 차이)이 나와요.' };
+  } },
+{ text: (x, y, z) => `X₂ 분자에서 ∫ψ<sub>A</sub>ψ<sub>B</sub>dτ = ${V(g(0.2 * x + 0.02 * y + 0.006 * z))}일 때, 결합 오비탈(ψ₊ = αψ<sub>A</sub> + αψ<sub>B</sub>)과 반결합 오비탈(ψ₋ = γψ<sub>A</sub> − γψ<sub>B</sub>) 계수의 비 α/γ는?`,
+  solve: (x, y, z) => {
+    const S = 0.2 * x + 0.02 * y + 0.006 * z, a = 1 / Math.sqrt(2 * (1 + S)), c = 1 / Math.sqrt(2 * (1 - S));
+    return { a: a / c, u: '', steps: [
+      `정규화: α²(1 + 1 + 2S) = 1 → α = 1/√(2(1+S)) = ${f(a)}`,
+      `γ²(2 − 2S) = 1 → γ = 1/√(2(1−S)) = ${f(c)}`,
+      `α/γ = √((1−S)/(1+S)) = √(${g(1 - S)}/${g(1 + S)}) = ${f(a / c)}`] };
+  } },
+{ sec: '열역학 제1법칙',
+  text: (x, y, z) => `피스톤 안 He(g) ${V(g(z) + ' L')} (25 ℃)가 일정한 외부 압력 ${V(g(x + y) + ' atm')}에 맞서 ${V(g(z / 100) + ' L')} 더 팽창한다. 팽창에서 한 일(J)은?`,
+  solve: (x, y, z) => {
+    const P = x + y, dV = z / 100, w = -P * dV * LATM;
+    return { a: w, u: 'J', steps: [
+      `w = −P<sub>ex</sub>ΔV = −(${g(P)} atm)(${g(dV)} L) = ${f(-P * dV)} L·atm`,
+      `× 101.325 J/(L·atm) → w = ${f(w)} J`],
+      tip: `계가 한 일의 크기는 ${f(-w)} J (부호는 받은 일 기준으로 −).` };
+  } },
+{ text: (x, y, z) => `물과 반응하지 않는 금속 ${V(g(2 * x) + ' mol')} (100 ℃)를 물 ${V(g(y) + ' mol')} (22 ℃, C = 4.18 J/g·℃)에 넣었더니 최종 온도가 ${V(g(22 + z) + ' ℃')}였다. 금속의 몰 열용량 C<sub>m</sub>은?`,
+  solve: (x, y, z) => {
+    const Tf = 22 + z, m = y * MW, qw = m * 4.18 * (Tf - 22), Cm = qw / (2 * x * (100 - Tf));
+    return { a: Cm, u: 'J/(K·mol)', steps: [
+      `물이 받은 열 = 금속이 잃은 열`,
+      `물: q = (${g(y)} mol × 18.02 g/mol)(4.18 J/g·℃)(${g(Tf)} − 22) = ${f(qw)} J`,
+      `금속: ${g(2 * x)} mol × C<sub>m</sub> × (100 − ${g(Tf)}) = ${f(qw)} J`,
+      `C<sub>m</sub> = ${f(qw)} / (${g(2 * x)} × ${g(100 - Tf)}) = ${f(Cm)} J/(K·mol)`] };
+  } },
+{ text: (x, y, z) => `100 W 전기 히터가 ${V(g(z) + ' min')} 동안 실린더 속 이상 기체를 데우고, 그동안 기체가 1 bar 대기압에 맞서 ${V(g(x + y) + ' L')}에서 ${V(g(x * (y + z)) + ' L')}로 팽창한다. 기체의 내부 에너지 변화(kJ)는?`,
+  solve: (x, y, z) => {
+    const q = 100 * z * 60, dV = x * (y + z) - (x + y), w = -1e5 * dV * 1e-3, dU = q + w;
+    return { a: dU / 1000, u: 'kJ', steps: [
+      `q = 100 W × ${g(z * 60)} s = ${g(q)} J`,
+      `w = −P<sub>ex</sub>ΔV = −(10⁵ Pa)(${g(dV)}×10⁻³ m³) = ${f(w)} J`,
+      `ΔU = q + w = ${g(q)} + (${f(w)}) = ${f(dU)} J = ${f(dU / 1000)} kJ`] };
+  } },
+{ text: (x, y, z) => `T = ${V(g(100 * x + 10 * y + z) + ' K')}, P = ${V(g(x - z / 100) + ' atm')}, V = ${V(g(y + z / 100) + ' L')}인 기체가 등온 · 가역으로 9.19 L 까지 팽창할 때의 일(J)은?`,
+  solve: (x, y, z) => {
+    const P = x - z / 100, Vi = y + z / 100, nRT = P * Vi, w = -nRT * Math.log(9.19 / Vi) * LATM;
+    return { a: w, u: 'J', steps: [
+      `등온 가역: w = −nRT ln(V<sub>f</sub>/V<sub>i</sub>),  nRT = P<sub>i</sub>V<sub>i</sub> (T 는 따로 필요 없음)`,
+      `nRT = ${g(P)} atm × ${g(Vi)} L = ${f(nRT)} L·atm = ${f(nRT * LATM)} J`,
+      `w = −${f(nRT * LATM)} × ln(9.19/${g(Vi)}) = −${f(nRT * LATM)} × ${f(Math.log(9.19 / Vi))} = ${f(w)} J`],
+      tip: Vi > 9.19 ? '처음 부피가 9.19 L 보다 커서 실제로는 압축(w > 0)이에요.' : '' };
+  } },
+{ text: (x, y, z) => `298 K, 1.00 atm 의 Ne(g) ${V(g((10 * y + z) / 100) + ' mol')}에 부피 일정 조건에서 열 ${V(g(x + y / 10) + ' kJ')}을 주었다. 엔탈피 변화(kJ)는? (이상 기체)`,
+  solve: (x, y, z) => {
+    const q = x + y / 10, dH = q * 5 / 3;
+    return { a: dH, u: 'kJ', steps: [
+      `부피 일정 → w = 0 → ΔU = q<sub>V</sub> = ${g(q)} kJ`,
+      `단원자 이상 기체: ΔU = n(3/2)RΔT → nRΔT = (2/3)ΔU`,
+      `ΔH = ΔU + Δ(PV) = ΔU + nRΔT = (5/3)ΔU = ${f(dH)} kJ  (몰수와 상관없음)`] };
+  } },
+{ text: (x, y, z) => `얼음 ${V(g(x) + ' mol')} (${V(g(-z) + ' ℃')})을 1 bar 에서 ${V(g(100 + 10 * y) + ' ℃')} 수증기로 바꾸는 데 필요한 열(kJ)은?`,
+  solve: (x, y, z) => {
+    const s1 = x * Cs * z / 1000, s2 = x * Hfus, s3 = x * Cl * 100 / 1000, s4 = x * Hvap, s5 = x * Cpg * 10 * y / 1000, q = s1 + s2 + s3 + s4 + s5;
+    return { a: q, u: 'kJ', steps: [
+      `얼음 데우기: ${g(x)} × 36.2 × ${g(z)} = ${f(s1)} kJ`,
+      `녹이기: ${g(x)} × 6.01 = ${f(s2)} kJ`,
+      `물 데우기(0 → 100 ℃): ${g(x)} × 75.2 × 100 = ${f(s3)} kJ`,
+      `끓이기: ${g(x)} × 40.7 = ${f(s4)} kJ`,
+      `수증기 데우기(100 → ${g(100 + 10 * y)} ℃): ${g(x)} × 36.5 × ${g(10 * y)} = ${f(s5)} kJ`,
+      `합 q = ${f(q)} kJ`] };
+  } },
+{ text: (x, y, z) => `1 atm 에서 ${V(g(x + y + z) + ' ℃')} 물 ${V(g(100 * z) + ' g')}을 100 ℃ 수증기 ${V(g(100 * z) + ' g')}으로 만들려면 뷰테인 몇 mol 을 태워야 하나? (ΔH<sub>c</sub>° = −2878 kJ/mol, 열은 모두 물에)`,
+  solve: (x, y, z) => {
+    const T0 = x + y + z, n = 100 * z / MW, q1 = n * Cl * (100 - T0) / 1000, q2 = n * Hvap, q = q1 + q2;
+    return { a: q / 2878, u: 'mol', steps: [
+      `물 = ${g(100 * z)} g / 18.02 g/mol = ${f(n)} mol`,
+      `데우기: ${f(n)} × 75.2 × (100 − ${g(T0)}) = ${f(q1)} kJ`,
+      `끓이기: ${f(n)} × 40.7 = ${f(q2)} kJ  → 합 ${f(q)} kJ`,
+      `뷰테인 = ${f(q)} / 2878 = ${f(q / 2878)} mol`] };
+  } },
+{ text: (x, y, z) => `Glu⁻(aq) + NH₄⁺(aq) → Gln(aq) + H₂O(l), ΔH° = +21.8 kJ (298 K). ${V(g(80 - z) + ' ℃')}에서의 반응 엔탈피(kJ)는? (C<sub>P,m</sub>: Gln 187, Glu 177, NH₄⁺ 79.9 J/K·mol)`,
+  solve: (x, y, z) => {
+    const dCp = 187 + Cl - 177 - 79.9, dT = (80 - z) - 25, dH = 21.8 + dCp * dT / 1000;
+    return { a: dH, u: 'kJ', steps: [
+      `ΔC<sub>P</sub> = (187 + 75.2) − (177 + 79.9) = ${f(dCp)} J/K  (H₂O(l) 75.2 는 표에서)`,
+      `키르히호프: ΔH(T₂) = ΔH(T₁) + ΔC<sub>P</sub>(T₂ − T₁),  T₂ − T₁ = ${g(80 - z)} − 25 = ${g(dT)} K`,
+      `ΔH = 21.8 + ${f(dCp)}×10⁻³ × ${g(dT)} = ${f(dH)} kJ`] };
+  } },
+{ text: (x, y, z) => `CO 의 표준 연소 엔탈피는 25 ℃ 에서 −283 kJ/mol 이다. 25 ℃, ${V(g(y + z) + ' bar')}에서의 연소 엔탈피는? (모두 이상 기체)`,
+  solve: () => ({ a: -283, u: 'kJ/mol', steps: [
+    `이상 기체의 엔탈피는 압력과 상관없음 (H 는 T 에만 의존)`,
+    `→ ΔH<sub>c</sub> = ΔH<sub>c</sub>° = −283.0 kJ/mol  (압력 값은 함정)`] }) },
+{ text: () => `CH₃CH₂OH(g) + O₂(g) → CH₃COOH(g) + H₂O(g) 의 반응 엔탈피(kJ)는? (C−H 412, O₂ 496, C=O 743, O−H 463 kJ/mol)`,
+  solve: () => ({ a: 2 * 412 + 496 - 743 - 2 * 463, u: 'kJ', steps: [
+    `양쪽에 그대로 남는 결합(C−C, C−O, 나머지 C−H 3개, 에탄올의 O−H ↔ 아세트산의 O−H)은 지움`,
+    `끊는 결합: C−H 2개 + O=O = 2(412) + 496 = 1320 kJ`,
+    `생기는 결합: C=O + 물의 O−H 2개 = 743 + 2(463) = 1669 kJ`,
+    `ΔH = 1320 − 1669 = −349.0 kJ`] }) },
+{ sec: '엔트로피',
+  text: (x, y, z) => `이상 기체 원자 ${V(g(x + z / 10) + ' mol')}이 ${V(g(x + y) + ' L')}에서 ${V(g(x + y + z) + ' L')}로 등온 팽창할 때 엔트로피 변화(J/K)는?`,
+  solve: (x, y, z) => {
+    const n = x + z / 10, r = (x + y + z) / (x + y), s = n * R * Math.log(r);
+    return { a: s, u: 'J/K', steps: [
+      `ΔS = nR ln(V₂/V₁) = ${g(n)} × 8.314 × ln(${g(x + y + z)}/${g(x + y)})`,
+      `= ${g(n)} × 8.314 × ${f(Math.log(r))} = ${f(s)} J/K`] };
+  } },
+{ text: (x, y, z) => `이상 기체 ${V(g(y + z / 10) + ' mol')}의 압력을 등온으로 ${V(g(y + z) + ' atm')}에서 ${V(g(x + y + z) + ' atm')}로 높일 때 엔트로피 변화(J/K)는?`,
+  solve: (x, y, z) => {
+    const n = y + z / 10, s = n * R * Math.log((y + z) / (x + y + z));
+    return { a: s, u: 'J/K', steps: [
+      `ΔS = nR ln(P₁/P₂) = ${g(n)} × 8.314 × ln(${g(y + z)}/${g(x + y + z)})`,
+      `= ${g(n)} × 8.314 × ${f(Math.log((y + z) / (x + y + z)))} = ${f(s)} J/K  (압축 → 음수)`] };
+  } },
+{ text: (x, y, z) => `이상 기체 원자 ${V(g(x) + ' mol')}을 ${V(g(x + y + z) + ' ℃')}에서 ${V(g(x * (y + z) + 15) + ' ℃')}로 <b>압력 일정</b>하게 가역적으로 데울 때 엔트로피 변화(J/K)는?`,
+  solve: (x, y, z) => {
+    const T1 = x + y + z + 273.15, T2 = x * (y + z) + 15 + 273.15, s = x * 2.5 * R * Math.log(T2 / T1);
+    return { a: s, u: 'J/K', steps: [
+      `단원자: C<sub>P,m</sub> = (5/2)R`,
+      `T₁ = ${g(T1)} K, T₂ = ${g(T2)} K`,
+      `ΔS = n·(5/2)R·ln(T₂/T₁) = ${g(x)} × 20.785 × ${f(Math.log(T2 / T1))} = ${f(s)} J/K`] };
+  } },
+{ text: (x, y, z) => `이상 기체 원자 ${V(g(x) + ' mol')}을 ${V(g(x + y + z) + ' ℃')}에서 ${V(g(x * (y + z) + 15) + ' ℃')}로 <b>부피 일정</b>하게 가역적으로 데울 때 엔트로피 변화(J/K)는?`,
+  solve: (x, y, z) => {
+    const T1 = x + y + z + 273.15, T2 = x * (y + z) + 15 + 273.15, s = x * 1.5 * R * Math.log(T2 / T1);
+    return { a: s, u: 'J/K', steps: [
+      `단원자: C<sub>V,m</sub> = (3/2)R`,
+      `T₁ = ${g(T1)} K, T₂ = ${g(T2)} K`,
+      `ΔS = n·(3/2)R·ln(T₂/T₁) = ${g(x)} × 12.471 × ${f(Math.log(T2 / T1))} = ${f(s)} J/K`] };
+  } },
+{ text: () => `X(s) 1.00 mol 의 0 K 엔트로피가 9.136 J/K 이다. X(s) 원자 하나가 같은 에너지로 놓일 수 있는 방법의 수(자연수)는?`,
+  solve: () => {
+    const W = Math.exp(9.136 / R);
+    return { a: Math.round(W), u: '', int: true, steps: [
+      `S = k ln W<sub>전체</sub> = k ln W<sup>N<sub>A</sub></sup> = R ln W`,
+      `ln W = 9.136 / 8.314 = ${f(9.136 / R)} → W = ${f(W)} ≈ ${Math.round(W)}`] };
+  } },
+{ text: (x, y, z) => `끓는점에서 ΔS<sub>vap</sub>° = ${V(g(x * (y + z)) + ' J/K·mol')}, ΔH<sub>vap</sub>° = ${V(g(x + y + z) + ' kJ/mol')}이다. 끓는점(℃)은?`,
+  solve: (x, y, z) => {
+    const Tb = (x + y + z) * 1000 / (x * (y + z));
+    return { a: Tb - 273.15, u: '℃', steps: [
+      `끓는점에서 ΔG = 0 → T<sub>b</sub> = ΔH/ΔS = ${g((x + y + z) * 1000)} / ${g(x * (y + z))} = ${f(Tb)} K`,
+      `℃ 로: ${f(Tb)} − 273.15 = ${f(Tb - 273.15)} ℃`] };
+  } },
+];
+
+// ---- 상태 ----
+const KEY = 'chem-xyz-v1';   // { x, y, z, ans: { 1: '…' } } — 이 기기에만
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (er) {}
+st.ans = st.ans || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (er) {} };
+
+// 로그인한 학생이면 학번(예: 2113 → 2학년 1반 13번)으로 채움
+function fromLogin() {
+  try {
+    const s = JSON.parse(localStorage.getItem('dshs-snap'));
+    const sid = String(s && s.me && s.me.student_id || '');
+    if (/^\d{4}$/.test(sid)) return { x: +sid[0], y: +sid[1], z: +sid.slice(2), sid };
+  } catch (er) {}
+  return null;
+}
+const login = fromLogin();
+if (st.x == null && login) Object.assign(st, { x: login.x, y: login.y, z: login.z });
+
+function parseNum(s) {
+  s = String(s || '').trim().replace(/,/g, '').replace(/[−–]/g, '-').replace(/\s+/g, '');
+  s = s.replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => '-0123456789'['⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)]);
+  const m = s.match(/^([-+]?\d*\.?\d+)(?:(?:[×x*]10\^?|e)([-+]?\d+))?/i);   // 뒤에 단위를 같이 써도 됨
+  if (!m) return NaN;
+  return parseFloat(m[1]) * Math.pow(10, m[2] ? parseInt(m[2], 10) : 0);
+}
+
+function judge(sol, raw) {
+  const u = parseNum(raw);
+  if (!isFinite(u)) return { c: 'warn', t: '숫자로 읽을 수 없어요 (예: 1.234, -5.6e3, 2.1×10^4)' };
+  const a = sol.a;
+  if (sol.int) return u === a ? { c: 'ok', t: '✓ 정답' } : { c: 'bad', t: '✗ 틀림' };
+  if (a !== 0 && Math.sign(u) !== Math.sign(a) && Math.abs(Math.abs(u) - Math.abs(a)) <= 0.002 * Math.abs(a)) return { c: 'bad', t: '✗ 크기는 맞지만 부호가 반대예요' };
+  const rel = Math.abs(u - a) / (Math.abs(a) || 1);
+  if (rel <= 0.002) return { c: 'ok', t: '✓ 정답' };
+  if (rel <= 0.02) return { c: 'warn', t: '△ 거의 맞음 (반올림 · 유효숫자 확인)' };
+  return { c: 'bad', t: '✗ 틀림' };
+}
+
+function ok() { return [st.x, st.y, st.z].every((v) => Number.isFinite(v)); }
+
+function render() {
+  $('vx').value = st.x ?? ''; $('vy').value = st.y ?? ''; $('vz').value = st.z ?? '';
+  $('who').textContent = ok() ? `x = ${st.x}, y = ${st.y}, z = ${st.z}${login && login.x === st.x && login.y === st.y && login.z === st.z ? ` (내 학번 ${login.sid})` : ''}` : '학년 · 반 · 번호를 넣고 적용을 눌러 주세요.';
+  const list = $('list');
+  if (!ok()) { list.innerHTML = ''; $('score').textContent = ''; return; }
+  const { x, y, z } = st;
+  list.innerHTML = Q.map((q, i) => {
+    const n = i + 1, sol = q.solve(x, y, z);
+    const ans = st.ans[n] || '';
+    return `${q.sec ? `<div class="sec">${q.sec}</div>` : ''}
+    <div class="q" data-n="${n}">
+      <div class="qh"><span class="qn">Q${n}</span><div class="qt">${q.text(x, y, z)}</div></div>
+      <div class="row">
+        <input class="my" placeholder="내 답 (숫자)" value="${ans.replace(/"/g, '&quot;')}" inputmode="decimal">
+        <span class="unit">${sol.u}</span>
+        <button class="chk">확인</button>
+        <button class="sol">풀이</button>
+        <span class="res"></span>
+      </div>
+      <div class="ans hidden">
+        <div class="final">답: ${sol.int ? sol.a : sig(sol.a)} ${sol.u}</div>
+        <ol>${sol.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+        ${sol.tip ? `<div class="tip">💡 ${sol.tip}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  Q.forEach((q, i) => { if (st.ans[i + 1]) check(i + 1, true); });
+  score();
+}
+
+function check(n, quiet) {
+  const card = document.querySelector(`.q[data-n="${n}"]`); if (!card) return;
+  const raw = card.querySelector('.my').value, res = card.querySelector('.res');
+  card.classList.remove('ok', 'bad');
+  if (!raw.trim()) { res.textContent = ''; res.className = 'res'; return; }
+  const j = judge(Q[n - 1].solve(st.x, st.y, st.z), raw);
+  res.textContent = j.t; res.className = 'res ' + j.c;
+  if (j.c === 'ok') card.classList.add('ok'); else if (j.c === 'bad') card.classList.add('bad');
+  if (!quiet) score();
+}
+function score() {
+  const tried = Object.keys(st.ans).filter((k) => st.ans[k]).length;
+  const good = document.querySelectorAll('.q.ok').length;
+  $('score').innerHTML = tried ? `맞힌 문제 <b>${good}</b> / 확인한 ${tried} / 20` : '';
+}
+
+$('apply').onclick = () => {
+  const v = (id) => { const t = $(id).value.trim(); return t === '' ? NaN : Number(t); };
+  st.x = v('vx'); st.y = v('vy'); st.z = v('vz');
+  if (!ok()) { $('who').textContent = '학년 · 반 · 번호를 모두 숫자로 넣어 주세요.'; return; }
+  save(); render();
+};
+['vx', 'vy', 'vz'].forEach((id) => $(id).addEventListener('keydown', (ev) => { if (ev.key === 'Enter') $('apply').click(); }));
+$('list').addEventListener('click', (ev) => {
+  const card = ev.target.closest('.q'); if (!card) return;
+  const n = +card.dataset.n;
+  if (ev.target.closest('.chk')) check(n);
+  else if (ev.target.closest('.sol')) card.querySelector('.ans').classList.toggle('hidden');
+});
+$('list').addEventListener('input', (ev) => {
+  const card = ev.target.closest('.q'); if (!card || !ev.target.matches('.my')) return;
+  st.ans[card.dataset.n] = ev.target.value; save();
+});
+$('list').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && ev.target.matches('.my')) check(+ev.target.closest('.q').dataset.n);
+});
+$('checkAll').onclick = () => { for (let n = 1; n <= Q.length; n++) check(n, true); score(); };
+let allOpen = false;
+$('showAll').onclick = () => {
+  allOpen = !allOpen;
+  document.querySelectorAll('.q .ans').forEach((d) => d.classList.toggle('hidden', !allOpen));
+  $('showAll').textContent = allOpen ? '모든 풀이 접기' : '모든 풀이 펼치기';
+};
+$('clearAll').onclick = () => { st.ans = {}; save(); render(); };
+document.documentElement.dataset.sec = 'quiz';
+render();
+window.CHEM_Q = Q;   // 확인용
+})();
+</script>
+<script>
+// 공부 탭 안에서: 높이를 내용에 맞춰 부모의 iframe 을 늘립니다 (lang.html 과 같음)
+if (window.CHEM_EMBED) {
+  const frame = window.frameElement;
+  const root = document.scrollingElement || document.documentElement;
+  const fit = () => {
+    if (!frame) return;
+    const b = document.body, r = b.getBoundingClientRect();
+    const h = Math.ceil(r.bottom + root.scrollTop + (parseFloat(getComputedStyle(b).marginBottom) || 0)) + 'px';
+    if (frame.style.height !== h) frame.style.height = h;
+    if (root.scrollTop) root.scrollTop = 0;
+  };
+  new ResizeObserver(fit).observe(document.body);
+  window.addEventListener('load', fit);
+  setInterval(fit, 1000);
+  fit();
+}
+</script>
+<script src="learn-track.js" defer></script>
+</body></html>

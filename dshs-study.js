@@ -1566,13 +1566,17 @@ const LEARN_SUBJECTS = [
   { id: "lang", name: "매체언어", course: "매체언어", parts: [
     { id: "lang", name: "문법", sub: "단어의 형성 · 직접 구성 요소 · 단어의 의미 · 문장 성분 — 기말 프린트 1~10쪽", page: "lang.html" },
   ] },
+  // 일반화학: 학번(학년 x · 반 y · 번호 z)이 숫자로 들어가는 퀴즈의 답 확인 (chem.html). course 는 배열이면 그중 하나라도 들으면 보임
+  { id: "chem", name: "일반화학", course: ["일반화학1", "일반화학2"], parts: [
+    { id: "chem", name: "xyz 퀴즈", sub: "학번으로 x · y · z 를 넣은 Q1~Q20 답 · 풀이 확인 (결합 · 열역학 제1법칙 · 엔트로피)", page: "chem.html" },
+  ] },
 ];
 const LEARN_KEY = "dshs-learn-subject";   // 마지막으로 본 파트 id. 과목마다 마지막 파트는 dshs-learn-subject-<과목 id>
 // 이 학생이 듣는 과목만 (시간표에 수강 과목이 없으면 — 명단에 없는 계정 — 모두 보여 줌)
 // '다른 과목 구경'(learnPeek)을 누르면 이 화면을 여는 동안만 모든 과목을 보여 줍니다 (기기에 기억하지 않음)
 let learnPeek = false;
 const learnMine = () => myClasses.length ? new Set(mySubjects()) : null;   // null = 모두 내 과목으로 봄
-const learnIsMine = (s) => { const m = learnMine(); return !m || m.has(s.course); };
+const learnIsMine = (s) => { const m = learnMine(); return !m || [].concat(s.course).some((c) => m.has(c)); };
 const learnHasOther = () => LEARN_SUBJECTS.some((s) => !learnIsMine(s));
 function learnList() {
   return learnPeek ? LEARN_SUBJECTS : LEARN_SUBJECTS.filter(learnIsMine);
