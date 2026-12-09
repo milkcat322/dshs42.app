@@ -108,7 +108,7 @@ button:hover { filter: brightness(1.08); }
   <div id="list"></div>
   <p class="note">· 정답과 0.2% 안이면 정답, 2% 안이면 '거의 맞음'(중간 반올림 · 상수 차이)으로 봐요. 부호(+ / −)가 다르면 틀림이에요.<br>
   · 일은 계(기체)가 받은 일을 +로 쓰는 기준(w = −P<sub>ex</sub>ΔV)이에요. 팽창이면 음수.<br>
-  · 물의 몰질량은 18.02 g/mol, 25 ℃ = 298 K 로 계산했어요. 선생님 풀이와 기준이 다르면 풀이 과정을 보고 맞춰 보세요.</p>
+  · 물의 몰질량은 18.02 g/mol 로 계산했고, 18 g/mol 로 푼 답도 정답으로 봐요. 25 ℃ = 298 K. 선생님 풀이와 기준이 다르면 풀이 과정을 보고 맞춰 보세요.</p>
 </div>
 <script>
 (function () {
@@ -181,11 +181,12 @@ const Q = [
       tip: `계가 한 일의 크기는 ${f(-w)} J (부호는 받은 일 기준으로 −).` };
   } },
 { text: (x, y, z) => `물과 반응하지 않는 금속 ${V(g(2 * x) + ' mol')} (100 ℃)를 물 ${V(g(y) + ' mol')} (22 ℃, C = 4.18 J/g·℃)에 넣었더니 최종 온도가 ${V(g(22 + z) + ' ℃')}였다. 금속의 몰 열용량 C<sub>m</sub>은?`,
-  solve: (x, y, z) => {
-    const Tf = 22 + z, m = y * MW, qw = m * 4.18 * (Tf - 22), Cm = qw / (2 * x * (100 - Tf));
+  mw: true,   // 물 18 g/mol 로 푼 답도 정답
+  solve: (x, y, z, M = MW) => {
+    const Tf = 22 + z, m = y * M, qw = m * 4.18 * (Tf - 22), Cm = qw / (2 * x * (100 - Tf));
     return { a: Cm, u: 'J/(K·mol)', steps: [
       `물이 받은 열 = 금속이 잃은 열`,
-      `물: q = (${g(y)} mol × 18.02 g/mol)(4.18 J/g·℃)(${g(Tf)} − 22) = ${f(qw)} J`,
+      `물: q = (${g(y)} mol × ${g(M)} g/mol)(4.18 J/g·℃)(${g(Tf)} − 22) = ${f(qw)} J`,
       `금속: ${g(2 * x)} mol × C<sub>m</sub> × (100 − ${g(Tf)}) = ${f(qw)} J`,
       `C<sub>m</sub> = ${f(qw)} / (${g(2 * x)} × ${g(100 - Tf)}) = ${f(Cm)} J/(K·mol)`] };
   } },
@@ -226,10 +227,11 @@ const Q = [
       `합 q = ${f(q)} kJ`] };
   } },
 { text: (x, y, z) => `1 atm 에서 ${V(g(x + y + z) + ' ℃')} 물 ${V(g(100 * z) + ' g')}을 100 ℃ 수증기 ${V(g(100 * z) + ' g')}으로 만들려면 뷰테인 몇 mol 을 태워야 하나? (ΔH<sub>c</sub>° = −2878 kJ/mol, 열은 모두 물에)`,
-  solve: (x, y, z) => {
-    const T0 = x + y + z, n = 100 * z / MW, q1 = n * Cl * (100 - T0) / 1000, q2 = n * Hvap, q = q1 + q2;
+  mw: true,   // 물 18 g/mol 로 푼 답도 정답
+  solve: (x, y, z, M = MW) => {
+    const T0 = x + y + z, n = 100 * z / M, q1 = n * Cl * (100 - T0) / 1000, q2 = n * Hvap, q = q1 + q2;
     return { a: q / 2878, u: 'mol', steps: [
-      `물 = ${g(100 * z)} g / 18.02 g/mol = ${f(n)} mol`,
+      `물 = ${g(100 * z)} g / ${g(M)} g/mol = ${f(n)} mol`,
       `데우기: ${f(n)} × 75.2 × (100 − ${g(T0)}) = ${f(q1)} kJ`,
       `끓이기: ${f(n)} × 40.7 = ${f(q2)} kJ  → 합 ${f(q)} kJ`,
       `뷰테인 = ${f(q)} / 2878 = ${f(q / 2878)} mol`] };
@@ -326,6 +328,12 @@ function parseNum(s) {
   return parseFloat(m[1]) * Math.pow(10, m[2] ? parseInt(m[2], 10) : 0);
 }
 
+// 물 몰질량을 18 g/mol 로 쓴 답도 정답 (선생님 채점 기준) — mw: true 인 문항
+function solveAll(q, x, y, z) {
+  const sol = q.solve(x, y, z);
+  if (q.mw) sol.alt = q.solve(x, y, z, 18).a;
+  return sol;
+}
 function judge(sol, raw) {
   const u = parseNum(raw);
   if (!isFinite(u)) return { c: 'warn', t: '숫자로 읽을 수 없어요 (예: 1.234, -5.6e3, 2.1×10^4)' };
@@ -334,6 +342,7 @@ function judge(sol, raw) {
   if (a !== 0 && Math.sign(u) !== Math.sign(a) && Math.abs(Math.abs(u) - Math.abs(a)) <= 0.002 * Math.abs(a)) return { c: 'bad', t: '✗ 크기는 맞지만 부호가 반대예요' };
   const rel = Math.abs(u - a) / (Math.abs(a) || 1);
   if (rel <= 0.002) return { c: 'ok', t: '✓ 정답' };
+  if (sol.alt != null && Math.abs(u - sol.alt) <= 0.002 * Math.abs(sol.alt)) return { c: 'ok', t: '✓ 정답 (물 18 g/mol)' };
   if (rel <= 0.02) return { c: 'warn', t: '△ 거의 맞음 (반올림 · 유효숫자 확인)' };
   return { c: 'bad', t: '✗ 틀림' };
 }
@@ -347,7 +356,7 @@ function render() {
   if (!ok()) { list.innerHTML = ''; $('score').textContent = ''; return; }
   const { x, y, z } = st;
   list.innerHTML = Q.map((q, i) => {
-    const n = i + 1, sol = q.solve(x, y, z);
+    const n = i + 1, sol = solveAll(q, x, y, z);
     const ans = st.ans[n] || '';
     return `${q.sec ? `<div class="sec">${q.sec}</div>` : ''}
     <div class="q" data-n="${n}">
@@ -360,7 +369,7 @@ function render() {
         <span class="res"></span>
       </div>
       <div class="ans hidden">
-        <div class="final">답: ${sol.int ? sol.a : sig(sol.a)} ${sol.u}</div>
+        <div class="final">답: ${sol.int ? sol.a : sig(sol.a)} ${sol.u}${sol.alt != null ? ` <span class="unit">(물 18 g/mol 로 풀면 ${sig(sol.alt)} — 이것도 정답)</span>` : ''}</div>
         <ol>${sol.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
         ${sol.tip ? `<div class="tip">💡 ${sol.tip}</div>` : ''}
       </div>
@@ -375,7 +384,7 @@ function check(n, quiet) {
   const raw = card.querySelector('.my').value, res = card.querySelector('.res');
   card.classList.remove('ok', 'bad');
   if (!raw.trim()) { res.textContent = ''; res.className = 'res'; return; }
-  const j = judge(Q[n - 1].solve(st.x, st.y, st.z), raw);
+  const j = judge(solveAll(Q[n - 1], st.x, st.y, st.z), raw);
   res.textContent = j.t; res.className = 'res ' + j.c;
   if (j.c === 'ok') card.classList.add('ok'); else if (j.c === 'bad') card.classList.add('bad');
   if (!quiet) score();
