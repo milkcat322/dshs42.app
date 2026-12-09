@@ -93,6 +93,13 @@ for (const [key, probs] of Object.entries(IO_MAP)) {
 let g = fs.readFileSync(GRAPH, "utf8");
 if (!/^const IO_EX = .*;$/m.test(g)) throw new Error("algograph.html 에 const IO_EX 줄이 없어요");
 g = g.replace(/^const IO_EX = .*;$/m, () => "const IO_EX = " + JSON.stringify(io).replace(/<\/script/gi, "<\\/script") + ";");
+// MST 칸 '코드로 이해하기' 위의 프린트 원본 코드: <!--src 문제id--> … <!--/src--> 사이를 그 문제의 정답 코드로 채운다
+const escH = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+g = g.replace(/<!--src ([\w-]+)-->[\s\S]*?<!--\/src-->/g, (_, id) => {
+  const p = ALL.find((x) => x.id === id);
+  if (!p) throw new Error(`algograph.html 의 원본 코드 칸 ${id} 문제가 없어요`);
+  return `<!--src ${id}--><pre>${escH(refCode(p.code).replace(/\n+$/, ""))}</pre><!--/src-->`;
+});
 fs.writeFileSync(GRAPH, g);
 console.log(`algograph.html: 입출력 예시 ${Object.keys(io).length}칸`);
 for (const p of out) if (!p.skip) console.log(`- ${p.id}: ${p.tests.map((t) => JSON.stringify(t.out.slice(0, 60))).join(" | ")}`);
