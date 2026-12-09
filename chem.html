@@ -78,6 +78,13 @@ button:hover { filter: brightness(1.08); }
 .unit { font-size: 13px; color: var(--dim); }
 .res { font-size: 13.5px; font-weight: 600; }
 .res.ok { color: var(--ok); } .res.bad { color: var(--bad); } .res.warn { color: var(--warn); }
+.row .key { margin-left: auto; font-size: 14.5px; text-align: right; }
+.key .lab { font-size: 12px; color: var(--dim); }
+.key .or { font-size: 12px; color: var(--dim); margin: 0 2px; }
+.key .why { font-size: 11.5px; color: var(--dim); margin-left: 3px; }
+.key .why::before { content: '('; } .key .why::after { content: ')'; }
+.row .res { min-width: 54px; }
+@media (max-width: 520px) { .row .key { margin-left: 0; text-align: left; flex-basis: 100%; } }
 .ans { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card); font-size: 14px; }
 .ans .final { font-size: 16px; font-weight: 700; }
 .ans ol { margin: 6px 0 0; padding-left: 20px; }
@@ -90,7 +97,7 @@ button:hover { filter: brightness(1.08); }
 </head><body>
 <div class="wrap">
   <h1>⚗️ xyz 퀴즈 답 확인</h1>
-  <p class="lead">학년(x) · 반(y) · 번호(z)를 넣으면 Q1~Q20 답(유효숫자 4자리 · 단위 포함)을 계산해요. 내 답을 넣고 '확인'을 누르면 맞는지 알려 주고, '풀이'에서 계산 과정을 볼 수 있어요.</p>
+  <p class="lead">학년(x) · 반(y) · 번호(z)를 넣으면 Q1~Q20 답(유효숫자 4자리 · 단위 포함)을 계산해요. 내 답을 넣으면 바로 맞았는지 틀렸는지 알려 줘요. 정답이 여러 개인 문항은 가능한 정답을 모두 옆에 적어 두었어요.</p>
   <div class="box">
     <div class="xyz">
       <label>학년 x<input id="vx" type="number" inputmode="numeric" min="1" max="3"></label>
@@ -101,15 +108,13 @@ button:hover { filter: brightness(1.08); }
     <p class="note" id="who"></p>
   </div>
   <div class="bar">
-    <button id="checkAll">내 답 모두 확인</button>
-    <button id="showAll">모든 풀이 펼치기</button>
     <button id="clearAll">내 답 지우기</button>
     <span class="score" id="score"></span>
   </div>
   <div id="list"></div>
-  <p class="note">· 답은 <b>유효숫자 4자리</b>로 쓰고, 4자리가 모두 맞아야 정답이에요. 중간값을 반올림하지 말고 식 하나에 숫자를 모두 넣어 한 번에 계산하세요(풀이의 '한 식으로'). 부호(+ / −)가 다르면 틀림이에요.<br>
+  <p class="note">· 답은 <b>유효숫자 4자리</b>로 쓰고, 4자리가 모두 맞아야 정답이에요. 중간값을 반올림하지 말고 식 하나에 숫자를 모두 넣어 한 번에 계산한 값이에요. 부호(+ / −)가 다르면 틀림이에요.<br>
   · 일은 계(기체)가 받은 일을 +로 쓰는 기준(w = −P<sub>ex</sub>ΔV)이에요. 팽창이면 음수.<br>
-  · 물의 몰질량은 18.02 g/mol 로 계산했고, 18 g/mol 로 푼 답도 정답으로 봐요. 온도는 <b>℃ + 273</b> 으로 바꿔요(273.15 아님, 25 ℃ = 298 K). 선생님 풀이와 기준이 다르면 풀이 과정을 보고 맞춰 보세요.</p>
+  · 물은 몰질량 18.02 · 18 g/mol, 열용량 75.2 J/mol·K · 4.18 J/g·℃ 어느 것으로 풀어도 정답이에요. 온도는 <b>℃ + 273</b> 으로 바꿔요(273.15 아님, 25 ℃ = 298 K).</p>
 </div>
 <script>
 (function () {
@@ -117,6 +122,8 @@ button:hover { filter: brightness(1.08); }
 const $ = (id) => document.getElementById(id);
 // ---- 상수 (문제지 표) ----
 const e = 1.602e-19, eps0 = 8.854e-12, NA = 6.022e23, R = 8.314, Ratm = 0.08206, kB = 1.381e-23, ATM = 101325;
+// 물(액체)의 몰 열용량: o.cw 'mol' = 표의 75.2 J/(mol·K), 'g' = 4.18 J/(g·℃) × 몰질량(o.M, 기본 18.02)
+const wc = (o, def) => ((o.cw || def) === 'g' ? 4.18 * (o.M || MW) : Cl);
 const Cpg = 36.5, Cl = 75.2, Cs = 36.2, Hvap = 40.7, Hfus = 6.01, MW = 18.02, LATM = 101.325;   // J/(L·atm)
 
 // 4자리 유효숫자
@@ -183,9 +190,9 @@ const Q = [
       tip: `계가 한 일의 크기는 ${sig(-w)} J (부호는 받은 일 기준으로 −).` };
   } },
 { text: (x, y, z) => `물과 반응하지 않는 금속 ${V(g(2 * x) + ' mol')} (100 ℃)를 물 ${V(g(y) + ' mol')} (22 ℃, C = 4.18 J/g·℃)에 넣었더니 최종 온도가 ${V(g(22 + z) + ' ℃')}였다. 금속의 몰 열용량 C<sub>m</sub>은?`,
-  mw: true,   // 물 18 g/mol 로 푼 답도 정답
-  solve: (x, y, z, M = MW) => {
-    const Tf = 22 + z, m = y * M, qw = m * 4.18 * (Tf - 22), Cm = qw / (2 * x * (100 - Tf));
+  vars: [[{ M: 18 }, '물 18 g/mol'], [{ cw: 'mol' }, '물 75.2 J/mol·K']],
+  solve: (x, y, z, o = {}) => {
+    const M = o.M || MW, Tf = 22 + z, qw = y * wc(o, 'g') * (Tf - 22), Cm = qw / (2 * x * (100 - Tf));
     return { a: Cm, u: 'J/(K·mol)', one: `C<sub>m</sub> = (${g(y)} × ${g(M)} × 4.18 × (${g(Tf)} − 22)) / (${g(2 * x)} × (100 − ${g(Tf)})) J/(K·mol)`, steps: [
       `물이 받은 열 = 금속이 잃은 열`,
       `물: q = (${g(y)} mol × ${g(M)} g/mol)(4.18 J/g·℃)(${g(Tf)} − 22) = ${f(qw)} J`,
@@ -205,7 +212,7 @@ const Q = [
     const P = x - z / 100, Vi = y + z / 100, nRT = P * Vi, w = -nRT * Math.log(9.19 / Vi) * LATM;
     return { a: w, u: 'J', one: `w = −${g(P)} × ${g(Vi)} × 101.325 × ln(9.19 / ${g(Vi)}) J`,
       // n = P₁V₁/(0.08206·T₁) 로 몰수를 구하고 w = −n(8.314)T₁ ln(V₂/V₁) 로 푼 답 (8.314/0.08206 ≠ 101.325 라 4째 자리가 달라질 수 있음)
-      alts: [{ a: -P * Vi * (R / Ratm) * Math.log(9.19 / Vi), t: 'n = P₁V₁/(0.08206·T₁) 를 구해 w = −n(8.314)T₁ ln(V₂/V₁)' }], steps: [
+      alts: [{ a: -P * Vi * (R / Ratm) * Math.log(9.19 / Vi), t: 'n 을 구해 R = 8.314' }], steps: [
       `등온 가역: w = −nRT ln(V<sub>f</sub>/V<sub>i</sub>),  nRT = P<sub>i</sub>V<sub>i</sub> (T 는 따로 필요 없음)`,
       `nRT = ${g(P)} atm × ${g(Vi)} L = ${f(nRT)} L·atm = ${f(nRT * LATM)} J`,
       `w = −${f(nRT * LATM)} × ln(9.19/${g(Vi)}) = −${f(nRT * LATM)} × ${f(Math.log(9.19 / Vi))} = ${f(w)} J`],
@@ -219,9 +226,10 @@ const Q = [
       `단원자 이상 기체: ΔU = n(3/2)RΔT → nRΔT = (2/3)ΔU`,
       `ΔH = ΔU + Δ(PV) = ΔU + nRΔT = (5/3)ΔU = ${f(dH)} kJ  (몰수와 상관없음)`] };
   } },
-{ text: (x, y, z) => `얼음 ${V(g(x) + ' mol')} (${V(g(-z) + ' ℃')})을 1 bar 에서 ${V(g(100 + 10 * y) + ' ℃')} 수증기로 바꾸는 데 필요한 열(kJ)은?`,
-  solve: (x, y, z) => {
-    const s1 = x * Cs * z / 1000, s2 = x * Hfus, s3 = x * Cl * 100 / 1000, s4 = x * Hvap, s5 = x * Cpg * 10 * y / 1000, q = s1 + s2 + s3 + s4 + s5;
+{ vars: [[{ cw: 'g' }, '물 4.18 J/g·℃ × 18.02'], [{ cw: 'g', M: 18 }, '물 4.18 J/g·℃ × 18']],
+  text: (x, y, z) => `얼음 ${V(g(x) + ' mol')} (${V(g(-z) + ' ℃')})을 1 bar 에서 ${V(g(100 + 10 * y) + ' ℃')} 수증기로 바꾸는 데 필요한 열(kJ)은?`,
+  solve: (x, y, z, o = {}) => {
+    const s1 = x * Cs * z / 1000, s2 = x * Hfus, s3 = x * wc(o, 'mol') * 100 / 1000, s4 = x * Hvap, s5 = x * Cpg * 10 * y / 1000, q = s1 + s2 + s3 + s4 + s5;
     return { a: q, u: 'kJ', one: `q = ${g(x)} × (36.2 × ${g(z)} + 75.2 × 100 + 36.5 × ${g(10 * y)}) / 1000 + ${g(x)} × (6.01 + 40.7) kJ`, steps: [
       `얼음 데우기: ${g(x)} × 36.2 × ${g(z)} = ${f(s1)} kJ`,
       `녹이기: ${g(x)} × 6.01 = ${f(s2)} kJ`,
@@ -231,18 +239,19 @@ const Q = [
       `합 q = ${f(q)} kJ`] };
   } },
 { text: (x, y, z) => `1 atm 에서 ${V(g(x + y + z) + ' ℃')} 물 ${V(g(100 * z) + ' g')}을 100 ℃ 수증기 ${V(g(100 * z) + ' g')}으로 만들려면 뷰테인 몇 mol 을 태워야 하나? (ΔH<sub>c</sub>° = −2878 kJ/mol, 열은 모두 물에)`,
-  mw: true,   // 물 18 g/mol 로 푼 답도 정답
-  solve: (x, y, z, M = MW) => {
-    const T0 = x + y + z, n = 100 * z / M, q1 = n * Cl * (100 - T0) / 1000, q2 = n * Hvap, q = q1 + q2;
+  vars: [[{ M: 18 }, '물 18 g/mol'], [{ cw: 'g' }, '물 4.18 J/g·℃'], [{ cw: 'g', M: 18 }, '4.18 J/g·℃ · 18 g/mol']],
+  solve: (x, y, z, o = {}) => {
+    const M = o.M || MW, T0 = x + y + z, n = 100 * z / M, q1 = n * wc(o, 'mol') * (100 - T0) / 1000, q2 = n * Hvap, q = q1 + q2;
     return { a: q / 2878, u: 'mol', one: `n = (${g(100 * z)} / ${g(M)}) × (75.2 × (100 − ${g(T0)}) / 1000 + 40.7) / 2878 mol`, steps: [
       `물 = ${g(100 * z)} g / ${g(M)} g/mol = ${f(n)} mol`,
       `데우기: ${f(n)} × 75.2 × (100 − ${g(T0)}) = ${f(q1)} kJ`,
       `끓이기: ${f(n)} × 40.7 = ${f(q2)} kJ  → 합 ${f(q)} kJ`,
       `뷰테인 = ${f(q)} / 2878 = ${f(q / 2878)} mol`] };
   } },
-{ text: (x, y, z) => `Glu⁻(aq) + NH₄⁺(aq) → Gln(aq) + H₂O(l), ΔH° = +21.8 kJ (298 K). ${V(g(80 - z) + ' ℃')}에서의 반응 엔탈피(kJ)는? (C<sub>P,m</sub>: Gln 187, Glu 177, NH₄⁺ 79.9 J/K·mol)`,
-  solve: (x, y, z) => {
-    const dCp = 187 + Cl - 177 - 79.9, dT = (80 - z) - 25, dH = 21.8 + dCp * dT / 1000;
+{ vars: [[{ cw: 'g' }, '물 4.18 × 18.02'], [{ cw: 'g', M: 18 }, '물 4.18 × 18']],
+  text: (x, y, z) => `Glu⁻(aq) + NH₄⁺(aq) → Gln(aq) + H₂O(l), ΔH° = +21.8 kJ (298 K). ${V(g(80 - z) + ' ℃')}에서의 반응 엔탈피(kJ)는? (C<sub>P,m</sub>: Gln 187, Glu 177, NH₄⁺ 79.9 J/K·mol)`,
+  solve: (x, y, z, o = {}) => {
+    const dCp = 187 + wc(o, 'mol') - 177 - 79.9, dT = (80 - z) - 25, dH = 21.8 + dCp * dT / 1000;
     return { a: dH, u: 'kJ', one: `ΔH = 21.8 + (187 + 75.2 − 177 − 79.9) × ${g(dT)} / 1000 kJ`, steps: [
       `ΔC<sub>P</sub> = (187 + 75.2) − (177 + 79.9) = ${f(dCp)} J/K  (H₂O(l) 75.2 는 표에서)`,
       `키르히호프: ΔH(T₂) = ΔH(T₁) + ΔC<sub>P</sub>(T₂ − T₁),  T₂ − T₁ = ${g(80 - z)} − 25 = ${g(dT)} K`,
@@ -339,30 +348,21 @@ function sigCount(s) {
 }
 const same4 = (u, a) => isFinite(a) && u.toPrecision(4) === a.toPrecision(4);
 
-// 물 몰질량을 18 g/mol 로 쓴 답도 정답 (선생님 채점 기준) — mw: true 인 문항
+// 가능한 정답: solve 의 답(a) + 다른 풀이로 낸 답(alts) — 문항의 vars 는 [옵션, 이름] (물 18 g/mol · 75.2 J/mol·K 등)
 function solveAll(q, x, y, z) {
   const sol = q.solve(x, y, z);
-  if (sol.one) sol.one += ` = ${f(sol.a)} → <b>${sig(sol.a)}</b>`;
-  sol.alts = sol.alts || [];   // 다른 풀이로 낸 답 [{ a, t: 어떤 풀이 }] — 4자리가 같으면 이것도 정답
-  if (q.mw) sol.alts.push({ a: q.solve(x, y, z, 18).a, t: '물 18 g/mol' });
-  sol.alts = sol.alts.filter((o) => sig(o.a) !== sig(sol.a));   // 답이 같으면 따로 보이지 않음
+  const alts = (sol.alts || []).concat((q.vars || []).map(([o, t]) => ({ a: q.solve(x, y, z, o).a, t })));
+  const seen = new Set([sig(sol.a)]);
+  sol.alts = alts.filter((o) => isFinite(o.a) && !seen.has(sig(o.a)) && seen.add(sig(o.a)));   // 4자리가 같은 답은 한 번만
   return sol;
 }
+// 맞음 / 틀림만: 유효숫자 4자리가 가능한 정답 중 하나와 모두 같아야 맞음
 function judge(sol, raw) {
   const u = parseNum(raw);
-  if (!isFinite(u)) return { c: 'warn', t: '숫자로 읽을 수 없어요 (예: 1.234, -5.678e3, 2.135×10^4)' };
-  const a = sol.a;
-  if (sol.int) return u === a ? { c: 'ok', t: '✓ 정답' } : { c: 'bad', t: '✗ 틀림' };
-  // 답은 무조건 유효숫자 4자리 — 중간에 반올림하지 않고 한 식으로 계산한 값과 4자리가 모두 같아야 정답
-  const n = sigCount(raw), near = (b) => isFinite(b) && Math.abs(u - b) <= 0.02 * Math.abs(b);
-  if (n === 4 && same4(u, a)) return { c: 'ok', t: '✓ 정답' };
-  const hit = n === 4 && sol.alts.find((o) => same4(u, o.a));
-  if (hit) return { c: 'ok', t: `✓ 정답 (${hit.t})` };
-  if (a !== 0 && Math.sign(u) !== Math.sign(a) && near(-a)) return { c: 'bad', t: '✗ 틀림 — 부호가 반대예요' };
-  const nearAny = near(a) || sol.alts.some((o) => near(o.a));
-  if (n !== 4 && nearAny) return { c: 'bad', t: `✗ 틀림 — 유효숫자 4자리로 써야 해요 (지금 ${n}자리)` };
-  if (nearAny) return { c: 'bad', t: '✗ 틀림 — 값이 조금 달라요. 중간에 반올림하지 말고 한 식으로 계산해 보세요' };
-  return { c: 'bad', t: '✗ 틀림' };
+  if (!isFinite(u)) return { c: 'warn', t: '숫자로 써 주세요' };
+  if (sol.int) return u === sol.a ? { c: 'ok', t: '✓ 맞음' } : { c: 'bad', t: '✗ 틀림' };
+  const good = sigCount(raw) === 4 && [sol.a].concat(sol.alts.map((o) => o.a)).some((a) => same4(u, a));
+  return good ? { c: 'ok', t: '✓ 맞음' } : { c: 'bad', t: '✗ 틀림' };
 }
 
 function ok() { return [st.x, st.y, st.z].every((v) => Number.isFinite(v)); }
@@ -380,18 +380,9 @@ function render() {
     <div class="q" data-n="${n}">
       <div class="qh"><span class="qn">Q${n}</span><div class="qt">${q.text(x, y, z)}</div></div>
       <div class="row">
-        <input class="my" placeholder="내 답 (숫자)" value="${ans.replace(/"/g, '&quot;')}" inputmode="decimal">
-        <span class="unit">${sol.u}</span>
-        <button class="chk">확인</button>
-        <button class="sol">풀이</button>
+        <input class="my" placeholder="내 답" value="${ans.replace(/"/g, '&quot;')}" inputmode="decimal">
         <span class="res"></span>
-      </div>
-      <div class="ans hidden">
-        <div class="final">답: ${sol.int ? sol.a : sig(sol.a)} ${sol.u}</div>
-        ${sol.alts.map((o) => `<div class="unit">${o.t} 로 풀면 ${sig(o.a)} — 이것도 정답</div>`).join('')}
-        <ol>${sol.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
-        ${sol.one ? `<div class="one"><b>한 식으로</b> ${sol.one}</div>` : ''}
-        ${sol.tip ? `<div class="tip">💡 ${sol.tip}</div>` : ''}
+        <div class="key"><span class="lab">정답</span> <b>${sol.int ? sol.a : sig(sol.a)}</b>${sol.alts.map((o) => ` <span class="or">또는</span> <b>${sig(o.a)}</b><span class="why">${o.t}</span>`).join('')} <span class="unit">${sol.u}</span></div>
       </div>
     </div>`;
   }).join('');
@@ -412,7 +403,7 @@ function check(n, quiet) {
 function score() {
   const tried = Object.keys(st.ans).filter((k) => st.ans[k]).length;
   const good = document.querySelectorAll('.q.ok').length;
-  $('score').innerHTML = tried ? `맞힌 문제 <b>${good}</b> / 확인한 ${tried} / 20` : '';
+  $('score').innerHTML = tried ? `맞힌 문제 <b>${good}</b> / 20` : '';
 }
 
 $('apply').onclick = () => {
@@ -422,26 +413,14 @@ $('apply').onclick = () => {
   save(); render();
 };
 ['vx', 'vy', 'vz'].forEach((id) => $(id).addEventListener('keydown', (ev) => { if (ev.key === 'Enter') $('apply').click(); }));
-$('list').addEventListener('click', (ev) => {
-  const card = ev.target.closest('.q'); if (!card) return;
-  const n = +card.dataset.n;
-  if (ev.target.closest('.chk')) check(n);
-  else if (ev.target.closest('.sol')) card.querySelector('.ans').classList.toggle('hidden');
-});
 $('list').addEventListener('input', (ev) => {
   const card = ev.target.closest('.q'); if (!card || !ev.target.matches('.my')) return;
   st.ans[card.dataset.n] = ev.target.value; save();
+  check(+card.dataset.n);   // 쓰는 대로 바로 맞음 / 틀림
 });
 $('list').addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter' && ev.target.matches('.my')) check(+ev.target.closest('.q').dataset.n);
 });
-$('checkAll').onclick = () => { for (let n = 1; n <= Q.length; n++) check(n, true); score(); };
-let allOpen = false;
-$('showAll').onclick = () => {
-  allOpen = !allOpen;
-  document.querySelectorAll('.q .ans').forEach((d) => d.classList.toggle('hidden', !allOpen));
-  $('showAll').textContent = allOpen ? '모든 풀이 접기' : '모든 풀이 펼치기';
-};
 $('clearAll').onclick = () => { st.ans = {}; save(); render(); };
 document.documentElement.dataset.sec = 'quiz';
 render();
