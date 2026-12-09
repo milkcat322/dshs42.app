@@ -109,7 +109,7 @@ button:hover { filter: brightness(1.08); }
   <div id="list"></div>
   <p class="note">· 답은 <b>유효숫자 4자리</b>로 쓰고, 4자리가 모두 맞아야 정답이에요. 중간값을 반올림하지 말고 식 하나에 숫자를 모두 넣어 한 번에 계산하세요(풀이의 '한 식으로'). 부호(+ / −)가 다르면 틀림이에요.<br>
   · 일은 계(기체)가 받은 일을 +로 쓰는 기준(w = −P<sub>ex</sub>ΔV)이에요. 팽창이면 음수.<br>
-  · 물의 몰질량은 18.02 g/mol 로 계산했고, 18 g/mol 로 푼 답도 정답으로 봐요. 25 ℃ = 298 K. 선생님 풀이와 기준이 다르면 풀이 과정을 보고 맞춰 보세요.</p>
+  · 물의 몰질량은 18.02 g/mol 로 계산했고, 18 g/mol 로 푼 답도 정답으로 봐요. 온도는 <b>℃ + 273</b> 으로 바꿔요(273.15 아님, 25 ℃ = 298 K). 선생님 풀이와 기준이 다르면 풀이 과정을 보고 맞춰 보세요.</p>
 </div>
 <script>
 (function () {
@@ -275,7 +275,7 @@ const Q = [
   } },
 { text: (x, y, z) => `이상 기체 원자 ${V(g(x) + ' mol')}을 ${V(g(x + y + z) + ' ℃')}에서 ${V(g(x * (y + z) + 15) + ' ℃')}로 <b>압력 일정</b>하게 가역적으로 데울 때 엔트로피 변화(J/K)는?`,
   solve: (x, y, z) => {
-    const T1 = x + y + z + 273.15, T2 = x * (y + z) + 15 + 273.15, s = x * 2.5 * R * Math.log(T2 / T1);
+    const T1 = x + y + z + 273, T2 = x * (y + z) + 15 + 273, s = x * 2.5 * R * Math.log(T2 / T1);
     return { a: s, u: 'J/K', one: `ΔS = ${g(x)} × (5/2) × 8.314 × ln(${g(T2)} / ${g(T1)}) J/K`, steps: [
       `단원자: C<sub>P,m</sub> = (5/2)R`,
       `T₁ = ${g(T1)} K, T₂ = ${g(T2)} K`,
@@ -283,7 +283,7 @@ const Q = [
   } },
 { text: (x, y, z) => `이상 기체 원자 ${V(g(x) + ' mol')}을 ${V(g(x + y + z) + ' ℃')}에서 ${V(g(x * (y + z) + 15) + ' ℃')}로 <b>부피 일정</b>하게 가역적으로 데울 때 엔트로피 변화(J/K)는?`,
   solve: (x, y, z) => {
-    const T1 = x + y + z + 273.15, T2 = x * (y + z) + 15 + 273.15, s = x * 1.5 * R * Math.log(T2 / T1);
+    const T1 = x + y + z + 273, T2 = x * (y + z) + 15 + 273, s = x * 1.5 * R * Math.log(T2 / T1);
     return { a: s, u: 'J/K', one: `ΔS = ${g(x)} × (3/2) × 8.314 × ln(${g(T2)} / ${g(T1)}) J/K`, steps: [
       `단원자: C<sub>V,m</sub> = (3/2)R`,
       `T₁ = ${g(T1)} K, T₂ = ${g(T2)} K`,
@@ -299,9 +299,9 @@ const Q = [
 { text: (x, y, z) => `끓는점에서 ΔS<sub>vap</sub>° = ${V(g(x * (y + z)) + ' J/K·mol')}, ΔH<sub>vap</sub>° = ${V(g(x + y + z) + ' kJ/mol')}이다. 끓는점(℃)은?`,
   solve: (x, y, z) => {
     const Tb = (x + y + z) * 1000 / (x * (y + z));
-    return { a: Tb - 273.15, u: '℃', one: `T<sub>b</sub> = ${g((x + y + z) * 1000)} / ${g(x * (y + z))} − 273.15 ℃`, steps: [
+    return { a: Tb - 273, u: '℃', one: `T<sub>b</sub> = ${g((x + y + z) * 1000)} / ${g(x * (y + z))} − 273 ℃`, steps: [
       `끓는점에서 ΔG = 0 → T<sub>b</sub> = ΔH/ΔS = ${g((x + y + z) * 1000)} / ${g(x * (y + z))} = ${f(Tb)} K`,
-      `℃ 로: ${f(Tb)} − 273.15 = ${f(Tb - 273.15)} ℃`] };
+      `℃ 로: ${f(Tb)} − 273 = ${f(Tb - 273)} ℃`] };
   } },
 ];
 
