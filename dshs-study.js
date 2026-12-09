@@ -1489,6 +1489,28 @@ window.learnBookmarks = {
   },
 };
 
+// ---------- 공부: 퀴즈 점수 · 답 신고 (quizscore.sql · feedback) ----------
+// 퀴즈 페이지(chem.html, iframe)가 사이트의 로그인 연결로 점수를 올리고(커트 예상) '답이 이상해요'를 관리자에게 보냅니다.
+// 따로 연 창은 페이지가 직접 REST 로 보냅니다. 데모에서는 보내지 않습니다.
+window.learnQuiz = {
+  async who() {
+    if (!sb) await sbWait;
+    return me && !DEMO ? { sid: me.student_id || null, admin: !!me.is_admin } : null;
+  },
+  async rpc(fn, args) {
+    if (DEMO) return { error: { message: "demo" } };
+    if (!sb) await sbWait;
+    if (!me) return { error: { message: "login required" } };
+    return sb.rpc(fn, args);
+  },
+  async report(body) {
+    if (DEMO) return { error: { message: "demo" } };
+    if (!sb) await sbWait;
+    if (!me) return { error: { message: "login required" } };
+    return sb.from("feedback").insert({ kind: "bug", body });
+  },
+};
+
 // ---------- 공부 ----------
 // 과목을 고르면 그 과목 단어장(vocab.html)을 아래에 띄웁니다. 단어장 안의 탭(학습 · 퀴즈 · 빈칸 · 배열 · 셀프 · 북마크)은
 // vocab.html 이 그리고, 기록 · 북마크는 이 기기에만 남습니다(localStorage). 과목을 늘리려면 vocab.html 의 SUBJECTS 와 여기에 함께 넣습니다.

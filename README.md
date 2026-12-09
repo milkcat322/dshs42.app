@@ -21,6 +21,7 @@ submit.sql                ★ 수행평가 제출처
 personal.sql              ★ 수행평가 개인 수정
 comments.sql              ★ 수행평가 공지 댓글 (공지를 볼 수 있는 사람만 읽고 씀)
 memo.sql                  ★ 일정 탭 아래 자유 메모 (계정마다 한 장, 본인만)
+quizscore.sql             ★ 공부 탭 퀴즈 점수 (커트 예상 · 점수별 인원수만 공개, myapi.sql 보다 먼저)
 learn.sql                 ★ 공부 탭 단어장 북마크 (계정별, 본인만)
 seats.sql                 ★ 자습실 자리 (위치를 '자습실 자리'로 정한 학생의 오늘 자리, student_status.seat)
 supabase/functions/send-reminders/index.ts  알림 발송
@@ -95,6 +96,7 @@ CLAUDE.md                 Claude Code 가 매 세션 자동으로 읽는 팀 공
    이어서 `todotoday.sql` 을 **Run** (오늘 할 일 · 끝낸 할 일 2일 뒤 자동 삭제)
    이어서 `todoshare.sql` 을 **Run** (할 일 함께하기 · 관리자 승인 · 할 일 마감 시각 · 자동 삭제 규칙 갱신)
    이어서 `memo.sql` 을 **Run** (일정 탭 아래 자유 메모)
+   이어서 `quizscore.sql` 을 **Run** (공부 탭 퀴즈 점수 · 커트 예상)
    이어서 `myapi.sql` 을 **Run** (내 정보 API · 학생이 자기 열쇠로 자기 정보를 밖에서 읽기 전용으로 읽음)
    이어서 `cohort43.sql` 을 **Run** (43기 사이트 dshs43.app: 43기 과목 · 자동 등록 · 분반 없는 수행평가 올리기)
    이어서 `roster43.sql` 을 **Run** (43기 명단 95명 · 12과목 수강)

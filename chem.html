@@ -78,13 +78,25 @@ button:hover { filter: brightness(1.08); }
 .unit { font-size: 13px; color: var(--dim); }
 .res { font-size: 13.5px; font-weight: 600; }
 .res.ok { color: var(--ok); } .res.bad { color: var(--bad); } .res.warn { color: var(--warn); }
-.row .key { margin-left: auto; font-size: 14.5px; text-align: right; }
-.key .lab { font-size: 12px; color: var(--dim); }
-.key .or { font-size: 12px; color: var(--dim); margin: 0 2px; }
-.key .why { font-size: 11.5px; color: var(--dim); margin-left: 3px; }
-.key .why::before { content: '('; } .key .why::after { content: ')'; }
-.row .res { min-width: 54px; }
-@media (max-width: 520px) { .row .key { margin-left: 0; text-align: left; flex-basis: 100%; } }
+.key { flex: 1; min-width: 200px; font-size: 15px; }
+.key .lab { font-size: 12px; color: var(--dim); margin-right: 4px; }
+.key .alts { margin-top: 3px; font-size: 13.5px; }
+.key .alt { display: inline-block; margin-right: 10px; }
+.key .alt .or, .key .why { font-size: 12px; color: var(--dim); }
+.mark { display: flex; gap: 6px; flex: none; }
+.mark button { padding: 6px 10px; opacity: .55; }
+.mark button.on { opacity: 1; font-weight: 700; }
+.mark .mk-ok.on { border-color: var(--ok); color: var(--ok); }
+.mark .mk-bad.on { border-color: var(--bad); color: var(--bad); }
+.tools { display: flex; gap: 6px; margin-top: 8px; }
+.tools button { font-size: 12.5px; padding: 5px 10px; color: var(--dim); }
+.repbox { margin-top: 8px; }
+.repbox textarea { width: 100%; box-sizing: border-box; min-height: 64px; font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; resize: vertical; }
+.repbox .rrow { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.rmsg { font-size: 12.5px; color: var(--dim); }
+.finbox { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.finbox .fin { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.finbox .note { margin: 0; }
 .ans { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--card); font-size: 14px; }
 .ans .final { font-size: 16px; font-weight: 700; }
 .ans ol { margin: 6px 0 0; padding-left: 20px; }
@@ -97,7 +109,7 @@ button:hover { filter: brightness(1.08); }
 </head><body>
 <div class="wrap">
   <h1>⚗️ xyz 퀴즈 답 확인</h1>
-  <p class="lead">학년(x) · 반(y) · 번호(z)를 넣으면 Q1~Q20 답(유효숫자 4자리 · 단위 포함)을 계산해요. 내 답을 넣으면 바로 맞았는지 틀렸는지 알려 줘요. 정답이 여러 개인 문항은 가능한 정답을 모두 옆에 적어 두었어요.</p>
+  <p class="lead">학년(x) · 반(y) · 번호(z)를 넣으면 Q1~Q20 정답(유효숫자 4자리 · 단위 포함)이 나와요. 다른 풀이로도 맞는 답은 옆에 함께 적었어요. 모두 '맞았어요'로 시작하니, 틀린 문항만 '틀렸어요'를 눌러 내 점수를 보세요.</p>
   <div class="box">
     <div class="xyz">
       <label>학년 x<input id="vx" type="number" inputmode="numeric" min="1" max="3"></label>
@@ -108,13 +120,18 @@ button:hover { filter: brightness(1.08); }
     <p class="note" id="who"></p>
   </div>
   <div class="bar">
-    <button id="clearAll">내 답 지우기</button>
+    <button id="clearAll">모두 맞음으로</button>
     <span class="score" id="score"></span>
   </div>
+  <div class="finbox">
+    <label class="fin"><input type="checkbox" id="fin"> <b>최종 점수 반영</b></label>
+    <span class="note" id="finMsg">체크하면 내 점수(점수만)를 모아 둬요. 틀렸어요를 바꾸면 반영된 점수도 바뀌어요.</span>
+  </div>
   <div id="list"></div>
-  <p class="note">· 답은 <b>유효숫자 4자리</b>로 쓰고, 4자리가 모두 맞아야 정답이에요. 중간값을 반올림하지 말고 식 하나에 숫자를 모두 넣어 한 번에 계산한 값이에요. 부호(+ / −)가 다르면 틀림이에요.<br>
+  <p class="note">· 정답은 <b>유효숫자 4자리</b>예요. 중간값을 반올림하지 않고 식 하나에 숫자를 모두 넣어 한 번에 계산한 값이에요. 부호(+ / −)가 다르면 틀림이에요.<br>
   · 일은 계(기체)가 받은 일을 +로 쓰는 기준(w = −P<sub>ex</sub>ΔV)이에요. 팽창이면 음수.<br>
-  · 물은 몰질량 18.02 · 18 g/mol, 열용량 75.2 J/mol·K · 4.18 J/g·℃ 어느 것으로 풀어도 정답이에요. 온도는 <b>℃ + 273</b> 으로 바꿔요(273.15 아님, 25 ℃ = 298 K).</p>
+  · 물은 몰질량 18.02 · 18 g/mol, 열용량 75.2 J/mol·K · 4.18 J/g·℃ 어느 것으로 풀어도 정답이에요. 온도는 ℃ + 273 · 273.15 · 273.2 어느 것으로 바꿔도 정답이에요.<br>
+  · 정답이 이상하면 그 문항의 '답이 이상해요'로 관리자에게 알려 주세요.</p>
 </div>
 <script>
 (function () {
@@ -166,11 +183,13 @@ const Q = [
   solve: (x, y, z) => {
     const DXX = 1 + 0.1 * x + 0.02 * y + 0.04 * z, DHX = 3 + 0.3 * x + 0.02 * y + 0.01 * z;
     const del = DHX - (4.392 + DXX) / 2, dchi = Math.sqrt(del);
-    return { a: 2.20 + dchi, u: '', one: `χ<sub>X</sub> = 2.20 + √(${g(DHX)} − (4.392 + ${g(DXX)}) / 2)`, steps: [
+    return { a: 2.20 + dchi, u: '',
+      alts: [{ a: 2.20 + 0.102 * Math.sqrt(del * 96.485), t: 'kJ/mol(×96.485) 로 바꿔 0.102√Δ' },
+             { a: 2.20 + 0.102 * Math.sqrt(del * e * NA / 1000), t: 'kJ/mol(×e·N<sub>A</sub>) 로 바꿔 0.102√Δ' }], one: `χ<sub>X</sub> = 2.20 + √(${g(DHX)} − (4.392 + ${g(DXX)}) / 2)`, steps: [
       `Δ = D(H−X) − ½[D(H−H) + D(X−X)] = ${g(DHX)} − ½(4.392 + ${g(DXX)}) = ${f(del)} eV`,
       `|χ<sub>X</sub> − χ<sub>H</sub>| = √Δ (eV 단위) = ${f(dchi)}`,
       `X 는 할로젠(H 보다 전기음성도 큼) → χ<sub>X</sub> = 2.20 + ${f(dchi)} = ${f(2.20 + dchi)}`],
-      tip: 'kJ/mol 로 바꿔 0.102√Δ 를 쓰면 거의 같은 값(약 0.2% 차이)이 나와요.' };
+};
   } },
 { text: (x, y, z) => `X₂ 분자에서 ∫ψ<sub>A</sub>ψ<sub>B</sub>dτ = ${V(g(0.2 * x + 0.02 * y + 0.006 * z))}일 때, 결합 오비탈(ψ₊ = αψ<sub>A</sub> + αψ<sub>B</sub>)과 반결합 오비탈(ψ₋ = γψ<sub>A</sub> − γψ<sub>B</sub>) 계수의 비 α/γ는?`,
   solve: (x, y, z) => {
@@ -184,7 +203,8 @@ const Q = [
   text: (x, y, z) => `피스톤 안 He(g) ${V(g(z) + ' L')} (25 ℃)가 일정한 외부 압력 ${V(g(x + y) + ' atm')}에 맞서 ${V(g(z / 100) + ' L')} 더 팽창한다. 팽창에서 한 일(J)은?`,
   solve: (x, y, z) => {
     const P = x + y, dV = z / 100, w = -P * dV * LATM;
-    return { a: w, u: 'J', one: `w = −${g(P)} × ${g(dV)} × 101.325 J`, steps: [
+    return { a: w, u: 'J', one: `w = −${g(P)} × ${g(dV)} × 101.325 J`,
+      alts: [{ a: -P * dV * (R / Ratm), t: 'L·atm → J 를 8.314/0.08206 로' }], steps: [
       `w = −P<sub>ex</sub>ΔV = −(${g(P)} atm)(${g(dV)} L) = ${f(-P * dV)} L·atm`,
       `× 101.325 J/(L·atm) → w = ${f(w)} J`],
       tip: `계가 한 일의 크기는 ${sig(-w)} J (부호는 받은 일 기준으로 −).` };
@@ -283,16 +303,18 @@ const Q = [
       `= ${g(n)} × 8.314 × ${f(Math.log((y + z) / (x + y + z)))} = ${f(s)} J/K  (압축 → 음수)`] };
   } },
 { text: (x, y, z) => `이상 기체 원자 ${V(g(x) + ' mol')}을 ${V(g(x + y + z) + ' ℃')}에서 ${V(g(x * (y + z) + 15) + ' ℃')}로 <b>압력 일정</b>하게 가역적으로 데울 때 엔트로피 변화(J/K)는?`,
-  solve: (x, y, z) => {
-    const T1 = x + y + z + 273, T2 = x * (y + z) + 15 + 273, s = x * 2.5 * R * Math.log(T2 / T1);
+  vars: [[{ K: 273.15 }, '273.15 K'], [{ K: 273.2 }, '273.2 K']],
+  solve: (x, y, z, o = {}) => {
+    const K = o.K || 273, T1 = x + y + z + K, T2 = x * (y + z) + 15 + K, s = x * 2.5 * R * Math.log(T2 / T1);
     return { a: s, u: 'J/K', one: `ΔS = ${g(x)} × (5/2) × 8.314 × ln(${g(T2)} / ${g(T1)}) J/K`, steps: [
       `단원자: C<sub>P,m</sub> = (5/2)R`,
       `T₁ = ${g(T1)} K, T₂ = ${g(T2)} K`,
       `ΔS = n·(5/2)R·ln(T₂/T₁) = ${g(x)} × 20.785 × ${f(Math.log(T2 / T1))} = ${f(s)} J/K`] };
   } },
 { text: (x, y, z) => `이상 기체 원자 ${V(g(x) + ' mol')}을 ${V(g(x + y + z) + ' ℃')}에서 ${V(g(x * (y + z) + 15) + ' ℃')}로 <b>부피 일정</b>하게 가역적으로 데울 때 엔트로피 변화(J/K)는?`,
-  solve: (x, y, z) => {
-    const T1 = x + y + z + 273, T2 = x * (y + z) + 15 + 273, s = x * 1.5 * R * Math.log(T2 / T1);
+  vars: [[{ K: 273.15 }, '273.15 K'], [{ K: 273.2 }, '273.2 K']],
+  solve: (x, y, z, o = {}) => {
+    const K = o.K || 273, T1 = x + y + z + K, T2 = x * (y + z) + 15 + K, s = x * 1.5 * R * Math.log(T2 / T1);
     return { a: s, u: 'J/K', one: `ΔS = ${g(x)} × (3/2) × 8.314 × ln(${g(T2)} / ${g(T1)}) J/K`, steps: [
       `단원자: C<sub>V,m</sub> = (3/2)R`,
       `T₁ = ${g(T1)} K, T₂ = ${g(T2)} K`,
@@ -306,19 +328,22 @@ const Q = [
       `ln W = 9.136 / 8.314 = ${f(9.136 / R)} → W = ${f(W)} ≈ ${Math.round(W)}`] };
   } },
 { text: (x, y, z) => `끓는점에서 ΔS<sub>vap</sub>° = ${V(g(x * (y + z)) + ' J/K·mol')}, ΔH<sub>vap</sub>° = ${V(g(x + y + z) + ' kJ/mol')}이다. 끓는점(℃)은?`,
-  solve: (x, y, z) => {
-    const Tb = (x + y + z) * 1000 / (x * (y + z));
-    return { a: Tb - 273, u: '℃', one: `T<sub>b</sub> = ${g((x + y + z) * 1000)} / ${g(x * (y + z))} − 273 ℃`, steps: [
+  vars: [[{ K: 273.15 }, '273.15 K'], [{ K: 273.2 }, '273.2 K']],
+  solve: (x, y, z, o = {}) => {
+    const K = o.K || 273, Tb = (x + y + z) * 1000 / (x * (y + z));
+    return { a: Tb - K, u: '℃', one: `T<sub>b</sub> = ${g((x + y + z) * 1000)} / ${g(x * (y + z))} − 273 ℃`, steps: [
       `끓는점에서 ΔG = 0 → T<sub>b</sub> = ΔH/ΔS = ${g((x + y + z) * 1000)} / ${g(x * (y + z))} = ${f(Tb)} K`,
       `℃ 로: ${f(Tb)} − 273 = ${f(Tb - 273)} ℃`] };
   } },
 ];
 
 // ---- 상태 ----
-const KEY = 'chem-xyz-v1';   // { x, y, z, ans: { 1: '…' } } — 이 기기에만
+const KEY = 'chem-xyz-v2';   // { x, y, z, wrong: { 3: true }, final } — 이 기기에만
+const QUIZ = 'chem-xyz-1';   // quizscore.sql 의 퀴즈 id
 let st = {};
 try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (er) {}
-st.ans = st.ans || {};
+if (st.x == null) { try { const o = JSON.parse(localStorage.getItem('chem-xyz-v1')); if (o) Object.assign(st, { x: o.x, y: o.y, z: o.z }); } catch (er) {} }
+st.wrong = st.wrong || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (er) {} };
 
 // 로그인한 학생이면 학번(예: 2113 → 2학년 1반 13번)으로 채움
@@ -332,23 +357,9 @@ function fromLogin() {
 }
 const login = fromLogin();
 if (st.x == null && login) Object.assign(st, { x: login.x, y: login.y, z: login.z });
+const isMine = () => !!login && login.x === st.x && login.y === st.y && login.z === st.z;
 
-function parseNum(s) {
-  s = String(s || '').trim().replace(/,/g, '').replace(/[−–]/g, '-').replace(/\s+/g, '');
-  s = s.replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => '-0123456789'['⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)]);
-  const m = s.match(/^([-+]?\d*\.?\d+)(?:(?:[×x*]10\^?|e)([-+]?\d+))?/i);   // 뒤에 단위를 같이 써도 됨
-  if (!m) return NaN;
-  return parseFloat(m[1]) * Math.pow(10, m[2] ? parseInt(m[2], 10) : 0);
-}
-// 쓴 숫자의 유효숫자 개수 (앞의 0 은 빼고, 소수점 뒤 끝의 0 은 셈)
-function sigCount(s) {
-  s = String(s || '').trim().replace(/,/g, '').replace(/[−–]/g, '-').replace(/\s+/g, '');
-  const m = s.match(/^[-+]?(\d*\.?\d+)/);
-  return m ? m[1].replace('.', '').replace(/^0+/, '').length : 0;
-}
-const same4 = (u, a) => isFinite(a) && u.toPrecision(4) === a.toPrecision(4);
-
-// 가능한 정답: solve 의 답(a) + 다른 풀이로 낸 답(alts) — 문항의 vars 는 [옵션, 이름] (물 18 g/mol · 75.2 J/mol·K 등)
+// 가능한 정답: solve 의 답(a) + 다른 풀이로 낸 답(alts) — 문항의 vars 는 [옵션, 이름] (물 18 g/mol · 75.2 J/mol·K · 273.15 K 등)
 function solveAll(q, x, y, z) {
   const sol = q.solve(x, y, z);
   const alts = (sol.alts || []).concat((q.vars || []).map(([o, t]) => ({ a: q.solve(x, y, z, o).a, t })));
@@ -356,74 +367,150 @@ function solveAll(q, x, y, z) {
   sol.alts = alts.filter((o) => isFinite(o.a) && !seen.has(sig(o.a)) && seen.add(sig(o.a)));   // 4자리가 같은 답은 한 번만
   return sol;
 }
-// 맞음 / 틀림만: 유효숫자 4자리가 가능한 정답 중 하나와 모두 같아야 맞음
-function judge(sol, raw) {
-  const u = parseNum(raw);
-  if (!isFinite(u)) return { c: 'warn', t: '숫자로 써 주세요' };
-  if (sol.int) return u === sol.a ? { c: 'ok', t: '✓ 맞음' } : { c: 'bad', t: '✗ 틀림' };
-  const good = sigCount(raw) === 4 && [sol.a].concat(sol.alts.map((o) => o.a)).some((a) => same4(u, a));
-  return good ? { c: 'ok', t: '✓ 맞음' } : { c: 'bad', t: '✗ 틀림' };
+const ansText = (sol) => `${sol.int ? sol.a : sig(sol.a)} ${sol.u}`.trim()
+  + sol.alts.map((o) => ` 또는 ${sig(o.a)} (${o.t.replace(/<[^>]+>/g, '')})`).join('');
+
+// ---- 서버: 점수 모으기(quizscore.sql) · 답 신고(feedback) ----
+// 공부 탭 안이면 사이트의 로그인 연결(window.learnQuiz), 따로 연 창이면 저장된 로그인으로 직접 보냅니다.
+const parentApi = (() => { try { return (window.CHEM_EMBED && window.parent.learnQuiz) || null; } catch (e) { return null; } })();
+function cfg() { try { return (window.CHEM_EMBED && window.parent.DSHS_CONFIG) || window.DSHS_CONFIG || null; } catch (e) { return window.DSHS_CONFIG || null; } }
+if (!parentApi && !window.DSHS_CONFIG) { const sc = document.createElement('script'); sc.src = 'config.js'; document.head.appendChild(sc); }
+function token() {
+  try {
+    const s = JSON.parse(localStorage.getItem('dshs-study-auth'));
+    if (s && s.access_token && s.expires_at * 1000 > Date.now() + 5000) return s.access_token;
+  } catch (e) {}
+  return null;
+}
+async function rest(path, body) {
+  const c = cfg(), tok = token();
+  if (!c || !tok) return { error: { message: 'login required' } };
+  try {
+    const r = await fetch(c.SUPABASE_URL + path, { method: 'POST', body: JSON.stringify(body),
+      headers: { 'Content-Type': 'application/json', apikey: c.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok, Prefer: 'return=minimal' } });
+    if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} return { error: { message: m || String(r.status) } }; }
+    return { data: null };
+  } catch (e) { return { error: { message: 'network' } }; }
+}
+const api = {
+  rpc: (fn, args) => parentApi ? parentApi.rpc(fn, args) : rest('/rest/v1/rpc/' + fn, args),
+  report: (body) => parentApi ? parentApi.report(body) : rest('/rest/v1/feedback', { kind: 'bug', body }),
+};
+function errText(err) {
+  const m = String(err && err.message || '');
+  if (/login/.test(m)) return '로그인한 상태에서만 돼요. 사이트에서 로그인한 뒤 공부 탭에서 열어 주세요.';
+  if (/not enrolled/.test(m)) return '일반화학 수강생만 반영할 수 있어요.';
+  if (/demo/.test(m)) return '데모 화면에서는 보내지 않아요.';
+  if (/network|Failed|Load/.test(m)) return '인터넷 연결을 확인해 주세요.';
+  return '지금은 안 돼요. 잠시 뒤 다시 해 주세요.';
 }
 
 function ok() { return [st.x, st.y, st.z].every((v) => Number.isFinite(v)); }
+const myScore = () => Q.length - Object.keys(st.wrong).filter((k) => st.wrong[k]).length;
 
 function render() {
   $('vx').value = st.x ?? ''; $('vy').value = st.y ?? ''; $('vz').value = st.z ?? '';
-  $('who').textContent = ok() ? `x = ${st.x}, y = ${st.y}, z = ${st.z}${login && login.x === st.x && login.y === st.y && login.z === st.z ? ` (내 학번 ${login.sid})` : ''}` : '학년 · 반 · 번호를 넣고 적용을 눌러 주세요.';
+  $('who').textContent = ok() ? `x = ${st.x}, y = ${st.y}, z = ${st.z}${isMine() ? ` (내 학번 ${login.sid})` : ''}` : '학년 · 반 · 번호를 넣고 적용을 눌러 주세요.';
   const list = $('list');
   if (!ok()) { list.innerHTML = ''; $('score').textContent = ''; return; }
   const { x, y, z } = st;
   list.innerHTML = Q.map((q, i) => {
-    const n = i + 1, sol = solveAll(q, x, y, z);
-    const ans = st.ans[n] || '';
+    const n = i + 1, sol = solveAll(q, x, y, z), bad = !!st.wrong[n];
     return `${q.sec ? `<div class="sec">${q.sec}</div>` : ''}
-    <div class="q" data-n="${n}">
+    <div class="q ${bad ? 'bad' : ''}" data-n="${n}">
       <div class="qh"><span class="qn">Q${n}</span><div class="qt">${q.text(x, y, z)}</div></div>
       <div class="row">
-        <input class="my" placeholder="내 답" value="${ans.replace(/"/g, '&quot;')}" inputmode="decimal">
-        <span class="res"></span>
-        <div class="key"><span class="lab">정답</span> <b>${sol.int ? sol.a : sig(sol.a)}</b>${sol.alts.map((o) => ` <span class="or">또는</span> <b>${sig(o.a)}</b><span class="why">${o.t}</span>`).join('')} <span class="unit">${sol.u}</span></div>
+        <div class="key"><span class="lab">정답</span><b>${sol.int ? sol.a : sig(sol.a)}</b> <span class="unit">${sol.u}</span>
+          ${sol.alts.length ? `<div class="alts">${sol.alts.map((o) => `<span class="alt"><span class="or">또는</span> <b>${sig(o.a)}</b> <span class="why">(${o.t})</span></span>`).join('')}</div>` : ''}
+        </div>
+        <div class="mark"><button class="mk-ok ${bad ? '' : 'on'}">⭕ 맞았어요</button><button class="mk-bad ${bad ? 'on' : ''}">❌ 틀렸어요</button></div>
+      </div>
+      <div class="tools"><button class="sol">풀이 보기</button><button class="rep">답이 이상해요</button></div>
+      <div class="ans hidden">
+        <ol>${sol.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+        ${sol.one ? `<div class="one"><b>한 식으로</b> ${sol.one} = ${f(sol.a)} → <b>${sig(sol.a)}</b></div>` : ''}
+        ${sol.tip ? `<div class="tip">💡 ${sol.tip}</div>` : ''}
+      </div>
+      <div class="repbox hidden">
+        <textarea maxlength="800" placeholder="어디가 이상한지 적어 주세요 (예: 선생님 답은 1.234 이에요)"></textarea>
+        <div class="rrow"><button class="pri send">관리자에게 보내기</button><span class="rmsg"></span></div>
       </div>
     </div>`;
   }).join('');
-  Q.forEach((q, i) => { if (st.ans[i + 1]) check(i + 1, true); });
   score();
 }
-
-function check(n, quiet) {
-  const card = document.querySelector(`.q[data-n="${n}"]`); if (!card) return;
-  const raw = card.querySelector('.my').value, res = card.querySelector('.res');
-  card.classList.remove('ok', 'bad');
-  if (!raw.trim()) { res.textContent = ''; res.className = 'res'; return; }
-  const j = judge(solveAll(Q[n - 1], st.x, st.y, st.z), raw);
-  res.textContent = j.t; res.className = 'res ' + j.c;
-  if (j.c === 'ok') card.classList.add('ok'); else if (j.c === 'bad') card.classList.add('bad');
-  if (!quiet) score();
-}
 function score() {
-  const tried = Object.keys(st.ans).filter((k) => st.ans[k]).length;
-  const good = document.querySelectorAll('.q.ok').length;
-  $('score').innerHTML = tried ? `맞힌 문제 <b>${good}</b> / 20` : '';
+  $('score').innerHTML = ok() ? `내 점수 <b>${myScore()}</b> / ${Q.length}` : '';
 }
+
+// ---- 최종 점수 반영 (점수만 모음. 커트 통계는 나중에 — quiz_dist) ----
+let upTimer = 0;
+function finMsg(t) { $('finMsg').textContent = t; }
+async function upload() {
+  if (!st.final) return;
+  if (!isMine()) { finMsg('내 학번(로그인한 계정)일 때만 반영돼요.'); return; }
+  const n = myScore();
+  finMsg('반영하는 중…');
+  const { error } = await api.rpc('save_quiz_score', { p_quiz: QUIZ, p_score: n });
+  finMsg(error ? errText(error) : `반영했어요: ${n}점. 틀렸어요를 바꾸면 다시 반영돼요.`);
+}
+const uploadSoon = () => { clearTimeout(upTimer); upTimer = setTimeout(upload, 800); };
+$('fin').checked = !!st.final;
+$('fin').onchange = async () => {
+  if ($('fin').checked) {
+    if (!login) { $('fin').checked = false; finMsg('로그인한 상태에서만 반영돼요.'); return; }
+    if (!isMine()) { $('fin').checked = false; finMsg(`내 학번(${login.sid})으로 적용한 뒤 체크해 주세요.`); return; }
+    st.final = true; save(); upload();
+  } else {
+    st.final = false; save(); clearTimeout(upTimer);
+    finMsg('반영을 끄는 중…');
+    const { error } = await api.rpc('delete_quiz_score', { p_quiz: QUIZ });
+    finMsg(error ? errText(error) : '반영을 껐어요. 모아 둔 내 점수를 지웠어요.');
+  }
+};
 
 $('apply').onclick = () => {
   const v = (id) => { const t = $(id).value.trim(); return t === '' ? NaN : Number(t); };
-  st.x = v('vx'); st.y = v('vy'); st.z = v('vz');
-  if (!ok()) { $('who').textContent = '학년 · 반 · 번호를 모두 숫자로 넣어 주세요.'; return; }
-  save(); render();
+  const nx = v('vx'), ny = v('vy'), nz = v('vz');
+  if (![nx, ny, nz].every(Number.isFinite)) { $('who').textContent = '학년 · 반 · 번호를 모두 숫자로 넣어 주세요.'; return; }
+  if (nx !== st.x || ny !== st.y || nz !== st.z) st.wrong = {};   // 다른 학번이면 표시를 새로
+  Object.assign(st, { x: nx, y: ny, z: nz }); save(); render();
 };
 ['vx', 'vy', 'vz'].forEach((id) => $(id).addEventListener('keydown', (ev) => { if (ev.key === 'Enter') $('apply').click(); }));
-$('list').addEventListener('input', (ev) => {
-  const card = ev.target.closest('.q'); if (!card || !ev.target.matches('.my')) return;
-  st.ans[card.dataset.n] = ev.target.value; save();
-  check(+card.dataset.n);   // 쓰는 대로 바로 맞음 / 틀림
+$('list').addEventListener('click', async (ev) => {
+  const card = ev.target.closest('.q'); if (!card) return;
+  const n = +card.dataset.n, btn = ev.target.closest('button'); if (!btn) return;
+  if (btn.matches('.mk-ok, .mk-bad')) {
+    const bad = btn.classList.contains('mk-bad');
+    if (bad) st.wrong[n] = true; else delete st.wrong[n];
+    save();
+    card.classList.toggle('bad', bad);
+    card.querySelector('.mk-ok').classList.toggle('on', !bad);
+    card.querySelector('.mk-bad').classList.toggle('on', bad);
+    score(); uploadSoon();
+  } else if (btn.matches('.sol')) {
+    const open = card.querySelector('.ans').classList.toggle('hidden') === false;
+    btn.textContent = open ? '풀이 접기' : '풀이 보기';
+  } else if (btn.matches('.rep')) {
+    card.querySelector('.repbox').classList.toggle('hidden');
+  } else if (btn.matches('.send')) {
+    const box = card.querySelector('.repbox'), msg = box.querySelector('.rmsg');
+    if (!login) { msg.textContent = '로그인한 상태에서만 보낼 수 있어요.'; return; }
+    const text = box.querySelector('textarea').value.trim();
+    const sol = solveAll(Q[n - 1], st.x, st.y, st.z);
+    const body = `[일반화학 xyz 퀴즈 · 답이 이상해요] Q${n} (x = ${st.x}, y = ${st.y}, z = ${st.z})\n화면의 정답: ${ansText(sol)}\n\n${text || '(내용 없음)'}`;
+    btn.disabled = true; msg.textContent = '보내는 중…';
+    const { error } = await api.report(body.slice(0, 2000));
+    btn.disabled = false;
+    if (error) { msg.textContent = errText(error); return; }
+    msg.textContent = '보냈어요. 관리자가 확인할게요 (답장은 사이트 위쪽 💬 에서 볼 수 있어요).';
+    box.querySelector('textarea').value = '';
+  }
 });
-$('list').addEventListener('keydown', (ev) => {
-  if (ev.key === 'Enter' && ev.target.matches('.my')) check(+ev.target.closest('.q').dataset.n);
-});
-$('clearAll').onclick = () => { st.ans = {}; save(); render(); };
+$('clearAll').onclick = () => { st.wrong = {}; save(); render(); uploadSoon(); };
 document.documentElement.dataset.sec = 'quiz';
 render();
+if (st.final) { if (isMine()) upload(); else finMsg('내 학번(로그인한 계정)일 때만 반영돼요.'); }
 window.CHEM_Q = Q;   // 확인용
 })();
 </script>
