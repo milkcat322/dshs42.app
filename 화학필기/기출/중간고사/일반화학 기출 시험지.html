@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>일반화학 기출 시험지</title>
+<script>
+window.MathJax = { tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']] }, svg: { fontCache: 'global' },
+  startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => { document.body.setAttribute('data-ready','1'); }) } };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+  @page { size: A4; margin: 13mm 12mm 13mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Times New Roman", "AppleMyungjo", "Nanum Myeongjo", serif; font-size: 9.6pt; line-height: 1.5; color: #111; margin: 0; }
+  .head { border: 2px solid #111; padding: 8px 12px; margin-bottom: 14px; }
+  .head .t1 { text-align: center; font-size: 10pt; letter-spacing: .5px; }
+  .head .t2 { text-align: center; font-size: 19pt; font-weight: bold; margin: 2px 0 6px; }
+  .head .info { display: flex; justify-content: space-between; font-size: 10.5pt; border-top: 1px solid #111; padding-top: 6px; }
+  .head .info span { display: inline-block; min-width: 120px; }
+  .q { margin: 0 0 16px; }
+  .q.split { break-inside: auto; }
+  .q p { margin: 0 0 6px; text-align: left; }
+  .num { font-weight: bold; margin-right: 4px; }
+  .pts { white-space: nowrap; }
+  .eq { text-align: center; margin: 6px 0; }
+  .sub { margin: 4px 0 4px 0; }
+  .box { border: 1px solid #111; margin-top: 6px; }
+  .box > div { border-top: 1px solid #111; padding: 4px 8px; }
+  .box > div:first-child { border-top: none; }
+  .lbl { color: #333; }
+  .tall { height: 120px; } .tall2 { height: 170px; } .tall3 { height: 210px; } .short { height: 70px; }
+  table.dat { border-collapse: collapse; margin: 6px auto; }
+  table.dat td, table.dat th { border: 1px solid #111; padding: 2px 6px; text-align: center; font-weight: normal; }
+  .line { display: inline-block; border-bottom: 1px solid #111; width: 120px; }
+  .row { display: flex; gap: 10px; align-items: center; justify-content: center; }
+  .cols { column-count: 2; column-gap: 9mm; column-rule: 1px solid #111; column-fill: auto; }
+  .q { break-inside: avoid; padding: 0 3px; }
+  .cols { padding: 0 2px; }
+  mjx-container[display="true"] { margin: 4px 0 !important; }
+  .eq.small { font-size: 82%; }
+  .q svg { max-width: 100%; }
+  .end { text-align: center; margin-top: 10px; font-size: 10pt; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+
+<div class="head">
+  <div class="t1">2025학년도 2학기 2학년 1차 지필평가 기출 모음</div>
+  <div class="t2">일반화학 (서술형)</div>
+  <div class="info"><span>학번: </span><span>이름: </span><span>총 9문항 · 14.0점</span></div>
+</div>
+
+<div class="cols">
+<!-- 1. Planck -->
+<div class="q">
+  <p><span class="num">1.</span> In 1924, Planck was able to derive the Planck distribution:</p>
+  <div class="eq small">$$\rho(\lambda,T)\,d\lambda = 8\pi hc \times \frac{\lambda^{-5}}{e^{\,hc/\lambda kT}-1}\,d\lambda \qquad (\pi = 3.142)$$</div>
+  <p class="sub">(a) <b>Deduce</b> the <i>Stefan–Boltzmann law</i> from Planck distribution and <b>calculate</b> the energy released per volume (in J/m$^3$) at 4000 K.</p>
+  <p class="sub">(b) <b>Deduce</b> the <i>Wien's law</i> from Planck distribution and <b>calculate</b> the $\lambda_{\max}$ (in nm) at 4000 K where $\lambda_{\max}$ is the wavelength corresponding to maximum.</p>
+  <p class="sub">(Note: The solution of $\dfrac{d}{dx}\!\left(\dfrac{x^{-5}}{e^{a/x}-1}\right)=0$ is $x=\dfrac{a}{4.965}$, &nbsp; $\displaystyle\int_0^{\infty}\frac{x^{-5}}{e^{a/x}-1}\,dx=\frac{\pi^4}{15a^4}$, &nbsp; Boltzmann constant ($k$): $1.380\times10^{-23}$ J/K) <span class="pts">[1.8 pts]</span></p>
+  <div class="box">
+    <div><span class="lbl">(a) Deduce the <i>Stefan–Boltzmann law</i></span><div class="tall2"></div></div>
+    <div>(No solving process) Energy per volume at 4000 K: <span class="line" style="width:95px"></span> J/m$^3$</div>
+    <div><span class="lbl">(b) Deduce the <i>Wien's law</i></span><div class="tall2"></div></div>
+    <div>(No solving process) $\lambda_{\max}$ at 4000 K: <span class="line" style="width:95px"></span> nm</div>
+  </div>
+</div>
+
+<div class="q">
+  <p><span class="num">2.</span> An electron in a one-dimensional box with zero potential energy has the following Hamiltonian and wavefunction.</p>
+  <div class="eq">$$\hat H = -\frac{\hbar^2}{2m_e}\frac{d^2}{dx^2}, \qquad \psi_n(x)=\sqrt{\frac{2}{L}}\,\sin\!\left(\frac{n\pi}{L}x\right)$$</div>
+  <p class="sub">(a) In a three-dimensional box ($L\times L\times 2L$) with zero potential energy, the wavefunction is normalized if $\displaystyle\int_0^{2L}\!\!\int_0^{L}\!\!\int_0^{L}\{\psi_{n_x,n_y,n_z}(x,y,z)\}^2\,dx\,dy\,dz=1$. <b>Write</b> the normalized wavefunction ($\psi_{n_x,n_y,n_z}(x,y,z)$).</p>
+  <div class="eq">(Note: $\displaystyle\int_i^f (a\sin bx)^2dx=\left[\frac{a^2}{2}x-\frac{a^2\sin 2bx}{4b}\right]_i^f$ )</div>
+  <p class="sub">(b) An electron is in a three-dimensional box (1 nm × 1 nm × 2 nm) with zero potential energy. <b>Calculate</b> the energy difference between the ground state and the first excited state of the electron.</p>
+  <p class="sub">(c) If the volume of the three-dimensional box (1 nm × 1 nm × 2 nm) with zero potential energy is doubled, <b>check</b> which of ⓐ (2 nm × 1 nm × 2 nm) and ⓑ (1 nm × 1 nm × 4 nm) has larger energy difference between the ground state and first excited state and <b>explain</b> the reason. <span class="pts">[1.8 pts]</span></p>
+  <div class="box">
+    <div>(a) $\psi_{n_x,n_y,n_z}(x,y,z)=$<div class="tall"></div></div>
+    <div><span class="lbl">(b) Solving process</span><div class="tall"></div></div>
+    <div>Energy difference: <span class="line" style="width:95px"></span> J</div>
+    <div>(c) &nbsp; ⓐ &nbsp; / &nbsp; ⓑ &nbsp;&nbsp; <span class="lbl">Reason</span><div class="tall"></div></div>
+  </div>
+</div>
+
+<!-- 3. Grotrian -->
+<div class="q">
+  <p><span class="num">3.</span> A selection rule is derived for atoms by identifying the transitions that conserve angular momentum when a photon is emitted or absorbed. <b>Draw</b> the electronic transitions from $(n,l,m_l)=(4,1,+1)$ that emit light on a Grotrian diagram according to the selection rule. (Note: There is penalty for drawing the incorrect arrow.) <span class="pts">[1.2 pts]</span></p>
+  <div class="box"><div style="padding:8px">
+  <svg viewBox="0 0 640 330" width="100%" font-family="Times New Roman, serif" font-size="17">
+    <defs><marker id="ah" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker></defs>
+    <line x1="70" y1="320" x2="70" y2="20" stroke="#111" stroke-width="1.6" marker-end="url(#ah)"/>
+    <text x="38" y="30" font-style="italic" font-size="20">n</text>
+    <text x="100" y="62" font-style="italic">m<tspan font-size="12" dy="4">l</tspan></text>
+    <!-- y levels: n4=90 n3=145 n2=230 n1=300 ; break mark -->
+    <g stroke="#111" stroke-width="1.4">
+      <line x1="58" y1="90" x2="82" y2="90"/><line x1="58" y1="145" x2="82" y2="145"/>
+      <line x1="58" y1="230" x2="82" y2="230"/><line x1="58" y1="300" x2="82" y2="300"/>
+    </g>
+    <text x="88" y="96">4</text><text x="88" y="151">3</text><text x="88" y="236">2</text><text x="88" y="306">1</text>
+    <text x="60" y="270" font-size="18">≈</text>
+    <!-- column x centers -->
+    <g text-anchor="middle">
+      <text x="160" y="62">0</text>
+      <text x="230" y="62">−1</text><text x="280" y="62">0</text><text x="330" y="62">+1</text>
+      <text x="405" y="62">−2</text><text x="455" y="62">−1</text><text x="505" y="62">0</text><text x="555" y="62">+1</text><text x="605" y="62">+2</text>
+    </g>
+    <g stroke="#111" stroke-width="2">
+      <!-- n=4 -->
+      <line x1="145" y1="90" x2="175" y2="90"/>
+      <line x1="215" y1="90" x2="245" y2="90"/><line x1="265" y1="90" x2="295" y2="90"/><line x1="315" y1="90" x2="345" y2="90"/>
+      <line x1="390" y1="90" x2="420" y2="90"/><line x1="440" y1="90" x2="470" y2="90"/><line x1="490" y1="90" x2="520" y2="90"/><line x1="540" y1="90" x2="570" y2="90"/><line x1="590" y1="90" x2="620" y2="90"/>
+      <!-- n=3 -->
+      <line x1="145" y1="145" x2="175" y2="145"/>
+      <line x1="215" y1="145" x2="245" y2="145"/><line x1="265" y1="145" x2="295" y2="145"/><line x1="315" y1="145" x2="345" y2="145"/>
+      <line x1="390" y1="145" x2="420" y2="145"/><line x1="440" y1="145" x2="470" y2="145"/><line x1="490" y1="145" x2="520" y2="145"/><line x1="540" y1="145" x2="570" y2="145"/><line x1="590" y1="145" x2="620" y2="145"/>
+      <!-- n=2 -->
+      <line x1="145" y1="230" x2="175" y2="230"/>
+      <line x1="215" y1="230" x2="245" y2="230"/><line x1="265" y1="230" x2="295" y2="230"/><line x1="315" y1="230" x2="345" y2="230"/>
+      <!-- n=1 -->
+      <line x1="145" y1="300" x2="175" y2="300"/>
+    </g>
+  </svg>
+  </div></div>
+</div>
+
+<!-- 4. Hydrogen-like wavefunctions -->
+<div class="q">
+  <p><span class="num">4.</span> The hydrogen-like wavefunctions of the $2s$ and the $2p_z$ orbital are as follows:</p>
+  <div class="eq small">$$\psi_{2s}:\ \left\{\frac{1}{\sqrt8}\times\left(\frac{Z}{a_0}\right)^{3/2}\times\left(2-\frac{Z}{a_0}r\right)\times e^{-\frac{Z}{2a_0}r}\right\}\times\left\{\sqrt{\frac{1}{4\pi}}\right\}$$
+  $$\psi_{2p_z}:\ \left\{\frac{1}{\sqrt{24}}\times\left(\frac{Z}{a_0}\right)^{3/2}\times\left(\frac{Z}{a_0}r\right)\times e^{-\frac{Z}{2a_0}r}\right\}\times\left\{\sqrt{\frac{3}{4\pi}}\cos\theta\right\}$$</div>
+  <p><b>Calculate</b> the distances on the $z$-axis at which the $2s$ and $2p_z$ orbitals of He$^+$ have maximum radial probability density. <span class="pts">[1.8 pts]</span></p>
+  <div class="box">
+    <div><span class="lbl">Solving process</span><div class="tall3"></div></div>
+    <div>$2s$: <span class="line" style="width:95px"></span> &nbsp;&nbsp;&nbsp;&nbsp; $2p_z$: <span class="line" style="width:95px"></span></div>
+  </div>
+</div>
+
+<!-- 5. Slater -->
+<div class="q">
+  <p><span class="num">5.</span> Slater defined the effective nuclear charge $Z^*$ as a measure of the nuclear attraction for an electron. Answer using Slater's rule.</p>
+  <p class="sub">(a) <b>Calculate</b> $Z^*$ for a $4f$, $5d$ and $6s$ electrons in $^{79}$Au.</p>
+  <p class="sub">(b) <b>Write</b> the electron configuration of $^{79}$Au$^+$, and <b>explain</b> the reason. (Note: Do not use the noble gas notation.) <span class="pts">[1.4 pts]</span></p>
+  <div class="box">
+    <div><span class="lbl">(a) Solving process</span><div class="tall2"></div>
+      <table class="dat" style="width:100%; margin:6px auto 4px"><tr><td rowspan="2" style="width:20%">$Z^*$</td><td>$6s$</td><td>$4f$</td><td>$5d$</td></tr><tr><td style="height:34px"></td><td></td><td></td></tr></table>
+    </div>
+    <div>(b) $^{79}$Au$^+$:<div style="height:40px"></div><span class="lbl">Reason</span><div class="tall"></div></div>
+  </div>
+</div>
+
+<!-- 6. J-tube -->
+<div class="q">
+  <p><span class="num">6.</span> As shown in the figure, mercury was filled into the J-tube, and the heights h<sub>1</sub> and h<sub>2</sub> were measured. The air pressure is 1 atm and temperature is constant. <b>Find</b> the value of h<sub>2</sub> corresponding to $a$ in the table, and <b>write</b> your reason. <span class="pts">[1.3 pts]</span></p>
+  <div class="row">
+    <svg viewBox="0 0 260 260" width="150" font-family="Arial, sans-serif" font-size="13">
+      <!-- outer tube outline -->
+      <path d="M70,150 L70,190 A50,50 0 0 0 170,190 L170,20" fill="none" stroke="#111" stroke-width="1.6"/>
+      <path d="M95,150 L95,190 A25,25 0 0 0 145,190 L145,20" fill="none" stroke="#111" stroke-width="1.6"/>
+      <line x1="70" y1="150" x2="95" y2="150" stroke="#111" stroke-width="1.6"/>
+      <!-- mercury fill -->
+      <path d="M71,185 L71,190 A49,49 0 0 0 169,190 L169,75 L146,75 L146,190 A26,26 0 0 1 94,190 L94,185 Z" fill="#444"/>
+      <!-- Ar gas region -->
+      <rect x="71" y="151" width="23" height="34" fill="#fff"/>
+      <!-- h1 -->
+      <line x1="55" y1="150" x2="55" y2="185" stroke="#111"/><line x1="50" y1="150" x2="60" y2="150" stroke="#111"/><line x1="50" y1="185" x2="60" y2="185" stroke="#111"/>
+      <text x="30" y="172">h<tspan font-size="9" dy="3">1</tspan></text>
+      <!-- h2 -->
+      <line x1="95" y1="185" x2="200" y2="185" stroke="#111" stroke-dasharray="3,3"/>
+      <line x1="185" y1="75" x2="185" y2="185" stroke="#111"/><line x1="180" y1="75" x2="190" y2="75" stroke="#111"/><line x1="180" y1="185" x2="190" y2="185" stroke="#111"/>
+      <text x="193" y="135">h<tspan font-size="9" dy="3">2</tspan></text>
+      <text x="80" y="135">Ar</text>
+      <text x="180" y="45">air</text>
+      <text x="100" y="30">J-tube</text>
+      <text x="185" y="230">Hg</text>
+      <line x1="183" y1="226" x2="165" y2="215" stroke="#111"/>
+    </svg>
+    <table class="dat"><tr><td>h<sub>1</sub> (m)</td><td>h<sub>2</sub> (m)</td></tr>
+      <tr><td>0.10</td><td>0.14</td></tr><tr><td>0.09</td><td>$a$</td></tr><tr><td>0.05</td><td>1.05</td></tr></table>
+  </div>
+  <div class="box">
+    <div>$a$ = ( <span style="display:inline-block;width:140px"></span> ) m</div>
+    <div><span class="lbl">Reasoning</span><div class="tall"></div></div>
+  </div>
+</div>
+
+<!-- 7. Effusion -->
+<div class="q">
+  <p><span class="num">7.</span> Boxes A and B, which have a same area hole, contain ideal gases. The table shows the molar mass (M<sub>w</sub>), pressure (P), volume (V), and amount of substance (n) for the gas in each box, given as ratios. <b>Determine</b> the ratio of the effusion rates (A:B), and <b>write</b> your reasoning. <span class="pts">[1.5 pts]</span></p>
+  <table class="dat" style="width:100%"><tr><td>box</td><td>M<sub>w</sub></td><td>P</td><td>V</td><td>n</td></tr>
+    <tr><td>A</td><td>4</td><td>1</td><td>1</td><td>1</td></tr>
+    <tr><td>B</td><td>1</td><td>1</td><td>4</td><td>2</td></tr></table>
+  <div class="box">
+    <div>ratio of the effusion rate (A:B) =</div>
+    <div><span class="lbl">Reasoning</span><div class="tall"></div></div>
+  </div>
+</div>
+
+<!-- 8. Kinetic pressure -->
+<div class="q">
+  <p><span class="num">8.</span> For an ideal gas, <b>induce</b> the gas pressure based on kinetic molecular theory using the Maxwell–Boltzmann speed distribution of gas. If necessary, use the given integral table. <span class="pts">[1.7 pts]</span></p>
+  <table class="dat" style="width:100%">
+    <tr><td><b>Maxwell–Boltzmann distribution of speed of gas</b></td></tr>
+    <tr><td>$f(v_x)=\left(\dfrac{m}{2\pi kT}\right)^{1/2}e^{-mv_x^2/2kT}$ &nbsp;&nbsp;&nbsp;&nbsp; $f(v)=4\pi v^2\left(\dfrac{m}{2\pi kT}\right)^{3/2}e^{-mv^2/2kT}$</td></tr>
+    <tr><td><b>Integral table</b></td></tr>
+    <tr><td style="line-height:2.6">$\displaystyle\int_0^\infty xe^{-ax^2}dx=\frac{1}{2a}$ &nbsp;&nbsp;&nbsp; $\displaystyle\int_0^\infty x^2e^{-ax^2}dx=\frac14\left(\frac{\pi}{a^3}\right)^{1/2}$<br>
+      $\displaystyle\int_0^\infty x^3e^{-ax^2}dx=\frac{1}{2a^2}$ &nbsp;&nbsp;&nbsp; $\displaystyle\int_0^\infty x^4e^{-ax^2}dx=\frac38\left(\frac{\pi}{a^5}\right)^{1/2}$</td></tr>
+  </table>
+  <div class="box">
+    <div><span class="lbl">Process of inducing equation for the pressure</span><div class="tall3"></div></div>
+  </div>
+</div>
+
+<!-- 9. van der Waals -->
+<div class="q">
+  <p><span class="num">9.</span> The table lists the van der Waals parameters a and b for three gases. Each gas is at 1 bar and at the temperature shown in the table. Under these conditions, <b>arrange</b> gases A, B and C in order of compressibility factors Z (largest to smallest), and <b>write</b> your reasoning (considering each gas's Boyle temperature). <span class="pts">[1.5 pts]</span></p>
+  <table class="dat" style="width:100%"><tr><td></td><td>a (L$^2$·bar/mol$^2$)</td><td>b (L/mol)</td><td>T</td></tr>
+    <tr><td>A</td><td>4.23</td><td>0.037</td><td>100 K</td></tr>
+    <tr><td>B</td><td>1.38</td><td>0.032</td><td>700 K</td></tr>
+    <tr><td>C</td><td>0.21</td><td>0.017</td><td>100 K</td></tr></table>
+  <div class="box">
+    <div>Z: <span class="line" style="width:70px"></span> &gt; <span class="line" style="width:70px"></span> &gt; <span class="line" style="width:70px"></span></div>
+    <div><span class="lbl">Reasoning</span><div class="tall2"></div></div>
+  </div>
+</div>
+
+<div class="end">— 끝 —</div>
+</div>
+</body>
+</html>
