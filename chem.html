@@ -64,6 +64,7 @@ button:hover { filter: brightness(1.08); }
 .note { font-size: 12.5px; color: var(--dim); margin: 8px 0 0; }
 .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
 .score { margin-left: auto; font-size: 20px; font-weight: 600; color: var(--dim); line-height: 1.1; }
+.score small { font-size: 13px; font-weight: 500; }
 .score b { color: var(--text); font-size: 34px; font-weight: 800; margin: 0 3px 0 6px; font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .score { font-size: 17px; } .score b { font-size: 28px; } }
 .sec { font-size: 13px; color: var(--dim); margin: 18px 2px 8px; font-weight: 600; }
@@ -95,6 +96,11 @@ button:hover { filter: brightness(1.08); }
 .repbox .rrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .repbox .myans { width: 180px; max-width: 100%; }
 .rmsg { font-size: 12.5px; color: var(--dim); margin-top: 6px; }
+.myrep { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--card); font-size: 13.5px; }
+.myrep .sent { color: var(--dim); font-size: 12.5px; }
+.myrep .re { margin-top: 6px; padding-left: 10px; border-left: 3px solid var(--ac); white-space: pre-wrap; }
+.myrep .re .who { font-size: 12px; color: var(--dim); }
+.myrep .re.new .who::after { content: ' · 새 답장'; color: var(--bad); font-weight: 700; }
 .finbox { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .finbox .fin { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .finbox .note { margin: 0; }
@@ -110,7 +116,7 @@ button:hover { filter: brightness(1.08); }
 </head><body>
 <div class="wrap">
   <h1>⚗️ xyz 퀴즈 답 확인</h1>
-  <p class="lead">학년(x) · 반(y) · 번호(z)를 넣으면 Q1~Q20 정답(유효숫자 4자리 · 단위 포함)이 나와요. 다른 풀이로도 맞는 답은 옆에 함께 적었어요. 모두 '맞았어요'로 시작하니, 틀린 문항만 '틀렸어요'를 눌러 내 점수를 보세요.</p>
+  <p class="lead">학년(x) · 반(y) · 번호(z)를 넣으면 Q1~Q20 정답(유효숫자 4자리 · 단위 포함)이 나와요. 다른 풀이로도 맞는 답은 옆에 함께 적었어요. 모두 '맞았어요'로 시작하니, 틀린 문항만 '틀렸어요'를 누르고 '최종 점수 반영'을 체크하면 내 점수가 계산돼요.</p>
   <div class="box">
     <div class="xyz">
       <label>학년 x<input id="vx" type="number" inputmode="numeric" min="1" max="3"></label>
@@ -126,7 +132,7 @@ button:hover { filter: brightness(1.08); }
   </div>
   <div class="finbox">
     <label class="fin"><input type="checkbox" id="fin"> <b>최종 점수 반영</b></label>
-    <span class="note" id="finMsg">체크하면 내 점수(점수만)를 모아 둬요. 틀렸어요를 바꾸면 반영된 점수도 바뀌어요.</span>
+    <span class="note" id="finMsg">틀린 문항에 '틀렸어요'를 다 누른 뒤 체크하세요. 내 점수가 계산되고 점수만 모아 둬요.</span>
   </div>
   <div id="list"></div>
   <p class="note">· 정답은 <b>유효숫자 4자리</b>예요. 중간값을 반올림하지 않고 식 하나에 숫자를 모두 넣어 한 번에 계산한 값이에요. 부호(+ / −)가 다르면 틀림이에요.<br>
@@ -393,8 +399,26 @@ async function rest(path, body) {
     return { data: null };
   } catch (e) { return { error: { message: 'network' } }; }
 }
+async function restGet(path) {
+  const c = cfg(), tok = token();
+  if (!c || !tok) return { error: { message: 'login required' } };
+  try {
+    const r = await fetch(c.SUPABASE_URL + path, { headers: { apikey: c.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + tok } });
+    return r.ok ? { data: await r.json() } : { error: { message: String(r.status) } };
+  } catch (e) { return { error: { message: 'network' } }; }
+}
+const REP_PREFIX = '[일반화학 xyz 퀴즈';
 const api = {
   rpc: (fn, args) => parentApi ? parentApi.rpc(fn, args) : rest('/rest/v1/rpc/' + fn, args),
+  myReports: async () => {
+    if (parentApi && parentApi.myReports) return parentApi.myReports(REP_PREFIX);
+    const fb = await restGet('/rest/v1/feedback?select=id,body,created_at&order=created_at&body=like.' + encodeURIComponent(REP_PREFIX + '*'));
+    if (fb.error) return fb;
+    const ids = fb.data.map((f) => f.id);
+    const re = ids.length ? await restGet('/rest/v1/feedback_replies?select=id,feedback_id,body,from_admin,admin_no,created_at,seen_at&order=created_at&feedback_id=in.(' + ids.join(',') + ')') : { data: [] };
+    return { data: { feedback: fb.data, replies: re.data || [] } };
+  },
+  markSeen: () => parentApi && parentApi.markSeen ? parentApi.markSeen() : rest('/rest/v1/rpc/mark_feedback_replies_seen', {}),
   report: (body) => parentApi ? parentApi.report(body) : rest('/rest/v1/feedback', { kind: 'bug', body }),
 };
 function errText(err) {
@@ -443,12 +467,16 @@ function render() {
           <button class="pri send">관리자에게 보내기</button></div>
         <div class="rmsg"></div>
       </div>
+      <div class="myrep" hidden></div>
     </div>`;
   }).join('');
   score();
+  paintReports();
 }
 function score() {
-  $('score').innerHTML = ok() ? `내 점수 <b>${myScore()}</b> / ${Q.length}` : '';
+  // 내 점수는 '최종 점수 반영'을 체크해야 계산해 보여 줍니다
+  $('score').innerHTML = !ok() ? '' : st.final ? `내 점수 <b>${myScore()}</b> / ${Q.length}`
+    : `<small>'최종 점수 반영'을 체크하면 내 점수가 계산돼요</small>`;
 }
 
 // ---- 최종 점수 반영 (점수만 모음. 커트 통계는 나중에 — quiz_dist) ----
@@ -468,9 +496,9 @@ $('fin').onchange = async () => {
   if ($('fin').checked) {
     if (!login) { $('fin').checked = false; finMsg('로그인한 상태에서만 반영돼요.'); return; }
     if (!isMine()) { $('fin').checked = false; finMsg(`내 학번(${login.sid})으로 적용한 뒤 체크해 주세요.`); return; }
-    st.final = true; save(); upload();
+    st.final = true; save(); score(); upload();
   } else {
-    st.final = false; save(); clearTimeout(upTimer);
+    st.final = false; save(); score(); clearTimeout(upTimer);
     finMsg('반영을 끄는 중…');
     const { error } = await api.rpc('delete_quiz_score', { p_quiz: QUIZ });
     finMsg(error ? errText(error) : '반영을 껐어요. 모아 둔 내 점수를 지웠어요.');
@@ -515,14 +543,47 @@ $('list').addEventListener('click', async (ev) => {
     if (error) { msg.textContent = errText(error); return; }
     msg.textContent = '보냈어요. 관리자가 확인할게요 (답장은 사이트 위쪽 💬 에서 볼 수 있어요).';
     box.querySelector('.myans').value = '';
+    loadReports();
   }
 });
 $('list').addEventListener('keydown', (ev) => {
   if (ev.key === 'Enter' && ev.target.matches('.myans')) ev.target.closest('.repbox').querySelector('.send').click();
 });
+// ---- 내가 보낸 '답이 이상해요'와 관리자 답장: 그 문항 아래에 (지금 x · y · z 로 보낸 것만) ----
+const hm = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const escT = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let reps = null;
+async function loadReports() {
+  if (!login) return;
+  const { data, error } = await api.myReports();
+  if (error || !data) return;
+  reps = data; paintReports();
+}
+function paintReports() {
+  if (!reps || !ok()) return;
+  let unseen = false;
+  document.querySelectorAll('.q').forEach((card) => {
+    const n = +card.dataset.n, box = card.querySelector('.myrep');
+    const mine = reps.feedback.filter((f) => {
+      const m = /\] Q(\d+) \(x = (\d+), y = (\d+), z = (\d+)\)/.exec(f.body);
+      return m && +m[1] === n && +m[2] === st.x && +m[3] === st.y && +m[4] === st.z;
+    });
+    box.hidden = !mine.length;
+    box.innerHTML = mine.map((f) => {
+      const ans = (/학생이 쓴 답: (.*)/.exec(f.body) || [])[1] || '';
+      const res = reps.replies.filter((r) => r.feedback_id === f.id);
+      res.forEach((r) => { if (r.from_admin !== false && !r.seen_at) unseen = true; });
+      return `<div class="sent">📮 내가 보낸 답 <b>${escT(ans)}</b> · ${hm(f.created_at)}</div>`
+        + (res.length ? res.map((r) => `<div class="re${r.from_admin !== false && !r.seen_at ? ' new' : ''}"><div class="who">${r.from_admin === false ? '내 답글' : r.admin_no ? `관리자${r.admin_no} 답장` : '관리자 답장'} · ${hm(r.created_at)}</div>${escT(r.body)}</div>`).join('')
+          : '<div class="sent">아직 답장이 없어요. 답장이 오면 여기와 사이트 위쪽 💬 에 보여요.</div>');
+    }).join('');
+  });
+  if (unseen) api.markSeen();
+}
 $('clearAll').onclick = () => { st.wrong = {}; save(); render(); uploadSoon(); };
 document.documentElement.dataset.sec = 'quiz';
 render();
+loadReports();
 if (st.final) { if (isMine()) upload(); else finMsg('내 학번(로그인한 계정)일 때만 반영돼요.'); }
 window.CHEM_Q = Q;   // 확인용
 })();

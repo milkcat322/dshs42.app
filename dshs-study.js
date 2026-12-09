@@ -1509,6 +1509,27 @@ window.learnQuiz = {
     if (!me) return { error: { message: "login required" } };
     return sb.from("feedback").insert({ kind: "bug", body });
   },
+  // 이 퀴즈로 내가 보낸 신고(본문이 prefix 로 시작)와 그 답장
+  async myReports(prefix) {
+    if (DEMO) return { data: { feedback: [], replies: [] } };
+    if (!sb) await sbWait;
+    if (!me) return { error: { message: "login required" } };
+    const { data: fb, error } = await sb.from("feedback").select("id, body, created_at").eq("user_id", me.id)
+      .like("body", prefix + "%").order("created_at");
+    if (error) return { error };
+    const ids = fb.map((f) => f.id);
+    const { data: re } = ids.length
+      ? await sb.from("feedback_replies").select("id, feedback_id, body, from_admin, admin_no, created_at, seen_at").in("feedback_id", ids).order("created_at")
+      : { data: [] };
+    return { data: { feedback: fb, replies: re || [] } };
+  },
+  // 퀴즈 화면에서 관리자 답장을 봤으면 읽음으로 (💬 빨간 점도 함께 지움)
+  async markSeen() {
+    if (DEMO || !me) return;
+    if (!sb) await sbWait;
+    const { error } = await sb.rpc("mark_feedback_replies_seen");
+    if (!error) { fbCheckedAt = 0; checkFbReplies(); }
+  },
 };
 
 // ---------- 공부 ----------

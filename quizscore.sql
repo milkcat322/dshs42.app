@@ -66,9 +66,34 @@ returns json language sql stable security definer set search_path = public as $$
   ) where auth.uid() is not null
 $$;
 
+-- 관리자: 이 퀴즈에 반영된 점수 전체(학번 · 이름 · 점수 · 시각)와 수강생 수 — 관리자 사이트 '🧪 퀴즈' 칸 (커트 예상 · 관리)
+create or replace function public.admin_quiz_scores(p_quiz text)
+returns json language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  return json_build_object(
+    'total', (select count(distinct e.student_id) from public.enrollments e, public.quiz_info(p_quiz) i where e.subject = any(i.subjects)),
+    'rows', (select coalesce(json_agg(json_build_object('student_id', p.student_id, 'name', p.name, 'score', q.score, 'updated_at', q.updated_at)
+               order by q.score, p.student_id), '[]'::json)
+             from public.quiz_scores q join public.profiles p on p.id = q.user_id where q.quiz = p_quiz));
+end $$;
+
+-- 관리자: 잘못 올라간 점수(시험 삼아 누름 등) 지우기
+create or replace function public.admin_delete_quiz_score(p_quiz text, p_student_id int)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'admin only'; end if;
+  delete from public.quiz_scores q using public.profiles p
+  where q.user_id = p.id and q.quiz = p_quiz and p.student_id = p_student_id;
+end $$;
+
 revoke all on function public.save_quiz_score(text, int) from public, anon;
 revoke all on function public.quiz_dist(text) from public, anon;
 revoke all on function public.delete_quiz_score(text) from public, anon;
 grant execute on function public.save_quiz_score(text, int) to authenticated;
 grant execute on function public.quiz_dist(text) to authenticated;
 grant execute on function public.delete_quiz_score(text) to authenticated;
+revoke all on function public.admin_quiz_scores(text) from public, anon;
+revoke all on function public.admin_delete_quiz_score(text, int) from public, anon;
+grant execute on function public.admin_quiz_scores(text) to authenticated;
+grant execute on function public.admin_delete_quiz_score(text, int) to authenticated;
