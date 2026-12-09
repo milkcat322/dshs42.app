@@ -2305,12 +2305,12 @@ function deadlineStripHtml() {
   </div>`;
 }
 
-// 할 일 칸: 달력에 놓을 수 없는(날짜 없는) 할 일과 오늘 할 일 · 기한 지난 할 일. 날짜 있는 할 일은 달력에 있습니다
+// 할 일 칸: 오늘 할 일(맨 위) · 기한 지난 할 일 · 달력에 놓을 수 없는(날짜 없는) 할 일. 날짜 있는 할 일은 달력에 있습니다
 const TQ_MAX = 3;   // 달력이 너무 아래로 밀리지 않게 몇 개만. 나머지는 'n개 더 보기'
 function quickTodos() {
   const now = new Date();
   return allTodos().filter((t) => !t.done && (!t.due_on || isTodayTodo(t) || todoDueAt(t.due_on, t.due_time) < now))
-    .sort((a, b) => (!!b.due_on - !!a.due_on) || (a.due_on || "").localeCompare(b.due_on || "") || a.created_at.localeCompare(b.created_at));
+    .sort((a, b) => (isTodayTodo(b) - isTodayTodo(a)) || (!!b.due_on - !!a.due_on) || (a.due_on || "").localeCompare(b.due_on || "") || a.created_at.localeCompare(b.created_at));   // 오늘 할 일 → 기한 지남 → 날짜 없음
 }
 function todoBoxHtml() {
   if (!cache.todos) return "";
