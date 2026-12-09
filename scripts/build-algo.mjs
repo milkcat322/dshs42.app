@@ -9,14 +9,14 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { PROBLEMS as ALL } from "./algo-problems.mjs";
-const PROBLEMS = ALL.filter((p) => !p.skip);   // skip = 시험에 안 나와 뺀 문제
+// skip = 시험에 안 나와 코드 빈칸에서 뺀 문제. 그래도 IO_MAP 에 있으면(원리 이해에 코드를 보여 주는 MST 등) 돌려서 입출력 예시에 씀
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const HTML = path.join(ROOT, "algo.html");
 const GRAPH = path.join(ROOT, "algograph.html");
 // 원리 이해(algograph.html) 재생 화면 → 같은 코드의 문제와, 재생 화면과 같은 입력인 테스트 번호(0부터 · 값은 표시할 말)
 const IO_MAP = {
-  mst: { "mst-kruskal": { 1: "A~G = 1~7" } },
+  mst: { "mst-kruskal": { 1: "A~G = 1~7" }, "mst-prim": { 1: "A~G = 1~7" } },
   topo: { "topo-work": { 0: true } },
   dij: { "sp-dijkstra": { 0: true } },
   bf: { "sp-timemachine": { 0: "타임머신 예제 1", 1: "예제 2 (음수 사이클)" } },
@@ -53,6 +53,8 @@ async function run(source, stdin) {
   return lines.join("\n") + (lines.length ? "\n" : "");
 }
 
+const inIo = new Set(Object.values(IO_MAP).flatMap((m) => Object.keys(m)));
+const PROBLEMS = ALL.filter((p) => !p.skip || inIo.has(p.id));
 const out = [], used = new Set();
 for (const p of PROBLEMS) {
   const src = refCode(p.code);
@@ -67,18 +69,18 @@ for (const p of PROBLEMS) {
     }
     tests.push({ in: t.in, out: cache[k] });
   }
-  const { tests: _, skip: __, ...rest } = p;
-  out.push({ ...rest, tests });
+  const { tests: _, skip, ...rest } = p;
+  out.push({ ...rest, tests, skip });
 }
 for (const k of Object.keys(cache)) if (!used.has(k)) delete cache[k];   // 지금 문제에 없는 결과는 지움
 fs.writeFileSync(CACHE, JSON.stringify(cache, null, 1) + "\n");
 
 let html = fs.readFileSync(HTML, "utf8");
-const line = "const BUILTIN = " + JSON.stringify(out).replace(/<\/script/gi, "<\\/script") + ";";
+const line = "const BUILTIN = " + JSON.stringify(out.filter((p) => !p.skip).map(({ skip, ...p }) => p)).replace(/<\/script/gi, "<\\/script") + ";";
 if (!/^const BUILTIN = .*;$/m.test(html)) throw new Error("algo.html 에 const BUILTIN 줄이 없어요");
 html = html.replace(/^const BUILTIN = .*;$/m, () => line);
 fs.writeFileSync(HTML, html);
-console.log(`algo.html: 문제 ${out.length}개`);
+console.log(`algo.html: 문제 ${out.filter((p) => !p.skip).length}개`);
 
 const io = {};
 for (const [key, probs] of Object.entries(IO_MAP)) {
@@ -93,4 +95,4 @@ if (!/^const IO_EX = .*;$/m.test(g)) throw new Error("algograph.html 에 const I
 g = g.replace(/^const IO_EX = .*;$/m, () => "const IO_EX = " + JSON.stringify(io).replace(/<\/script/gi, "<\\/script") + ";");
 fs.writeFileSync(GRAPH, g);
 console.log(`algograph.html: 입출력 예시 ${Object.keys(io).length}칸`);
-for (const p of out) console.log(`- ${p.id}: ${p.tests.map((t) => JSON.stringify(t.out.slice(0, 60))).join(" | ")}`);
+for (const p of out) if (!p.skip) console.log(`- ${p.id}: ${p.tests.map((t) => JSON.stringify(t.out.slice(0, 60))).join(" | ")}`);

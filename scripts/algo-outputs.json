@@ -22,5 +22,7 @@
  "b5abcd31e928443c": "4\n",
  "fbb95b11526ffff5": "Domino Tiling Input:\nnum of domino: 5\n|.||\n|x||\n----\n",
  "6e3ffee7abc09ecb": "Domino Tiling Input:\nnum of domino: 3\n|--\n|--\n",
- "3b202c07e411d7ae": "Domino Tiling Input:\nnum of domino: 7\n|x||\n||||\n||x|\n|--|\n"
+ "3b202c07e411d7ae": "Domino Tiling Input:\nnum of domino: 7\n|x||\n||||\n||x|\n|--|\n",
+ "6fd4907313ee5e79": "23\n",
+ "a211a17214d0de03": "31\n"
 }
