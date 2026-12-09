@@ -63,8 +63,9 @@ button.pri { background: var(--ac); border-color: var(--ac); color: #fff; }
 button:hover { filter: brightness(1.08); }
 .note { font-size: 12.5px; color: var(--dim); margin: 8px 0 0; }
 .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 12px; }
-.score { margin-left: auto; font-size: 13.5px; color: var(--dim); }
-.score b { color: var(--text); }
+.score { margin-left: auto; font-size: 20px; font-weight: 600; color: var(--dim); line-height: 1.1; }
+.score b { color: var(--text); font-size: 34px; font-weight: 800; margin: 0 3px 0 6px; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .score { font-size: 17px; } .score b { font-size: 28px; } }
 .sec { font-size: 13px; color: var(--dim); margin: 18px 2px 8px; font-weight: 600; }
 .q { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
 .q.ok { border-color: var(--ok); }
@@ -91,9 +92,9 @@ button:hover { filter: brightness(1.08); }
 .tools { display: flex; gap: 6px; margin-top: 8px; }
 .tools button { font-size: 12.5px; padding: 5px 10px; color: var(--dim); }
 .repbox { margin-top: 8px; }
-.repbox textarea { width: 100%; box-sizing: border-box; min-height: 64px; font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; resize: vertical; }
-.repbox .rrow { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
-.rmsg { font-size: 12.5px; color: var(--dim); }
+.repbox .rrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.repbox .myans { width: 180px; max-width: 100%; }
+.rmsg { font-size: 12.5px; color: var(--dim); margin-top: 6px; }
 .finbox { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 0 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
 .finbox .fin { display: flex; gap: 6px; align-items: center; cursor: pointer; }
 .finbox .note { margin: 0; }
@@ -405,6 +406,12 @@ function errText(err) {
   return '지금은 안 돼요. 잠시 뒤 다시 해 주세요.';
 }
 
+function numOf(s) {
+  s = String(s || '').trim().replace(/,/g, '').replace(/[−–]/g, '-').replace(/\s+/g, '');
+  s = s.replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (c) => '-0123456789'['⁻⁰¹²³⁴⁵⁶⁷⁸⁹'.indexOf(c)]);
+  const m = s.match(/^([-+]?\d*\.?\d+)(?:(?:[×x*]10\^?|e)([-+]?\d+))?$/i);
+  return m ? parseFloat(m[1]) * Math.pow(10, m[2] ? parseInt(m[2], 10) : 0) : NaN;
+}
 function ok() { return [st.x, st.y, st.z].every((v) => Number.isFinite(v)); }
 const myScore = () => Q.length - Object.keys(st.wrong).filter((k) => st.wrong[k]).length;
 
@@ -432,8 +439,9 @@ function render() {
         ${sol.tip ? `<div class="tip">💡 ${sol.tip}</div>` : ''}
       </div>
       <div class="repbox hidden">
-        <textarea maxlength="800" placeholder="어디가 이상한지 적어 주세요 (예: 선생님 답은 1.234 이에요)"></textarea>
-        <div class="rrow"><button class="pri send">관리자에게 보내기</button><span class="rmsg"></span></div>
+        <div class="rrow"><input class="myans" inputmode="decimal" maxlength="40" placeholder="내 답 (숫자만)"> <span class="unit">${sol.u}</span>
+          <button class="pri send">관리자에게 보내기</button></div>
+        <div class="rmsg"></div>
       </div>
     </div>`;
   }).join('');
@@ -492,20 +500,25 @@ $('list').addEventListener('click', async (ev) => {
     const open = card.querySelector('.ans').classList.toggle('hidden') === false;
     btn.textContent = open ? '풀이 접기' : '풀이 보기';
   } else if (btn.matches('.rep')) {
-    card.querySelector('.repbox').classList.toggle('hidden');
+    const open = card.querySelector('.repbox').classList.toggle('hidden') === false;
+    if (open) card.querySelector('.myans').focus();
   } else if (btn.matches('.send')) {
     const box = card.querySelector('.repbox'), msg = box.querySelector('.rmsg');
     if (!login) { msg.textContent = '로그인한 상태에서만 보낼 수 있어요.'; return; }
-    const text = box.querySelector('textarea').value.trim();
+    const raw = box.querySelector('.myans').value.trim();
+    if (!isFinite(numOf(raw))) { msg.textContent = '내 답을 숫자로만 써 주세요 (예: 1.234, -5.678e3, 2.135×10^4)'; return; }
     const sol = solveAll(Q[n - 1], st.x, st.y, st.z);
-    const body = `[일반화학 xyz 퀴즈 · 답이 이상해요] Q${n} (x = ${st.x}, y = ${st.y}, z = ${st.z})\n화면의 정답: ${ansText(sol)}\n\n${text || '(내용 없음)'}`;
+    const body = `[일반화학 xyz 퀴즈 · 답이 이상해요] Q${n} (x = ${st.x}, y = ${st.y}, z = ${st.z})\n화면의 정답: ${ansText(sol)}\n학생이 쓴 답: ${raw} ${sol.u}`.trim();
     btn.disabled = true; msg.textContent = '보내는 중…';
     const { error } = await api.report(body.slice(0, 2000));
     btn.disabled = false;
     if (error) { msg.textContent = errText(error); return; }
     msg.textContent = '보냈어요. 관리자가 확인할게요 (답장은 사이트 위쪽 💬 에서 볼 수 있어요).';
-    box.querySelector('textarea').value = '';
+    box.querySelector('.myans').value = '';
   }
+});
+$('list').addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && ev.target.matches('.myans')) ev.target.closest('.repbox').querySelector('.send').click();
 });
 $('clearAll').onclick = () => { st.wrong = {}; save(); render(); uploadSoon(); };
 document.documentElement.dataset.sec = 'quiz';
