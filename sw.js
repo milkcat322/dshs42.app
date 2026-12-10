@@ -1,6 +1,6 @@
 // 나의 시간표 — 서비스 워커
 // 시간표 내용을 바꾼 뒤에는 아래 CACHE 버전 숫자를 꼭 올려주세요.
-const CACHE = 'dshs-study-v372';
+const CACHE = 'dshs-study-v373';
 
 const SHELL = [
   './',
@@ -30,7 +30,7 @@ const SHELL = [
 ];
 
 // index.html 이 아닌 따로 된 페이지 (navigate 요청에 그 파일을 줌)
-const PAGES = ['vocab', 'bio', 'bio2', 'calc', 'calc2', 'phys', 'phys2', 'algo', 'algograph', 'algolee', 'lang', 'chem'];
+const PAGES = ['vocab', 'bio', 'bio2', 'calc', 'calc2', 'phys', 'phys2', 'algo', 'algograph', 'algolee', 'lang', 'chem', 'bio-vocab'];
 
 // 오프라인 공부용 보관 캐시: 공부 페이지 · 스크립트 · 그림 · 글꼴을 버전(CACHE)이 바뀌어도 지우지 않고 남겨 둡니다.
 // 평소에는 쓰지 않고 서버에 닿지 않을 때만 꺼내 씁니다 (그래서 인터넷이 있을 때 동작은 그대로).
