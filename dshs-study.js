@@ -1489,19 +1489,13 @@ window.learnBookmarks = {
   },
 };
 
-// ---------- 공부: 퀴즈 점수 · 답 신고 (quizscore.sql · feedback) ----------
-// 퀴즈 페이지(chem.html, iframe)가 사이트의 로그인 연결로 점수를 올리고(커트 예상) '답이 이상해요'를 관리자에게 보냅니다.
+// ---------- 공부: 퀴즈 답 신고 (feedback) ----------
+// 퀴즈 페이지(chem.html, iframe)가 사이트의 로그인 연결로 '답이 이상해요'를 관리자에게 보내고 그 답장을 읽습니다.
 // 따로 연 창은 페이지가 직접 REST 로 보냅니다. 데모에서는 보내지 않습니다.
 window.learnQuiz = {
   async who() {
     if (!sb) await sbWait;
     return me && !DEMO ? { sid: me.student_id || null, admin: !!me.is_admin } : null;
-  },
-  async rpc(fn, args) {
-    if (DEMO) return { error: { message: "demo" } };
-    if (!sb) await sbWait;
-    if (!me) return { error: { message: "login required" } };
-    return sb.rpc(fn, args);
   },
   async report(body) {
     if (DEMO) return { error: { message: "demo" } };

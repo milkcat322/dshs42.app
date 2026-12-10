@@ -132,7 +132,7 @@ button:hover { filter: brightness(1.08); }
   </div>
   <div class="finbox">
     <label class="fin"><input type="checkbox" id="fin"> <b>최종 점수 반영</b></label>
-    <span class="note" id="finMsg">틀린 문항에 '틀렸어요'를 다 누른 뒤 체크하세요. 내 점수가 계산되고 점수만 모아 둬요.</span>
+    <span class="note">틀린 문항에 '틀렸어요'를 다 누른 뒤 체크하면 내 점수가 계산돼요. (점수는 어디에도 보내지 않아요)</span>
   </div>
   <div id="list"></div>
   <p class="note">· 정답은 <b>유효숫자 4자리</b>예요. 중간값을 반올림하지 않고 식 하나에 숫자를 모두 넣어 한 번에 계산한 값이에요. 부호(+ / −)가 다르면 틀림이에요.<br>
@@ -346,7 +346,6 @@ const Q = [
 
 // ---- 상태 ----
 const KEY = 'chem-xyz-v2';   // { x, y, z, wrong: { 3: true }, final } — 이 기기에만
-const QUIZ = 'chem-xyz-1';   // quizscore.sql 의 퀴즈 id
 let st = {};
 try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (er) {}
 if (st.x == null) { try { const o = JSON.parse(localStorage.getItem('chem-xyz-v1')); if (o) Object.assign(st, { x: o.x, y: o.y, z: o.z }); } catch (er) {} }
@@ -377,7 +376,7 @@ function solveAll(q, x, y, z) {
 const ansText = (sol) => `${sol.int ? sol.a : sig(sol.a)} ${sol.u}`.trim()
   + sol.alts.map((o) => ` 또는 ${sig(o.a)} (${o.t.replace(/<[^>]+>/g, '')})`).join('');
 
-// ---- 서버: 점수 모으기(quizscore.sql) · 답 신고(feedback) ----
+// ---- 서버: 답 신고(feedback) · 그 답장 ----
 // 공부 탭 안이면 사이트의 로그인 연결(window.learnQuiz), 따로 연 창이면 저장된 로그인으로 직접 보냅니다.
 const parentApi = (() => { try { return (window.CHEM_EMBED && window.parent.learnQuiz) || null; } catch (e) { return null; } })();
 function cfg() { try { return (window.CHEM_EMBED && window.parent.DSHS_CONFIG) || window.DSHS_CONFIG || null; } catch (e) { return window.DSHS_CONFIG || null; } }
@@ -409,7 +408,6 @@ async function restGet(path) {
 }
 const REP_PREFIX = '[일반화학 xyz 퀴즈';
 const api = {
-  rpc: (fn, args) => parentApi ? parentApi.rpc(fn, args) : rest('/rest/v1/rpc/' + fn, args),
   myReports: async () => {
     if (parentApi && parentApi.myReports) return parentApi.myReports(REP_PREFIX);
     const fb = await restGet('/rest/v1/feedback?select=id,body,created_at&order=created_at&body=like.' + encodeURIComponent(REP_PREFIX + '*'));
@@ -424,7 +422,6 @@ const api = {
 function errText(err) {
   const m = String(err && err.message || '');
   if (/login/.test(m)) return '로그인한 상태에서만 돼요. 사이트에서 로그인한 뒤 공부 탭에서 열어 주세요.';
-  if (/not enrolled/.test(m)) return '일반화학 수강생만 반영할 수 있어요.';
   if (/demo/.test(m)) return '데모 화면에서는 보내지 않아요.';
   if (/network|Failed|Load/.test(m)) return '인터넷 연결을 확인해 주세요.';
   return '지금은 안 돼요. 잠시 뒤 다시 해 주세요.';
@@ -479,31 +476,9 @@ function score() {
     : `<small>'최종 점수 반영'을 체크하면 내 점수가 계산돼요</small>`;
 }
 
-// ---- 최종 점수 반영 (점수만 모음. 커트 통계는 나중에 — quiz_dist) ----
-let upTimer = 0;
-function finMsg(t) { $('finMsg').textContent = t; }
-async function upload() {
-  if (!st.final) return;
-  if (!isMine()) { finMsg('내 학번(로그인한 계정)일 때만 반영돼요.'); return; }
-  const n = myScore();
-  finMsg('반영하는 중…');
-  const { error } = await api.rpc('save_quiz_score', { p_quiz: QUIZ, p_score: n });
-  finMsg(error ? errText(error) : `반영했어요: ${n}점. 틀렸어요를 바꾸면 다시 반영돼요.`);
-}
-const uploadSoon = () => { clearTimeout(upTimer); upTimer = setTimeout(upload, 800); };
+// ---- 최종 점수 반영: 체크해야 내 점수를 계산해 보여 줌 (이 기기에만, 서버로 보내지 않음) ----
 $('fin').checked = !!st.final;
-$('fin').onchange = async () => {
-  if ($('fin').checked) {
-    if (!login) { $('fin').checked = false; finMsg('로그인한 상태에서만 반영돼요.'); return; }
-    if (!isMine()) { $('fin').checked = false; finMsg(`내 학번(${login.sid})으로 적용한 뒤 체크해 주세요.`); return; }
-    st.final = true; save(); score(); upload();
-  } else {
-    st.final = false; save(); score(); clearTimeout(upTimer);
-    finMsg('반영을 끄는 중…');
-    const { error } = await api.rpc('delete_quiz_score', { p_quiz: QUIZ });
-    finMsg(error ? errText(error) : '반영을 껐어요. 모아 둔 내 점수를 지웠어요.');
-  }
-};
+$('fin').onchange = () => { st.final = $('fin').checked; save(); score(); };
 
 $('apply').onclick = () => {
   const v = (id) => { const t = $(id).value.trim(); return t === '' ? NaN : Number(t); };
@@ -523,7 +498,7 @@ $('list').addEventListener('click', async (ev) => {
     card.classList.toggle('bad', bad);
     card.querySelector('.mk-ok').classList.toggle('on', !bad);
     card.querySelector('.mk-bad').classList.toggle('on', bad);
-    score(); uploadSoon();
+    score();
   } else if (btn.matches('.sol')) {
     const open = card.querySelector('.ans').classList.toggle('hidden') === false;
     btn.textContent = open ? '풀이 접기' : '풀이 보기';
@@ -580,11 +555,10 @@ function paintReports() {
   });
   if (unseen) api.markSeen();
 }
-$('clearAll').onclick = () => { st.wrong = {}; save(); render(); uploadSoon(); };
+$('clearAll').onclick = () => { st.wrong = {}; save(); render(); };
 document.documentElement.dataset.sec = 'quiz';
 render();
 loadReports();
-if (st.final) { if (isMine()) upload(); else finMsg('내 학번(로그인한 계정)일 때만 반영돼요.'); }
 window.CHEM_Q = Q;   // 확인용
 })();
 </script>
