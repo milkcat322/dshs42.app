@@ -10,7 +10,7 @@
 --
 -- 메모(memos, memo.sql)는 '메모도 읽는다'는 안내를 보고 만든 열쇠(memo_ok)로만 나갑니다.
 -- 그 전에 만든 열쇠는 '수행평가 · 일정 · 할 일'만 허락받은 것이라 메모가 null 입니다 (열쇠를 새로 만들면 읽힘).
--- memo.sql · quizscore.sql 다음에 실행합니다. 여러 번 실행해도 안전하고, 이미 만든 열쇠는 그대로 쓸 수 있습니다.
+-- memo.sql 다음에 실행합니다. 여러 번 실행해도 안전하고, 이미 만든 열쇠는 그대로 쓸 수 있습니다.
 
 create table if not exists public.api_keys (
   id           uuid primary key default gen_random_uuid(),
@@ -136,10 +136,6 @@ returns jsonb language sql stable security definer set search_path = public as $
     'bookmarks', (select coalesce(jsonb_agg(jsonb_build_object('subject', b.subject, 'word', b.word, 'created_at', b.created_at)
                     order by b.subject, b.created_at), '[]'::jsonb)
                   from learn_bookmarks b where b.user_id = auth.uid()),
-    -- 공부 탭 퀴즈에 올린 내 점수 (quizscore.sql)
-    'quiz_scores', (select coalesce(jsonb_agg(jsonb_build_object('quiz', q.quiz, 'score', q.score, 'updated_at', q.updated_at)
-                      order by q.updated_at), '[]'::jsonb)
-                    from quiz_scores q where q.user_id = auth.uid()),
     -- 내가 쓴 수행평가 댓글
     'comments', (select coalesce(jsonb_agg(jsonb_build_object('id', c.id, 'assignment_id', c.assignment_id, 'body', c.body, 'created_at', c.created_at)
                    order by c.created_at), '[]'::jsonb)
