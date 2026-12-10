@@ -60,6 +60,13 @@ section.view>h2{font-size:20px;margin:6px 0 10px}
 .card.why p{margin:6px 0;line-height:1.65}
 .card.why h4{margin:12px 0 4px;font-size:14px}
 .card.why .player{margin:10px 0;background:var(--bg)}
+svg.g .e.chk path{stroke:var(--acc);stroke-width:4}
+svg.g .e.chk text{fill:var(--acc)}
+table.bfe tr.hi td{background:var(--acc-bg);color:var(--acc);font-weight:700}
+table.bfe td.bfr-up{color:var(--ok);font-weight:700}
+table.bfe td.bfr-no{color:var(--muted)}
+table.bfh tr.now th{color:var(--acc)}
+table.bfh th:first-child{white-space:nowrap}
 .exam{border-color:var(--warn);background:linear-gradient(var(--warn-bg),var(--warn-bg)),var(--card)}
 .exam h3::before{content:"📝 "}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--acc-bg);color:var(--acc);margin-left:6px;vertical-align:2px}
@@ -580,13 +587,18 @@ int main(){
       <li><code>dist[x] != inf</code> 인 간선만 씀 (아직 못 간 곳에서 출발 X)</li>
       <li>타임머신: 음수 사이클이면 -1 · 웜홀: 도로는 양방향, 웜홀은 <code>cost *= -1</code></li>
     </ul></div>
+  <div class="card why"><h3>처음 보는 벨만포드 — 한 단계씩</h3>
+    <p>다익스트라는 '가장 가까운 정점'을 하나씩 골라 확정했지만, 벨만포드는 정점을 고르지 않아요. 간선 목록을 <b>처음부터 끝까지 하나씩</b> 보면서, 그 간선을 타고 가면 더 짧아지는 곳이 있으면 dist 를 줄여요. 출발점의 dist 가 아직 ∞ 인 간선은 그 출발점까지 가는 길을 모르니 건너뛰어요. 이렇게 간선을 한 바퀴 다 보는 것을 <b>한 라운드</b>라고 하고, 이걸 n − 1 번 하면 답이 나와요. 프린트 코드는 음수 사이클을 확인하려고 한 번 더 해서 n 번 돌아요.</p>
+    <p>오른쪽 '간선 확인' 표는 이번 라운드에 간선마다 어떻게 됐는지(줄임 · 그대로 · 건너뜀)를, 아래 '라운드 기록' 표는 라운드가 끝날 때마다 dist 가 어떻게 바뀌었는지를 보여 줘요. ▶ 로 한 칸씩 넘겨 보세요.</p>
+    <div class="player" id="p-bfl"></div>
+    <p>라운드 기록 표를 위에서 아래로 읽어 보면, 1라운드 뒤에는 간선 1 개로 가는 2 · 3 이, 2라운드 뒤에는 간선 2 개짜리 길인 1→3→2 · 1→3→4 가, 3라운드 뒤에는 간선 3 개짜리 1→3→4→5 가 채워져요. 이렇게 <b>k 라운드가 끝나면 간선 k 개 이하로 가는 최단거리가 맞게 구해져요.</b> 정점이 n 개면 최단 경로는 같은 정점을 두 번 지나지 않으니 간선이 많아야 n − 1 개이고, 그래서 n − 1 라운드면 충분해요. 입력 순서가 좋으면 한 라운드 안에서 값이 여러 간선을 타고 더 멀리 퍼져서 더 일찍 끝나기도 하지만, 순서가 아무리 나빠도 n − 1 라운드면 끝나요.</p>
+  </div>
   <div class="card why"><h3>왜 음수 간선이 있어도 될까?</h3>
-    <p>벨만포드는 다익스트라와 달리 어떤 정점도 확정하지 않아요. <b>모든 간선으로 갱신하기</b>를 되풀이할 뿐이라, 나중에 음수 간선 때문에 더 짧은 길이 나와도 다음 반복에서 그 정점에서 나가는 간선을 다시 보니 그대로 고쳐져요.</p>
-    <p>n − 1 번이면 충분한 까닭은 이래요. 음수 사이클이 없으면 최단 경로는 같은 정점을 두 번 지나지 않으니 간선이 많아야 n − 1 개예요. 첫 번째 반복이 끝나면 간선 1 개로 가는 최단 경로가 맞게 구해지고, k − 1 개짜리가 맞게 구해져 있으면 거기에 간선 하나를 붙이는 갱신은 k 번째 반복에서 반드시 일어나니 k 번째 반복이 끝나면 간선 k 개 이하인 최단 경로가 모두 맞아요. 그래서 n − 1 번 뒤에는 모든 최단 경로가 구해지고, 이 논리 어디에도 가중치의 부호는 쓰이지 않아요.</p>
-    <p>다익스트라가 틀린 그래프(다익스트라 칸의 예)를 벨만포드로 돌려 보면, 2 번째 반복에서 dist[2] 가 1 로 줄고 3 번째 반복에서 2 → 4 를 다시 보면서 dist[4] 가 12 에서 11 로 고쳐져요.</p>
+    <p>벨만포드는 다익스트라와 달리 어떤 정점도 확정하지 않아요. 라운드마다 <b>모든 간선을 다시</b> 보니까, 음수 간선 때문에 어떤 정점의 dist 가 나중에 줄어들면 다음 라운드에서 그 정점에서 나가는 간선도 다시 보고 뒤쪽 정점까지 고쳐져요. 위 예에서도 2 의 dist 가 음수 간선 3→2 덕분에 6 에서 5 로 고쳐졌어요. 앞에서 본 'k 라운드면 간선 k 개 이하 경로가 맞는다'는 논리 어디에도 가중치의 부호는 쓰이지 않아요.</p>
+    <p>다익스트라 칸에서 다익스트라가 틀린 그래프를 벨만포드로 돌려 보면, 2라운드에 음수 간선 3→2 로 dist[2] 가 1 로 줄고, 3라운드에 2→4 를 다시 보면서 dist[4] 가 12 에서 11 로 고쳐져요.</p>
     <div class="player" id="p-bneg"></div>
     <h4>그래도 안 되는 것: 음수 사이클</h4>
-    <p>한 바퀴 돌면 합이 음수인 사이클이 있으면 돌 때마다 더 짧아져서 최단거리가 −∞ 가 되고 답이 없어요. 이건 반복을 한 번 더 해 보면 알 수 있어요. 음수 사이클이 없으면 n − 1 번에서 값이 다 끝나야 하니까, <b>n 번째에도 갱신이 일어나면 음수 사이클이 있다</b>는 뜻이에요. 아래 재생 화면의 '예제 2 (음수 사이클)'이 이 경우예요. 타임머신은 이때 −1 을 출력하고(시간을 끝없이 되돌릴 수 있음), 웜홀은 이때 YES 를 출력해요(출발한 시각보다 전으로 돌아올 수 있음).</p>
+    <p>한 바퀴 돌면 합이 음수인 사이클이 있으면 돌 때마다 더 짧아져서 최단거리가 −∞ 가 되고 답이 없어요. 이건 라운드를 한 번 더 해 보면 알 수 있어요. 음수 사이클이 없으면 n − 1 라운드에서 값이 다 끝나야 하니까, <b>n 번째 라운드에도 줄어드는 값이 있으면 음수 사이클이 있다</b>는 뜻이에요. 아래 재생 화면의 '예제 2 (음수 사이클)'에서 1→3→1 (3 + (−2)) 은 양수지만 1→2→3→1 = 4 + (−4) + (−2) = −2 라서, 3라운드에도 값이 계속 줄어요. 타임머신은 이때 −1 을 출력하고(시간을 끝없이 되돌릴 수 있음), 웜홀은 이때 YES 를 출력해요(출발한 시각보다 전으로 돌아올 수 있음).</p>
     <p>방향 없는 그래프에 음수 간선이 하나라도 있으면 그 간선을 왕복하는 것만으로 음수 사이클이 돼요. 그래서 웜홀 문제는 도로만 양방향으로 넣고 웜홀은 한 방향으로 <code>cost *= -1</code> 해서 넣어요.</p>
     <div class="tw"><table class="t">
       <tr><th></th><th>다익스트라</th><th>벨만포드</th></tr>
@@ -716,6 +728,7 @@ function drawGraph(svg, G, fr = {}) {
     o.g.setAttribute('class', 'n ' + ((fr.n && fr.n[n.id]) || '') + (o.g.classList.contains('new') ? ' new' : ''));
     o.t.textContent = n.label ?? n.id;
     o.s.textContent = fr.sub && fr.sub[n.id] !== undefined ? fr.sub[n.id] : '';
+    o.s.setAttribute('y', n.sy ?? R + 12);   // sy: 아래로 간선이 지나가는 정점은 숫자를 위에
   }
   for (const [id, o] of [...st.nodes]) if (!want.has(id)) fade(o.g, st.nodes, id);
   // 간선
@@ -1553,32 +1566,9 @@ cout << dist[end] << '\\n'; //@d5`;
 }
 
 // ═════════ 벨만포드 ═════════
+// 공통 엔진: 간선을 하나씩 확인하는 단계 + 라운드(간선 한 바퀴)마다 dist 기록 · 프린트 코드처럼 n 번 (n 번째는 음수 사이클 확인)
+// 한 라운드 동안 아무것도 안 바뀌면 그 라운드는 한 단계로 묶는다.
 {
-  const P = { 1: [70, 200], 2: [220, 50], 3: [370, 200] };
-  const SC = [
-    { E: [[1, 2, 4], [1, 3, 3], [2, 3, -1], [3, 1, -2]], name: '타임머신 예제 1' },
-    { E: [[1, 2, 4], [1, 3, 3], [2, 3, -4], [3, 1, -2]], name: '예제 2 (음수 사이클)' },
-  ];
-  const ids = [1, 2, 3];
-  function frames(E) {
-    const F = [], dist = { 1: 0, 2: Infinity, 3: Infinity }, n = ids.length;
-    let neg = false;
-    const fr = (round, msg, hi, cur, ln = []) => F.push({ ln, E, dist: { ...dist }, round, msg, hi: hi || {}, cur });
-    fr(0, 'dist[1] = 0, 나머지 ∞. 모든 간선으로 갱신하기를 n = 3 번 반복해요 (간선은 입력 순서대로)', null, null, ['b0']);
-    for (let r = 1; r <= n; r++) {
-      let any = false;
-      for (const [x, y, z] of E) {
-        if (dist[x] !== Infinity && dist[y] > dist[x] + z) {
-          dist[y] = dist[x] + z; any = true;
-          if (r === n) neg = true;
-          fr(r, `${r}번째: ${x}→${y} (${z}) → dist[${y}] = ${dist[x]} + (${z}) = ${dist[y]}${r === n ? ' · <b>n 번째에도 갱신 → 음수 사이클!</b>' : ''}`, { [ek(x, y)]: r === n ? 'rej' : 'pick' }, y, r === n ? ['b2', 'b3'] : ['b2']);
-        }
-      }
-      if (!any) fr(r, `${r}번째: 바뀐 dist 가 없어요`, null, null, ['b1']);
-    }
-    fr(n, neg ? '음수 사이클이 있어요 → 프린트 코드는 <b>-1</b> 출력' : `끝. 2, 3 번까지 거리 <b>${dist[2]}, ${dist[3]}</b> 출력`, null, null, neg ? ['b4'] : ['b5']);
-    return F;
-  }
   const BF_CODE = `
 for (int i=1; i<=n; i++) {
     dist[i] = inf; //@b0
@@ -1606,26 +1596,118 @@ if (negative_cycle) { //@b4
         cout << dist[i] << '\\n'; //@b5
     }
 }`;
-  let cur = 0;
-  const p = makePlayer($('#p-bf'), '벨만포드 (타임머신)', (f) => {
-    const E = f.E || SC[cur].E, G = { w: 440, h: 270, nodes: ids.map((i) => ({ id: i, x: P[i][0], y: P[i][1] })), edges: E.map(([u, v, w]) => ({ u, v, w, dir: true })) };
-    return { code: BF_CODE, G, fr: { e: f.hi, n: f.cur ? { [f.cur]: 'cur' } : {}, sub: Object.fromEntries(ids.map((i) => [i, f.dist[i] === Infinity ? INF : f.dist[i]])) }, msg: f.msg,
-      panel: `<div class="lab">${f.round ? `반복 ${f.round} / 3` : '시작'}</div><div class="tw"><table class="t"><tr><th>정점</th>${ids.map((i) => `<th>${i}</th>`).join('')}</tr><tr><th>dist</th>${ids.map((i) => `<td class="${f.cur === i ? 'hi' : ''}">${f.dist[i] === Infinity ? INF : f.dist[i]}</td>`).join('')}</tr></table></div>
-        <div class="lab">간선 (입력 순서)</div><ul class="el">${E.map(([x, y, z]) => `<li class="${f.hi[ek(x, y)] ? 'hi' : ''}">${x}→${y}<span class="r mono">${z}</span></li>`).join('')}</ul>` };
-  });
-  scenBtns(p, SC.map((s) => s.name), (k) => { cur = k; p.set(frames(SC[k].E)); });
-  p.set(frames(SC[0].E));
-  MINI.push({ key: 'bf', render: p.render, frames: () => frames(SC[0].E) });
+  const dv = (v) => (v === Infinity ? INF : v);
+  const mkSc = (o) => ({ ...o, G: { w: o.w, h: o.h, nodes: o.ids.map((i) => ({ id: i, x: o.P[i][0], y: o.P[i][1], sy: o.up && o.up.includes(i) ? -26 : undefined })), edges: o.E.map(([u, v, w]) => ({ u, v, w, dir: true })) } });
+  function bfFrames(sc) {
+    const { ids, E, notes = {} } = sc, n = ids.length, s0 = ids[0];
+    const dist = {}, from = {};
+    for (const i of ids) dist[i] = Infinity;
+    dist[s0] = 0;
+    const F = [], hist = [{ label: '시작', d: { ...dist }, ch: [] }];
+    let neg = false;
+    const tree = () => Object.fromEntries(Object.entries(from).map(([v, u]) => [ek(u, +v), 'pick']));
+    const fr = (o) => F.push({ r: 0, ei: -1, res: [], ln: [], ...o, dist: { ...dist }, hist: hist.slice(), st: { ...tree(), ...(o.hi || {}) } });
+    fr({ msg: `dist[${s0}] = 0, 나머지 ∞ 로 시작해요. 오른쪽 간선 목록을 <b>위에서부터 하나씩</b> 다 보는 것이 <b>한 라운드</b>예요. 이걸 n = ${n} 번 해요 (n − 1 = ${n - 1} 번이면 답이 나오고, 마지막 1 번은 음수 사이클 확인용)`, ln: ['b0'] });
+    for (let r = 1; r <= n; r++) {
+      const res = [], ch = [];
+      const last = r === n;
+      if (E.every(([x, y, z]) => !(dist[x] !== Infinity && dist[y] > dist[x] + z))) {   // 바뀌는 간선이 하나도 없는 라운드
+        E.forEach(([x], i) => { res[i] = dist[x] === Infinity ? 'skip' : 'same'; });
+        hist.push({ label: `${r}라운드 후`, d: { ...dist }, ch: [] });
+        fr({ r, res, ln: last ? ['b3'] : ['b1'], msg: `${r}라운드: 간선 ${E.length} 개를 모두 봤지만 <b>줄어든 dist 가 없어요</b>${notes[r] ? ' · ' + notes[r] : last ? ' → n 번째에도 안 바뀜 = <b>음수 사이클 없음</b>' : r === n - 1 ? ` · n − 1 = ${n - 1} 라운드 끝 → 이게 답` : ''}` });
+        continue;
+      }
+      E.forEach(([x, y, z], i) => {
+        const head = `${r}라운드 · ${i + 1}번째 간선 ${x}→${y} (${z}): `;
+        if (dist[x] === Infinity) {
+          res[i] = 'skip';
+          fr({ r, ei: i, res: res.slice(), ch: ch.slice(), cur: y, hi: { [ek(x, y)]: 'chk' }, ln: ['b2'], msg: head + `dist[${x}] = ∞ (아직 ${x} 까지 가는 길을 몰라요) → <b>건너뛰어요</b>` });
+          return;
+        }
+        const nd = dist[x] + z, was = dist[y];
+        if (was > nd) {
+          dist[y] = nd; from[y] = x; res[i] = 'up';
+          if (!ch.includes(y)) ch.push(y);
+          if (last) neg = true;
+          fr({ r, ei: i, res: res.slice(), ch: ch.slice(), cur: y, hi: { [ek(x, y)]: last ? 'rej' : 'try' }, ln: last ? ['b2', 'b3'] : ['b2'],
+            msg: head + `dist[${x}] + (${z}) = ${dist[x]} + (${z}) = <b>${nd}</b> &lt; dist[${y}] = ${dv(was)} → 줄여서 <b>dist[${y}] = ${nd}</b>${was !== Infinity ? ' (더 짧은 길을 찾았어요)' : ''}${last ? ' · <b>n 번째 라운드인데 또 줄었어요 → 음수 사이클!</b>' : ''}` });
+        } else {
+          res[i] = 'same';
+          fr({ r, ei: i, res: res.slice(), ch: ch.slice(), cur: y, hi: { [ek(x, y)]: 'rej' }, ln: ['b2'], msg: head + `${dist[x]} + (${z}) = ${nd} ≥ dist[${y}] = ${dist[y]} → 더 짧지 않으니 <b>그대로</b>` });
+        }
+      });
+      hist.push({ label: `${r}라운드 후`, d: { ...dist }, ch });
+      fr({ r, res, ln: ['b1'], msg: `<b>${r}라운드 끝</b> · 이번에 줄어든 정점: ${ch.join(', ')}${notes[r] ? ' · ' + notes[r] : r === n - 1 ? ` · n − 1 = ${n - 1} 라운드가 끝났어요. 다음은 확인용 n 번째 라운드` : ''}` });
+    }
+    const outs = ids.slice(1).map((i) => `${i}: ${dv(dist[i])}`).join(' · ');
+    fr({ r: n, res: [], end: true, neg, ln: neg ? ['b4'] : ['b5'], msg: neg ? `n 번째 라운드에서도 줄었어요 → <b>음수 사이클</b>이 있어요. 돌수록 계속 짧아져서 답이 없으니 프린트 코드는 <b>-1</b> 출력` : `끝. 시작점에서 각 정점까지 최단거리 <b>${outs}</b>${sc.endNote ? ' · ' + sc.endNote : ''}` });
+    return F;
+  }
+  const RES = { up: ['줄임 ✓', 'bfr-up'], same: ['그대로', 'bfr-no'], skip: ['∞ 건너뜀', 'bfr-no'] };
+  function bfRender(sc, withCode) {
+    return (f) => {
+      const { ids, E } = sc, n = ids.length;
+      const nd = { [ids[0]]: 'done' }; if (f.cur) nd[f.cur] = 'cur';
+      const rows = f.hist.map((h, k) => ({ ...h, fin: f.end && !f.neg && k === f.hist.length - 1 }));
+      if (f.ei >= 0) rows.push({ label: `${f.r}라운드 중`, d: f.dist, ch: f.ch || [], now: true });
+      const lab = f.r === 0 ? '시작' : f.r < n ? `라운드 ${f.r} / ${n}` : `라운드 ${n} / ${n} (확인용)`;
+      return { code: withCode ? BF_CODE : null, G: sc.G, msg: f.msg,
+        fr: { e: f.st, n: nd, sub: Object.fromEntries(ids.map((i) => [i, dv(f.dist[i])])) },
+        panel: `<div class="lab">${lab} — 간선 확인</div><div class="tw"><table class="t bfe"><tr><th>#</th><th>간선</th><th>가중치</th><th>결과</th></tr>${E.map(([x, y, z], i) => {
+            const rr = RES[f.res[i]];
+            return `<tr class="${i === f.ei ? 'hi' : ''}"><td>${i + 1}</td><td>${x}→${y}</td><td>${z}</td><td class="${rr ? rr[1] : ''}">${rr ? rr[0] : ''}</td></tr>`;
+          }).join('')}</table></div>
+          <div class="lab">라운드 기록 — dist</div><div class="tw"><table class="t bfh"><tr><th></th>${ids.map((i) => `<th>${i}</th>`).join('')}</tr>${rows.map((h) =>
+            `<tr class="${h.now ? 'now' : ''}"><th>${h.label}</th>${ids.map((i) => `<td class="${h.fin ? 'ok' : f.end && f.neg && h.ch.includes(i) ? 'bad' : h.ch.includes(i) ? 'hi' : ''}">${dv(h.d[i])}</td>`).join('')}</tr>`).join('')}</table></div>
+          <div class="lab">초록 간선 = 지금 dist 를 만든 간선 · 칠한 칸 = 그 라운드에 줄어든 값</div>` };
+    };
+  }
+  function bfPlayer(id, title, list, withCode, onSet) {
+    const scs = list.map(mkSc);
+    let cur = scs[0];
+    const p = makePlayer($('#' + id), title, (f) => bfRender(cur, withCode)(f));
+    if (scs.length > 1) scenBtns(p, scs.map((x) => x.name), (k) => { cur = scs[k]; p.set(bfFrames(cur)); });
+    p.set(bfFrames(cur));
+    return { p, scs };
+  }
+
+  // ① 처음 보는 벨만포드: 정점 5 개 · 음수 간선 하나 · 입력 순서가 뒤에서부터라 라운드가 여러 번 필요
+  bfPlayer('p-bfl', '벨만포드 한 단계씩', [{
+    ids: [1, 2, 3, 4, 5], w: 470, h: 320,
+    P: { 1: [45, 160], 2: [195, 50], 3: [195, 270], 4: [330, 160], 5: [440, 160] }, up: [2],
+    E: [[4, 5, 2], [2, 4, 5], [3, 4, -3], [3, 2, -2], [1, 2, 6], [1, 3, 7]],
+    notes: {
+      1: '간선 <b>1 개</b>로 갈 수 있는 2 (1→2 = 6) · 3 (1→3 = 7) 이 채워졌어요',
+      2: '간선 <b>2 개</b>짜리 길이 반영됐어요: 1→3→2 = 7 + (−2) = 5 (6 보다 짧아서 고쳐짐) · 1→3→4 = 7 + (−3) = 4',
+      3: '간선 <b>3 개</b>짜리 1→3→4→5 = 4 + 2 = 6 까지 채워졌어요',
+      4: '간선 4 개짜리 더 짧은 길은 없다는 뜻이에요. n − 1 = 4 라운드 끝 → 이게 답',
+    },
+  }], true);
+
+  // ② 다익스트라가 틀린 그래프 (다익스트라 칸의 예) 를 벨만포드로
+  bfPlayer('p-bneg', '같은 그래프를 벨만포드로', [{
+    ids: [1, 2, 3, 4], w: 450, h: 310, up: [2],
+    P: { 1: [55, 160], 2: [215, 55], 3: [215, 265], 4: [395, 55] },
+    E: [[2, 4, 10], [3, 2, -4], [1, 2, 2], [1, 3, 5]],
+    notes: { 2: '음수 간선 3→2 로 dist[2] 가 2 → 1 로 고쳐졌어요', 3: '2 가 줄었으니 2→4 를 다시 보고 dist[4] 가 12 → <b>11</b> 로 고쳐졌어요 (다익스트라는 여기서 틀렸어요)' },
+  }], false);
+
+  // ③ 프린트 타임머신 예제 (입출력 예시 이름과 같게: IO_MAP 의 '타임머신 예제 1' · '예제 2 (음수 사이클)')
+  const TP = { 1: [70, 200], 2: [220, 50], 3: [370, 200] };
+  const { p, scs } = bfPlayer('p-bf', '벨만포드 (타임머신)', [
+    { name: '타임머신 예제 1', ids: [1, 2, 3], w: 440, h: 270, P: TP, E: [[1, 2, 4], [1, 3, 3], [2, 3, -1], [3, 1, -2]], endNote: '프린트 코드는 2, 3 번 거리 4, 3 출력' },
+    { name: '예제 2 (음수 사이클)', ids: [1, 2, 3], w: 440, h: 270, P: TP, E: [[1, 2, 4], [1, 3, 3], [2, 3, -4], [3, 1, -2]] },
+  ], true);
+  MINI.push({ key: 'bf', render: bfRender(scs[0], true), frames: () => bfFrames(scs[0]) });
 }
 
-// ═════════ 음수 간선: 다익스트라가 틀리는 예 · 같은 그래프를 벨만포드로 ═════════
-// 프린트 코드 그대로 (다익스트라는 n−1 번 · 갱신할 때 check 검사 없음, 벨만포드는 n 번)
+// ═════════ 음수 간선: 다익스트라가 틀리는 예 (같은 그래프를 벨만포드로 푼 것은 벨만포드 블록의 p-bneg) ═════════
+// 프린트 코드 그대로 (n−1 번 · 갱신할 때 check 검사 없음)
 {
   const ids = [1, 2, 3, 4], TRUE = { 1: 0, 2: 1, 3: 5, 4: 11 };
   const P = { 1: [55, 160], 2: [215, 55], 3: [215, 265], 4: [395, 55] };
   const D_E = [[1, 2, 2], [1, 3, 5], [2, 4, 10], [3, 2, -4]];
-  const B_E = [[2, 4, 10], [3, 2, -4], [1, 2, 2], [1, 3, 5]];   // 입력 순서 (반복이 여러 번 필요하게)
-  const G = (E) => ({ w: 450, h: 310, nodes: ids.map((i) => ({ id: i, x: P[i][0], y: P[i][1] })), edges: E.map(([u, v, w]) => ({ u, v, w, dir: true })) });
+  const G = (E) => ({ w: 450, h: 310, nodes: ids.map((i) => ({ id: i, x: P[i][0], y: P[i][1], sy: i === 2 ? -26 : undefined })), edges: E.map(([u, v, w]) => ({ u, v, w, dir: true })) });
   const sub = (d) => Object.fromEntries(ids.map((i) => [i, d[i] === Infinity ? INF : d[i]]));
   const cell = (v) => (v === Infinity ? INF : v);
   const trueRow = (d) => `<tr><th>진짜</th>${ids.map((i) => `<td class="${d[i] === TRUE[i] ? 'ok' : 'bad'}">${TRUE[i]}</td>`).join('')}</tr>`;
@@ -1663,29 +1745,6 @@ if (negative_cycle) { //@b4
   });
   pd.set(dFrames());
 
-  function bFrames() {
-    const F = [], dist = { 1: 0, 2: Infinity, 3: Infinity, 4: Infinity }, n = ids.length;
-    const fr = (round, msg, hi, cur, end) => F.push({ dist: { ...dist }, round, msg, hi: hi || {}, cur, end });
-    fr(0, '같은 그래프. 모든 간선으로 갱신하기를 n = 4 번 반복해요 (간선은 오른쪽 입력 순서대로)');
-    for (let r = 1; r <= n; r++) {
-      let any = false;
-      for (const [x, y, z] of B_E) {
-        if (dist[x] !== Infinity && dist[y] > dist[x] + z) {
-          const was = dist[y]; dist[y] = dist[x] + z; any = true;
-          fr(r, `${r}번째: ${x}→${y} (${z}) → dist[${y}] = ${dist[x]} + (${z}) = ${dist[y]}${was !== Infinity ? ` (${was} 에서 고쳐짐)` : ''}`, { [ek(x, y)]: 'pick' }, y);
-        }
-      }
-      if (!any) fr(r, `${r}번째: 바뀐 dist 가 없어요${r === n ? ' → n 번째에도 갱신 없음 = 음수 사이클 없음' : ''}`);
-    }
-    fr(n, `끝. dist[4] = <b>${dist[4]}</b> → 진짜 최단거리와 같아요. 확정이 없어서 2 가 줄어든 뒤 2 → 4 를 다시 보았기 때문이에요`, null, null, true);
-    return F;
-  }
-  const pb = makePlayer($('#p-bneg'), '같은 그래프를 벨만포드로', (f) => ({
-    G: G(B_E), fr: { e: f.hi, n: f.cur ? { [f.cur]: 'cur' } : f.end ? { 4: 'done' } : {}, sub: sub(f.dist) }, msg: f.msg,
-    panel: `<div class="lab">${f.round ? `반복 ${f.round} / 4` : '시작'}</div><div class="tw"><table class="t"><tr><th>정점</th>${ids.map((i) => `<th>${i}</th>`).join('')}</tr>
-      <tr><th>dist</th>${ids.map((i) => `<td class="${f.cur === i ? 'hi' : f.end ? 'ok' : ''}">${cell(f.dist[i])}</td>`).join('')}</tr>${f.end ? trueRow(f.dist) : ''}</table></div>
-      <div class="lab">간선 (입력 순서)</div><ul class="el">${B_E.map(([x, y, z]) => `<li class="${f.hi[ek(x, y)] ? 'hi' : ''}">${x}→${y}<span class="r mono">${z}</span></li>`).join('')}</ul>` }));
-  pb.set(bFrames());
 }
 
 // ═════════ 백트래킹: N과 M (1) — n = 4, m = 2 의 상태 공간 트리 ═════════
