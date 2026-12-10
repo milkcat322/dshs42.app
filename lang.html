@@ -538,6 +538,12 @@ input.ans.posin { width: 22em; max-width: 100%; }
 .subrow .gl { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
 .linkbtn[hidden] { display: none; }
 /* ===== 여기부터 dshs+ 에 맞춘 것 (색 · 공부 탭 안) ===== */
+/* 문제 풀기: 고르기 칸은 이름과 보기를 한 줄에 (여러 칸 문제가 한 화면에 들어오게) */
+.qcard .together { gap: 8px; }
+.qcard .step:has(> .pills) { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding-top: 8px; }
+.qcard .step:has(> .pills) > .qlabel { flex: 0 0 auto; min-width: 8.5em; max-width: 100%; }
+.qcard .step:has(> .pills) > .pills { flex: 1 1 auto; }
+@media (max-width: 520px) { .qcard .step:has(> .pills) > .qlabel { min-width: 0; flex-basis: 100%; } }
 /* 결과: 일부만 맞음 · 틀린 칸의 정답 */
 .fb.part { background: color-mix(in srgb, var(--miss) 14%, transparent); }
 .fb.part .verdict { color: var(--miss); }
@@ -962,6 +968,17 @@ function toTop() {
   try { const r = window.frameElement.getBoundingClientRect(); if (r.top < 0) window.parent.scrollBy(0, r.top - 70); } catch (e) {}
 }
 
+// 문제 칸으로 (다음 문제로 넘어갈 때: 페이지 머리 대신 진행 줄 · 문제가 화면 위에 오게)
+function toRound() {
+  const el = $('#main .round-head'); if (!el) { toTop(); return; }
+  const y = el.getBoundingClientRect().top;
+  if (!window.LANG_EMBED) {
+    const bar = $('.top'), h = bar && getComputedStyle(bar).position === 'sticky' ? bar.getBoundingClientRect().height : 0;
+    window.scrollBy(0, y - h - 10); return;
+  }
+  try { const r = window.frameElement.getBoundingClientRect(); window.parent.scrollBy(0, r.top + y - 70); } catch (e) {}
+}
+
 /* ---------- 머리: 홈 · 공부 · 테스트 ---------- */
 const MODES = [['home', '홈'], ['study', '공부'], ['test', '테스트']];
 const modeOf = (v) => (v === 'home' ? 'home' : v.startsWith('study') ? 'study' : 'test');
@@ -1194,10 +1211,10 @@ document.addEventListener('click', (e) => {
   } else if (a === 'check') {
     const q = byId(round.ids[round.i]); readInputs($('#main .qcard'), round.ans);
     round.res = gradeQ(q, round.ans); if (round.res.ok) round.right++;
-    st.res[q.id] = round.res.ok; st.mine[q.id] = Object.assign({}, round.ans); save(); render();
+    st.res[q.id] = round.res.ok; st.mine[q.id] = Object.assign({}, round.ans); save(); render(); toRound();
   } else if (a === 'next') {
-    if (round.i + 1 < round.ids.length) { round.i++; round.ans = {}; round.res = null; round.cur = 0; } else round.done = true;
-    render(); toTop();
+    if (round.i + 1 < round.ids.length) { round.i++; round.ans = {}; round.res = null; round.cur = 0; render(); toRound(); }
+    else { round.done = true; render(); toTop(); }
   } else if (a === 'finish') { round.done = true; render(); }
   else if (a === 'again') { round = null; render(); }
   else if (a === 'examsubmit') {
