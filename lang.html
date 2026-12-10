@@ -538,6 +538,22 @@ input.ans.posin { width: 22em; max-width: 100%; }
 .subrow .gl { font-size: 12.5px; font-weight: 600; color: var(--ink-3); }
 .linkbtn[hidden] { display: none; }
 /* ===== 여기부터 dshs+ 에 맞춘 것 (색 · 공부 탭 안) ===== */
+/* 결과: 일부만 맞음 · 틀린 칸의 정답 */
+.fb.part { background: color-mix(in srgb, var(--miss) 14%, transparent); }
+.fb.part .verdict { color: var(--miss); }
+.fb .miss { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 14px; }
+.fb .miss b { color: var(--ok); } .fb .miss s { color: var(--bad); } .fb .miss i { color: var(--ink-3); font-style: normal; }
+/* 숫자 키로 고르기 (키보드가 있는 기기에서만 번호 · 안내가 보임) */
+.pill .kn, .kbhint { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .pill .kn { display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--ink-3); margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .pill[aria-pressed="true"] .kn { color: inherit; opacity: .7; }
+  .kbhint { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--ink-3); margin: 0 6px; }
+  .step.cur .qlabel .n { color: var(--u1); }
+  .step.cur .qlabel::after { content: '← 숫자 키'; font-size: 11.5px; font-weight: 600; color: var(--u1); }
+}
+.kbhint kbd { font: inherit; font-size: 11.5px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--sunk); color: var(--ink-2); }
+.next-row { align-items: center; }
 html.embed body { background-color: transparent; }
 html.embed .top { position: static; }
 html.embed body::before { display: none; }
@@ -1022,27 +1038,40 @@ function gradeField(f, v) {
 const gradeQ = (q, ans) => { const gs = q.f.map((f, k) => gradeField(f, ans[k])); return { gs, ok: gs.every((g) => g.ok), part: gs.some((g) => g.ok || g.part) }; };
 
 /* ---------- 문제 카드 ---------- */
-function fieldHtml(q, f, k, v, g, numbered) {
+function fieldHtml(q, f, k, v, g, numbered, cur) {
+  const kb = cur !== undefined && !g && f.t === 'c';   // 문제 풀기에서만 숫자 키 번호를 붙임
   const lbl = numbered ? `<div class="qlabel"><span class="n">${k + 1}</span><span>${esc(f.l)}</span></div>` : `<div class="qlabel"><span>${esc(f.l)}</span></div>`;
   let body;
   if (f.t === 'c') body = `<div class="pills" role="group" aria-label="${esc(f.l)}">` + f.o.map((o) => {
     let c = 'pill';
     if (g) c += o === f.a ? ' ok' : v === o ? ' bad' : '';
-    return `<button type="button" class="${c}" data-k="${k}" data-v="${esc(o)}" aria-pressed="${v === o}"${g ? ' disabled' : ''}>${esc(o)}</button>`;
+    return `<button type="button" class="${c}" data-k="${k}" data-v="${esc(o)}" aria-pressed="${v === o}"${g ? ' disabled' : ''}>${kb ? `<span class="kn">${f.o.indexOf(o) + 1}</span>` : ''}${esc(o)}</button>`;
   }).join('') + '</div>';
   else if (f.t === 's') body = `<div class="fld s${g ? (g.ok ? ' ok' : ' bad') : ''}"><input type="text" class="ans" data-k="${k}" value="${esc(v || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"${g ? ' disabled' : ''}>${g && !g.ok ? `<span class="fix">→ ${esc(f.a[0])}</span>` : ''}</div>`;
   else body = `<textarea class="ans" data-k="${k}"${g ? ' readonly' : ''} placeholder="직접 써 보세요">${esc(v || '')}</textarea>` + (g ? `<div class="model"><div><b>모범 답안</b> ${esc(f.m)}</div><div class="kws">${f.k.map((kw, i) => `<span class="kw${g.hits[i] ? ' hit' : ''}">${esc(kw[0])}</span>`).join('')}<span class="small muted">핵심어 ${g.hits.filter(Boolean).length} / ${f.k.length}</span></div></div>` : '');
-  return `<div class="step"${k === 0 ? ' style="border-top:0;padding-top:0"' : ''}>${lbl}${body}</div>`;
+  return `<div class="step${kb && cur === k ? ' cur' : ''}"${k === 0 ? ' style="border-top:0;padding-top:0"' : ''}>${lbl}${body}</div>`;
 }
 function badges(q) {
   return `<div class="badges"><span class="bdg print">프린트 ${q.pg}쪽</span>${q.un === true ? '<span class="bdg un">정답이 프린트에 없어 개념으로 푼 답</span>' : ''}${typeof q.un === 'string' ? '<span class="bdg note">필기와 다른 답</span>' : ''}</div>`;
 }
-function qcard(q, ans, res) {
+function verdictHtml(q, ans, res) {
+  const n = res.gs.length, okN = res.gs.filter((x) => x.ok).length;
+  if (res.ok) return { c: 'ok', h: `<span class="verdict">${n > 1 ? `${n}칸 모두 맞았어요` : '정답이에요'}</span>` };
+  // 여러 칸 중 일부만 틀렸으면 몇 칸이 맞았는지 · 틀린 칸의 정답만 짚어 줌
+  const miss = q.f.map((f, k) => [f, k]).filter(([f, k]) => !res.gs[k].ok && f.t !== 'e')
+    .map(([f, k]) => `<span class="miss-i">${esc(f.l)}: <b>${esc(f.t === 'c' ? f.a : f.a[0])}</b>${ans[k] ? ` <s>${esc(ans[k])}</s>` : ' <i>(안 고름)</i>'}</span>`).join('');
+  if (n === 1 && q.f[0].t === 'e' && res.gs[0].part) return { c: 'part', h: '<span class="verdict">핵심어가 조금 빠졌어요</span>' };
+  if (n > 1 && okN) return { c: 'part', h: `<span class="verdict">${n}칸 중 ${okN}칸 맞았어요</span>${miss ? `<span class="miss">${miss}</span>` : ''}` };
+  return { c: 'bad', h: `<span class="verdict">틀렸어요</span>${n > 1 && miss ? `<span class="miss">${miss}</span>` : ''}` };
+}
+function qcard(q, ans, res, cur) {
   const numbered = q.f.length > 1;
   const g = res && res.gs;
-  return `<div class="qcard ${unitOf(q)}">${badges(q)}<div class="ctx">${esc(q.q)}</div>${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}<div class="together">${q.f.map((f, k) => fieldHtml(q, f, k, ans[k], g && g[k], numbered)).join('')}</div>` +
-    (res ? `<div class="fb ${res.ok ? 'ok' : 'bad'}"><span class="verdict">${res.ok ? '정답이에요' : '다시 볼 것'}</span>${q.x ? `<span class="why">${esc(q.x)}</span>` : ''}${typeof q.un === 'string' ? `<span class="pen">${esc(q.un)}</span>` : ''}</div>`
-      : `<div class="btn-row"><button type="button" class="btn primary" data-act="check">확인</button></div>`) + '</div>';
+  const hasC = q.f.some((f) => f.t === 'c');
+  const v = res && verdictHtml(q, ans, res);
+  return `<div class="qcard ${unitOf(q)}">${badges(q)}<div class="ctx">${esc(q.q)}</div>${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}<div class="together">${q.f.map((f, k) => fieldHtml(q, f, k, ans[k], g && g[k], numbered, cur)).join('')}</div>` +
+    (res ? `<div class="fb ${v.c}">${v.h}${q.x ? `<span class="why">${esc(q.x)}</span>` : ''}${typeof q.un === 'string' ? `<span class="pen">${esc(q.un)}</span>` : ''}</div>`
+      : `<div class="btn-row"><button type="button" class="btn primary" data-act="check">확인</button>${hasC ? `<span class="kbhint">숫자 키로 고르고 <kbd>Enter</kbd> 로 확인 · <kbd>⌫</kbd> 로 한 칸 되돌리기</span>` : ''}</div>`) + '</div>';
 }
 
 /* ---------- 테스트: 라운드 ---------- */
@@ -1061,7 +1090,7 @@ function test(t) {
   if (round.done) return h + resultView(t) + '</div>';
   const q = byId(round.ids[round.i]);
   h += `<div><div class="round-head"><div class="counter">${round.i + 1} / ${round.ids.length}</div><div class="progress"><div class="progress-fill" style="width:${round.i / round.ids.length * 100}%"></div></div><button type="button" class="linkbtn" data-act="finish">그만하고 결과 보기</button></div>
-    <div class="stage">${qcard(q, round.ans, round.res)}${round.res ? `<div class="next-row"><button type="button" class="btn primary" data-act="next">${round.i + 1 < round.ids.length ? '다음 →' : '결과 보기'}</button></div>` : ''}</div></div></div>`;
+    <div class="stage">${qcard(q, round.ans, round.res, kbCur())}${round.res ? `<div class="next-row"><span class="kbhint"><kbd>Enter</kbd></span><button type="button" class="btn primary" data-act="next">${round.i + 1 < round.ids.length ? '다음 →' : '결과 보기'}</button></div>` : ''}</div></div></div>`;
   return h;
 }
 function resultView(t) {
@@ -1151,8 +1180,9 @@ document.addEventListener('click', (e) => {
   const pl = t.closest('.pill[data-k]');
   if (pl && !pl.disabled) {
     const k = +pl.dataset.k, card = pl.closest('[data-q]');
-    if (card) (exam.ans[card.dataset.q] ||= {})[k] = pl.dataset.v; else if (round) round.ans[k] = pl.dataset.v;
+    if (card) (exam.ans[card.dataset.q] ||= {})[k] = pl.dataset.v; else if (round) { round.ans[k] = pl.dataset.v; kbMove(k, 1); }
     pl.parentElement.querySelectorAll('.pill').forEach((x) => x.setAttribute('aria-pressed', x === pl));
+    pl.blur();   // 버튼에 남은 포커스 때문에 Enter 가 같은 버튼을 또 누르지 않게
     return;
   }
   const act = t.closest('[data-act]'); if (!act) return;
@@ -1166,7 +1196,7 @@ document.addEventListener('click', (e) => {
     round.res = gradeQ(q, round.ans); if (round.res.ok) round.right++;
     st.res[q.id] = round.res.ok; st.mine[q.id] = Object.assign({}, round.ans); save(); render();
   } else if (a === 'next') {
-    if (round.i + 1 < round.ids.length) { round.i++; round.ans = {}; round.res = null; } else round.done = true;
+    if (round.i + 1 < round.ids.length) { round.i++; round.ans = {}; round.res = null; round.cur = 0; } else round.done = true;
     render(); toTop();
   } else if (a === 'finish') { round.done = true; render(); }
   else if (a === 'again') { round = null; render(); }
@@ -1178,6 +1208,47 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('change', (e) => { const c = e.target.closest('[data-chk]'); if (c) { if (c.checked) st.chk[c.dataset.chk] = 1; else delete st.chk[c.dataset.chk]; save(); const n = EXAM.checklist.filter((_, i) => st.chk[i]).length; const el = $('.chk-count'); if (el) el.textContent = `${n} / ${EXAM.checklist.length}`; } });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.qcard input.ans') && round && !round.res) { e.preventDefault(); $('[data-act="check"]')?.click(); } });
+/* 문제 풀기: 숫자 키로 고르기 · Enter 로 확인 / 다음 · ⌫ 로 한 칸 되돌리기 */
+function kbFields() { const q = round && byId(round.ids[round.i]); return q ? q.f.map((f, k) => (f.t === 'c' ? k : -1)).filter((k) => k >= 0) : []; }
+// 지금 숫자 키가 들어갈 칸 (고르기 칸이 하나뿐이면 표시하지 않음: -1)
+function kbCur() { const cs = kbFields(); if (cs.length < 2) return cs.length ? -1 : undefined; return cs.includes(round.cur) ? round.cur : cs[0]; }
+function kbPaint() {
+  const cur = kbCur();
+  document.querySelectorAll('#main .qcard .step').forEach((el, k) => el.classList.toggle('cur', k === cur));
+}
+function kbMove(k, d) {   // k 칸을 고른 뒤(d = 1) 다음 고르기 칸으로
+  const cs = kbFields(), i = cs.indexOf(k);
+  round.cur = cs[Math.max(0, Math.min(cs.length - 1, i + d))] ?? 0;
+  kbPaint();
+}
+document.addEventListener('keydown', (e) => {
+  if (!round || round.done || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  if (!$('#main .qcard') || $('#main .qcard').closest('[data-q]')) return;
+  if (e.target.matches('input, textarea, select')) return;   // 글을 쓰는 칸에서는 그대로
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    $(round.res ? '[data-act="next"]' : '[data-act="check"]')?.click();
+    return;
+  }
+  if (round.res) return;
+  const q = byId(round.ids[round.i]), cs = kbFields();
+  if (!cs.length) return;
+  let cur = cs.includes(round.cur) ? round.cur : cs[0];
+  if (/^[1-9]$/.test(e.key)) {
+    const f = q.f[cur], o = f.o[+e.key - 1]; if (o === undefined) return;
+    e.preventDefault();
+    round.ans[cur] = o;
+    $(`#main .qcard .pill[data-k="${cur}"][data-v="${CSS.escape(o)}"]`)?.parentElement.querySelectorAll('.pill').forEach((x) => x.setAttribute('aria-pressed', x.dataset.v === o));
+    kbMove(cur, 1);
+  } else if (e.key === 'Backspace') {
+    e.preventDefault();
+    // 지금 칸이 비어 있으면 앞 칸으로 가서 지움
+    if (round.ans[cur] === undefined && cs.indexOf(cur) > 0) cur = cs[cs.indexOf(cur) - 1];
+    delete round.ans[cur];
+    document.querySelectorAll(`#main .qcard .pill[data-k="${cur}"]`).forEach((x) => x.setAttribute('aria-pressed', 'false'));
+    round.cur = cur; kbPaint();
+  }
+});
 render();
 })();
 </script>
