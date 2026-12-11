@@ -1610,7 +1610,7 @@ const LEARN_SUBJECTS = [
   ] },
   // 인공지능정보: 기말 = AI 기초 학습노트 [문제 20] (10 · 14 · 16 · 17 · 20 빼고) + AICE 모의고사 2회 (ai.html)
   { id: "ai", name: "인공지능정보", course: "인공지능정보", parts: [
-    { id: "ai", name: "기말 문제", sub: "학습노트 서술형 15문항 (핵심어 확인) · AICE 모의고사 2회 14문항 (빈칸 · 코드 채점) · 함수 정리", page: "ai.html" },
+    { id: "ai", name: "기말 문제", sub: "학습노트 서술형 15문항 (핵심어 확인 · 답안 이해) · AICE 모의고사 2회 14문항 (빈칸 · 코드 채점) · 함수 정리", page: "ai.html" },
   ] },
 ];
 const LEARN_KEY = "dshs-learn-subject";   // 마지막으로 본 파트 id. 과목마다 마지막 파트는 dshs-learn-subject-<과목 id>

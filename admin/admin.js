@@ -565,6 +565,7 @@ const SCREEN_FEATURES = [
 // 파트 id 는 학생 사이트 LEARN_SUBJECTS 와 같게. 새 파트 · 탭 · 기작이 생기면 여기에 이름을 더합니다 (없으면 id 그대로 보임).
 const LEARN_PARTS = { atc: "영어 · 학술영어 세미나", crit: "영어 · 비판적 영어 읽기와 토론", bio: "일반생물학 · 손희창T", bio2: "일반생물학 · 장은영T", calc: "미적분학Ⅱ · 문세현T", calc2: "미적분학Ⅱ · 전경아T", phys: "일반물리학Ⅱ · 권진영T", phys2: "일반물리학Ⅱ · 윤석민T", algo: "자료구조와 알고리즘 · 코드 빈칸", algograph: "자료구조와 알고리즘 · 박지훈T", algolee: "자료구조와 알고리즘 · 이가연T", algonotion: "자료구조와 알고리즘 · 노션(없앰)", lang: "매체언어 · 문법", chem: "일반화학 · xyz 퀴즈", biovocab: "일반생물학 · 영단어", ai: "인공지능정보 · 기말 문제" };
 const LEARN_SECTIONS = {
+  "ai:note": "서술형 연습", "ai:under": "서술형 답안 이해", "ai:aice": "AICE 모의고사", "ai:func": "함수 정리",
   home: "첫 화면", study: "학습", quiz: "퀴즈", defmemo: "영영풀이", essay: "서술", grammar: "문법", blank: "빈칸", scramble: "배열", memo: "셀프", test: "테스트", bookmark: "북마크",
   prokinit: "원핵 전사 개시", eukinit: "진핵 전사 개시", elong: "전사 신장", rhodep: "ρ 의존 종결", rhoindep: "ρ 비의존 종결", eukterm: "진핵 전사 종결",
   captail: "캡 · 꼬리", splice: "스플라이싱", alt: "선택적 스플라이싱", tlinitp: "원핵 번역 개시", tlinite: "진핵 번역 개시", tlelong: "번역 신장", tlterm: "번역 종결",
