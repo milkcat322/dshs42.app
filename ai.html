@@ -115,8 +115,8 @@ pre input.good { background: #7fe0b0; } pre input.bad { background: #ff9c9c; }
 .hide { display: none !important; }
 /* 서술형 답안 이해 */
 .ujump { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 14px; }
-.ujump a { text-decoration: none; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; min-width: 34px; text-align: center; padding: 3px 6px; font-size: 13px; font-weight: 700; }
-.ujump a:hover { border-color: var(--ac); color: var(--ac); }
+.ujump button { min-width: 40px; padding: 6px 8px; font-weight: 700; border-radius: 9px; }
+.ujump button.on { background: var(--ac); border-color: var(--ac); color: #fff; }
 .ucard h4 { margin: 16px 0 8px; font-size: 14.5px; color: var(--t, var(--ac)); }
 .ask { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
 .ask span { background: var(--card); border-radius: 8px; padding: 4px 10px; font-size: 13.5px; font-weight: 600; }
@@ -665,11 +665,11 @@ const UNDER = [
 ];
 
 function renderUnder() {
-  $('#v-under').innerHTML = `<p class="lead">학습노트 서술형 15문항의 모범 답안을 <b>무엇을 묻는지 → 답의 뼈대 → 그림</b> 순서로 나눴어요. 그림은 학습노트에 있는 것이고, 누르면 크게 열려요. 아래 번호를 눌러 바로 가요.</p>
-    <div class="ujump">${UNDER.map((u) => `<a href="#u${u.n}" data-u="${u.n}">${u.n}</a>`).join('')}</div>` +
+  $('#v-under').innerHTML = `<p class="lead">학습노트 서술형 15문항의 모범 답안을 <b>무엇을 묻는지 → 답의 뼈대 → 그림</b> 순서로 나눴어요. 그림은 학습노트에 있는 것이고, 누르면 크게 열려요. 아래 번호를 눌러 문제를 골라요.</p>
+    <div class="ujump" id="ujump">${UNDER.map((u) => `<button data-u="${u.n}">${u.n}</button>`).join('')}</div>` +
     UNDER.map((u) => {
       const q = NOTES.find((x) => x.n === u.n);
-      return `<article class="card ucard t${q.t}" id="u${u.n}">
+      return `<article class="card ucard t${q.t} hide" id="u${u.n}">
         <p class="qh"><span class="no">${u.n}</span><span class="ch">${q.ch}</span><span>${q.title}</span></p>
         <div class="ask">${u.ask.map((a) => `<span>${a}</span>`).join('')}</div>
         <details class="qfull"><summary>문제 전문</summary><div class="qt">${q.q}${q.tb ? `<div class="tw"><table class="small">${q.tb}</table></div>` : ''}</div></details>
@@ -678,14 +678,21 @@ function renderUnder() {
       </article>`;
     }).join('');
 }
-$('#v-under').addEventListener('click', (e) => {
-  const a = e.target.closest('a[data-u]'); if (!a) return;
-  e.preventDefault();
-  const el = document.getElementById('u' + a.dataset.u);
-  if (window.AI_EMBED && window.frameElement) {
-    try { const fr = window.frameElement.getBoundingClientRect(); window.parent.scrollTo({ top: window.parent.scrollY + fr.top + el.getBoundingClientRect().top - 70, behavior: 'smooth' }); } catch (err) { el.scrollIntoView(); }
-  } else el.scrollIntoView({ behavior: 'smooth' });
-});
+function showU(n, jump) {
+  if (!UNDER.some((u) => u.n === +n)) n = UNDER[0].n;
+  st.uq = +n; save();
+  $$('#ujump button').forEach((b) => b.classList.toggle('on', +b.dataset.u === +n));
+  $$('#v-under .ucard').forEach((c) => c.classList.toggle('hide', c.id !== 'u' + n));
+  if (!jump) return;
+  const bar = $('#ujump');
+  try {
+    if (window.AI_EMBED && window.frameElement) {
+      const top = window.frameElement.getBoundingClientRect().top + bar.getBoundingClientRect().top;
+      if (top < 0) window.parent.scrollTo({ top: window.parent.scrollY + top - 70 });
+    } else if (bar.getBoundingClientRect().top < 0) bar.scrollIntoView();
+  } catch (err) {}
+}
+$('#v-under').addEventListener('click', (e) => { const b = e.target.closest('#ujump button'); if (b) showU(b.dataset.u, true); });
 
 // ---------- 코드 · 함수 정리 ----------
 function renderFunc() {
@@ -693,7 +700,7 @@ function renderFunc() {
     FUNCS.map(([h, rows]) => `<div class="sec">${h}</div><div class="box" style="padding:4px 8px"><table class="fn">${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2]}번</td></tr>`).join('')}</table></div>`).join('');
 }
 
-renderNotes(); renderUnder(); renderAice(); renderFunc(); show(st.view);
+renderNotes(); renderUnder(); showU(st.uq); renderAice(); renderFunc(); show(st.view);
 </script>
 <script>
 // 공부 탭 안에서: 높이를 내용에 맞춰 부모의 iframe 을 늘립니다 (chem.html 과 같음)
