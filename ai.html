@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>인공지능정보 기말 대비</title>
+<script>
+// dshs42.app '공부' 탭 → 인공지능정보 → '기말 문제' (ai.html?embed=1).
+// 기말 10문항 = AI 기초 학습노트 [문제 20] 중 15문항(10 · 14 · 16 · 17 · 20 은 시험 범위 밖) + AICE 모의고사 2회(14문항).
+// 학습노트 문제 · 모범 답안(NOTES)은 'AI 기초 학습 노트' HTML 에서 그대로 옮겼고, 핵심어(KEYS)만 덧붙였다.
+// AICE 문제 · 정답 · 해설(AICE)은 'AICE_모의고사_2회_정답포함_1.pdf' 그대로. 기록은 기기에만(ai.v1).
+// 색은 chem.html 과 같은 방식으로 사이트 테마를 따른다.
+window.AI_EMBED = new URLSearchParams(location.search).has('embed') && window.parent !== window;
+(function () {
+  var BASE = {
+    light: { tone: 'light', bg: '#f5f5fa', surface: '#ffffff', card: '#eeeef5', border: '#d9d9e6', accent: '#6a5cd6', accent3: '#1fae8c', text: '#1b1b28', dim: '#5a5a76' },
+    dark: { tone: 'dark', bg: '#0a0a0f', surface: '#12121a', card: '#1a1a26', border: '#2a2a3d', accent: '#7c6fe0', accent3: '#6fe0c4', text: '#e8e8f0', dim: '#8888aa' }
+  };
+  var TONE = { dark: 'dark', light: 'light', ocean: 'dark', forest: 'dark', coco: 'light', sakura: 'light' };
+  function siteTheme() {
+    var t = null;
+    try { t = localStorage.getItem('dshs-theme'); } catch (e) {}
+    return TONE[t] ? t : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  }
+  window.vocabTheme = function () {
+    var r = document.documentElement, pal = null;
+    if (window.AI_EMBED) {
+      try {
+        var p = window.parent.document.documentElement, cs = window.parent.getComputedStyle(p);
+        var v = function (k) { return cs.getPropertyValue(k).trim(); };
+        pal = { theme: p.dataset.theme, tone: p.dataset.tone === 'light' ? 'light' : 'dark', bg: v('--bg'), surface: v('--surface'), card: v('--card'), border: v('--border'), accent: v('--accent1'), accent3: v('--accent3'), text: v('--text'), dim: v('--text-dim') };
+        if (!pal.bg || !pal.text) pal = null;
+        else { try { localStorage.setItem('dshs-lang-pal', JSON.stringify(pal)); } catch (e) {} }
+      } catch (e) {}
+    }
+    if (!pal) {
+      var th = siteTheme();
+      try { var s = JSON.parse(localStorage.getItem('dshs-lang-pal')); if (s && s.theme === th && s.bg) pal = s; } catch (e) {}
+      if (!pal) pal = BASE[TONE[th]];
+    }
+    r.dataset.theme = pal.tone; r.style.colorScheme = pal.tone;
+    var set = { '--bg': pal.bg, '--surface': pal.surface, '--card': pal.card, '--border': pal.border, '--ac': pal.accent, '--ac3': pal.accent3 || pal.accent, '--text': pal.text, '--dim': pal.dim };
+    for (var k in set) if (set[k]) r.style.setProperty(k, set[k]);
+    try { if (window.AI_EMBED && window.frameElement) window.frameElement.style.colorScheme = pal.tone; } catch (e) {}
+  };
+  if (window.AI_EMBED) document.documentElement.classList.add('embed');
+  window.vocabTheme();
+})();
+</script>
+<style>
+:root { --ok: #1fa67a; --bad: #e0565b; --warn: #d9962b; --code: #1e2230; --codeok: #10291d; --codetx: #e4e6ee; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+html.embed body { background: transparent; }
+html.embed #nl-badge-frame, html.embed #nl-hud-frame { display: none !important; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 18px 14px 40px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.lead { color: var(--dim); font-size: 13.5px; margin: 0 0 12px; }
+.lead b { color: var(--text); }
+button { font: inherit; font-size: 13.5px; cursor: pointer; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 9px; padding: 7px 12px; }
+button.pri { background: var(--ac); border-color: var(--ac); color: #fff; }
+button:hover { filter: brightness(1.08); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 0 0 14px; }
+.tabs button { border-radius: 999px; padding: 7px 14px; }
+.tabs button.on { background: var(--ac); border-color: var(--ac); color: #fff; font-weight: 700; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; font-size: 13px; color: var(--dim); }
+.bar .sp { flex: 1; }
+.bar button { font-size: 12.5px; padding: 5px 10px; }
+.bar button.on { border-color: var(--ac); color: var(--ac); font-weight: 700; }
+.prog { font-weight: 700; color: var(--text); }
+.card { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--t, var(--ac)); border-radius: 4px 14px 14px 4px; padding: 14px 16px 12px; margin-bottom: 14px; }
+.card.ta { --t: #3b6fe0; } .card.tb { --t: #e0702b; } .card.tc { --t: #17a398; }
+.card.done { opacity: .72; }
+.qh { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 8px; font-weight: 700; }
+.qh .no { background: var(--t, var(--ac)); color: #fff; border-radius: 8px; min-width: 34px; text-align: center; line-height: 30px; font-size: 16px; font-weight: 800; padding: 0 6px; }
+.qh .ch { color: var(--t, var(--ac)); font-size: 13px; }
+.qh .chip { font-size: 12px; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; padding: 0 7px; color: var(--dim); }
+.qh .pt { color: var(--bad); font-size: 13px; }
+.qh .sp { flex: 1; }
+.qh label { font-size: 12.5px; font-weight: 600; color: var(--dim); display: flex; gap: 4px; align-items: center; cursor: pointer; }
+.qt { margin: 0 0 10px; }
+.qt ul { margin: 6px 0 0; padding-left: 20px; color: var(--dim); font-size: 14px; }
+table.small { border-collapse: collapse; margin: 6px 0 10px; font-size: 14px; }
+table.small th, table.small td { border: 1px solid var(--border); padding: 4px 12px; text-align: center; }
+table.small th { background: var(--card); }
+textarea { width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; resize: vertical; min-height: 84px; }
+textarea.code { font-family: ui-monospace, "Cascadia Mono", Consolas, "D2Coding", monospace; font-size: 13px; line-height: 1.55; min-height: 70px; white-space: pre; overflow-x: auto; }
+textarea:focus, input:focus { outline: 2px solid var(--ac); outline-offset: -1px; }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 4px; }
+.keys { display: flex; flex-wrap: wrap; gap: 5px; margin: 8px 0 2px; font-size: 12.5px; }
+.keys .k { border: 1px solid var(--border); border-radius: 999px; padding: 1px 9px; color: var(--dim); }
+.keys .k.hit { border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.keys .lbl { color: var(--dim); margin-right: 2px; }
+.ans { background: var(--card); border-radius: 10px; padding: 11px 14px; margin: 8px 0 4px; font-size: 14.5px; }
+.ans .hd { font-weight: 700; color: var(--t, var(--ac)); margin-bottom: 4px; font-size: 13px; }
+pre { margin: 6px 0; background: var(--code); color: var(--codetx); border-radius: 10px; padding: 10px 12px; font: 13px/1.6 ui-monospace, "Cascadia Mono", Consolas, "D2Coding", monospace; overflow-x: auto; white-space: pre; }
+pre.ok { background: var(--codeok); }
+pre input { font: inherit; color: #1b1b28; background: #ffd75e; border: 0; border-radius: 4px; padding: 0 4px; width: 9ch; }
+pre input.good { background: #7fe0b0; } pre input.bad { background: #ff9c9c; }
+.vals { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0 2px; font-size: 13.5px; }
+.vals label { display: flex; gap: 6px; align-items: center; }
+.vals input { font: inherit; font-size: 13.5px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; width: 12ch; }
+.vals input.good { border-color: var(--ok); } .vals input.bad { border-color: var(--bad); }
+.res { margin: 8px 0 2px; font-size: 13.5px; }
+.res .good { color: var(--ok); font-weight: 700; } .res .bad { color: var(--bad); font-weight: 700; } .res .mid { color: var(--warn); font-weight: 700; }
+.res ul { margin: 4px 0 0; padding-left: 20px; color: var(--dim); }
+.expl { color: var(--dim); font-size: 13.5px; margin: 4px 0 0; }
+.expl b { color: var(--text); }
+.cols { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 4px 0 14px; }
+.cols td { border-bottom: 1px solid var(--border); padding: 4px 8px; }
+.cols td:first-child { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; }
+.sec { font-size: 15px; font-weight: 800; margin: 18px 0 10px; padding-left: 8px; border-left: 4px solid var(--ac); }
+.fn { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.fn td { border-bottom: 1px solid var(--border); padding: 6px 8px; vertical-align: top; }
+.fn td:first-child { font-family: ui-monospace, Consolas, monospace; white-space: nowrap; color: var(--ac); }
+.fn td:last-child { color: var(--dim); white-space: nowrap; font-size: 12.5px; }
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+.hide { display: none !important; }
+@media (max-width: 560px) { .wrap { padding: 12px 10px 30px; } .fn td:first-child { white-space: normal; word-break: break-all; } .cols td:first-child { white-space: normal; } }
+</style></head>
+<body>
+<div class="wrap">
+  <h1>인공지능정보 기말 대비</h1>
+  <p class="lead">기말고사 <b>10문항</b>은 <b>AI 기초 학습노트의 [문제 20]</b>과 <b>AICE 모의고사 2회</b>에서 나와요. 학습노트 10 · 14 · 16 · 17 · 20번은 보지 않아도 된다고 하셔서 뺐어요. 개념 본문과 ipynb 는 참고만 하면 돼요.</p>
+  <div class="tabs" id="tabs">
+    <button data-v="note">학습노트 서술형 15</button>
+    <button data-v="aice">AICE 모의고사 2회</button>
+    <button data-v="func">코드 · 함수 정리</button>
+  </div>
+  <div id="v-note"></div>
+  <div id="v-aice"></div>
+  <div id="v-func"></div>
+</div>
+
+<script>
+const NOTES = [{"n":1,"t":"a","ch":"1차시","title":"규칙을 누가 만드는가","q":"(1) 일반 소프트웨어, 전문가 시스템, 기계학습을 '판단 기준(규칙)을 누가 만드는가'를 기준으로 구분하여 서술하시오. 전문가 시스템의 지식 베이스와 추론 엔진이 하는 일도 쓰시오.<br>(2) 딥블루(1997)와 알파고(2016)는 모두 탐색 알고리즘을 사용했다. 그런데도 두 시스템을 서로 다른 방식의 AI로 구분하는 까닭을 서술하시오.","tb":"","a":"(1) [일반 소프트웨어] 사람이 작성한 규칙(절차와 조건)을 컴퓨터가 그대로 실행한다. 규칙을 만드는 주체는 사람이다.<br>[전문가 시스템] 규칙을 만드는 주체는 사람이다. 지식 베이스에는 전문가의 지식이 IF-THEN 규칙으로 저장된다. 추론 엔진은 입력된 상황에 맞는 규칙을 찾아 적용하거나, 여러 규칙을 이어 결론을 낸다. 1970년대 혈액 감염 진단 시스템 마이신(MYCIN)이 대표적이다.<br>[기계학습] 컴퓨터가 데이터에서 패턴과 관계를 찾아 판단 기준을 스스로 학습한다. 판단 기준을 만드는 주체가 사람에서 데이터를 학습한 컴퓨터로 바뀐 것이다.<br>(2) 두 시스템 모두 탐색을 썼으므로 차이는 탐색 여부가 아니라 좋은 수를 판단하는 기준을 누가 만들었는가에 있다. 딥블루는 체스 전문가의 지식을 바탕으로 사람이 설계한 평가 기준을 썼다. 그래서 대국을 반복해도 실력이 스스로 늘지 않았다. 알파고는 바둑 기보와 자기 대국 데이터를 학습해 판단 기준을 얻었고, 이를 탐색과 결합했다. 따라서 딥블루는 규칙 기반 방식, 알파고는 기계학습 방식으로 구분한다."},{"n":2,"t":"a","ch":"1차시","title":"폴라니의 역설과 반례","q":"어떤 학생이 \"귀가 뾰족하게 서 있고 온몸에 털이 있으면 고양이다\"라는 규칙을 만들었다.<br>(1) 이 규칙의 반례 A(고양이인데 규칙을 만족하지 않는 사례)와 반례 B(고양이가 아닌데 규칙을 만족하는 사례)를 하나씩 쓰시오.<br>(2) 이 사례가 보여 주는 역설의 이름과 뜻을 서술하시오.","tb":"","a":"(1) 반례 A(고양이인데 규칙 불만족): 귀가 접혀 있는 스코티시폴드, 털이 거의 없는 스핑크스 고양이, 귀를 접고 웅크려 자는 고양이.<br>반례 B(고양이가 아닌데 규칙 만족): 귀가 뾰족하고 온몸에 털이 있는 여우, 스라소니, 고양이 인형.<br>(2) 폴라니의 역설이다. '우리는 말할 수 있는 것보다 더 많이 안다'는 말처럼, 사람은 고양이를 쉽게 알아보지만 그 방법을 명시적인 규칙으로 모두 적지 못한다. 경험으로 알지만 말이나 규칙으로 표현하기 어려운 지식을 암묵지라고 한다. 반례를 막으려고 규칙을 고칠수록 조건은 길어지고 새 반례가 계속 나온다. 그래서 이런 문제는 사람이 규칙을 쓰는 대신 데이터에서 판단 기준을 학습하는 기계학습이 더 알맞다."},{"n":3,"t":"a","ch":"1차시","title":"규칙 방식의 한계","q":"(1) 조합 폭발과 모라벡의 역설을 각각 예를 들어 설명하시오.<br>(2) 기계학습이 널리 쓰이는 오늘날에도 규칙 기반 방식이 알맞은 문제를 하나 들고, 그 까닭을 서술하시오.","tb":"","a":"(1) [조합 폭발] 선택지가 늘수록 검토해야 할 경우의 수가 급격히 늘어나 모든 경우를 끝까지 탐색할 수 없는 현상이다. 바둑에서 가능한 판 상태의 수는 약 10^170개로, 우주의 원자 수 약 10^80개보다 많다. 그래서 모든 경우를 규칙으로 정하거나 끝까지 계산하는 방식으로는 바둑을 둘 수 없다.<br>[모라벡의 역설] 사람에게 어려운 일은 컴퓨터에 쉽고, 사람에게 쉬운 일은 컴퓨터에 어렵다는 관찰이다. 체스나 미분 같은 계산은 컴퓨터가 잘하지만, 걷기, 얼굴 알아보기, 컵 집기처럼 사람이 별 노력 없이 하는 일은 규칙으로 만들기 어렵다.<br>(2) 세금 계산이 알맞다. 세율과 공제 조건이 법으로 정해져 있어 처리 절차가 이미 명확하다. 또 그 절차를 한 치의 오차 없이 정확하게 지켜야 하고, 계산 근거를 설명할 수 있어야 한다. 데이터에서 새 판단 기준을 학습할 필요가 없으므로 규칙 기반 방식이 알맞다. 이자 계산도 같은 까닭으로 규칙 기반 방식이 알맞다."},{"n":4,"t":"a","ch":"2차시","title":"기계학습의 네 단계와 일반화","q":"(1) 기계학습의 네 단계를 순서대로 쓰시오.<br>(2) 일반화가 무엇이며 왜 중요한지 서술하시오.<br>(3) 다음 세 문제를 분류와 회귀로 구분하고, 구분한 기준을 쓰시오. (가) 공부 시간으로 시험 점수 예측하기 (나) 이메일이 스팸인지 정상인지 판단하기 (다) 수면 데이터로 '밤 12시 전에 잠들었는가' 예측하기","tb":"","a":"(1) ① 데이터 준비: 입력 x와 정답 y를 모은다. ② 학습: 입력과 정답의 관계를 분석하며 모델을 조정한다. ③ 규칙 도출: 예측에 쓸 수 있는 관계(모델)를 완성한다. ④ 예측: 새로운 입력을 넣어 결과를 예측한다.<br>(2) 일반화는 학습에 쓰지 않은 새 데이터에도 학습한 관계를 적용해 알맞은 결과를 내는 능력이다. 기계학습의 목적은 이미 정답을 아는 데이터가 아니라 앞으로 들어올 새 데이터를 예측하는 것이다. 학습 데이터의 정답만 잘 맞히는 모델은 새 상황에서 틀릴 수 있으므로 일반화가 중요하다. 그래서 모델의 성능은 학습에 쓰지 않은 별도의 데이터로 평가한다.<br>(3) (가) 회귀: 시험 점수는 연속된 숫자다. (나) 분류: 스팸과 정상 가운데 하나를 고른다. (다) 분류: '12시 전'과 '12시 이후'라는 두 범주를 예측한다.<br>구분 기준은 입력이 아니라 예측하려는 결과 y의 종류다. y가 범주이면 분류, 연속된 숫자이면 회귀다. 같은 수면 데이터라도 잠드는 데 걸린 시간을 예측하면 회귀, 12시 전에 잠들었는지를 예측하면 분류가 된다."},{"n":5,"t":"a","ch":"2차시","title":"회귀 규칙 찾기","q":"데이터 (1, 4), (2, 7), (3, 10), (4, 13)에서 규칙 y = ax + b를 찾는 과정을 숫자를 대입하여 쓰고, x = 10일 때의 예측값을 구하시오.","tb":"","a":"기울기 a: x가 1 늘 때 y는 7 − 4 = 3, 10 − 7 = 3, 13 − 10 = 3씩 일정하게 늘므로 a = 3이다.<br>절편 b: (1, 4)를 y = 3x + b에 대입하면 4 = 3 × 1 + b이므로 b = 4 − 3 = 1이다.<br>규칙: y = 3x + 1<br>검산: (4, 13)을 넣으면 3 × 4 + 1 = 12 + 1 = 13으로 자료와 같다.<br>예측: x = 10이면 y = 3 × 10 + 1 = 30 + 1 = 31이다.<br>학습에 쓰지 않은 x = 10에서도 규칙을 적용해 값을 예측했으므로, 이것이 회귀의 예측 과정이다."},{"n":6,"t":"a","ch":"2차시","title":"변인 통제로 규칙 찾기","q":"다음 표는 잠들기 전에 본 숏폼 영상 개수(x₁), 저녁에 마신 카페인 음료 잔 수(x₂), 밤 11시부터 잠들 때까지 걸린 시간(y, 분)을 기록한 것이다. 변인 통제 방법으로 규칙 y = ax₁ + bx₂ + c를 구하는 과정을 쓰고, 영상 25개, 카페인 2잔인 날의 y를 예측하시오.","tb":"<table class=\"small\"><tr><th>x₁ (개)</th><th>x₂ (잔)</th><th>y (분)</th></tr><tr><td>0</td><td>0</td><td>15</td></tr><tr><td>10</td><td>0</td><td>35</td></tr><tr><td>20</td><td>0</td><td>55</td></tr><tr><td>10</td><td>1</td><td>55</td></tr><tr><td>20</td><td>1</td><td>75</td></tr></table>","a":"변인 통제는 한 변수만 다르고 나머지 변수는 같은 행끼리 비교해, 그 변수의 효과만 따로 구하는 방법이다.<br>a 구하기: 카페인이 0잔으로 같은 세 행을 비교한다. 영상이 0개에서 10개로 늘 때 y는 35 − 15 = 20 늘고, 10개에서 20개로 늘 때도 55 − 35 = 20 는다. 따라서 a = 20 ÷ 10 = 2로, 영상 1개당 2분씩 늦게 잠든다.<br>b 구하기: 영상이 10개로 같은 두 행을 비교한다. 카페인이 0잔에서 1잔으로 늘 때 y는 55 − 35 = 20 늘므로 b = 20 ÷ 1 = 20으로, 카페인 1잔당 20분씩 늦게 잠든다.<br>c 구하기: x₁ = 0, x₂ = 0일 때 y = 15이므로 c = 15이다.<br>규칙: y = 2x₁ + 20x₂ + 15<br>검산: (20, 1)을 넣으면 2 × 20 + 20 × 1 + 15 = 40 + 20 + 15 = 75로 자료와 같다.<br>예측: y = 2 × 25 + 20 × 2 + 15 = 50 + 40 + 15 = 105분"},{"n":7,"t":"a","ch":"3차시","title":"튜링 테스트와 중국어 방","q":"튜링 테스트와 중국어 방 논증이 각각 무엇을 기준으로 기계의 지능을 판단하는지 비교하여 서술하시오. 중국어 방 논증에 대한 반론도 하나 쓰시오.","tb":"","a":"[튜링 테스트] 기준은 겉으로 드러나는 행동, 곧 대화 능력이다. 심사위원이 문자로만 대화해 상대가 사람인지 기계인지 구별하지 못하면, 그 기계는 지능적으로 행동한다고 판단한다. 내부에서 무슨 일이 일어나는지, 의식이나 이해가 있는지는 직접 측정하지 않는다.<br>[중국어 방 논증] 존 설이 제시했으며, 기준은 의미의 이해다. 중국어를 모르는 사람이 방 안에서 규칙집만 보고 중국어 질문에 알맞은 답을 내보내면, 밖에서는 중국어를 이해하는 사람처럼 보인다. 그러나 그 사람은 중국어의 뜻을 전혀 모른다. 따라서 규칙에 따라 알맞은 답을 내는 것과 의미를 이해하는 것은 다르며, 자연스러운 대화만으로 이해했다고 말할 수 없다고 주장한다.<br>[반론] 방 안의 사람 한 명은 중국어를 몰라도, 사람과 규칙집과 방을 합친 시스템 전체는 중국어를 이해한다고 볼 수 있다. 뇌의 뉴런 하나가 언어를 이해하지 못해도 뇌 전체는 이해하는 것과 같다는 주장이다."},{"n":8,"t":"a","ch":"3차시","title":"기계가 개념을 만든다는 것","q":"기계가 새로운 개념을 만들었다고 말하려면 갖추어야 할 세 조건을 쓰시오. 그리고 알파고의 37수가 이 조건을 충족한 사례로 보기 어려운 까닭을 서술하시오.","tb":"","a":"[세 조건] ① 사람이 미리 알려 주지 않은 기준으로 데이터를 묶는다. ② 그 묶음에 이름이나 신호를 붙이고, 다른 기계도 그것을 같은 의미로 사용한다. ③ 처음 보는 데이터에도 같은 기준을 적용한다.<br>[까닭] 알파고는 학습과 탐색으로 사람이 예상하지 못한 37수를 찾았다. 새로운 전략을 찾았다는 점에서 ①과 비슷해 보인다. 그러나 알파고는 그 수에 이름이나 신호를 붙여 다른 기계와 공유하지 않았으므로 ②를 충족하지 못한다. 37수의 전략적 의미를 해석하고 바둑 지식으로 정리한 주체도 알파고가 아니라 사람이다. 따라서 37수는 새로운 전략을 찾은 사례이지, 기계가 개념을 만든 사례로 보기는 어렵다. 다만 이는 아직 확인되지 않았다는 뜻이지, 앞으로도 불가능하다는 뜻은 아니다."},{"n":9,"t":"a","ch":"4차시","title":"판별 모델과 생성 모델","q":"(1) 인공지능, 머신러닝, 딥러닝, 생성형 AI의 포함 관계를 쓰고, \"모든 인공지능은 딥러닝을 사용한다\"는 말이 옳지 않은 까닭을 쓰시오.<br>(2) 판별 모델과 생성 모델을 목적, 학습하는 것, 출력의 세 측면에서 비교하시오.<br>(3) 스팸 메일 필터, 얼굴 인식 잠금 해제, ChatGPT 글쓰기, 그림 생성 프로그램을 두 모델로 나누시오.","tb":"","a":"(1) 인공지능 ⊃ 머신러닝 ⊃ 딥러닝의 관계다. 머신러닝은 인공지능 가운데 데이터에서 패턴을 학습하는 방법이고, 딥러닝은 머신러닝 가운데 여러 층의 인공 신경망을 쓰는 방법이다. 오늘날 생성형 AI는 대부분 딥러닝을 기반으로 한다.<br>인공지능에는 사람이 규칙을 직접 작성하는 규칙 기반 AI(전문가 시스템)도 있고, 머신러닝에도 결정트리처럼 인공 신경망을 쓰지 않는 방법이 있다. 따라서 모든 인공지능이 딥러닝을 쓰는 것은 아니다.<br>(2) [목적] 판별 모델은 입력을 분류하거나 결과를 예측한다. 생성 모델은 새로운 콘텐츠를 만든다.<br>[학습하는 것] 판별 모델은 특징과 레이블 사이의 관계를 학습한다. 생성 모델은 데이터의 확률 분포, 곧 데이터가 어떤 패턴으로 이루어져 있는지를 학습한다.<br>[출력] 판별 모델은 '스팸', '정상' 같은 레이블이나 숫자, 확률을 출력한다. 생성 모델은 텍스트, 이미지, 음성, 코드, 영상을 출력한다.<br>(3) 판별 모델: 스팸 메일 필터(스팸인지 판별), 얼굴 인식 잠금 해제(본인인지 판별).<br>생성 모델: ChatGPT 글쓰기(새 문장 생성), 그림 생성 프로그램(새 이미지 생성)."},{"n":11,"t":"b","ch":"5차시","title":"지도학습과 비지도학습의 차이","q":"(1) 지도학습과 비지도학습의 차이를 데이터의 구성과 결과 평가 방법의 두 측면에서 서술하시오.<br>(2) 다음 상황에 알맞은 비지도학습의 구조를 쓰시오. (가) 평소와 다른 카드 사용 내역 찾기 (나) 빵과 우유처럼 함께 담기는 상품 찾기 (다) 이용 기록이 비슷한 고객끼리 묶기 (라) 생활 기록 수십 항목을 두세 개의 축으로 요약하기<br>(3) \"비지도학습에서는 사람이 아무 기준도 정하지 않는다\"는 말이 옳지 않은 까닭을 쓰시오.","tb":"","a":"(1) [데이터의 구성] 지도학습의 데이터는 입력 X와 정답 y가 짝을 이룬다. 예를 들어 과일 사진마다 '딸기', '사과' 같은 정답이 붙어 있다. 비지도학습의 데이터에는 정답 y 없이 입력 X만 있다. 정답을 붙이는 데는 사람의 시간과 비용이 들기 때문에 실제로 모이는 데이터의 상당수는 정답이 없다.<br>[평가 방법] 지도학습은 예측값을 정답과 비교해 평가한다. 분류는 맞힌 비율인 정확도로, 회귀는 예측값과 실제값 차이의 제곱 평균인 MSE로 평가한다. 비지도학습은 비교할 정답이 없으므로 찾은 구조가 데이터의 특징을 잘 나타내는지, 분석 목적에 쓸모 있는지로 평가한다. 군집화라면 같은 군집의 데이터끼리 비슷하고 다른 군집과는 뚜렷이 구분되는지를 수치와 해석으로 함께 따진다.<br>(2) (가) 이상 탐지: 일반적인 패턴에서 크게 벗어난 데이터를 찾는다. (나) 연관 규칙: 함께 나타나는 항목의 규칙을 찾는다. (다) 군집화: 비슷한 데이터끼리 묶는다. (라) 차원 축소: 많은 특징을 적은 수의 축으로 요약한다.<br>(3) 비지도학습에서도 사람이 정하는 기준이 있다. 첫째, 무엇을 알아내려는지 분석 목적을 정한다. 둘째, 어떤 특징을 쓸지 정한다. 운동 시간과 수면 시간 대신 독서 시간과 좋아하는 과목을 쓰면 전혀 다른 군집이 만들어진다. 셋째, k-평균처럼 군집 개수가 필요한 방법에서는 k를 정한다. 마지막으로 만들어진 군집에 '수면 시간이 긴 집단'처럼 의미를 붙여 해석하는 일도 사람이 한다."},{"n":12,"t":"b","ch":"6차시","title":"k-평균 직접 계산","q":"여섯 점 A(1, 1), B(1, 3), C(3, 2), D(7, 1), E(7, 3), F(10, 2)를 k-평균(k = 2)으로 묶는다. 초기 중심점은 c1 = (0, 2), c2 = (4, 1)이다.<br>(1) 점 B에서 두 중심점까지의 유클리드 거리를 계산하고 어느 군집에 배정되는지 쓰시오.<br>(2) 1회차 배정 결과가 군집1 = {A, B}, 군집2 = {C, D, E, F}일 때 새 중심점 두 개를 계산하시오.<br>(3) 2회차에서 C의 군집이 군집2에서 군집1로 바뀌는 까닭을 거리를 계산하여 설명하시오.","tb":"","a":"(1) 두 점 사이의 유클리드 거리는 √((x₁ − x₂)² + (y₁ − y₂)²)로 구한다.<br>B와 c1 사이 거리 = √((1 − 0)² + (3 − 2)²) = √(1 + 1) = √2 ≈ 1.41<br>B와 c2 사이 거리 = √((1 − 4)² + (3 − 1)²) = √(9 + 4) = √13 ≈ 3.61<br>1.41 &lt; 3.61로 c1이 더 가까우므로 B는 c1을 중심점으로 하는 군집1에 배정된다.<br>(2) 새 중심점은 각 군집에 속한 점들의 x좌표 평균과 y좌표 평균이다.<br>새 c1 = ((1 + 1) ÷ 2, (1 + 3) ÷ 2) = (2 ÷ 2, 4 ÷ 2) = (1, 2)<br>새 c2 = ((3 + 7 + 7 + 10) ÷ 4, (2 + 1 + 3 + 2) ÷ 4) = (27 ÷ 4, 8 ÷ 4) = (6.75, 2)<br>c1은 (0, 2)에서 (1, 2)로, c2는 (4, 1)에서 (6.75, 2)로 이동했다.<br>(3) C와 새 c1 사이 거리 = √((3 − 1)² + (2 − 2)²) = √(4 + 0) = 2<br>C와 새 c2 사이 거리 = √((3 − 6.75)² + (2 − 2)²) = √(14.0625 + 0) = 3.75<br>2 &lt; 3.75이므로 C는 군집1로 바뀐다. 1회차에는 C와 c2 사이 거리가 √((3 − 4)² + (2 − 1)²) = √2 ≈ 1.41로 c1까지의 거리 3보다 가까웠다. C의 위치는 그대로이고, c2가 오른쪽의 D, E, F 쪽으로 크게 이동하면서 C에서 가장 가까운 중심점이 c1으로 바뀐 것이다."},{"n":13,"t":"b","ch":"6차시","title":"k-평균의 네 단계","q":"(1) k-평균(k-means)이라는 이름에서 k와 means가 각각 무엇을 뜻하는지 쓰시오.<br>(2) k-평균의 네 단계를 순서대로 쓰고, 알고리즘이 멈추는 조건을 쓰시오.<br>(3) 같은 데이터로 k-평균을 다시 실행하면 결과가 달라질 수 있는 까닭과, 이를 보완하는 방법을 쓰시오.<br>(4) k-평균을 실행한 뒤에도 사람이 해야 하는 일을 쓰시오.","tb":"","a":"(1) k는 만들 군집의 개수이고 사람이 정한다. means(평균)는 각 군집의 중심점을 그 군집에 속한 데이터의 평균 위치로 정한다는 뜻이다. 따라서 k-평균은 'k개의 군집을 평균 위치로 찾아가는 방법'이다.<br>(2) ① 준비: 군집 개수 k를 정하고 k개의 초기 중심점을 놓는다.<br>② 배정: 각 데이터에서 모든 중심점까지의 거리를 계산해, 가장 가까운 중심점의 군집에 배정한다.<br>③ 이동: 각 중심점을 자기 군집에 속한 데이터의 평균 위치로 옮긴다. 이때 움직이는 것은 중심점뿐이고 데이터의 위치는 변하지 않는다.<br>④ 반복: ②와 ③을 되풀이한다. 군집 배정이 더 이상 바뀌지 않거나 중심점이 더 이상 움직이지 않으면 수렴했다고 보고 멈춘다.<br>(3) k-평균의 결과는 초기 중심점을 어디에 두느냐에 따라 달라질 수 있다. 초기 중심점이 한쪽에 몰려 있으면 반복 횟수가 늘거나, 실제로는 떨어져 있는 데이터가 한 군집으로 묶일 수도 있다. 그래서 초기 중심점을 바꿔 여러 번 실행한 뒤, 군집 안의 데이터가 가장 잘 모인 결과, 곧 J가 가장 작은 결과를 고른다.<br>(4) k-평균은 데이터를 거리에 따라 묶을 뿐, 각 군집이 무엇을 뜻하는지는 정하지 않는다. 사람은 각 군집에 속한 데이터의 특징을 살펴 '겨울옷', '운동 시간이 적은 집단'처럼 의미를 해석하고 이름을 붙여야 한다. 그 해석을 바탕으로 결과를 어디에 활용할지 판단하는 것도 사람의 몫이다."},{"n":15,"t":"c","ch":"7차시","title":"블랙박스 모델의 뜻과 세 위험","q":"블랙박스 모델의 뜻을 \"내부를 전혀 볼 수 없다\"는 오해와 구별하여 서술하시오. 그리고 블랙박스 AI가 위험한 세 가지 이유를 사례와 함께 쓰시오.","tb":"","a":"[뜻] 블랙박스 모델은 내부를 전혀 볼 수 없는 모델이 아니다. 가중치 같은 내부 값은 모두 확인할 수 있다. 그러나 수많은 값이 복잡하게 얽혀 있어, 그 값이 특정 판단에 어떻게 작용했는지 사람이 판단 근거로 해석하기 어렵다. 딥러닝 모델이 대표적인 예다.<br>[위험 1] 이유를 알 수 없다. 대출이 3초 만에 거절되어도 어떤 항목 때문인지 모르면, 입력 오류를 바로잡거나 이의를 제기하기 어렵다. 채용, 신용 평가, 의료처럼 삶에 큰 영향을 주는 분야에서 특히 문제가 된다.<br>[위험 2] 사람에게 뻔한 것도 높은 확신으로 틀린다. 사람 눈에는 보이지 않는 잡음을 더한 판다 사진을 99%가 넘는 확신으로 긴팔원숭이라고 판정하고, 3D로 출력한 거북이 모형을 소총으로 판정한 사례가 있다. 언제 틀릴지 예측하기 어렵고, 틀린 원인도 찾기 어렵다.<br>[위험 3] 맞혀도 엉뚱한 단서를 쓴다. 늑대와 허스키를 잘 구분한 AI가 동물의 생김새가 아니라 배경의 눈을 보고 판단한 사례가 있다. 피부 질환 사진 판정에서 사진 구석의 자 표시를 단서로 쓴 사례도 있다. 정확도가 높아도 잘못 배웠을 수 있으므로 판단 근거를 확인해야 한다."},{"n":18,"t":"c","ch":"8차시","title":"설명 기법 고르기","q":"(1) 다음 상황에 알맞은 설명 기법을 고르고 그 까닭을 쓰시오. (가) 대출 거절 사유를 항목별 점수로 소명해야 한다 (나) 폐렴 진단 AI가 X-ray의 어느 부분을 보았는지 알고 싶다 (다) 내부 구조를 모르는 텍스트 분류 모델의 특정 예측 하나를 설명하고 싶다<br>(2) LIME의 설명을 '지역적 설명'이라고 부르는 까닭을 쓰시오.<br>(3) Grad-CAM 열지도가 폐 영역에 나타났더라도 AI의 진단이 옳다고 말할 수 없는 까닭을 서술하시오.","tb":"","a":"(1) (가) SHAP. SHAP은 기준값과 최종 예측값의 차이를 항목별 기여도로 나누고, 기여도를 모두 더하면 최종 예측값과 정확히 맞는다. 그래서 '소득이 몇 점, 연체가 몇 점만큼 결과에 영향을 주었다'처럼 항목별로 소명하기에 알맞다.<br>(나) Grad-CAM. Grad-CAM은 CNN의 마지막 합성곱층의 특징 맵과 기울기를 이용해, 예측에 중요하게 쓰인 이미지 영역을 열지도로 표시한다. X-ray에서 AI가 어느 부위를 보고 폐렴으로 판단했는지 확인할 수 있다.<br>(다) LIME. LIME은 입력을 조금씩 바꿔 넣고 출력의 변화만 관찰하므로 모델의 내부 구조를 몰라도 쓸 수 있다(모델 불문). 텍스트에서는 단어를 지우거나 바꾸며 예측의 변화를 보고, 특정 예측 하나를 설명한다.<br>(2) LIME은 설명하려는 입력 주변에서 값을 조금씩 바꾼 데이터를 만들고, 원본과 가까운 데이터일수록 큰 가중치를 주어 단순한 모델로 근사한다. 그래서 그 설명은 해당 예측 주변에서만 유효하다. 환자 K의 예측에서 나이가 중요했더라도, 다른 환자나 모델 전체에서 나이가 가장 중요하다고 말할 수는 없다. 또 근사 모델의 계수는 블랙박스 내부의 실제 계수가 아니다.<br>(3) Grad-CAM은 모델이 주목한 위치만 표시한다. 열지도가 폐 영역에 나타나도 그 위치의 어떤 특징을 왜 폐렴의 근거로 삼았는지는 알 수 없다. 폐 영역을 보았더라도 잘못된 특징을 근거로 판단했을 수 있다. 따라서 열지도만으로 진단이 옳다고 입증할 수 없으며, 의사의 판단이나 다른 검사 결과와 함께 참고 자료로 써야 한다."},{"n":19,"t":"c","ch":"9차시","title":"개념 병목 모델","q":"개념 병목 모델이 그늘진 얼룩말 사진을 '말'로 잘못 판단했다. 이때 '줄무늬 있음'의 개념 점수는 0.20이었다.<br>(1) 사람이 이 오류를 찾고 그 영향을 확인하는 과정을 서술하시오.<br>(2) 개념 병목 모델의 단점을 두 가지 쓰시오.<br>(3) 개념 병목 모델과 LIME, SHAP은 설명을 얻는 시점이 어떻게 다른지 쓰시오.","tb":"","a":"(1) 개념 병목 모델은 최종 판단 전에 '줄무늬 있음', '다리 4개' 같은 개념 점수를 먼저 예측하므로 사람이 중간 과정을 확인할 수 있다.<br>① 사람이 원본 사진에 줄무늬가 분명히 있는데 '줄무늬 있음' 점수가 0.20으로 낮게 예측된 것을 찾는다. 그늘 때문에 줄무늬를 제대로 인식하지 못한 것으로 볼 수 있다.<br>② 입력 사진은 그대로 두고 이 개념 점수를 사진에 맞게(예: 0.95) 고친다.<br>③ 고친 개념 점수로 최종 판단을 다시 계산해, 판단이 '얼룩말'로 바뀌는지 확인한다. 바뀌면 이 개념의 오류가 잘못된 판단의 원인이었음이 확인된다.<br>이때 점수는 원하는 결과를 얻으려고 임의로 바꾸지 않고, 원본에서 확인되는 특징을 근거로 고친다.<br>(2) 첫째, 쓸 개념을 사람이 미리 정하고 학습 자료마다 개념별 정답을 일일이 표시해야 하므로 시간과 비용이 많이 든다. 둘째, 판단에 필요한 개념을 목록에서 빠뜨리면 모델이 그 단서를 쓸 수 없어 성능이 떨어질 수 있다.<br>(3) 개념 병목 모델은 설계와 학습 단계부터 판단이 개념 층을 거치도록 만들어진다. 설명이 모델 구조 안에 들어 있는 셈이다. LIME과 SHAP은 학습이 끝난 블랙박스 모델은 그대로 두고, 예측이 나온 뒤에 그 근거를 분석하는 사후 설명이다."}];
+
+// 핵심어: 모범 답안에서 꼭 들어가야 할 말. 하나의 칸은 [보이는 이름, 같은 뜻으로 인정할 말들…] (띄어쓰기 · 대소문자 무시)
+const KEYS = {
+  1: [['사람이 규칙을 만든다', '사람'], ['지식 베이스'], ['IF-THEN', 'if then', '만약'], ['추론 엔진'], ['데이터에서 학습', '데이터', '학습'], ['판단(평가) 기준', '판단 기준', '평가 기준'], ['딥블루 = 규칙 기반', '규칙 기반'], ['알파고 = 기계학습', '기계학습', '머신러닝'], ['기보 · 자기 대국', '기보', '자기 대국']],
+  2: [['반례 A (접힌 귀 · 털 없음)', '스코티시', '스핑크스', '접힌', '접혀', '털이 없', '털이 거의'], ['반례 B (여우 · 인형)', '여우', '스라소니', '인형'], ['폴라니의 역설', '폴라니'], ['말할 수 있는 것보다 더 많이 안다', '더 많이 안다'], ['암묵지'], ['기계학습이 알맞다', '기계학습', '머신러닝']],
+  3: [['조합 폭발'], ['경우의 수'], ['바둑 10^170', '10^170', '10의 170'], ['모라벡의 역설', '모라벡'], ['사람에게 쉬운 일은 컴퓨터에 어렵다', '사람에게 쉬운', '컴퓨터에 어렵'], ['세금 · 이자 계산', '세금', '이자'], ['절차가 명확', '명확', '정해져'], ['정확', '오차'], ['설명할 수']],
+  4: [['데이터 준비'], ['학습'], ['규칙 도출'], ['예측'], ['일반화'], ['학습에 쓰지 않은 새 데이터', '새 데이터', '새로운 데이터', '학습에 쓰지 않은'], ['(가) 회귀', '회귀'], ['(나) (다) 분류', '분류'], ['y가 범주 → 분류', '범주'], ['연속된 숫자 → 회귀', '연속']],
+  5: [['a = 3', 'a=3'], ['b = 1', 'b=1', 'b=4−3=1', 'b=4-3=1'], ['y = 3x + 1', 'y=3x+1'], ['검산', '13'], ['x = 10 → 31', '31']],
+  6: [['변인 통제'], ['a = 2', 'a=2'], ['b = 20', 'b=20'], ['c = 15', 'c=15'], ['y = 2x₁ + 20x₂ + 15', '2x₁+20x₂+15', '2x1+20x2+15'], ['105분', '105']],
+  7: [['튜링: 행동 · 대화 능력', '행동', '대화 능력'], ['구별하지 못하면', '구별'], ['존 설', '존설', '설(Searle)'], ['의미의 이해', '이해', '의미'], ['규칙집'], ['반론: 시스템 전체', '시스템 전체', '시스템']],
+  8: [['① 미리 알려 주지 않은 기준', '알려 주지 않은', '알려주지 않은', '미리'], ['② 이름 · 신호', '이름', '신호'], ['다른 기계도 같은 의미', '다른 기계', '공유'], ['③ 처음 보는 데이터', '처음 보는', '새로운 데이터'], ['37수는 공유 X (② 불충족)', '공유하지', '②'], ['해석한 것은 사람', '사람']],
+  9: [['AI ⊃ 머신러닝 ⊃ 딥러닝', '⊃', '포함'], ['규칙 기반 AI (전문가 시스템)', '규칙 기반', '전문가 시스템'], ['결정트리', '결정 트리'], ['목적: 분류 · 예측 / 새 콘텐츠', '콘텐츠', '생성'], ['특징과 레이블의 관계', '레이블'], ['확률 분포'], ['출력: 레이블 · 숫자 / 텍스트 · 이미지', '텍스트', '이미지'], ['판별: 스팸 필터 · 얼굴 인식', '스팸', '얼굴'], ['생성: ChatGPT · 그림', 'chatgpt', '그림']],
+  11: [['지도: X와 정답 y', '정답'], ['비지도: 입력 X만', '입력'], ['정확도'], ['MSE'], ['찾은 구조 · 쓸모', '구조', '쓸모'], ['(가) 이상 탐지', '이상 탐지', '이상탐지'], ['(나) 연관 규칙', '연관 규칙'], ['(다) 군집화', '군집화'], ['(라) 차원 축소', '차원 축소'], ['분석 목적', '목적'], ['특징 선택', '특징'], ['군집 개수 k', '군집 개수', '개수'], ['해석', '의미']],
+  12: [['√((x₁−x₂)² + (y₁−y₂)²)', '유클리드', '√'], ['B–c1 = √2 ≈ 1.41', '1.41', '√2'], ['B–c2 = √13 ≈ 3.61', '3.61', '√13'], ['B → 군집1', '군집1'], ['새 c1 = (1, 2)', '(1,2)'], ['새 c2 = (6.75, 2)', '(6.75,2)', '6.75'], ['C–c1 = 2', '=2'], ['C–c2 = 3.75', '3.75'], ['c2가 오른쪽으로 이동', '이동']],
+  13: [['k = 군집 개수', '군집의 개수', '군집 개수'], ['means = 평균 위치', '평균'], ['① 준비', '준비'], ['② 배정', '배정'], ['③ 이동', '이동'], ['④ 반복', '반복'], ['배정이 바뀌지 않으면 멈춤', '바뀌지 않', '수렴'], ['초기 중심점'], ['여러 번 실행', '여러 번'], ['J가 가장 작은 결과', 'J'], ['의미 해석 · 이름 붙이기', '해석', '이름']],
+  15: [['내부 값(가중치)은 볼 수 있음', '가중치', '내부 값'], ['판단 근거로 해석하기 어렵다', '해석'], ['① 이유를 알 수 없다 (대출 거절)', '이유', '대출'], ['② 높은 확신으로 틀린다 (판다 → 긴팔원숭이)', '확신', '판다', '긴팔원숭이', '거북'], ['③ 엉뚱한 단서 (늑대 · 허스키 → 눈)', '단서', '늑대', '허스키']],
+  18: [['(가) SHAP', 'shap'], ['기여도의 합 = 최종 예측', '기여도'], ['(나) Grad-CAM', 'grad-cam', 'gradcam'], ['열지도'], ['(다) LIME', 'lime'], ['모델 불문 (내부 구조 몰라도)', '모델 불문', '내부 구조'], ['입력 주변에서만 유효', '주변', '지역'], ['위치만 표시', '위치'], ['왜 근거인지는 모름', '왜'], ['참고 자료', '참고', '의사']],
+  19: [['줄무늬 점수 0.20 이 낮음', '0.20', '줄무늬'], ['개념 점수를 고친다 (0.95)', '고친', '고쳐', '수정', '0.95'], ['다시 계산', '다시'], ['얼룩말로 바뀌는지', '얼룩말'], ['단점 ① 개념 정하기 · 표시 비용', '비용', '미리 정', '일일이'], ['단점 ② 개념 빠뜨리면 성능 ↓', '빠뜨', '누락', '성능'], ['설계 · 학습 단계부터', '설계', '학습 단계'], ['LIME · SHAP = 사후 설명', '사후']]
+};
+
+// AICE 모의고사 2회 (PDF 그대로). code 의 {{3-1}} 은 빈칸, given 은 문제에 주어진 코드, ans 는 정답 코드.
+// need: 코드 작성 자동 확인 — 띄어쓰기를 빼고 " 를 ' 로 바꾼 뒤 [이름, 들어 있어야 할 글자(하나만 있으면 됨)…]
+const AICE = [
+  { sec: '데이터 분석 (30점)' },
+  { n: 1, type: '코드 작성', pts: 6, title: '라이브러리 불러오기', p: 'pandas를 별칭 pd로, numpy를 별칭 np로 불러오세요.', ul: [],
+    need: [['import pandas as pd', 'importpandasaspd'], ['import numpy as np', 'importnumpyasnp']],
+    ans: "import pandas as pd\nimport numpy as np", ex: 'import 라이브러리 as 별칭 형식으로 씁니다.' },
+  { n: 2, type: '코드 작성', pts: 6, title: '데이터 불러오기', p: 'signal_data.csv를 읽어 df에 저장하고, 마지막 5개 행을 출력하세요.', ul: ['데이터프레임 변수명 : df', 'csv 파일은 문제지와 같은 경로에 있습니다', '마지막 행은 tail() 함수로 확인합니다'],
+    need: [["df = pd.read_csv('signal_data.csv')", "df=pd.read_csv('signal_data.csv')", "df=pd.read_csv('./signal_data.csv')"], ['df.tail()', 'df.tail()', 'df.tail(5)']],
+    ans: "df = pd.read_csv('signal_data.csv')\ndf.tail()", ex: 'head()는 앞 5행, tail()은 뒤 5행을 보여 줍니다.' },
+  { n: 3, type: '빈칸 채우기', pts: 6, title: '데이터 요약과 결측치 확인', p: 'df의 기본 정보를 출력하고, 컬럼별 결측치 개수를 확인하도록 빈칸을 채우세요.', ul: ["빈칸 3-1, 3-2, 3-3에 들어갈 내용을 '답안3_1', '답안3_2', '답안3_3' 변수에 저장하세요", "예시) 답안3_0 = 'data'"],
+    code: "df.{{3-1}}()\nprint(df.{{3-2}}().{{3-3}}())", blanks: { '3-1': ['info'], '3-2': ['isnull', 'isna'], '3-3': ['sum'] },
+    ans: "df.info()\nprint(df.isnull().sum())\n\n답안3_1 = 'info'\n답안3_2 = 'isnull'\n답안3_3 = 'sum'", ex: 'isnull()은 결측치 위치를 True로 표시하고, sum()이 True의 개수를 컬럼별로 셉니다. Distance 컬럼에 결측치 2개가 있습니다.' },
+  { n: 4, type: '코드 작성', pts: 6, title: '요일별 이용 건수 시각화', p: 'seaborn의 countplot으로 출발 요일(Weekday)의 분포를 그리세요.', ul: ['대상 데이터프레임 : df', 'x축에 Weekday를 지정하세요', "가장 많이 이용한 요일의 값(숫자)을 '답안4' 변수에 저장하세요", '예시) 답안4 = 0'],
+    need: [['sns.countplot(', 'sns.countplot('], ["x='Weekday'", "x='Weekday'"], ['data=df', 'data=df', 'countplot(df']],
+    vals: { '답안4': ['3'] }, ans: "sns.countplot(data=df, x='Weekday')\n\n답안4 = 3", ex: '막대가 가장 높은 값이 3입니다 (목요일, 2,510건). 0=월요일이므로 3은 목요일입니다.' },
+  { n: 5, type: '코드 작성', pts: 6, title: '이동 거리와 평균시속의 관계', p: 'seaborn의 jointplot으로 이동 거리(Distance)와 평균시속(Speed_Per_Hour)의 관계를 그리세요.', ul: ['대상 데이터프레임 : df', 'X축에는 Distance, Y축에는 Speed_Per_Hour를 표시하세요', '그래프에서 평균시속이 비정상적으로 큰 점이 있는지 확인하세요'],
+    need: [['sns.jointplot(', 'sns.jointplot('], ["x='Distance'", "x='Distance'"], ["y='Speed_Per_Hour'", "y='Speed_Per_Hour'"], ['data=df', 'data=df', 'jointplot(df']],
+    ans: "sns.jointplot(data=df, x='Distance', y='Speed_Per_Hour')", ex: '평균시속이 300 근처인 점이 있습니다. 6번에서 이 이상치를 지웁니다.' },
+  { sec: '데이터 전처리 (30점)' },
+  { n: 6, type: '코드 작성', pts: 6, title: '이상치와 불필요한 컬럼 삭제', p: '평균시속 이상치를 지우고, 모델링에 쓰지 않을 컬럼을 삭제하세요.', ul: ['대상 데이터프레임 : df', 'Speed_Per_Hour가 300 이상인 행을 삭제하세요', "'RID', 'Time_Departure', 'Time_Arrival' 컬럼을 삭제하세요", '결과를 df_temp에 저장하세요', "df_temp의 행 개수를 '답안6' 변수에 저장하세요", '예시) 답안6 = 1234'],
+    need: [["Speed_Per_Hour < 300 (또는 >= 300 인 행 drop)", "['Speed_Per_Hour']<300", "['Speed_Per_Hour']>=300", '.Speed_Per_Hour<300', '.Speed_Per_Hour>=300'], ['df_temp =', 'df_temp='], ["'RID'", "'RID'"], ["'Time_Departure'", "'Time_Departure'"], ["'Time_Arrival'", "'Time_Arrival'"], ['axis=1 (또는 columns=)', 'axis=1', 'columns=', "axis='columns'"]],
+    vals: { '답안6': ['9999'] }, ans: "df_temp = df[df['Speed_Per_Hour'] < 300]\ndf_temp = df_temp.drop(['RID', 'Time_Departure', 'Time_Arrival'], axis=1)\nprint(len(df_temp))\n\n답안6 = 9999", ex: '300 이상인 행이 1개뿐이므로 10000행에서 9999행이 남습니다. 컬럼 삭제는 axis=1입니다.' },
+  { n: 7, type: '빈칸 채우기', pts: 6, title: '결측치 대체', p: 'Distance 컬럼의 결측치를 중앙값으로 채우도록 빈칸을 채우세요.', ul: ['대상 데이터프레임 : df_temp', "빈칸 7-1, 7-2에 들어갈 내용을 '답안7_1', '답안7_2' 변수에 저장하세요"],
+    code: "dist_median = df_temp['Distance'].{{7-1}}()\ndf_temp['Distance'] = df_temp['Distance'].{{7-2}}(dist_median)\nprint(df_temp.isnull().sum().sum())", blanks: { '7-1': ['median'], '7-2': ['fillna'] },
+    ans: "dist_median = df_temp['Distance'].median()\ndf_temp['Distance'] = df_temp['Distance'].fillna(dist_median)\nprint(df_temp.isnull().sum().sum())\n\n답안7_1 = 'median'\n답안7_2 = 'fillna'", ex: '결측치를 지우는 함수는 dropna(), 다른 값으로 채우는 함수는 fillna()입니다. 실행하면 0이 출력됩니다.' },
+  { n: 8, type: '빈칸 채우기', pts: 6, title: '원-핫 인코딩', p: 'Address1, Address2를 원-핫 인코딩하도록 빈칸을 채우세요. 첫 범주는 제거합니다.', ul: ['대상 데이터프레임 : df_temp, 결과 : df_preset', "빈칸 8-1, 8-2에 들어갈 내용을 '답안8_1', '답안8_2' 변수에 저장하세요", "df_preset의 컬럼 수를 '답안8_3' 변수에 저장하세요"],
+    code: "df_preset = pd.{{8-1}}(df_temp, {{8-2}}=['Address1', 'Address2'], drop_first=True)\nprint(df_preset.shape[1])", blanks: { '8-1': ['get_dummies'], '8-2': ['columns'] }, vals: { '답안8_3': ['80'] },
+    ans: "df_preset = pd.get_dummies(df_temp, columns=['Address1', 'Address2'],\n                           drop_first=True)\nprint(df_preset.shape[1])\n\n답안8_1 = 'get_dummies'\n답안8_2 = 'columns'\n답안8_3 = 80", ex: '숫자 컬럼 7개 + Address1 범주 4개에서 1개 제거한 3개 + Address2 범주 71개에서 1개 제거한 70개 = 80개입니다.' },
+  { n: 9, type: '코드 작성', pts: 6, title: '학습/검증 데이터 분리', p: '학습:검증 = 8:2로 데이터를 나누세요. X와 y는 제공됩니다.', ul: ['train_test_split()을 사용하세요', '결과는 X_train, X_valid, y_train, y_valid 순서로 저장하세요', 'test_size=0.2, random_state=42'],
+    given: "from sklearn.model_selection import train_test_split\nX = df_preset.drop('Time_Driving', axis=1)\ny = df_preset['Time_Driving']",
+    need: [['X_train, X_valid, y_train, y_valid = train_test_split(X, y, …)', 'X_train,X_valid,y_train,y_valid=train_test_split(X,y'], ['test_size=0.2', 'test_size=0.2', 'test_size=.2'], ['random_state=42', 'random_state=42']],
+    ans: "from sklearn.model_selection import train_test_split\nX = df_preset.drop('Time_Driving', axis=1)\ny = df_preset['Time_Driving']\nX_train, X_valid, y_train, y_valid = train_test_split(X, y, test_size=0.2,\n                                                      random_state=42)", ex: '반환 순서는 X_train, X_valid(=X_test), y_train, y_valid입니다.' },
+  { n: 10, type: '오류 정정', pts: 6, title: '스케일링', p: '검증 데이터에 fit_transform을 쓰면 데이터 누수가 생깁니다. 아래 코드의 오류를 정정하세요.', ul: ["스케일링된 검증 데이터의 최댓값을 반올림한 결과를 '답안10' 변수에 저장하세요", '예시) 답안10 = 12'],
+    fix: "from sklearn.preprocessing import StandardScaler\nscaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_valid = scaler.fit_transform(X_valid)\nprint(round(np.max(X_valid)))",
+    need: [['X_train = scaler.fit_transform(X_train)', 'X_train=scaler.fit_transform(X_train)'], ['X_valid = scaler.transform(X_valid)', 'X_valid=scaler.transform(X_valid)']], bad: [['검증 데이터에 fit_transform 이 남아 있어요', 'X_valid=scaler.fit_transform(X_valid)']],
+    vals: { '답안10': ['52'] }, ans: "from sklearn.preprocessing import StandardScaler\nscaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_valid = scaler.transform(X_valid)\nprint(round(np.max(X_valid)))\n\n답안10 = 52", ex: '학습 데이터로 구한 평균과 표준편차를 검증 데이터에 그대로 써야 하므로 transform()만 씁니다. 학습 데이터에 드물게 나온 지역 컬럼은 표준편차가 작아서 최댓값이 약 51.6이 되고, 반올림하면 52입니다.' },
+  { sec: 'AI 모델링 (40점)' },
+  { n: 11, type: '코드 작성', pts: 10, title: '머신러닝 모델 학습', p: 'LinearRegression과 RandomForestRegressor 모델을 만들고 학습하세요.', ul: ['LinearRegression 모델은 lr 변수에 저장하세요 (하이퍼파라미터 없음)', 'RandomForestRegressor(max_depth=5, random_state=42) 모델은 rf 변수에 저장하세요', '두 모델 모두 X_train, y_train으로 fit 하세요'],
+    given: "from sklearn.linear_model import LinearRegression\nfrom sklearn.ensemble import RandomForestRegressor",
+    need: [['lr = LinearRegression()', 'lr=LinearRegression()'], ['lr.fit(X_train, y_train)', 'lr.fit(X_train,y_train)'], ['rf = RandomForestRegressor(', 'rf=RandomForestRegressor('], ['max_depth=5', 'max_depth=5'], ['random_state=42', 'random_state=42'], ['rf.fit(X_train, y_train)', 'rf.fit(X_train,y_train)']],
+    ans: "from sklearn.linear_model import LinearRegression\nfrom sklearn.ensemble import RandomForestRegressor\nlr = LinearRegression()\nlr.fit(X_train, y_train)\nrf = RandomForestRegressor(max_depth=5, random_state=42)\nrf.fit(X_train, y_train)", ex: '모델 생성 → fit(학습 피처, 학습 레이블) 순서입니다.' },
+  { n: 12, type: '빈칸 채우기', pts: 10, title: '변수 중요도', p: '랜덤포레스트의 변수 중요도 상위 5개를 막대그래프로 그리도록 빈칸을 채우세요.', ul: ["빈칸 12-1, 12-2에 들어갈 내용을 '답안12_1', '답안12_2' 변수에 저장하세요", "가장 중요도가 높은 feature명을 '답안12_3' 변수에 저장하세요"],
+    code: "fi = pd.DataFrame({'feature': X.columns, 'importance': rf.{{12-1}}})\nfi = fi.{{12-2}}('importance', ascending=False)[:5]\nsns.barplot(x='importance', y='feature', data=fi)", blanks: { '12-1': ['feature_importances_'], '12-2': ['sort_values'] }, vals: { '답안12_3': ['Speed_Per_Hour'] },
+    ans: "fi = pd.DataFrame({'feature': X.columns, 'importance': rf.feature_importances_})\nfi = fi.sort_values('importance', ascending=False)[:5]\nsns.barplot(x='importance', y='feature', data=fi)\n\n답안12_1 = 'feature_importances_'\n답안12_2 = 'sort_values'\n답안12_3 = 'Speed_Per_Hour'", ex: 'Speed_Per_Hour(약 0.578), Distance(약 0.421) 순입니다. 실주행시간 = 거리 ÷ 속도 관계이므로 두 변수가 거의 전부를 설명합니다.' },
+  { n: 13, type: '코드 작성', pts: 10, title: '모델 성능 평가 (MAE)', p: '검증 데이터로 두 모델의 MAE를 구하고 출력하세요.', ul: ['lr의 MAE는 lr_mae, rf의 MAE는 rf_mae 변수에 저장하세요', 'mean_absolute_error(정답, 예측값) 형식으로 쓰세요', "MAE가 더 작은 모델 이름을 '답안13' 변수에 저장하세요", "예시) 답안13 = 'model'"],
+    given: "from sklearn.metrics import mean_absolute_error",
+    need: [['lr_mae = mean_absolute_error(y_valid, lr.predict(X_valid))', 'lr_mae=mean_absolute_error(y_valid,lr.predict(X_valid))'], ['rf_mae = mean_absolute_error(y_valid, rf.predict(X_valid))', 'rf_mae=mean_absolute_error(y_valid,rf.predict(X_valid))'], ['print(lr_mae, rf_mae)', 'print(']],
+    vals: { '답안13': ['RandomForest'] }, ans: "from sklearn.metrics import mean_absolute_error\nlr_mae = mean_absolute_error(y_valid, lr.predict(X_valid))\nrf_mae = mean_absolute_error(y_valid, rf.predict(X_valid))\nprint(lr_mae, rf_mae)\n\n답안13 = 'RandomForest'", ex: 'MAE는 오차의 절댓값 평균이므로 작을수록 좋습니다. lr 약 150.87 > rf 약 59.95이므로 RandomForest가 더 우수합니다.' },
+  { n: 14, type: '빈칸 채우기', pts: 10, title: '딥러닝 모델 학습과 학습 곡선', p: 'Sequential로 회귀 신경망을 만들고 EarlyStopping을 적용해 학습한 뒤, 학습 Loss와 검증 Loss를 그리도록 빈칸을 채우세요.', ul: ["빈칸 14-1 ~ 14-4에 들어갈 내용을 '답안14_1' ~ '답안14_4' 변수에 저장하세요", '이 문항은 tensorflow가 필요합니다. 실행 환경이 없으면 빈칸만 정확히 쓰세요'],
+    code: "from tensorflow.keras.models import Sequential\nfrom tensorflow.keras.layers import Dense\nfrom tensorflow.keras.callbacks import EarlyStopping\n\nmodel = {{14-1}}([\n    Dense(64, activation='relu', input_shape=(X_train.shape[1],)),\n    Dense(32, activation='relu'),\n    Dense(1, activation='linear')])\nestop = {{14-2}}(monitor='val_loss', patience=5)\nmodel.compile(optimizer='adam', loss='mse')\nhistory = model.fit(X_train, y_train, epochs=30, batch_size=128,\n                    validation_data=(X_valid, y_valid), callbacks=[estop])\n\nplt.plot(history.history['{{14-3}}'], label='loss')\nplt.plot(history.history['{{14-4}}'], label='val_loss')\nplt.legend()\nplt.show()",
+    blanks: { '14-1': ['Sequential'], '14-2': ['EarlyStopping'], '14-3': ['loss'], '14-4': ['val_loss'] },
+    ans: "model = Sequential([\n    Dense(64, activation='relu', input_shape=(X_train.shape[1],)),\n    Dense(32, activation='relu'),\n    Dense(1, activation='linear')])\nestop = EarlyStopping(monitor='val_loss', patience=5)\n…\nplt.plot(history.history['loss'], label='loss')\nplt.plot(history.history['val_loss'], label='val_loss')\n\n답안14_1 = 'Sequential'\n답안14_2 = 'EarlyStopping'\n답안14_3 = 'loss'\n답안14_4 = 'val_loss'", ex: "history.history는 에포크별 지표를 담은 딕셔너리입니다. 학습 손실의 키는 'loss', 검증 손실의 키는 'val_loss'입니다." }
+];
+
+// 코드 · 함수 정리: 모의고사 문항에 나온 것만
+const FUNCS = [
+  ['데이터 분석', [
+    ['import pandas as pd', 'pandas 를 pd 로 불러오기 (numpy 는 np)', '1'],
+    ["pd.read_csv('파일.csv')", 'csv 파일을 데이터프레임으로 읽기', '2'],
+    ['df.head() / df.tail()', '앞 5행 / 뒤 5행 보기', '2'],
+    ['df.info()', '컬럼 이름 · 개수 · 자료형 · 결측 아닌 개수 요약', '3'],
+    ['df.isnull().sum()', '컬럼별 결측치 개수 (isnull 이 True/False, sum 이 True 개수)', '3'],
+    ["sns.countplot(data=df, x='열')", '범주별 개수 막대그래프', '4'],
+    ["sns.jointplot(data=df, x='열', y='열')", '두 변수의 산점도 + 각 분포 (이상치 찾기)', '5']
+  ]],
+  ['데이터 전처리', [
+    ["df[df['열'] < 300]", '조건에 맞는 행만 남기기 (이상치 지우기)', '6'],
+    ["df.drop(['열1', '열2'], axis=1)", '컬럼 삭제 (axis=1 = 열, axis=0 = 행)', '6'],
+    ['len(df)', '행 개수', '6'],
+    ["df['열'].median() / .mean()", '중앙값 / 평균', '7'],
+    ["df['열'].fillna(값)", '결측치를 값으로 채우기 (지우기는 dropna())', '7'],
+    ["pd.get_dummies(df, columns=[…], drop_first=True)", '원-핫 인코딩, 첫 범주 빼기', '8'],
+    ['df.shape[1]', '컬럼 수 (shape[0] 은 행 수)', '8'],
+    ['train_test_split(X, y, test_size=0.2, random_state=42)', 'X_train, X_valid, y_train, y_valid 순서로 나눔', '9'],
+    ['scaler.fit_transform(X_train)', '학습 데이터: 평균 · 표준편차를 구하고 바꾸기', '10'],
+    ['scaler.transform(X_valid)', '검증 데이터: 학습 데이터 기준으로 바꾸기만 (fit 하면 데이터 누수)', '10']
+  ]],
+  ['AI 모델링', [
+    ['lr = LinearRegression()', '선형 회귀 모델 만들기', '11'],
+    ['RandomForestRegressor(max_depth=5, random_state=42)', '랜덤포레스트 회귀 모델', '11'],
+    ['model.fit(X_train, y_train)', '학습 (피처, 레이블)', '11'],
+    ['rf.feature_importances_', '변수 중요도 (끝에 _ 가 붙음)', '12'],
+    ["df.sort_values('열', ascending=False)", '내림차순 정렬', '12'],
+    ['model.predict(X_valid)', '예측값', '13'],
+    ['mean_absolute_error(정답, 예측값)', 'MAE — 오차 절댓값의 평균, 작을수록 좋음', '13'],
+    ['Sequential([Dense(…), …])', '층을 차례로 쌓는 신경망', '14'],
+    ["Dense(1, activation='linear')", '회귀의 출력층 (뉴런 1개)', '14'],
+    ["EarlyStopping(monitor='val_loss', patience=5)", '검증 손실이 5번 연속 좋아지지 않으면 멈춤', '14'],
+    ["model.compile(optimizer='adam', loss='mse')", '학습 방법 · 손실 함수 정하기', '14'],
+    ["history.history['loss'] / ['val_loss']", '에포크별 학습 손실 / 검증 손실', '14']
+  ]]
+];
+
+const COLS = [['RID', '경로ID'], ['Time_Departure', '출발시각'], ['Time_Arrival', '도착시각'], ['Distance', '이동 거리, 단위 (m)'], ['Time_Driving', '실주행시간(초)'], ['Speed_Per_Hour', '평균시속'], ['Address1', '주소1'], ['Address2', '주소2'], ['Weekday', '출발시각의 요일 (0=월 ~ 4=금)'], ['Hour', '출발시각의 시각'], ['Day', '출발시각의 날짜'], ['Signaltype', '경로의 신호등 개수']];
+
+// ---------- 기록 (기기에만) ----------
+const KEY = 'ai.v1';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+st.note = st.note || {}; st.memo = st.memo || {}; st.aice = st.aice || {}; st.ok = st.ok || {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const plain = (s) => String(s).toLowerCase().replace(/\s+/g, '').replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+
+// ---------- 탭 ----------
+function show(v) {
+  if (!['note', 'aice', 'func'].includes(v)) v = 'note';
+  st.view = v; save();
+  $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  ['note', 'aice', 'func'].forEach((k) => $('#v-' + k).classList.toggle('hide', k !== v));
+  document.documentElement.dataset.sec = v;
+}
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { show(b.dataset.v); window.scrollTo(0, 0); } });
+
+// ---------- 학습노트 서술형 ----------
+function keyHits(n, text) {
+  const t = plain(text);
+  return (KEYS[n] || []).map((k) => ({ name: k[0], hit: k.some((w) => t.includes(plain(w))) }));
+}
+function noteProg() {
+  const d = NOTES.filter((q) => st.memo[q.n]).length;
+  $('#noteProg').textContent = `외운 문제 ${d} / ${NOTES.length}`;
+}
+function renderNotes() {
+  const box = $('#v-note');
+  box.innerHTML = `<div class="bar"><span class="prog" id="noteProg"></span><span class="sp"></span>
+    <button id="nOnly" class="${st.nOnly ? 'on' : ''}">안 외운 것만</button><button id="nOpen">답안 모두 펼치기</button><button id="nClose">모두 접기</button></div>
+    <p class="lead">답을 먼저 써 보고 <b>핵심어 확인</b>을 누르면 모범 답안의 핵심어 중 무엇을 썼는지 보여 줘요 (글자로만 맞춰 보는 거라 참고만). 쓴 답은 이 기기에만 남아요.</p>` +
+    NOTES.map((q) => `<article class="card t${q.t}${st.memo[q.n] ? ' done' : ''}" data-n="${q.n}">
+      <p class="qh"><span class="no">${q.n}</span><span class="ch">${q.ch}</span><span>${q.title}</span><span class="sp"></span><label><input type="checkbox" class="memo" ${st.memo[q.n] ? 'checked' : ''}> 외웠어요</label></p>
+      <div class="qt">${q.q}${q.tb ? `<div style="overflow-x:auto"><table class="small">${q.tb}</table></div>` : ''}</div>
+      <textarea class="mine" placeholder="내 답 쓰기">${esc(st.note[q.n] || '')}</textarea>
+      <div class="acts"><button class="chk">핵심어 확인</button><button class="see">모범 답안 보기</button></div>
+      <div class="keys hide"></div>
+      <div class="ans hide"><div class="hd">모범 답안</div>${q.a}</div>
+    </article>`).join('');
+  noteProg(); applyOnly();
+}
+function applyOnly() { $$('#v-note .card').forEach((c) => c.classList.toggle('hide', !!st.nOnly && !!st.memo[c.dataset.n])); }
+function paintKeys(card) {
+  const n = +card.dataset.n, ks = keyHits(n, $('.mine', card).value), got = ks.filter((k) => k.hit).length;
+  const el = $('.keys', card);
+  el.innerHTML = `<span class="lbl">핵심어 ${got} / ${ks.length}</span>` + ks.map((k) => `<span class="k${k.hit ? ' hit' : ''}">${k.hit ? '✓ ' : ''}${esc(k.name)}</span>`).join('');
+  el.classList.remove('hide');
+}
+$('#v-note').addEventListener('click', (e) => {
+  const t = e.target, card = t.closest('.card');
+  if (t.id === 'nOpen' || t.id === 'nClose') { $$('#v-note .ans').forEach((a) => a.classList.toggle('hide', t.id === 'nClose')); $$('#v-note .see').forEach((b) => b.textContent = t.id === 'nOpen' ? '모범 답안 접기' : '모범 답안 보기'); return; }
+  if (t.id === 'nOnly') { st.nOnly = !st.nOnly; save(); t.classList.toggle('on', st.nOnly); applyOnly(); return; }
+  if (!card) return;
+  if (t.classList.contains('chk')) paintKeys(card);
+  if (t.classList.contains('see')) { const a = $('.ans', card), open = a.classList.toggle('hide'); t.textContent = open ? '모범 답안 보기' : '모범 답안 접기'; if (!open) paintKeys(card); }
+});
+$('#v-note').addEventListener('input', (e) => {
+  const card = e.target.closest('.card');
+  if (e.target.classList.contains('mine')) { st.note[card.dataset.n] = e.target.value; save(); if (!$('.keys', card).classList.contains('hide')) paintKeys(card); }
+});
+$('#v-note').addEventListener('change', (e) => {
+  if (!e.target.classList.contains('memo')) return;
+  const card = e.target.closest('.card'), n = card.dataset.n;
+  if (e.target.checked) st.memo[n] = 1; else delete st.memo[n];
+  save(); card.classList.toggle('done', e.target.checked); noteProg();
+  if (st.nOnly && e.target.checked) setTimeout(applyOnly, 400);
+});
+
+// ---------- AICE ----------
+const normCode = (s) => String(s).replace(/#[^\n]*/g, '').replace(/\s+/g, '').replace(/"/g, "'");
+const normBlank = (s) => String(s).trim().replace(/^['"]|['"]$/g, '').replace(/^\./, '').replace(/\(\)$/, '').trim();
+const normVal = (s) => String(s).trim().replace(/^['"]|['"]$/g, '').replace(/^답안\S*\s*=\s*/, '').replace(/^['"]|['"]$/g, '').replace(/,/g, '').trim().toLowerCase();
+function codeHtml(q, rec) {
+  let h = esc(q.code);
+  return h.replace(/\{\{([\d-]+)\}\}/g, (m, k) => `<input data-b="${k}" value="${esc((rec.b || {})[k] || '')}" placeholder="빈칸 ${k}" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:${Math.max(10, (q.blanks[k][0] || '').length + 3)}ch">`);
+}
+function aiceScore() {
+  let s = 0, d = 0; const all = AICE.filter((q) => q.n);
+  all.forEach((q) => { if (st.ok[q.n]) { s += q.pts; d++; } });
+  $('#aiceProg').textContent = `맞힌 문제 ${d} / ${all.length} · ${s}점 / 100점`;
+}
+function renderAice() {
+  const box = $('#v-aice');
+  box.innerHTML = `<div class="box"><b>내비게이션 주행데이터를 이용한 실주행시간 예측</b> <span style="color:var(--dim);font-size:13px">· 도메인 운송 · 총 14문항 100점</span>
+      <p class="lead" style="margin:6px 0 8px">A사 서비스개발팀은 내비게이션 이용자의 주행데이터를 활용해 목적지까지의 실주행시간(Time_Driving)을 예측하는 모델을 만들려고 합니다. 모든 답안은 1~3줄의 짧은 코드로 작성합니다. 문항에 변수명이 제시된 경우 반드시 그 변수명을 쓰세요.</p>
+      <details><summary style="cursor:pointer;font-size:13.5px;font-weight:700">데이터 컬럼 설명 (signal_data.csv)</summary><table class="cols">${COLS.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td></tr>`).join('')}</table></details></div>
+    <div class="bar"><span class="prog" id="aiceProg"></span><span class="sp"></span><button id="aReset">모두 지우기</button></div>
+    <p class="lead">빈칸 · 답안 값은 글자로 채점해요. 코드 작성은 띄어쓰기 · 따옴표 종류를 빼고 꼭 들어가야 할 코드가 있는지만 봐요 — 다르게 써도 맞는 코드면 정답과 비교한 뒤 <b>맞게 썼어요</b>를 누르세요.</p>` +
+    AICE.map((q) => {
+      if (q.sec) return `<div class="sec">${q.sec}</div>`;
+      const rec = st.aice[q.n] || {};
+      let work = '';
+      if (q.code) work = `<pre>${codeHtml(q, rec)}</pre>`;
+      else {
+        if (q.given) work += `<pre>${esc(q.given)}</pre>`;
+        const init = rec.c != null ? rec.c : (q.fix || '');
+        work += `<textarea class="code" spellcheck="false" autocapitalize="off" placeholder="# 여기에 답안코드를 작성하세요." rows="${Math.max(3, (init.match(/\n/g) || []).length + 2)}">${esc(init)}</textarea>`;
+      }
+      if (q.vals) work += `<div class="vals">${Object.keys(q.vals).map((k) => `<label>${k} = <input data-v="${k}" value="${esc((rec.v || {})[k] || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`).join('')}</div>`;
+      return `<article class="card" data-n="${q.n}">
+        <p class="qh"><span class="no">${String(q.n).padStart(2, '0')}</span><span class="chip">${q.type}</span><span class="pt">${q.pts}점</span><span>${q.title}</span><span class="sp"></span><span class="st"></span></p>
+        <div class="qt"><b>${esc(q.p)}</b>${q.ul.length ? `<ul>${q.ul.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}</div>
+        ${work}
+        <div class="acts"><button class="pri go">확인</button><button class="see">정답 보기</button>${q.code ? '' : '<button class="own hide">맞게 썼어요</button>'}${q.fix ? '<button class="rs">처음 코드로</button>' : ''}</div>
+        <div class="res"></div>
+        <div class="ans hide"><div class="hd">정답</div><pre class="ok">${esc(q.ans)}</pre><p class="expl"><b>해설</b> · ${esc(q.ex)}</p></div>
+      </article>`;
+    }).join('');
+  $$('#v-aice .card').forEach((c) => { const n = +c.dataset.n; if (st.ok[n]) markCard(c, true); });
+  aiceScore();
+}
+function markCard(card, ok) { $('.qh .st', card).innerHTML = ok ? '<span style="color:var(--ok)">✓ 맞힘</span>' : ''; }
+function gradeAice(card) {
+  const n = +card.dataset.n, q = AICE.find((x) => x.n === n), rec = st.aice[n] || {};
+  const lines = []; let all = true, codeMiss = false;
+  if (q.blanks) for (const k in q.blanks) {
+    const inp = $(`input[data-b="${k}"]`, card), ok = q.blanks[k].includes(normBlank(inp.value));
+    inp.classList.toggle('good', ok); inp.classList.toggle('bad', !ok);
+    if (!ok) { all = false; lines.push(`빈칸 ${k}${inp.value.trim() ? '이 달라요' : '을 비웠어요'}`); }
+  }
+  if (q.need) {
+    const c = normCode($('textarea', card).value);
+    for (const r of q.need) if (!r.slice(1).some((w) => c.includes(normCode(w)))) { codeMiss = true; lines.push(`코드에 없음: <code>${esc(r[0])}</code>`); }
+    for (const r of q.bad || []) if (r.slice(1).some((w) => c.includes(normCode(w)))) { codeMiss = true; lines.push(esc(r[0])); }
+    if (codeMiss) all = false;
+  }
+  if (q.vals) for (const k in q.vals) {
+    const inp = $(`input[data-v="${k}"]`, card), ok = q.vals[k].map((v) => v.toLowerCase()).includes(normVal(inp.value));
+    inp.classList.toggle('good', ok); inp.classList.toggle('bad', !ok);
+    if (!ok) { all = false; lines.push(`${k} ${inp.value.trim() ? '값이 달라요' : '을 쓰지 않았어요'}`); }
+  }
+  if (all) st.ok[n] = 1; else delete st.ok[n];
+  save(); markCard(card, all); aiceScore();
+  $('.res', card).innerHTML = all ? '<span class="good">✓ 맞았어요</span>' : `<span class="${codeMiss && lines.length === 1 ? 'mid' : 'bad'}">✗ 다시 볼 곳</span><ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`;
+  const own = $('.own', card); if (own) own.classList.toggle('hide', all || !codeMiss);
+}
+function saveAice(card) {
+  const n = +card.dataset.n, rec = st.aice[n] = st.aice[n] || {};
+  const ta = $('textarea', card); if (ta) rec.c = ta.value;
+  $$('input[data-b]', card).forEach((i) => { (rec.b = rec.b || {})[i.dataset.b] = i.value; });
+  $$('input[data-v]', card).forEach((i) => { (rec.v = rec.v || {})[i.dataset.v] = i.value; });
+  save();
+}
+$('#v-aice').addEventListener('input', (e) => { const c = e.target.closest('.card'); if (c) saveAice(c); });
+$('#v-aice').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); gradeAice(e.target.closest('.card')); }
+  if (e.key === 'Tab' && e.target.matches('textarea.code') && !e.shiftKey) { e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText('    ', s, t.selectionEnd, 'end'); saveAice(t.closest('.card')); }
+});
+$('#v-aice').addEventListener('click', (e) => {
+  const t = e.target, card = t.closest('.card');
+  if (t.id === 'aReset') { if (!confirm('AICE 모의고사에 쓴 답과 맞힌 기록을 모두 지울까요?')) return; st.aice = {}; st.ok = {}; save(); renderAice(); return; }
+  if (!card) return;
+  const n = +card.dataset.n;
+  if (t.classList.contains('go')) gradeAice(card);
+  if (t.classList.contains('see')) { const a = $('.ans', card), open = a.classList.toggle('hide'); t.textContent = open ? '정답 보기' : '정답 접기'; }
+  if (t.classList.contains('own')) { st.ok[n] = 1; save(); markCard(card, true); aiceScore(); t.classList.add('hide'); $('.res', card).innerHTML = '<span class="good">✓ 맞은 걸로 했어요</span>'; }
+  if (t.classList.contains('rs')) { const q = AICE.find((x) => x.n === n), ta = $('textarea', card); ta.value = q.fix; saveAice(card); }
+});
+
+// ---------- 코드 · 함수 정리 ----------
+function renderFunc() {
+  $('#v-func').innerHTML = `<p class="lead">AICE 모의고사 2회에 나온 코드만 모았어요. 오른쪽 숫자는 문항 번호예요.</p>` +
+    FUNCS.map(([h, rows]) => `<div class="sec">${h}</div><div class="box" style="padding:4px 8px"><table class="fn">${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2]}번</td></tr>`).join('')}</table></div>`).join('');
+}
+
+renderNotes(); renderAice(); renderFunc(); show(st.view);
+</script>
+<script>
+// 공부 탭 안에서: 높이를 내용에 맞춰 부모의 iframe 을 늘립니다 (chem.html 과 같음)
+if (window.AI_EMBED) {
+  const frame = window.frameElement;
+  const root = document.scrollingElement || document.documentElement;
+  const fit = () => {
+    if (!frame) return;
+    const b = document.body, r = b.getBoundingClientRect();
+    const h = Math.ceil(r.bottom + root.scrollTop + (parseFloat(getComputedStyle(b).marginBottom) || 0)) + 'px';
+    if (frame.style.height !== h) frame.style.height = h;
+    if (root.scrollTop) root.scrollTop = 0;
+  };
+  new ResizeObserver(fit).observe(document.body);
+  window.addEventListener('load', fit);
+  setInterval(fit, 1000);
+  fit();
+}
+</script>
+<script src="learn-track.js" defer></script>
+</body></html>

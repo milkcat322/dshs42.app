@@ -1608,6 +1608,10 @@ const LEARN_SUBJECTS = [
   { id: "chem", name: "일반화학", course: ["일반화학1", "일반화학2"], parts: [
     { id: "chem", name: "xyz 퀴즈", sub: "학번으로 x · y · z 를 넣은 Q1~Q20 답 · 풀이 확인 (결합 · 열역학 제1법칙 · 엔트로피)", page: "chem.html" },
   ] },
+  // 인공지능정보: 기말 = AI 기초 학습노트 [문제 20] (10 · 14 · 16 · 17 · 20 빼고) + AICE 모의고사 2회 (ai.html)
+  { id: "ai", name: "인공지능정보", course: "인공지능정보", parts: [
+    { id: "ai", name: "기말 문제", sub: "학습노트 서술형 15문항 (핵심어 확인) · AICE 모의고사 2회 14문항 (빈칸 · 코드 채점) · 함수 정리", page: "ai.html" },
+  ] },
 ];
 const LEARN_KEY = "dshs-learn-subject";   // 마지막으로 본 파트 id. 과목마다 마지막 파트는 dshs-learn-subject-<과목 id>
 // 이 학생이 듣는 과목만 (시간표에 수강 과목이 없으면 — 명단에 없는 계정 — 모두 보여 줌)
