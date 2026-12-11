@@ -94,6 +94,21 @@ pre { margin: 6px 0; background: var(--code); color: var(--codetx); border-radiu
 pre.ok { background: var(--codeok); }
 pre input { font: inherit; color: #1b1b28; background: #ffd75e; border: 0; border-radius: 4px; padding: 0 4px; width: 9ch; }
 pre input.good { background: #7fe0b0; } pre input.bad { background: #ff9c9c; }
+pre.lns { padding: 8px 8px; white-space: normal; }
+pre.lns input { display: block; width: 100%; box-sizing: border-box; color: var(--codetx); background: rgba(255,255,255,.06); border: 1px dashed rgba(255,255,255,.18); border-radius: 5px; padding: 3px 6px; margin: 2px 0; font: inherit; }
+pre.lns input:focus { background: rgba(255,255,255,.12); outline: 2px solid var(--ac); outline-offset: -1px; }
+.out { margin: 8px 0 2px; border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; background: var(--card); }
+.out .ohd { font-size: 12.5px; font-weight: 800; color: var(--dim); margin-bottom: 4px; }
+.out .ohd span { font-weight: 500; margin-left: 4px; }
+.out .otx { margin: 4px 0; background: #11131b; }
+.out .otb { overflow-x: auto; margin: 4px 0; }
+.out .otb table { border-collapse: collapse; font-size: 12px; white-space: nowrap; }
+.out .otb th, .out .otb td { border: 1px solid var(--border); padding: 3px 7px; text-align: right; }
+.out .otb thead th { background: var(--surface); }
+.out .oim { display: block; max-width: min(100%, 520px); height: auto; border-radius: 8px; background: #fff; margin: 4px 0; }
+.out .onote { margin: 4px 0 0; font-size: 13px; color: var(--dim); }
+.out .oerr { font-size: 13.5px; color: var(--bad); }
+.out .oerr ul { margin: 4px 0; padding-left: 20px; color: var(--text); }
 .vals { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 8px 0 2px; font-size: 13.5px; }
 .vals label { display: flex; gap: 6px; align-items: center; }
 .vals input { font: inherit; font-size: 13.5px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 4px 8px; width: 12ch; }
@@ -229,6 +244,9 @@ const KEYS = {
 
 // AICE 모의고사 2회 (PDF 그대로). code 의 {{3-1}} 은 빈칸, given 은 문제에 주어진 코드, ans 는 정답 코드.
 // need: 코드 작성 자동 확인 — 띄어쓰기를 빼고 " 를 ' 로 바꾼 뒤 [이름, 들어 있어야 할 글자(하나만 있으면 됨)…]
+// ▶ 실행 결과: 데이터(signal_data.csv)가 공개되어 있지 않아 브라우저에서 직접 돌릴 수 없으므로,
+// 선생님 ipynb(AICE_모의고사_2회_정답해설)의 정답 코드 셀에 저장된 출력을 그대로 보여 준다. 그림은 ai-img/aice-q<번호>.webp.
+const RUN_OUT = {"1":{"note":"출력 없음 — pandas(pd) · numpy(np)를 불러왔어요."},"2":{"html":"<div> <table border=\"1\" class=\"dataframe\"> <thead> <tr style=\"text-align: right;\"> <th></th> <th>RID</th> <th>Time_Departure</th> <th>Time_Arrival</th> <th>Distance</th> <th>Time_Driving</th> <th>Speed_Per_Hour</th> <th>Address1</th> <th>Address2</th> <th>Weekday</th> <th>Hour</th> <th>Day</th> <th>Signaltype</th> </tr> </thead> <tbody> <tr> <th>9995</th> <td>router-84875df7fc-scxcj-7-54933587-0</td> <td>05:38:47</td> <td>05:51:42.160000</td> <td>10807.0</td> <td>774.018982</td> <td>50.263884</td> <td>경기도</td> <td>평택시</td> <td>3</td> <td>5</td> <td>23</td> <td>4.0</td> </tr> <tr> <th>9996</th> <td>router-84875df7fc-scxcj-7-68273662-0</td> <td>16:08:39</td> <td>16:33:52.275000</td> <td>6270.0</td> <td>1511.703003</td> <td>14.931504</td> <td>서울특별시</td> <td>서초구</td> <td>1</td> <td>16</td> <td>28</td> <td>17.0</td> </tr> <tr> <th>9997</th> <td>router-84875df7fc-b5nxc-5-8232889-0</td> <td>08:25:22</td> <td>08:40:26.182000</td> <td>10484.0</td> <td>890.312988</td> <td>42.392283</td> <td>경기도</td> <td>안산시 단원구</td> <td>1</td> <td>8</td> <td>21</td> <td>21.0</td> </tr> <tr> <th>9998</th> <td>router-84875df7fc-52vz8-6-53906748-0</td> <td>06:49:59</td> <td>06:55:01.087000</td> <td>6529.0</td> <td>300.302002</td> <td>78.269208</td> <td>경기도</td> <td>성남시 분당구</td> <td>4</td> <td>6</td> <td>24</td> <td>10.0</td> </tr> <tr> <th>9999</th> <td>router-84875df7fc-scxcj-3-24830357-0</td> <td>23:09:24</td> <td>23:25:32.432000</td> <td>7976.0</td> <td>969.362000</td> <td>29.621132</td> <td>서울특별시</td> <td>마포구</td> <td>4</td> <td>23</td> <td>24</td> <td>6.0</td> </tr> </tbody> </table> </div>"},"3":{"text":"<class 'pandas.DataFrame'>\nRangeIndex: 10000 entries, 0 to 9999\nData columns (total 12 columns):\n #   Column          Non-Null Count  Dtype  \n---  ------          --------------  -----  \n 0   RID             10000 non-null  str    \n 1   Time_Departure  10000 non-null  str    \n 2   Time_Arrival    10000 non-null  str    \n 3   Distance        9998 non-null   float64\n 4   Time_Driving    10000 non-null  float64\n 5   Speed_Per_Hour  10000 non-null  float64\n 6   Address1        10000 non-null  str    \n 7   Address2        10000 non-null  str    \n 8   Weekday         10000 non-null  int64  \n 9   Hour            10000 non-null  int64  \n 10  Day             10000 non-null  int64  \n 11  Signaltype      10000 non-null  float64\ndtypes: float64(4), int64(3), str(5)\nmemory usage: 937.6 KB\nRID               0\nTime_Departure    0\nTime_Arrival      0\nDistance          2\nTime_Driving      0\nSpeed_Per_Hour    0\nAddress1          0\nAddress2          0\nWeekday           0\nHour              0\nDay               0\nSignaltype        0\ndtype: int64"},"4":{"img":"aice-q4.webp"},"5":{"img":"aice-q5.webp"},"6":{"text":"9999"},"7":{"text":"0"},"8":{"text":"80"},"9":{"note":"출력 없음 — X_train · X_valid · y_train · y_valid 네 변수가 만들어졌어요."},"10":{"text":"52"},"11":{"text":"RandomForestRegressor(max_depth=5, random_state=42)","note":"두 모델을 학습했어요. 셀 마지막 줄(rf.fit)의 결과가 이렇게 나와요."},"12":{"img":"aice-q12.webp"},"13":{"text":"150.86725512656415 59.95043971382165"},"14":{"note":"tensorflow 가 필요한 문항이라 선생님 ipynb 에도 실행 결과가 없어요. 빈칸이 맞는지만 확인했어요."}};
 const AICE = [
   { sec: '데이터 분석 (30점)' },
   { n: 1, type: '코드 작성', pts: 6, title: '라이브러리 불러오기', p: 'pandas를 별칭 pd로, numpy를 별칭 np로 불러오세요.', ul: [],
@@ -414,7 +432,7 @@ function renderAice() {
       <p class="lead" style="margin:6px 0 8px">A사 서비스개발팀은 내비게이션 이용자의 주행데이터를 활용해 목적지까지의 실주행시간(Time_Driving)을 예측하는 모델을 만들려고 합니다. 모든 답안은 1~3줄의 짧은 코드로 작성합니다. 문항에 변수명이 제시된 경우 반드시 그 변수명을 쓰세요.</p>
       <details><summary style="cursor:pointer;font-size:13.5px;font-weight:700">데이터 컬럼 설명 (signal_data.csv)</summary><table class="cols">${COLS.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td></tr>`).join('')}</table></details></div>
     <div class="bar"><span class="prog" id="aiceProg"></span><span class="sp"></span><button id="aReset">모두 지우기</button></div>
-    <p class="lead">빈칸 · 답안 값은 글자로 채점해요. 코드 작성은 띄어쓰기 · 따옴표 종류를 빼고 꼭 들어가야 할 코드가 있는지만 봐요 — 다르게 써도 맞는 코드면 정답과 비교한 뒤 <b>맞게 썼어요</b>를 누르세요.</p>` +
+    <p class="lead"><b>▶ 실행</b>을 누르면 코드 · 빈칸이 맞을 때 실행 결과(출력 · 그래프)가 나와요 — 문제의 데이터(signal_data.csv)가 공개되어 있지 않아 선생님 ipynb 에 저장된 결과를 보여 주는 거예요. 그 결과를 보고 답안 값을 채우세요. 빈칸 · 답안 값은 글자로 채점해요. 코드 작성은 띄어쓰기 · 따옴표 종류를 빼고 꼭 들어가야 할 코드가 있는지만 봐요 — 다르게 써도 맞는 코드면 정답과 비교한 뒤 <b>맞게 썼어요</b>를 누르세요.</p>` +
     AICE.map((q) => {
       if (q.sec) return `<div class="sec">${q.sec}</div>`;
       const rec = st.aice[q.n] || {};
@@ -423,14 +441,16 @@ function renderAice() {
       else {
         if (q.given) work += `<pre>${esc(q.given)}</pre>`;
         const init = rec.c != null ? rec.c : (q.fix || '');
-        work += `<textarea class="code" spellcheck="false" autocapitalize="off" placeholder="# 여기에 답안코드를 작성하세요." rows="${Math.max(3, (init.match(/\n/g) || []).length + 2)}">${esc(init)}</textarea>`;
+        if (q.fix) work += `<pre class="lns">${init.split('\n').map((l, i) => `<input data-l="${i}" value="${esc(l)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`).join('')}</pre>`;
+        else work += `<textarea class="code" spellcheck="false" autocapitalize="off" placeholder="# 여기에 답안코드를 작성하세요." rows="${Math.max(3, (init.match(/\n/g) || []).length + 2)}">${esc(init)}</textarea>`;
       }
       if (q.vals) work += `<div class="vals">${Object.keys(q.vals).map((k) => `<label>${k} = <input data-v="${k}" value="${esc((rec.v || {})[k] || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`).join('')}</div>`;
       return `<article class="card" data-n="${q.n}">
         <p class="qh"><span class="no">${String(q.n).padStart(2, '0')}</span><span class="chip">${q.type}</span><span class="pt">${q.pts}점</span><span>${q.title}</span><span class="sp"></span><span class="st"></span></p>
         <div class="qt"><b>${esc(q.p)}</b>${q.ul.length ? `<ul>${q.ul.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}</div>
         ${work}
-        <div class="acts"><button class="pri go">확인</button><button class="see">정답 보기</button>${q.code ? '' : '<button class="own hide">맞게 썼어요</button>'}${q.fix ? '<button class="rs">처음 코드로</button>' : ''}</div>
+        <div class="acts"><button class="run">▶ 실행</button><button class="pri go">확인</button><button class="see">정답 보기</button>${q.code ? '' : '<button class="own hide">맞게 썼어요</button>'}${q.fix ? '<button class="rs">처음 코드로</button>' : ''}</div>
+        <div class="out hide"></div>
         <div class="res"></div>
         <div class="ans hide"><div class="hd">정답</div><pre class="ok">${esc(q.ans)}</pre><p class="expl"><b>해설</b> · ${esc(q.ex)}</p></div>
       </article>`;
@@ -439,20 +459,43 @@ function renderAice() {
   aiceScore();
 }
 function markCard(card, ok) { $('.qh .st', card).innerHTML = ok ? '<span style="color:var(--ok)">✓ 맞힘</span>' : ''; }
-function gradeAice(card) {
-  const n = +card.dataset.n, q = AICE.find((x) => x.n === n), rec = st.aice[n] || {};
-  const lines = []; let all = true, codeMiss = false;
+function codeOf(card) {
+  const ta = $('textarea', card); if (ta) return ta.value;
+  const ls = $$('pre.lns input', card); return ls.length ? ls.map((i) => i.value).join('\n') : null;
+}
+// 빈칸 · 코드가 맞는지 (답안 값은 빼고). 틀린 곳 목록을 돌려준다.
+function codeIssues(card, q, paint) {
+  const lines = []; let codeMiss = false;
   if (q.blanks) for (const k in q.blanks) {
     const inp = $(`input[data-b="${k}"]`, card), ok = q.blanks[k].includes(normBlank(inp.value));
-    inp.classList.toggle('good', ok); inp.classList.toggle('bad', !ok);
-    if (!ok) { all = false; lines.push(`빈칸 ${k}${inp.value.trim() ? '이 달라요' : '을 비웠어요'}`); }
+    if (paint) { inp.classList.toggle('good', ok); inp.classList.toggle('bad', !ok); }
+    if (!ok) lines.push(`빈칸 ${k}${inp.value.trim() ? '이 달라요' : '을 비웠어요'}`);
   }
   if (q.need) {
-    const c = normCode($('textarea', card).value);
+    const c = normCode(codeOf(card) || '');
     for (const r of q.need) if (!r.slice(1).some((w) => c.includes(normCode(w)))) { codeMiss = true; lines.push(`코드에 없음: <code>${esc(r[0])}</code>`); }
     for (const r of q.bad || []) if (r.slice(1).some((w) => c.includes(normCode(w)))) { codeMiss = true; lines.push(esc(r[0])); }
-    if (codeMiss) all = false;
   }
+  return { lines, codeMiss };
+}
+function runAice(card) {
+  const n = +card.dataset.n, q = AICE.find((x) => x.n === n), o = RUN_OUT[n] || {}, box = $('.out', card);
+  const { lines } = codeIssues(card, q, false);
+  box.classList.remove('hide');
+  if (lines.length) {
+    box.innerHTML = `<div class="ohd">실행 결과</div><div class="oerr">코드가 정답과 달라 실행 결과를 보여 줄 수 없어요.<ul>${lines.map((l) => `<li>${l}</li>`).join('')}</ul>다르게 썼지만 맞는 코드라면 <b>정답 보기</b>와 비교해 보세요.</div>`;
+    return;
+  }
+  let h = '';
+  if (o.text) h += `<pre class="otx">${esc(o.text)}</pre>`;
+  if (o.html) h += `<div class="otb">${o.html}</div>`;
+  if (o.img) h += `<a href="ai-img/${o.img}" target="_blank" rel="noopener"><img class="oim" src="ai-img/${o.img}" alt="${n}번 실행 결과 그래프"></a>`;
+  if (o.note) h += `<p class="onote">${esc(o.note)}</p>`;
+  box.innerHTML = `<div class="ohd">실행 결과 <span>선생님 ipynb 의 출력</span></div>${h || '<p class="onote">출력 없음</p>'}${q.vals ? '<p class="onote">이 결과를 보고 답안 값을 채우세요.</p>' : ''}`;
+}
+function gradeAice(card) {
+  const n = +card.dataset.n, q = AICE.find((x) => x.n === n), rec = st.aice[n] || {};
+  const { lines, codeMiss } = codeIssues(card, q, true); let all = !lines.length;
   if (q.vals) for (const k in q.vals) {
     const inp = $(`input[data-v="${k}"]`, card), ok = q.vals[k].map((v) => v.toLowerCase()).includes(normVal(inp.value));
     inp.classList.toggle('good', ok); inp.classList.toggle('bad', !ok);
@@ -465,13 +508,14 @@ function gradeAice(card) {
 }
 function saveAice(card) {
   const n = +card.dataset.n, rec = st.aice[n] = st.aice[n] || {};
-  const ta = $('textarea', card); if (ta) rec.c = ta.value;
+  const c = codeOf(card); if (c != null) rec.c = c;
   $$('input[data-b]', card).forEach((i) => { (rec.b = rec.b || {})[i.dataset.b] = i.value; });
   $$('input[data-v]', card).forEach((i) => { (rec.v = rec.v || {})[i.dataset.v] = i.value; });
   save();
 }
-$('#v-aice').addEventListener('input', (e) => { const c = e.target.closest('.card'); if (c) saveAice(c); });
+$('#v-aice').addEventListener('input', (e) => { const c = e.target.closest('.card'); if (!c) return; saveAice(c); if (!e.target.matches('input[data-v]')) $('.out', c).classList.add('hide'); });
 $('#v-aice').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.matches('pre.lns input')) { e.preventDefault(); const nx = e.target.nextElementSibling; if (nx) nx.focus(); return; }
   if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); gradeAice(e.target.closest('.card')); }
   if (e.key === 'Tab' && e.target.matches('textarea.code') && !e.shiftKey) { e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText('    ', s, t.selectionEnd, 'end'); saveAice(t.closest('.card')); }
 });
@@ -481,9 +525,10 @@ $('#v-aice').addEventListener('click', (e) => {
   if (!card) return;
   const n = +card.dataset.n;
   if (t.classList.contains('go')) gradeAice(card);
+  if (t.classList.contains('run')) runAice(card);
   if (t.classList.contains('see')) { const a = $('.ans', card), open = a.classList.toggle('hide'); t.textContent = open ? '정답 보기' : '정답 접기'; }
   if (t.classList.contains('own')) { st.ok[n] = 1; save(); markCard(card, true); aiceScore(); t.classList.add('hide'); $('.res', card).innerHTML = '<span class="good">✓ 맞은 걸로 했어요</span>'; }
-  if (t.classList.contains('rs')) { const q = AICE.find((x) => x.n === n), ta = $('textarea', card); ta.value = q.fix; saveAice(card); }
+  if (t.classList.contains('rs')) { const q = AICE.find((x) => x.n === n), ls = $$('pre.lns input', card), f = q.fix.split('\n'); if (ls.length === f.length) ls.forEach((i, k) => { i.value = f[k]; }); else { delete (st.aice[n] || {}).c; save(); renderAice(); return; } saveAice(card); $('.out', card).classList.add('hide'); }
 });
 
 // ---------- 서술형 답안 이해 ----------
