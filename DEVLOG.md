@@ -7786,3 +7786,14 @@ sw.js
 - `/private/tmp/claude-501/s/487204664877/scratchpad/note/build.mjs`
 - `/Users/banminji/Desktop/dshs-study를 위한 필기 모음/팽창률 필기 정리/만든 파일/style.css`
 - `/Users/banminji/Desktop/dshs-study를 위한 필기 모음/팽창률 필기 정리/만든 파일/build.mjs`
+
+## 2026-12-11 17:50–17:56 · 팽창률 손필기 사진을 같은 배치의 HTML 한 장으로 다시 정리
+
+`session b714edf6` · 개발 sxcrxta · 요청 2회
+
+### 목표
+- 팽창률 손필기 사진을 해당 구역별로 보기 좋게 다시 적어, 결과를 HTML로 띄워 보기
+### 한 일
+- 필기 사진을 구역별로 확대해 글자와 수식을 읽음
+- 읽은 내용을 사이트의 '팽창률 3' 노트와 대조함
+- 원본과 같은 배치의 HTML 한 장을 만드는 작업을 진행함 (git에 "팽창률 손필기를 HTML 한 장으로 다시 정리하고 배치 개선" 커밋 있음)
