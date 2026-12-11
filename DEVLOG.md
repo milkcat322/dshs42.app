@@ -7527,3 +7527,19 @@ sw.js
 - 중간 변수를 거치는 경로마다 항이 하나씩 생기고 모두 더함
 - `Df`는 `g(t)`의 값에서, `Dg`는 `t`에서 계산
 - 편미분 존재만으로는 부족하고 `f`, `g`가 미분가능해야 함
+
+## 2026-12-11 13:59 · 미로 BFS 코드 `No Path` 버그 원인 찾기
+
+### 목표
+- 붙여 넣은 C++ BFS 미로 솔버(`solve`)가 뭐가 문제인지 확인
+
+### 한 일
+- Claude가 코드를 검토해 BFS 방문 검사 줄의 버그와 첫 줄 `#include` 누락을 짚음
+- 나머지 부분(범위 검사, 벽 검사, `dist`·`arrow` 기록, 경로 복원, `S`·`G` 찾기)은 프린트 정답 코드와 같은 동작이라고 확인
+
+### 해결한 문제
+- 어떤 입력이든 `No Path` 출력 → `if (board[nex_x][nex_y]!=NOTIN) continue;`에서 `dist` 대신 `board`를 검사함. `board`의 글자는 `NOTIN`(-1)이 아니라 모든 칸이 `continue`됨 → `if (dist[nex_x][nex_y]!=NOTIN) continue;`로 고치라고 안내
+- 컴파일 오류 → 첫 줄 `include <iostream>`에 `#` 누락(붙여 넣을 때 잘린 것이면 문제없음) → `#include <iostream>`
+
+### 배운 점
+- BFS의 방문 여부는 입력 보드(`board`)가 아니라 거리 배열(`dist`)로 확인해야 함
