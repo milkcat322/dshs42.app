@@ -539,6 +539,15 @@ input.ans.posin { width: 22em; max-width: 100%; }
 .linkbtn[hidden] { display: none; }
 /* ===== 여기부터 dshs+ 에 맞춘 것 (색 · 공부 탭 안) ===== */
 /* 단어 모음: 단어 분석 펼치기 */
+.wbs { display: flex; flex-direction: column; gap: 10px; }
+.wfl, .wfh { font-weight: 700; font-size: 14px; } .wfh .small { font-weight: 400; margin-left: 6px; }
+.wbqr { display: flex; gap: 8px; align-items: center; } .wbqr input.ans { flex: 1; min-width: 0; max-width: none; width: auto; } .wbqr .btn { flex: none; } .wbqr .btn[hidden] { display: none; }
+#wbres:empty { display: none; } #wbres { display: flex; flex-direction: column; gap: 10px; }
+.wbhit { background: var(--sunk); border: 1px solid var(--rule); border-radius: 11px; padding: 12px 14px 14px; } .wbno { margin: 0; }
+.wbrest .pills { margin-top: 6px; }
+.wfr { display: flex; gap: 6px 12px; align-items: baseline; } .wfr .wfl { flex: 0 0 6.2em; font-size: 13px; color: var(--ink-2); } .wfr .pills { flex: 1; min-width: 0; }
+.wfr.sub { padding-left: 12px; border-left: 2px solid var(--rule); } .wfr .pill .n { margin-left: 6px; font-size: 12px; opacity: .65; } .wfr .pill:disabled { opacity: .4; cursor: default; }
+@media (max-width: 520px) { .wfr { flex-direction: column; } .wfr .wfl { flex: none; } }
 table.wb td.has { cursor: pointer; }
 table.wb td.has:hover { background: var(--sunk); }
 table.wb td.open { background: var(--sunk); box-shadow: inset 0 -2px 0 var(--u1); }
@@ -1254,6 +1263,63 @@ function wmHtml(key) {
 // 단어 칸 → 분석 (4쪽까지는 WA, 5~6쪽은 WM). 펼친 칸은 st.wbOpen = 단어|예문
 const waKey = (it) => { const k = WORDS_KEY(it); return WM[k] ? k : !it[2] && WA[it[0]] ? k : null; };
 const waDetail = (k) => (WM[k] ? wmHtml(k) : waHtml(k.split('|')[0]));
+/* 단어 모음 · 단어 검색과 종류 검색. 분류는 위 분석(WA · WM)에서 그대로 읽음 → 단어를 더하면 저절로 들어감 */
+let wbQ = '', wbF = {};   // wbF = { top, 줄 이름: 고른 하위 분류 } (저장하지 않음)
+const WB_TREE = {
+  '단일어': [],
+  '파생어': [['pos', '접사의 위치', ['접두파생어', '접미파생어']], ['fn', '접사의 기능', ['한정적 접사', '지배적 접사']]],
+  '합성어': [['sy', '어순 · 배열', ['통사적', '비통사적'], { key: 'syt', l: '유형', o: {
+    '통사적': ['명사 + 명사', '관형사 + 명사', '관형사형 + 명사', '주어 + 서술어', '목적어 + 서술어', '부사어 + 서술어', '본용언 + 보조 용언'],
+    '비통사적': ['용언의 어간 + 명사', '부사 + 명사', '용언의 어간 + 용언의 어간'] } }],
+    ['rl', '의미 관계', ['대등', '종속', '융합']]],
+  '직접 구성 요소': [['ic', '결과', ['파생어인 합성어', '합성어인 합성어', '파생어인 파생어', '합성어인 파생어']]],
+  '다의어': [],
+  '동음이의어': [['so', '소리 · 표기', ['동형', '이형']], ['ab', '품사 · 형태', ['절대', '부분'], { key: 'abt', l: '같은 것', o: { '부분': ['품사만 같음', '형태만 같음', '둘 다 다름'] } }]],
+};
+function wbTags(it) {
+  const k = waKey(it), m = k && WM[k], a = k && !m && WA[it[0]], t = { top: [] };
+  if (m) {
+    if (m.t === DA) { t.top = ['다의어']; return t; }
+    const ab = typeof m.ab === 'string' ? m.ab : '';
+    t.top = ['동음이의어'];
+    t.so = ['동형', '이형'].filter((x) => String(m.so).startsWith(x));
+    t.ab = ['절대', '부분'].filter((x) => ab.includes(x + ' 동음이의어'));
+    t.abt = [['품사만', '품사만 같음'], ['형태만', '형태만 같음'], ['품사도 형태도 다름', '둘 다 다름']].filter((x) => ab.includes(x[0])).map((x) => x[1]);
+  } else if (a) {
+    const top = a.k.slice(0, 3); t.top = [top];
+    if (top === '파생어') { t.pos = [a.k.slice(5, -1)]; t.fn = [(a.af.match(/(한정적|지배적) 접사/) || [''])[0]]; }
+    if (top === '합성어') { const sy = a.sy.match(/^(비?통사적) · ([^—]+)/); if (sy) { t.sy = [sy[1]]; t.syt = [sy[2].trim()]; } t.rl = [a.rl.slice(0, 2)]; }
+    const ic = a.ic && a.ic.join(' ').match(/직접 구성 요소 중 하나가 (\S+어인 \S\S어)/); if (ic) { t.top.push('직접 구성 요소'); t.ic = [ic[1]]; }
+  }
+  return t;
+}
+let wbTagMap = null;
+const wbHit = (it, f) => { const t = (wbTagMap || (wbTagMap = new Map(WORDS.flatMap(([, ws]) => ws.map((w) => [w, wbTags(w)]))))).get(it); return Object.keys(f).every((k) => (t[k] || []).includes(f[k])); };
+function wbFilterHtml() {
+  const all = WORDS.flatMap((x) => x[1]), { top } = wbF;
+  // 숫자 = 다른 줄에서 고른 것까지 함께 맞는 단어 수
+  const pill = (key, v, drop) => { const f = Object.assign({}, wbF, { [key]: v }); if (drop) delete f[drop]; const n = all.filter((w) => wbHit(w, key === 'top' ? { top: v } : f)).length, on = wbF[key] === v;
+    return `<button type="button" class="pill" data-wf="${key}" data-v="${esc(v)}" aria-pressed="${on}"${n || on ? '' : ' disabled'}>${esc(v)}<span class="n">${n}</span></button>`; };
+  const row = (l, h, sub) => `<div class="wfr${sub ? ' sub' : ''}"><span class="wfl">${l}</span><div class="pills" role="group" aria-label="${l}">${h}</div></div>`;
+  let h = row('종류', `<button type="button" class="pill" data-wf="" aria-pressed="${!top}">전체<span class="n">${all.length}</span></button>` + Object.keys(WB_TREE).map((v) => pill('top', v)).join(''));
+  (top ? WB_TREE[top] : []).forEach(([key, l, o, ch]) => {
+    h += row(l, o.map((v) => pill(key, v, ch && ch.key)).join(''), 1);
+    const sub = ch && ch.o[wbF[key]]; if (sub) h += row(ch.l, sub.map((v) => pill(ch.key, v)).join(''), 2);
+  });
+  return h;
+}
+const wbNorm = (x) => x.replace(/[\s\-·/‘’'"]/g, '').toLowerCase();
+function wbFindHtml() {
+  const q = wbNorm(wbQ); if (!q) return '';
+  const parts = (it) => it[0].split('/').map(wbNorm), all = WORDS.flatMap((x) => x[1]);
+  const exact = all.filter((it) => parts(it).includes(q)), part = all.filter((it) => !exact.includes(it) && (parts(it).some((p) => p.includes(q)) || wbNorm(it[0]) === q));
+  if (!exact.length && !part.length) return `<p class="muted wbno">‘${esc(wbQ.trim())}’ — 단어 모음에 없는 단어예요. 기본형(예: 묻다)으로 찾아보세요.</p>`;
+  const show = exact.length ? exact : part.length === 1 ? part : [], rest = part.filter((it) => !show.includes(it));
+  const names = [...new Set(rest.map((it) => it[0]))];
+  return show.map((it) => `<div class="wbhit">${waKey(it) ? waDetail(waKey(it)) : `<b>${esc(it[0])}</b> ${esc(it[1])}`}</div>`).join('') +
+    (names.length ? `<div class="wbrest"><span class="small muted">${show.length ? '이 글자가 들어간 다른 단어' : `이 글자가 들어간 단어 ${names.length}개 — 누르면 분석이 나와요`}</span><div class="pills">${names.map((w) => `<button type="button" class="pill" data-wbgo="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>` : '');
+}
+const wbFind = () => { const r = $('#wbres'); if (r) { r.innerHTML = wbFindHtml(); $('[data-act="wbclr"]').hidden = !wbQ; } };
 function words() {
   const hide = !!st.wbHide, bm = st.wbBm || (st.wbBm = {}), only = !!st.wbOnly;
   const all = WORDS.reduce((x, [, ws]) => x + ws.length, 0), nb = WORDS.reduce((x, [, ws]) => x + ws.filter((w) => bm[WORDS_KEY(w)]).length, 0);
@@ -1262,7 +1328,7 @@ function words() {
     const has = waKey(it), open = has && st.wbOpen === has;
     return `<td data-wb${has ? ` data-wa="${esc(has)}" class="has${open ? ' open' : ''}"` : ''}><button type="button" class="wbm${on ? ' on' : ''}" data-wbm="${esc(key)}" aria-pressed="${on}" aria-label="북마크">${on ? '★' : '☆'}</button><span class="w${WORDS_IMP.has(key) ? ' imp' : ''}">${esc(w)}</span>${cx ? `<span class="cx">${esc(cx)}</span>` : ''}<span class="lb">${esc(lb)}</span>${has ? '<span class="wa-more" aria-hidden="true">분석 ▾</span>' : ''}</td>`; };
   const body = WORDS.map(([title, ws0]) => {
-    const ws = only ? ws0.filter((w) => bm[WORDS_KEY(w)]) : ws0; if (!ws.length) return '';
+    const ws = ws0.filter((w) => (!only || bm[WORDS_KEY(w)]) && wbHit(w, wbF)); if (!ws.length) return '';
     const rows = [];
     for (let i = 0; i < ws.length; i += 3) {
       const three = [0, 1, 2].map((j) => ws[i + j]);
@@ -1273,11 +1339,15 @@ function words() {
     return `<tr class="sec"><th colspan="3">${esc(title)} <span class="n">${ws.length}</span></th></tr>` + rows.join('');
   }).join('');
   return `<header class="phead"><div class="kicker u1">Ⅱ. 단어 · 1~6쪽</div><h1>단어 모음</h1><p>시험에 나올 수 있는 단어 ${all}개를 프린트 순서대로 모았어요. 여러 문제에 나오는 단어는 한 번만, 분류를 합쳐 적었어요.</p></header>
+    <div class="card wbs"><label class="wfl" for="wbq">단어 검색</label>
+      <div class="wbqr"><input id="wbq" class="ans" type="text" value="${esc(wbQ)}" placeholder="예: 메마르다, 쓰다, 늦잠" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><button type="button" class="btn small" data-act="wbclr"${wbQ ? '' : ' hidden'}>지우기</button></div>
+      <div id="wbres" aria-live="polite">${wbFindHtml()}</div></div>
+    <div class="card wbs"><div class="wfh">종류 검색 <span class="small muted">종류를 고르면 아래에 하위 분류가 나와요 · 한 번 더 누르면 풀려요</span></div>${wbFilterHtml()}</div>
     <div class="card wbc"><div class="wbbar"><button type="button" class="btn small" data-act="wbhide" aria-pressed="${hide}">${hide ? '분류 보이기' : '분류 가리기'}</button>
       <button type="button" class="btn small" data-act="wbonly" aria-pressed="${only}">${only ? '모두 보기' : `★ 북마크만 (${nb})`}</button>
       <span class="small muted wbleg"><span class="w imp">형광펜</span> = 선생님이 짚은 단어 ${nImp}개 · ☆ 를 누르면 북마크 (이 기기에 저장) · 단어를 누르면 분석이 펼쳐져요 (4쪽까지: 종류 · 어근과 접사 · 어간과 어미 · 합성 유형 · 의미 관계 · 직접 구성 요소 / 5~6쪽: 다의어 · 동음이의어 · 동형 · 이형 · 절대 · 부분)</span>
       ${hide ? '<span class="small muted">칸을 누르면 그 단어의 분류가 보여요</span>' : ''}</div>
-    ${body ? `<div class="wbw"><table class="wb${hide ? ' hide' : ''}"><colgroup><col><col><col></colgroup><tbody>${body}</tbody></table></div>` : '<p class="muted" style="margin:6px 0">아직 북마크한 단어가 없어요. 단어 칸의 ☆ 를 눌러 북마크하세요.</p>'}</div>`;
+    ${body ? `<div class="wbw"><table class="wb${hide ? ' hide' : ''}"><colgroup><col><col><col></colgroup><tbody>${body}</tbody></table></div>` : only && Object.keys(wbF).length && nb ? '<p class="muted" style="margin:6px 0">이 종류에는 북마크한 단어가 없어요.</p>' : '<p class="muted" style="margin:6px 0">아직 북마크한 단어가 없어요. 단어 칸의 ☆ 를 눌러 북마크하세요.</p>'}</div>`;
 }
 const MOCK_IDS = ['ag', 'af12', 'kd1', 'tg', 'rl', 'ic0', 'iw4', 'iw2', 'mn1', 'mn3', 'mn4', 'ss1'];
 /* ===================== 화면 (중간고사 웹과 같은 구조 · 클래스) ===================== */
@@ -1541,9 +1611,16 @@ function countMasked() {
 }
 function readInputs(root, into) { root.querySelectorAll('input.ans, textarea.ans').forEach((el) => { into[+el.dataset.k] = el.value; }); }
 
+document.addEventListener('input', (e) => { if (e.target.id === 'wbq') { wbQ = e.target.value; wbFind(); } });
 document.addEventListener('click', (e) => {
   const t = e.target;
   if (t.closest('[data-act="wbhide"]')) { st.wbHide = !st.wbHide; save(); render(); return; }
+  if (t.closest('[data-act="wbclr"]')) { wbQ = ''; const i = $('#wbq'); i.value = ''; wbFind(); i.focus(); return; }
+  const wg = t.closest('[data-wbgo]'); if (wg) { wbQ = $('#wbq').value = wg.dataset.wbgo; wbFind(); return; }
+  const wf = t.closest('[data-wf]'); if (wf) { const k = wf.dataset.wf, v = wf.dataset.v, on = k && wbF[k] === v;
+    if (!k || k === 'top') wbF = k && !on ? { top: v } : {};
+    else { if (on) delete wbF[k]; else wbF[k] = v; if (k === 'sy') delete wbF.syt; if (k === 'ab') delete wbF.abt; }
+    st.wbOpen = null; save(); render(); return; }
   if (t.closest('[data-act="wbonly"]')) { st.wbOnly = !st.wbOnly; save(); render(); return; }
   const ds = t.closest('[data-dmstep]'); if (ds) { st.dmStep = +ds.dataset.dmstep; save(); render(); return; }
   const dg = t.closest('[data-dmg]'); if (dg) { st.dmGrp = dg.dataset.dmg; save(); render(); return; }
