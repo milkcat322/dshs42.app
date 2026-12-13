@@ -590,7 +590,8 @@ table.wb tr.wadr td { background: var(--sunk); padding: 12px 14px 14px; }
   .step.cur .qlabel::after { content: '← 숫자 키'; font-size: 11.5px; font-weight: 600; color: var(--u1); }
 }
 .kbhint kbd { font: inherit; font-size: 11.5px; border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--sunk); color: var(--ink-2); }
-.next-row { align-items: center; }
+.next-row { align-items: center; flex-wrap: wrap; gap: 6px; }
+.next-row [data-act="pass"] { margin-right: 10px; }
 html.embed body { background-color: transparent; }
 html.embed .top { position: static; }
 html.embed body::before { display: none; }
@@ -969,7 +970,7 @@ const DIFF = ['다르', '다른', '다름', '달라'], SAME = ['같', '동일', 
 
 // 테스트 탭: 문제 id → 탭 · 묶음 (중간고사 웹처럼 활동별 탭 + 묶음 고르기)
 const TESTS = [
-  { k: 'def', l: '정의 서술', u: 'mix', un: 'Ⅱ. 단어 · Ⅲ. 문장', pg: '1~9', h1: '정의 서술', lead: '시험에서 뜻을 쓰거나 설명하라고 할 수 있는 용어들이에요. 프린트의 정의를 직접 써 보고 모범 답안과 비교하세요. 핵심어로 채점하니, 다르게 썼지만 뜻이 맞으면 ‘맞게 썼어요’를 누르세요.', groups: [['df1_', '어근 · 접사 · 어간 · 1쪽'], ['df2_', '단어의 종류 · 합성어 · 1쪽'], ['df3_', '구성 요소 · 단어의 의미 · 4~6쪽'], ['df4_', '문장 성분 · 7~9쪽']] },
+  { k: 'def', l: '정의 서술', u: 'mix', un: 'Ⅱ. 단어 · Ⅲ. 문장', pg: '1~9', h1: '정의 서술', lead: '시험에서 뜻을 쓰거나 설명하라고 할 수 있는 용어들이에요. 프린트의 정의를 직접 써 보고 모범 답안과 비교하세요. 핵심어로 채점하니, 다르게 썼지만 뜻이 맞으면 ‘맞은 걸로 하고 넘기기’를 누르세요.', groups: [['df1_', '어근 · 접사 · 어간 · 1쪽'], ['df2_', '단어의 종류 · 합성어 · 1쪽'], ['df3_', '구성 요소 · 단어의 의미 · 4~6쪽'], ['df4_', '문장 성분 · 7~9쪽']] },
   { k: 'affix', l: '접사 · 어간', u: 'u1', pg: '1', h1: '접사 분류 · 어근과 어간', lead: '1쪽 예시의 접사를 위치(접두 · 접미)와 기능(한정 · 지배)으로 나누고, 어근 · 접사와 어간 · 어미를 구분해요. 녹음: “핵심은 어근의 품사를 바꾸는 기능이 있느냐 없느냐”.', groups: [['af', '위치 · 기능 · 1쪽'], ['ag', '어근 · 어간 · 1쪽']] },
   { k: 'kind', l: '단어의 종류', u: 'u1', pg: '1~2', h1: '단어의 종류', lead: '단일어 · 파생어 · 합성어를 고르고, 2쪽 ‘성격이 다른 것 고르기’ 9문제를 풀어요. 2쪽은 프린트에 정답이 없어 개념으로 푼 답이에요.', groups: [['kd', '단일 · 파생 · 합성 · 1쪽'], ['p2_', '성격이 다른 것 · 2쪽']] },
   { k: 'comp', l: '합성어', u: 'u1', pg: '1·3', h1: '통사적 · 비통사적 합성어', lead: '“그렇지 않은 거를 기억하면 된다” — 비통사적 세 유형과 3쪽 탐구 활동, 어근 간의 의미 관계까지.', groups: [['sy', '통사 · 비통사 · 1쪽'], ['tg', '탐구 활동 · 3쪽'], ['rl', '의미 관계 · 필기']] },
@@ -1682,7 +1683,7 @@ function test(t) {
   if (round.done) return h + resultView(t, wrongs.length) + '</div>';
   const q = byId(round.ids[round.i]);
   h += `<div><div class="round-head"><div class="counter">${round.i + 1} / ${round.ids.length}</div><div class="progress"><div class="progress-fill" style="width:${round.i / round.ids.length * 100}%"></div></div><button type="button" class="linkbtn" data-act="finish">그만하고 결과 보기</button></div>
-    <div class="stage">${qcard(q, round.ans, round.res, kbCur())}${round.res ? `<div class="next-row"><span class="kbhint"><kbd>Enter</kbd></span>${t.k === 'def' && !round.res.ok && (round.ans[0] || '').trim() ? '<button type="button" class="btn" data-act="selfok">맞게 썼어요</button>' : ''}<button type="button" class="btn primary" data-act="next">${round.i + 1 < round.ids.length ? '다음 →' : '결과 보기'}</button></div>` : ''}</div></div></div>`;
+    <div class="stage">${qcard(q, round.ans, round.res, kbCur())}${round.res ? `<div class="next-row">${round.res.ok ? '' : '<button type="button" class="btn" data-act="pass">맞은 걸로 하고 넘기기</button>'}<span class="kbhint"><kbd>Enter</kbd></span><button type="button" class="btn primary" data-act="next">${round.i + 1 < round.ids.length ? '다음 →' : '결과 보기'}</button></div>` : ''}</div></div></div>`;
   return h;
 }
 function resultView(t, nw) {   // nw = 오답노트에 남은 문제 수
@@ -1708,9 +1709,10 @@ function mock() {
   const qs = exam.ids.map(byId);
   const items = qs.map((q, i) => {
     const a = exam.ans[q.id] || {}, r = exam.done ? gradeQ(q, a) : null;
+    if (r && exam.pass?.[q.id]) r.ok = true;
     if (r && r.ok) right++; else if (r && r.part) part++;
     return `<div class="examq ${unitOf(q)}${r ? (r.ok ? ' ok' : r.part ? ' part' : ' bad') : ''}" data-q="${q.id}"><div class="qhead"><span class="num">${i + 1}</span><span class="stem">${esc(q.q)}</span></div>${badges(q)}${passHtml(q)}${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}
-      ${ordOf(q, exam).map((k, at) => fieldHtml(q, q.f[k], k, a[k], r && r.gs[k], q.f.length > 1, undefined, at)).join('')}${r && q.x ? `<div class="exp">${esc(q.x)}</div>` : ''}</div>`;
+      ${ordOf(q, exam).map((k, at) => fieldHtml(q, q.f[k], k, a[k], r && r.gs[k], q.f.length > 1, undefined, at)).join('')}${r && q.x ? `<div class="exp">${esc(q.x)}</div>` : ''}${r && !r.ok ? '<div class="next-row"><button type="button" class="btn small" data-act="exampass">맞은 걸로 하기</button></div>' : ''}</div>`;
   }).join('');
   return `<header class="phead"><div class="kicker mix">Ⅱ · Ⅲ · 실제 시험처럼</div><h1>서술형 모의고사</h1><p>12문항 — 1~6쪽에서 11문항, 문장 성분에서 1문항. 서술형은 모범 답안의 핵심어로 채점해요 (부분 점수는 참고용).</p></header>` +
     (exam.done ? `<div class="card result"><div class="score">${right}<span> / ${qs.length} 정답 · 일부 맞음 ${part}</span></div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn primary" data-act="examreset">다시 풀기</button></div></div>` : '') +
@@ -1810,9 +1812,11 @@ document.addEventListener('click', (e) => {
     const q = byId(round.ids[round.i]); readInputs($('#main .qcard'), round.ans);
     round.res = gradeQ(q, round.ans); if (round.res.ok) round.right++;
     st.res[q.id] = round.res.ok; st.mine[q.id] = Object.assign({}, round.ans); save(); render(); toRound();
-  } else if (a === 'selfok') {   // 정의 서술: 핵심어와 다르게 썼지만 뜻이 맞을 때
-    round.res.ok = true; round.right++; st.res[round.ids[round.i]] = true; save(); render();
-  } else if (a === 'next') {
+  } else if (a === 'exampass') {   // 모의고사: 채점 뒤 틀린 문제를 맞은 걸로
+    const id = act.closest('[data-q]').dataset.q; (exam.pass ||= {})[id] = 1; st.res[id] = true; save(); render();
+  } else if (a === 'next' || a === 'pass') {
+    // 맞은 걸로 하고 넘기기: 틀렸어도 맞은 문제로 세고 오답노트에 넣지 않음 (다르게 썼지만 뜻이 맞을 때 · 잘못 눌렀을 때)
+    if (a === 'pass' && !round.res.ok) { round.res.ok = true; round.right++; st.res[round.ids[round.i]] = true; save(); }
     if (round.i + 1 < round.ids.length) { round.i++; round.ans = {}; round.res = null; round.cur = undefined; render(); toRound(); }
     else { round.done = true; render(); toTop(); }
   } else if (a === 'finish') { round.done = true; render(); }
