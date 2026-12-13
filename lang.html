@@ -1389,7 +1389,7 @@ function qcard(q, ans, res, cur) {
   const v = res && verdictHtml(q, ans, res);
   return `<div class="qcard ${unitOf(q)}">${badges(q)}<div class="ctx">${esc(q.q)}</div>${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}<div class="together">${q.f.map((f, k) => fieldHtml(q, f, k, ans[k], g && g[k], numbered, cur)).join('')}</div>` +
     (res ? `<div class="fb ${v.c}">${v.h}${q.x ? `<span class="why">${esc(q.x)}</span>` : ''}${typeof q.un === 'string' ? `<span class="pen">${esc(q.un)}</span>` : ''}</div>`
-      : `<div class="btn-row"><button type="button" class="btn primary" data-act="check">확인</button>${hasC ? `<span class="kbhint">숫자 키로 고르고 <kbd>Enter</kbd> 로 확인 · <kbd>⌫</kbd> 로 한 칸 되돌리기</span>` : ''}</div>`) + '</div>';
+      : `<div class="btn-row"><button type="button" class="btn primary" data-act="check">확인</button>${hasC ? `<span class="kbhint">숫자 키로 고르고 <kbd>Enter</kbd> 로 확인 · <kbd>⌫</kbd> 로 한 칸 되돌리기</span>` : q.f.some((f) => f.t === 'e') ? `<span class="kbhint"><kbd>Enter</kbd> 로 제출 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 로 줄바꿈</span>` : ''}</div>`) + '</div>';
 }
 
 /* ---------- 테스트: 라운드 ---------- */
@@ -1529,6 +1529,26 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('change', (e) => { const c = e.target.closest('[data-chk]'); if (c) { if (c.checked) st.chk[c.dataset.chk] = 1; else delete st.chk[c.dataset.chk]; save(); const n = EXAM.checklist.filter((_, i) => st.chk[i]).length; const el = $('.chk-count'); if (el) el.textContent = `${n} / ${EXAM.checklist.length}`; } });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.qcard input.ans') && round && !round.res) { e.preventDefault(); $('[data-act="check"]')?.click(); } });
+/* 서술 칸: Enter 로 제출 (뒤에 쓸 칸이 남았으면 그 칸으로) · Shift+Enter 는 줄바꿈.
+   한글은 마지막 글자를 조합하는 중에 Enter 를 누르면 isComposing 으로 들어오므로 조합이 끝난 뒤(compositionend) 제출하고,
+   브라우저에 따라 그 Enter 가 한 번 더 들어와 다음 문제로 넘어가 버리지 않게 잠깐(250ms) 막는다 */
+let enterAt = 0, enterWait = null;
+const enterBusy = () => performance.now() - enterAt < 250;
+function enterSubmit(ta) {
+  if (!round || round.res || !ta.isConnected) return;
+  enterAt = performance.now();
+  ta.value = ta.value.replace(/\n+$/, '');
+  const fs = [...document.querySelectorAll('#main .qcard .ans')], nx = fs[fs.indexOf(ta) + 1];
+  if (nx) nx.focus(); else $('[data-act="check"]')?.click();
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.code !== 'Enter' && e.code !== 'NumpadEnter') { enterWait = null; return; }
+  if (!e.target.matches('#main .qcard textarea.ans:not([readonly])') || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.isComposing || e.keyCode === 229) { enterWait = e.target; return; }
+  e.preventDefault(); enterWait = null;
+  if (!e.repeat && !enterBusy()) enterSubmit(e.target);
+});
+document.addEventListener('compositionend', (e) => { const ta = enterWait; enterWait = null; if (ta && ta === e.target) setTimeout(() => enterSubmit(ta), 0); });
 /* 문제 풀기: 숫자 키로 고르기 · Enter 로 확인 / 다음 · ⌫ 로 한 칸 되돌리기 */
 function kbFields() { const q = round && byId(round.ids[round.i]); return q ? q.f.map((f, k) => (f.t === 'c' ? k : -1)).filter((k) => k >= 0) : []; }
 // 지금 숫자 키가 들어갈 칸 (고르기 칸이 하나뿐이면 표시하지 않음: -1)
@@ -1545,10 +1565,14 @@ function kbMove(k, d) {   // k 칸을 고른 뒤(d = 1) 다음 고르기 칸으�
 document.addEventListener('keydown', (e) => {
   if (!round || round.done || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
   if (!$('#main .qcard') || $('#main .qcard').closest('[data-q]')) return;
-  if (e.target.matches('input, textarea, select')) return;   // 글을 쓰는 칸에서는 그대로
+  if (e.defaultPrevented) return;   // 서술 칸의 Enter 는 위에서 처리함
+  if (e.target.matches('input, textarea:not([readonly]), select')) return;   // 글을 쓰는 칸에서는 그대로 (채점 뒤 읽기 전용 칸은 Enter 로 다음)
   if (e.key === 'Enter') {
     e.preventDefault();
-    $(round.res ? '[data-act="next"]' : '[data-act="check"]')?.click();
+    if (e.repeat || enterBusy()) return;
+    const nx = !!round.res;
+    $(nx ? '[data-act="next"]' : '[data-act="check"]')?.click();
+    if (nx) { enterAt = performance.now(); const f = $('#main .qcard .ans'); if (f && !$('#main .qcard .pill[data-k]')) f.focus({ preventScroll: true }); }   // 쓰기 문제면 바로 이어서 쓰게
     return;
   }
   if (round.res) return;
