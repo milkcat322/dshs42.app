@@ -500,6 +500,7 @@ button.ccell.revealed .lbl { color: var(--ok); }
 .ncount[hidden] { display: none; }
 .notehead { display: flex; flex-direction: column; gap: 10px; }
 .notes { display: flex; flex-direction: column; gap: 12px; }
+.notego { align-items: center; margin-bottom: 14px; }
 .notecard { display: flex; flex-direction: column; gap: 10px; border-left: 4px solid var(--bad); }
 .notecard.solved { border-left-color: var(--ok); opacity: 0.92; }
 .nmeta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
@@ -850,6 +851,7 @@ const E = (l, m, k) => ({ t: 'e', l, m, k });
 const POSIT = ['접두사', '접미사'], FUNC = ['한정적 접사', '지배적 접사'], KIND = ['단일어', '파생어', '합성어'];
 const SYN = ['통사적', '비통사적'], REL = ['대등', '종속', '융합'], ROLE = ['주어', '서술어', '목적어', '보어', '관형어', '부사어', '독립어'];
 const CIR = ['①', '②', '③', '④', '⑤'];
+// mix: 1 = 줄(단어 · 예문)끼리 순서가 상관없는 문제 → 풀 때마다 줄 순서도 섞음 / no = 프린트의 문제 번호 (문제 순서를 섞으므로 문제 글이 아니라 쪽 배지에 적음)
 const Q = [];
 // 지문: 프린트 4 · 6쪽 지문 (사용자가 준 글 + 프린트와 다른 글자만 고침, ㉠ 밑줄). 문제의 ps = [지문, 1 이면 처음부터 펼침]
 //   지문을 봐야 풀 수 있는 문제는 펼쳐 두고, 지문에 답이 그대로 있는 문제는 접어 둔다
@@ -870,7 +872,7 @@ Q.push({ id: 'ag', u: 'form', pg: 1, q: '‘밟히다’를 어근과 접사로,
 Q.push({ id: 'ag2', u: 'form', pg: 1, q: '‘어근’과 ‘어간’은 각각 무엇을 설명할 때 쓰는 말인지 쓰시오.', f: [E('답', '어근은 단어의 형성 과정을 설명할 때 쓰는 말이고, 어간은 용언의 활용을 설명할 때 쓰는 말이다.', [['형성'], ['활용'], ['용언']])] });
 // 단어의 종류
 [[['나물', '먼지', '맨몸', '밤나무', '헛기침'], [0, 0, 1, 2, 1]], [['버섯', '새파랗다', '여닫다', '걸레질', '어른스럽다'], [0, 1, 2, 1, 1]], [['풋사과', '논밭', '덮개', '들것', '하늘'], [1, 2, 1, 2, 0]]].forEach(([ws, ks], i) =>
-  Q.push({ id: 'kd' + i, u: 'form', pg: 1, q: '각 단어가 단일어 · 파생어 · 합성어 중 무엇인지 고르시오.', f: ws.map((w, k) => C(w, KIND, KIND[ks[k]])),
+  Q.push({ id: 'kd' + i, mix: 1, u: 'form', pg: 1, q: '각 단어가 단일어 · 파생어 · 합성어 중 무엇인지 고르시오.', f: ws.map((w, k) => C(w, KIND, KIND[ks[k]])),
     x: '어근 하나뿐 → 단일어 / 어근 + 접사 → 파생어 / 어근 둘 이상 → 합성어' + (i === 2 ? ' · 하늘은 프린트에 없는 단어로 2쪽 문제 2에서 가져옴' : '') }));
 // 2쪽 문제 1~9 (정답이 프린트에 없어 개념으로 푼 답)
 [[['걸음', '오가다', '헛고생', '바느질', '기다랗다'], 1, '② 오가다만 합성어(오다 + 가다). 나머지는 파생어 — 걸음(걷- + -음), 헛고생(헛-), 바느질(바늘 + -질), 기다랗다(길- + -다랗-)'],
@@ -882,20 +884,20 @@ Q.push({ id: 'ag2', u: 'form', pg: 1, q: '‘어근’과 ‘어간’은 각각
  [['학생답다', '마소', '밤나무', '손목', '버섯전골'], 0, '① 학생답다만 파생어(학생 + -답-). 나머지는 합성어'],
  [['밤낮', '시나브로', '손수건', '온종일', '가난뱅이'], 1, '② 시나브로만 단일어. 나머지는 둘 이상의 형태소가 결합한 복합어 (가난뱅이 = 가난 + -뱅이)', '문장 속 밑줄 단어', ['시험이 코앞이라 _밤낮_으로 책을 본다.', '눈이 _시나브로_ 쌓여 마당이 하얘졌다.', '땀이 나서 _손수건_을 꺼냈다.', '비가 와서 _온종일_ 집에 있었다.', '놀부는 흥부를 _가난뱅이_라고 놀렸다.']],
  [['슬픔', '휘감았다', '맨발', '알부자', '팔다리'], 4, '⑤ 팔다리만 합성어(팔 + 다리, 대등). 나머지는 파생어 — 슬프- + -ㅁ, 휘-, 맨-, 알-', '문장 속 밑줄 단어', ['그는 _슬픔_을 감추지 못했다.', '목도리를 목에 _휘감았다_.', '아이가 _맨발_로 뛰어나왔다.', '그 가게 주인은 소문난 _알부자_이다.', '운동을 했더니 _팔다리_가 쑤신다.']]].forEach(([ws, a, x, note, sens], i) =>
-  Q.push({ id: 'p2_' + (i + 1), u: 'form', pg: 2, un: true, q: `문제 ${i + 1}. 단어의 성격이 다른 것을 고르시오.` + (note ? ` (${note})` : ''), ctx: sens ? sens.map((s, k) => CIR[k] + ' ' + s.replace(/_(.+?)_/, '<u>$1</u>')).join('<br>') : ws.map((w, k) => CIR[k] + ' ' + w).join('　'), f: [C('답', ws.map((w, k) => CIR[k] + ' ' + w), CIR[a] + ' ' + ws[a])], x }));
+  Q.push({ id: 'p2_' + (i + 1), u: 'form', pg: 2, no: `문제 ${i + 1}`, un: true, q: `단어의 성격이 다른 것을 고르시오.` + (note ? ` (${note})` : ''), ctx: sens ? sens.map((s, k) => CIR[k] + ' ' + s.replace(/_(.+?)_/, '<u>$1</u>')).join('<br>') : ws.map((w, k) => CIR[k] + ' ' + w).join('　'), f: [C('답', ws.map((w, k) => CIR[k] + ' ' + w), CIR[a] + ' ' + ws[a])], x }));
 // 통사적 · 비통사적
 [[['돌다리', '들것', '새해', '부슬비', '날뛰다'], [0, 1, 0, 1, 1]], [['늙은이', '꺾쇠', '힘들다', '산들바람', '오르내리다'], [0, 1, 0, 1, 1]], [['본받다', '검버섯', '앞서다', '척척박사', '굶주리다'], [0, 1, 0, 1, 1]], [['돌아가다', '덮밥', '첫사랑', '누비옷', '굳세다'], [0, 1, 0, 1, 1]]].forEach(([ws, ks], i) =>
-  Q.push({ id: 'sy' + i, u: 'form', pg: 1, q: '통사적 합성어인지 비통사적 합성어인지 고르시오.', f: ws.map((w, k) => C(w, SYN, SYN[ks[k]])), x: '비통사적 세 유형만 기억: 용언의 어간 + 명사(관형사형 어미 생략), 부사 + 명사, 용언의 어간 + 용언의 어간(연결 어미 생략). 나머지는 통사적' }));
+  Q.push({ id: 'sy' + i, mix: 1, u: 'form', pg: 1, q: '통사적 합성어인지 비통사적 합성어인지 고르시오.', f: ws.map((w, k) => C(w, SYN, SYN[ks[k]])), x: '비통사적 세 유형만 기억: 용언의 어간 + 명사(관형사형 어미 생략), 부사 + 명사, 용언의 어간 + 용언의 어간(연결 어미 생략). 나머지는 통사적' }));
 Q.push({ id: 'tg', u: 'form', pg: 3, q: '<탐구 활동> 각 쌍에서 통사적 합성어와 비통사적 합성어를 고르고, 비통사적인 이유를 쓰시오.', ctx: '분류 기준: 우리말의 일반적인 어순이나 단어 배열과 같으면 통사적, 어긋나면 비통사적', f: [
   C('큰아버지 · 늦잠 · 덮밥 — 통사적', ['큰아버지', '늦잠', '덮밥'], '큰아버지'), E('이유 1', '늦잠, 덮밥은 용언의 어간(늦-, 덮-)이 관형사형 어미 없이 바로 명사와 결합하였다.', [['어간'], ['관형사형', '어미'], ['명사']]),
   C('새해 · 부슬비 — 비통사적', ['새해', '부슬비'], '부슬비'), E('이유 2', '부슬비는 부사(부슬)가 명사(비)를 꾸미고 있어, 명사를 관형사가 꾸미는 일반적 배열에 어긋난다.', [['부사'], ['명사']]),
   C('알아보다 · 뛰놀다 — 비통사적', ['알아보다', '뛰놀다'], '뛰놀다'), E('이유 3', '뛰놀다는 용언의 어간(뛰-)과 어간(놀-) 사이에 연결 어미가 없다. 알아보다는 연결 어미 ‘-아’가 있다.', [['연결', '어미'], ['어간', '생략', '없']])],
   x: '큰아버지(관형사형 + 명사), 새해(관형사 + 명사), 알아보다(본용언 + 보조 용언)는 통사적' });
-Q.push({ id: 'rl', u: 'form', pg: 1, q: '합성어를 어근 간의 의미 관계에 따라 분류하시오.', f: [['논밭', 0], ['팔다리', 0], ['돌다리', 1], ['산나물', 1], ['피땀 — 피땀으로 이룬 성공', 2], ['춘추 — 할아버지의 춘추를 여쭈다', 2], ['손발 — 그의 손발이 되어 돕다', 2]].map(([w, r]) => C(w, REL, REL[r])),
+Q.push({ id: 'rl', mix: 1, u: 'form', pg: 1, q: '합성어를 어근 간의 의미 관계에 따라 분류하시오.', f: [['논밭', 0], ['팔다리', 0], ['돌다리', 1], ['산나물', 1], ['피땀 — 피땀으로 이룬 성공', 2], ['춘추 — 할아버지의 춘추를 여쭈다', 2], ['손발 — 그의 손발이 되어 돕다', 2]].map(([w, r]) => C(w, REL, REL[r])),
   x: '대등: 각자의 의미 유지 / 종속: 한쪽이 다른 쪽을 꾸밈(돌로 만든 다리, 산에서 나는 나물) / 융합: 제3의 의미(노력, 나이, 도우미)' });
 // 직접 구성 요소
 Q.push({ id: 'ic0', u: 'ica', pg: 4, q: '직접 구성 요소 분석 시 고려해야 할 두 가지를 쓰시오.', f: [E('답', '첫째, 직접 구성 요소로 분석되는 말이 실제로 존재하는가. 둘째, 직접 구성 요소들과 그 전체 구성의 의미가 서로 통하는가.', [['실제', '존재'], ['의미'], ['통하', '통함']])], x: '두 기준을 모두 만족해야 함' });
-Q.push({ id: 'ic1', u: 'ica', pg: 4, q: '다음 분석이 잘못된 이유가 두 기준 중 무엇에 해당하는지 고르시오.', f: [C('살얼음 → 살얼- + -음', ['첫째(실제로 존재)', '둘째(의미가 통함)'], '첫째(실제로 존재)'), C('벽돌집 → 벽 + 돌집', ['첫째(실제로 존재)', '둘째(의미가 통함)'], '둘째(의미가 통함)'), C('민물고기 → 민- + 물고기', ['첫째(실제로 존재)', '둘째(의미가 통함)'], '둘째(의미가 통함)')],
+Q.push({ id: 'ic1', mix: 1, u: 'ica', pg: 4, q: '다음 분석이 잘못된 이유가 두 기준 중 무엇에 해당하는지 고르시오.', f: [C('살얼음 → 살얼- + -음', ['첫째(실제로 존재)', '둘째(의미가 통함)'], '첫째(실제로 존재)'), C('벽돌집 → 벽 + 돌집', ['첫째(실제로 존재)', '둘째(의미가 통함)'], '둘째(의미가 통함)'), C('민물고기 → 민- + 물고기', ['첫째(실제로 존재)', '둘째(의미가 통함)'], '둘째(의미가 통함)')],
   x: '‘살얼다’는 없는 말. ‘벽’ + ‘돌집’은 벽돌로 만든 집이라는 뜻이 안 됨. ‘민’ + ‘물고기’는 둘 다 있는 말이지만 ‘매끈한 물고기’가 되어 뜻이 안 통함' });
 [['눈웃음', ['눈 + 웃음', '눈웃- + -음'], 0, '파생', '합성', '웃음 = 웃- + -음 (파생어)'], ['코웃음', ['코 + 웃음', '코웃- + -음'], 0, '파생', '합성', '웃음 = 웃- + -음 (파생어)'],
  ['집집이', ['집집 + -이', '집 + 집이'], 0, '합성', '파생', '집집 = 집 + 집 (합성어), 여기에 접사 -이'], ['놀이터', ['놀이 + 터', '놀- + 이터'], 0, '파생', '합성', '놀이 = 놀- + -이 (파생어)'],
@@ -903,14 +905,14 @@ Q.push({ id: 'ic1', u: 'ica', pg: 4, q: '다음 분석이 잘못된 이유가 �
   Q.push({ id: 'iw' + i, u: 'ica', pg: 4, q: `‘${w}’ : 그 직접 구성 요소 중 하나가 (  )어인 (  )어이다.`, f: [C('직접 구성 요소', sp, sp[a]), C('첫째 빈칸', ['파생', '합성'], x1), C('둘째 빈칸', ['파생', '합성'], x2)], x }));
 Q.push({ id: 'ic2', u: 'ica', pg: 4, q: '‘민물고기’가 파생어가 아닌 합성어인 까닭을 직접 구성 요소 분석으로 설명하시오.', f: [E('답', '민물고기의 직접 구성 요소는 ‘민물’과 ‘고기’이다. ‘민물’은 다시 ‘민-’과 ‘물’로 나뉘는 파생어이지만, 민물고기 자체는 두 어근 ‘민물’과 ‘고기’가 결합했으므로 합성어이다.', [['민물'], ['고기'], ['파생'], ['합성', '어근']])] });
 // 단어의 의미
-Q.push({ id: 'mn0', u: 'mean', pg: 5, q: '다의어인지 동음이의어인지 고르시오.', f: [['머리 — 머리가 아프다 / 모임의 머리 / 머리를 자르다', 0], ['쓰다 — 소설을 쓰다 / 모자를 쓰다 / 맛이 쓰다', 1], ['아침 — 아침이 되다 / 아침을 먹다', 0], ['해 — 해가 뜨다 / 한 해가 가다', 1], ['발 — 발이 크다 / 발이 빠르다 / 발이 넓다', 0], ['시가 — 복잡한 시가 / 쌀의 시가 / 신라의 시가', 1], ['길 — 길이 뚫리다 / 돌아오는 길 / 방문길', 0], ['가사 — 가사에 쫓기다 / 노래 가사', 1], ['가슴 — 가슴을 펴다 / 가슴에 남다', 0], ['이상 — 넷 이상 / 몸에 이상이 생기다 / 이상을 추구하다', 1]].map(([w, r]) => C(w, ['다의어', '동음이의어'], r ? '동음이의어' : '다의어')),
+Q.push({ id: 'mn0', mix: 1, u: 'mean', pg: 5, q: '다의어인지 동음이의어인지 고르시오.', f: [['머리 — 머리가 아프다 / 모임의 머리 / 머리를 자르다', 0], ['쓰다 — 소설을 쓰다 / 모자를 쓰다 / 맛이 쓰다', 1], ['아침 — 아침이 되다 / 아침을 먹다', 0], ['해 — 해가 뜨다 / 한 해가 가다', 1], ['발 — 발이 크다 / 발이 빠르다 / 발이 넓다', 0], ['시가 — 복잡한 시가 / 쌀의 시가 / 신라의 시가', 1], ['길 — 길이 뚫리다 / 돌아오는 길 / 방문길', 0], ['가사 — 가사에 쫓기다 / 노래 가사', 1], ['가슴 — 가슴을 펴다 / 가슴에 남다', 0], ['이상 — 넷 이상 / 몸에 이상이 생기다 / 이상을 추구하다', 1]].map(([w, r]) => C(w, ['다의어', '동음이의어'], r ? '동음이의어' : '다의어')),
   x: '다의어: 중심 의미에서 주변 의미가 나옴(머리 → 우두머리 · 머리카락). 동음이의어: 의미 관련이 없는 별개의 단어(해 = 태양 / 1년)' });
 Q.push({ id: 'mn1', u: 'mean', pg: 5, q: '다의어와 동음이의어의 차이를 의미 관계와 사전의 처리 방식을 기준으로 설명하시오.', f: [E('답', '다의어는 여러 의미 사이에 의미적 관련성이 있고 사전에서 하나의 표제어로 처리한다. 동음이의어는 의미적 관련성이 없고 별개의 표제어로 처리한다.', [['관련성', '관련', '유연성'], ['하나의 표제어', '하나'], ['별개', '따로']])] });
-Q.push({ id: 'mn2', u: 'mean', pg: 6, q: '소리와 표기를 기준으로 분류하시오.', f: [C('신을 벗다 / 신이 나다', ['동형 동음이의어', '이형 동음이의어', '동음이의어 아님'], '동형 동음이의어'), C('걸음 / 거름', ['동형 동음이의어', '이형 동음이의어', '동음이의어 아님'], '이형 동음이의어'),
+Q.push({ id: 'mn2', mix: 1, u: 'mean', pg: 6, q: '소리와 표기를 기준으로 분류하시오.', f: [C('신을 벗다 / 신이 나다', ['동형 동음이의어', '이형 동음이의어', '동음이의어 아님'], '동형 동음이의어'), C('걸음 / 거름', ['동형 동음이의어', '이형 동음이의어', '동음이의어 아님'], '이형 동음이의어'),
   C('반드시 약속을 지켜라 / 반듯이 앉아 있다', ['동형 동음이의어', '이형 동음이의어', '동음이의어 아님'], '이형 동음이의어'), C('반드시 약속을 지켜라 / 반드시 이 자리에 앉아 있어라', ['동형 동음이의어', '이형 동음이의어', '동음이의어 아님'], '동음이의어 아님')],
   x: '같은 단어 ‘반드시’가 두 문장에 쓰인 것은 하나의 단어 — 동음이의 관계는 다른 단어끼리만 (수업에서 나온 질문)' });
 const ABS = ['절대 동음이의어', '부분 — 품사만 같음', '부분 — 형태만 같음', '부분 — 둘 다 다름'];
-Q.push({ id: 'mn3', u: 'mean', pg: 6, q: '문법적 성질(품사)과 형태를 기준으로 분류하시오.', f: [['모자를 쓰다 / 편지를 쓰다', 0], ['김칫독을 땅에 묻다 / 길을 묻다', 1], ['날아가는 새 / 새 신발', 2], ['상대 팀을 누르고 / 누르고 붉게 든 단풍', 3], ['전등을 갈다 / 칼을 갈다', 0], ['커튼을 걷다 / 비를 맞으며 걷다', 1], ['한 사람 / 힘이 닿는 한', 2], ['약이 쓰다 / 모자를 쓰다', 2]].map(([w, r]) => C(w, ABS, ABS[r])),
+Q.push({ id: 'mn3', mix: 1, u: 'mean', pg: 6, q: '문법적 성질(품사)과 형태를 기준으로 분류하시오.', f: [['모자를 쓰다 / 편지를 쓰다', 0], ['김칫독을 땅에 묻다 / 길을 묻다', 1], ['날아가는 새 / 새 신발', 2], ['상대 팀을 누르고 / 누르고 붉게 든 단풍', 3], ['전등을 갈다 / 칼을 갈다', 0], ['커튼을 걷다 / 비를 맞으며 걷다', 1], ['한 사람 / 힘이 닿는 한', 2], ['약이 쓰다 / 모자를 쓰다', 2]].map(([w, r]) => C(w, ABS, ABS[r])),
   x: '묻어 / 물어, 걷어 / 걸어처럼 활용이 다르면 형태가 다름. 새(명사 · 관형사), 한(관형사 · 의존 명사)은 형태는 같고 품사가 다름. 약이 쓰다는 형용사, 모자를 쓰다는 동사' });
 Q.push({ id: 'mn4', u: 'mean', pg: 6, q: '35번. 지문을 바탕으로 추론한 내용으로 적절하지 않은 것은?', ctx: '① ‘반드시’(약속을 지켜라)와 ‘반듯이’(앉아 있다): 소리는 같은데 표기가 다르다 → 이형 동음이의어<br>② ‘그 책을 줘.’의 ‘그’와 ‘그는 여기 있다.’의 ‘그’: 둘 다 대명사이고 형태가 안 변하는 불변어이다 → 절대 동음이의어<br>③ 전등을 ‘갈다’와 칼을 ‘갈다’: 둘 다 동사이고 활용하는 모양이 늘 같다 → 절대 동음이의어<br>④ 커튼을 ‘걷다’와 비를 맞으며 ‘걷다’: 활용하는 모양이 늘 같지는 않다 → 부분 동음이의어<br>⑤ ‘한’ 사람과 힘이 닿는 ‘한’: 관형사와 명사로 품사가 다르다 → 부분 동음이의어',
   f: [C('답', CIR, '②')], x: '‘그 책’의 ‘그’는 관형사, ‘그는’의 ‘그’는 대명사 → 품사가 달라 절대 동음이의어가 될 수 없음' });
@@ -918,14 +920,14 @@ Q.push({ id: 'mn5', u: 'mean', pg: 6, q: '36번. 지문의 ㉠에 해당하는 �
   f: [C('답', CIR, '①')], x: '이르다 1(동사, 이르러)과 2(형용사, 일러)는 품사 · 활용 모두 다름. 이르다 3(동사, 일러)은 1과 품사가 같음. 바르다 1 · 2는 둘 다 동사 · 발라로 절대 동음이의어', un: '필기에는 ②에 표시가 있지만 녹음(“36번의 1번”)과 품사 · 활용 분석으로 ①' });
 Q.push({ id: 'mn6', u: 'mean', pg: 6, q: '절대 동음이의어와 부분 동음이의어를 나누는 두 기준을 쓰고, 부분 동음이의어가 무엇인지 설명하시오.', f: [E('답', '문법적 성질(품사)이 동일한가, 형태가 언제나 동일한가의 두 기준으로 나눈다. 두 기준을 모두 만족하면 절대 동음이의어이고, 하나라도 만족하지 못하면 부분 동음이의어이다.', [['품사', '문법적 성질'], ['형태', '활용'], ['하나라도', '하나', '모두']])] });
 // 문장 성분
-Q.push({ id: 'sn0', u: 'sent', pg: 7, q: '각 문장 성분이 주성분 · 부속 성분 · 독립 성분 중 무엇인지 고르시오.', f: [['주어', 0], ['목적어', 0], ['관형어', 1], ['보어', 0], ['독립어', 2], ['부사어', 1], ['서술어', 0]].map(([w, r]) => C(w, ['주성분', '부속 성분', '독립 성분'], ['주성분', '부속 성분', '독립 성분'][r])) });
+Q.push({ id: 'sn0', mix: 1, u: 'sent', pg: 7, q: '각 문장 성분이 주성분 · 부속 성분 · 독립 성분 중 무엇인지 고르시오.', f: [['주어', 0], ['목적어', 0], ['관형어', 1], ['보어', 0], ['독립어', 2], ['부사어', 1], ['서술어', 0]].map(([w, r]) => C(w, ['주성분', '부속 성분', '독립 성분'], ['주성분', '부속 성분', '독립 성분'][r])) });
 Q.push({ id: 'sn1', u: 'sent', pg: 8, q: '빈칸을 채우시오.', f: [S('주격 조사 (세 개, 쉼표로)', ['이,가,께서', '이가께서', '께서,이,가', '가,이,께서']), S('목적격 조사 (두 개)', ['을,를', '를,을', '을를']), S('보어를 필수로 요구하는 서술어 (두 개)', ['되다,아니다', '아니다,되다']), S('보격 조사 (두 개)', ['이,가', '가,이', '이가'])] });
 SENT.forEach(([s, c, n, note], i) => {
   const ws = s.replace(/\.$/, '').split(' ');
-  Q.push({ id: 'ss' + i, u: 'sent', pg: 10, q: `${i + 1}. ‘${s}’의 문장 성분과 서술어의 자릿수를 분석하시오.`, f: ws.map((w, k) => C(w, ROLE, c[k])).concat([C('서술어의 자릿수', JARI, JARI[n - 1])]), x: note ? note + ' — 빠지면 문장이 어색해짐' : '' });
+  Q.push({ id: 'ss' + i, u: 'sent', pg: 10, no: `${i + 1}번`, q: `‘${s}’의 문장 성분과 서술어의 자릿수를 분석하시오.`, f: ws.map((w, k) => C(w, ROLE, c[k])).concat([C('서술어의 자릿수', JARI, JARI[n - 1])]), x: note ? note + ' — 빠지면 문장이 어색해짐' : '' });
 });
 Q.push({ id: 'sn2', u: 'sent', pg: 9, q: '필수 부사어란 무엇인지 쓰고, 프린트의 예에서 필수 부사어를 찾으시오.', ctx: '그는 친구의 딸을 며느리로 삼았다. / 동생은 나와 다르다.', f: [E('뜻', '부사어는 보통 부속 성분이지만, 서술어가 반드시 필요로 하여 빠지면 문장이 성립하지 않는 부사어를 필수 부사어라고 한다.', [['반드시', '필수'], ['서술어'], ['빠지', '없으면', '성립']]), S('첫째 문장', ['며느리로']), S('둘째 문장', ['나와'])] });
-Q.push({ id: 'sn3', u: 'sent', pg: 8, q: '서술어의 자릿수를 고르시오.', f: [['그녀는 예뻤다', 1], ['그는 연극을 보았다', 2], ['우정은 보석과 같다', 2], ['물이 얼음이 되었다', 2], ['할아버지께서 우리들에게 세뱃돈을 주셨다', 3]].map(([w, n]) => C(w, JARI, JARI[n - 1])),
+Q.push({ id: 'sn3', mix: 1, u: 'sent', pg: 8, q: '서술어의 자릿수를 고르시오.', f: [['그녀는 예뻤다', 1], ['그는 연극을 보았다', 2], ['우정은 보석과 같다', 2], ['물이 얼음이 되었다', 2], ['할아버지께서 우리들에게 세뱃돈을 주셨다', 3]].map(([w, n]) => C(w, JARI, JARI[n - 1])),
   x: '자릿수 = 서술어가 필요로 하는 문장 성분 수 (주어 · 목적어 · 보어 · 필수 부사어). ‘보석과’는 필수 부사어' });
 // 정의 서술 (테스트 › 정의 서술): 시험에서 뜻을 쓰라고 할 수 있는 용어. 모범 답안은 프린트의 정의 그대로 (STUDY 의 d 와 같은 내용)
 // [묶음, 쪽, 용어, 모범 답안, 핵심어 묶음, 예시 · 참고] — 묶음 4 는 문장 단원
@@ -1483,6 +1485,11 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catc
 const byId = (id) => Q.find((q) => q.id === id);
 const tabOf = (q) => TESTS.find((t) => t.groups.some((g) => inGroup(q, g)));
 const inGroup = (q, g) => (g[2] ? g[2].includes(q.id) : q.id.startsWith(g[0]));
+const pgOf = (q) => `프린트 ${q.pg}쪽${q.no ? ' · ' + q.no : ''}`;
+// 프린트 순서 · 답이 놓인 자리를 외우지 않게 섞음 (한 번 푸는 동안은 그대로, 다시 풀면 새로)
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// 문제 안 줄의 차례: q.f 번호의 배열. 답 · 채점은 원래 번호(k)로 하고 보이는 차례만 바뀜. box = round 또는 exam
+const ordOf = (q, box) => (box.ord ||= {})[q.id] ||= q.mix ? shuffle(q.f.map((_, k) => k)) : q.f.map((_, k) => k);
 const unitOf = (q) => (q.u === 'sent' ? 'u2' : 'u1');
 
 // 맨 위로 (공부 탭 안이면 사이트 화면을 이 페이지 머리로)
@@ -1614,9 +1621,9 @@ function gradeField(f, v) {
 const gradeQ = (q, ans) => { const gs = q.f.map((f, k) => gradeField(f, ans[k])); return { gs, ok: gs.every((g) => g.ok), part: gs.some((g) => g.ok || g.part) }; };
 
 /* ---------- 문제 카드 ---------- */
-function fieldHtml(q, f, k, v, g, numbered, cur) {
+function fieldHtml(q, f, k, v, g, numbered, cur, at = k) {   // k = q.f 의 번호, at = 보이는 차례
   const kb = cur !== undefined && !g && f.t === 'c';   // 문제 풀기에서만 숫자 키 번호를 붙임
-  const lbl = numbered ? `<div class="qlabel"><span class="n">${k + 1}</span><span>${esc(f.l)}</span></div>` : `<div class="qlabel"><span>${esc(f.l)}</span></div>`;
+  const lbl = numbered ? `<div class="qlabel"><span class="n">${at + 1}</span><span>${esc(f.l)}</span></div>` : `<div class="qlabel"><span>${esc(f.l)}</span></div>`;
   let body;
   if (f.t === 'c') body = `<div class="pills" role="group" aria-label="${esc(f.l)}">` + f.o.map((o) => {
     let c = 'pill';
@@ -1625,7 +1632,7 @@ function fieldHtml(q, f, k, v, g, numbered, cur) {
   }).join('') + '</div>';
   else if (f.t === 's') body = `<div class="fld s${g ? (g.ok ? ' ok' : ' bad') : ''}"><input type="text" class="ans" data-k="${k}" value="${esc(v || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"${g ? ' disabled' : ''}>${g && !g.ok ? `<span class="fix">→ ${esc(f.a[0])}</span>` : ''}</div>`;
   else body = `<textarea class="ans" data-k="${k}"${g ? ' readonly' : ''} placeholder="직접 써 보세요">${esc(v || '')}</textarea>` + (g ? `<div class="model"><div><b>모범 답안</b> ${esc(f.m)}</div><div class="kws">${f.k.map((kw, i) => `<span class="kw${g.hits[i] ? ' hit' : ''}">${esc(kw[0])}</span>`).join('')}<span class="small muted">핵심어 ${g.hits.filter(Boolean).length} / ${f.k.length}</span></div></div>` : '');
-  return `<div class="step${kb && cur === k ? ' cur' : ''}"${k === 0 ? ' style="border-top:0;padding-top:0"' : ''}>${lbl}${body}</div>`;
+  return `<div class="step${kb && cur === k ? ' cur' : ''}" data-f="${k}"${at === 0 ? ' style="border-top:0;padding-top:0"' : ''}>${lbl}${body}</div>`;
 }
 function passHtml(q) {
   const s = PS[q.id]; if (!s) return '';
@@ -1633,24 +1640,24 @@ function passHtml(q) {
   return `<details class="psg"${s[1] ? ' open' : ''}><summary>지문 보기 · ${p.t}${s[1] ? '' : ' <span class="small muted">(답의 실마리가 있어요)</span>'}</summary>${p.h}<p class="small muted">프린트 ${p.pg}쪽 지문이에요.</p></details>`;
 }
 function badges(q) {
-  return `<div class="badges"><span class="bdg print">프린트 ${q.pg}쪽</span>${q.un === true ? '<span class="bdg un">정답이 프린트에 없어 개념으로 푼 답</span>' : ''}${typeof q.un === 'string' ? '<span class="bdg note">필기와 다른 답</span>' : ''}</div>`;
+  return `<div class="badges"><span class="bdg print">${pgOf(q)}</span>${q.un === true ? '<span class="bdg un">정답이 프린트에 없어 개념으로 푼 답</span>' : ''}${typeof q.un === 'string' ? '<span class="bdg note">필기와 다른 답</span>' : ''}</div>`;
 }
-function verdictHtml(q, ans, res) {
+function verdictHtml(q, ans, res, ord) {
   const n = res.gs.length, okN = res.gs.filter((x) => x.ok).length;
   if (res.ok) return { c: 'ok', h: `<span class="verdict">${n > 1 ? `${n}칸 모두 맞았어요` : '정답이에요'}</span>` };
   // 여러 칸 중 일부만 틀렸으면 몇 칸이 맞았는지 · 틀린 칸의 정답만 짚어 줌
-  const miss = q.f.map((f, k) => [f, k]).filter(([f, k]) => !res.gs[k].ok && f.t !== 'e')
+  const miss = ord.map((k) => [q.f[k], k]).filter(([f, k]) => !res.gs[k].ok && f.t !== 'e')
     .map(([f, k]) => `<span class="miss-i">${esc(f.l)}: <b>${esc(f.t === 'c' ? f.a : f.a[0])}</b>${ans[k] ? ` <s>${esc(ans[k])}</s>` : ' <i>(안 고름)</i>'}</span>`).join('');
   if (n === 1 && q.f[0].t === 'e' && res.gs[0].part) return { c: 'part', h: '<span class="verdict">핵심어가 조금 빠졌어요</span>' };
   if (n > 1 && okN) return { c: 'part', h: `<span class="verdict">${n}칸 중 ${okN}칸 맞았어요</span>${miss ? `<span class="miss">${miss}</span>` : ''}` };
   return { c: 'bad', h: `<span class="verdict">틀렸어요</span>${n > 1 && miss ? `<span class="miss">${miss}</span>` : ''}` };
 }
 function qcard(q, ans, res, cur) {
-  const numbered = q.f.length > 1;
+  const numbered = q.f.length > 1, ord = ordOf(q, round);
   const g = res && res.gs;
   const hasC = q.f.some((f) => f.t === 'c');
-  const v = res && verdictHtml(q, ans, res);
-  return `<div class="qcard ${unitOf(q)}">${badges(q)}${passHtml(q)}<div class="ctx">${esc(q.q)}</div>${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}<div class="together">${q.f.map((f, k) => fieldHtml(q, f, k, ans[k], g && g[k], numbered, cur)).join('')}</div>` +
+  const v = res && verdictHtml(q, ans, res, ord);
+  return `<div class="qcard ${unitOf(q)}">${badges(q)}${passHtml(q)}<div class="ctx">${esc(q.q)}</div>${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}<div class="together">${ord.map((k, at) => fieldHtml(q, q.f[k], k, ans[k], g && g[k], numbered, cur, at)).join('')}</div>` +
     (res ? `<div class="fb ${v.c}">${v.h}${q.x ? `<span class="why">${esc(q.x)}</span>` : ''}${typeof q.un === 'string' ? `<span class="pen">${esc(q.un)}</span>` : ''}</div>`
       : `<div class="btn-row"><button type="button" class="btn primary" data-act="check">확인</button>${hasC ? `<span class="kbhint">숫자 키로 고르고 <kbd>Enter</kbd> 로 확인 · <kbd>⌫</kbd> 로 한 칸 되돌리기</span>` : `<span class="kbhint"><kbd>Enter</kbd> 로 ${q.f.length > 1 ? '다음 칸 · 제출' : '제출'}${q.f.some((f) => f.t === 'e') ? ' · <kbd>Shift</kbd>+<kbd>Enter</kbd> 로 줄바꿈' : ''}</span>`}</div>`) + '</div>';
 }
@@ -1658,47 +1665,52 @@ function qcard(q, ans, res, cur) {
 /* ---------- 테스트: 라운드 ---------- */
 let round = null;   // { tab, ids, i, ans, res, right, done }
 function listOf(t, gk) { const g = t.groups.find((x) => x[0] === gk); return Q.filter((q) => (g ? inGroup(q, g) : t.groups.some((x) => inGroup(q, x)))); }
+const wrongsOf = (t) => Q.filter((q) => tabOf(q) === t && st.res[q.id] === false);
 function test(t) {
-  const gk = st.grp[t.k] || 'all', notes = !!st.notes['mode:' + t.k];
-  const wrongs = Q.filter((q) => tabOf(q) === t && st.res[q.id] === false);
+  const notes = !!st.notes['mode:' + t.k], wrongs = wrongsOf(t);
+  let gk = st.grp[t.k] || 'all';
+  // 묶음 'wrong' = 오답노트의 문제만 다시 풀기 (맞히면 오답노트에서 빠짐). 풀던 중이 아닌데 틀린 문제가 없으면 전체로
+  if (gk === 'wrong' && !wrongs.length && !(round && round.tab === t.k && round.gk === gk)) gk = st.grp[t.k] = 'all';
   let h = `<header class="phead"><div class="kicker ${t.u}">${t.un || (t.u === 'u2' ? 'Ⅲ. 문장' : 'Ⅱ. 단어')} · 프린트 ${t.pg}쪽</div><h1>${t.h1}</h1><p>${t.lead}</p></header>
     <div class="seg notesw" role="group" aria-label="문제 풀기 또는 오답노트"><button type="button" data-notes="0" aria-pressed="${!notes}">문제 풀기</button><button type="button" data-notes="1" aria-pressed="${notes}">오답노트<span class="ncount"${wrongs.length ? '' : ' hidden'}>${wrongs.length}</span></button></div>`;
   if (notes) return h + notesView(t, wrongs);
   const all = listOf(t, 'all');
   h += `<div class="stage"><div class="toolbar col"><div class="pills groupbar" role="group" aria-label="범위 고르기"><button type="button" class="pill" data-grp="all" aria-pressed="${gk === 'all'}">전체<span class="n">${all.length}</span></button>` +
-    t.groups.map((g) => `<button type="button" class="pill" data-grp="${g[0]}" aria-pressed="${gk === g[0]}">${esc(g[1])}<span class="n">${listOf(t, g[0]).length}</span></button>`).join('') + `</div></div>`;
-  if (!round || round.tab !== t.k || round.gk !== gk) round = { tab: t.k, gk, ids: listOf(t, gk).map((q) => q.id), i: 0, ans: {}, res: null, right: 0, done: false };
-  if (round.done) return h + resultView(t) + '</div>';
+    t.groups.map((g) => `<button type="button" class="pill" data-grp="${g[0]}" aria-pressed="${gk === g[0]}">${esc(g[1])}<span class="n">${listOf(t, g[0]).length}</span></button>`).join('') +
+    (wrongs.length || gk === 'wrong' ? `<button type="button" class="pill" data-grp="wrong" aria-pressed="${gk === 'wrong'}">틀린 문제만<span class="n">${wrongs.length}</span></button>` : '') + `</div></div>`;
+  if (!round || round.tab !== t.k || round.gk !== gk) round = { tab: t.k, gk, ids: shuffle((gk === 'wrong' ? wrongs : listOf(t, gk)).map((q) => q.id)), i: 0, ans: {}, res: null, right: 0, done: false };
+  if (round.done) return h + resultView(t, wrongs.length) + '</div>';
   const q = byId(round.ids[round.i]);
   h += `<div><div class="round-head"><div class="counter">${round.i + 1} / ${round.ids.length}</div><div class="progress"><div class="progress-fill" style="width:${round.i / round.ids.length * 100}%"></div></div><button type="button" class="linkbtn" data-act="finish">그만하고 결과 보기</button></div>
     <div class="stage">${qcard(q, round.ans, round.res, kbCur())}${round.res ? `<div class="next-row"><span class="kbhint"><kbd>Enter</kbd></span>${t.k === 'def' && !round.res.ok && (round.ans[0] || '').trim() ? '<button type="button" class="btn" data-act="selfok">맞게 썼어요</button>' : ''}<button type="button" class="btn primary" data-act="next">${round.i + 1 < round.ids.length ? '다음 →' : '결과 보기'}</button></div>` : ''}</div></div></div>`;
   return h;
 }
-function resultView(t) {
-  const n = round.i + (round.res ? 1 : 0);
-  return `<div class="card result round-end"><div class="score">${round.right}<span> / ${n}문제 맞힘</span></div><p>${n ? (round.right === n ? '모두 맞혔어요.' : '틀린 문제는 오답노트에 모여요.') : '푼 문제가 없어요.'}</p>
-    <div class="btn-row"><button type="button" class="btn primary" data-act="again">처음부터 다시</button><button type="button" class="btn" data-notes="1">오답노트 보기</button></div></div>`;
+function resultView(t, nw) {   // nw = 오답노트에 남은 문제 수
+  const n = round.i + (round.res ? 1 : 0), re = round.gk === 'wrong';
+  return `<div class="card result round-end"><div class="score">${round.right}<span> / ${n}문제 맞힘</span></div><p>${!n ? '푼 문제가 없어요.' : re ? (nw ? `${round.right ? '맞힌 문제는 오답노트에서 빠졌어요. ' : ''}아직 ${nw}문제 남았어요.` : '오답노트를 모두 비웠어요.') : round.right === n ? '모두 맞혔어요.' : '틀린 문제는 오답노트에 모여요.'}</p>
+    <div class="btn-row">${nw ? `<button type="button" class="btn primary" data-grp="wrong">틀린 문제만 다시 풀기 (${nw})</button>` : ''}${re ? `<button type="button" class="btn${nw ? '' : ' primary'}" data-grp="all">전체 문제 풀기</button>` : `<button type="button" class="btn${nw ? '' : ' primary'}" data-act="again">처음부터 다시</button>`}${nw ? '<button type="button" class="btn" data-notes="1">오답노트 보기</button>' : ''}</div></div>`;
 }
 function notesView(t, wrongs) {
   if (!wrongs.length) return '<div class="card empty">틀린 문제가 없어요. 문제를 풀면 틀린 문제가 여기에 모여요.</div>';
-  return `<div class="notes">${wrongs.map((q) => {
+  return `<div class="btn-row notego"><button type="button" class="btn primary" data-grp="wrong">틀린 문제만 다시 풀기 (${wrongs.length})</button><span class="small muted">맞히면 오답노트에서 빠져요</span></div><div class="notes">${wrongs.map((q) => {
     const mine = st.mine[q.id] || {};
-    return `<div class="card notecard"><div class="nmeta"><span class="nbadge bad">틀림</span><span class="bdg print">프린트 ${q.pg}쪽</span></div><div class="nq">${esc(q.q)}${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}</div>
+    return `<div class="card notecard"><div class="nmeta"><span class="nbadge bad">틀림</span><span class="bdg print">${pgOf(q)}</span></div><div class="nq">${esc(q.q)}${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}</div>
       <div class="nans"><div class="col mine"><b>내 답</b>${q.f.map((f, k) => `<span class="pre">${esc(f.l)}: ${esc(mine[k] || '(비움)')}</span>`).join('')}</div><div class="col right"><b>정답</b>${q.f.map((f) => `<span class="pre">${esc(f.l)}: ${esc(f.t === 'c' ? f.a : f.t === 's' ? f.a[0] : f.m)}</span>`).join('')}</div></div>
       ${q.x ? `<div class="fb note">${esc(q.x)}</div>` : ''}</div>`;
   }).join('')}</div>`;
 }
 
 /* ---------- 서술형 모의고사 ---------- */
-let exam = { ans: {}, done: false };
+const newExam = () => ({ ids: shuffle(MOCK_IDS), ans: {}, done: false });
+let exam = newExam();
 function mock() {
   let right = 0, part = 0;
-  const qs = MOCK_IDS.map(byId);
+  const qs = exam.ids.map(byId);
   const items = qs.map((q, i) => {
     const a = exam.ans[q.id] || {}, r = exam.done ? gradeQ(q, a) : null;
     if (r && r.ok) right++; else if (r && r.part) part++;
     return `<div class="examq ${unitOf(q)}${r ? (r.ok ? ' ok' : r.part ? ' part' : ' bad') : ''}" data-q="${q.id}"><div class="qhead"><span class="num">${i + 1}</span><span class="stem">${esc(q.q)}</span></div>${badges(q)}${passHtml(q)}${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}
-      ${q.f.map((f, k) => fieldHtml(q, f, k, a[k], r && r.gs[k], q.f.length > 1)).join('')}${r && q.x ? `<div class="exp">${esc(q.x)}</div>` : ''}</div>`;
+      ${ordOf(q, exam).map((k, at) => fieldHtml(q, q.f[k], k, a[k], r && r.gs[k], q.f.length > 1, undefined, at)).join('')}${r && q.x ? `<div class="exp">${esc(q.x)}</div>` : ''}</div>`;
   }).join('');
   return `<header class="phead"><div class="kicker mix">Ⅱ · Ⅲ · 실제 시험처럼</div><h1>서술형 모의고사</h1><p>12문항 — 1~6쪽에서 11문항, 문장 성분에서 1문항. 서술형은 모범 답안의 핵심어로 채점해요 (부분 점수는 참고용).</p></header>` +
     (exam.done ? `<div class="card result"><div class="score">${right}<span> / ${qs.length} 정답 · 일부 맞음 ${part}</span></div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn primary" data-act="examreset">다시 풀기</button></div></div>` : '') +
@@ -1778,7 +1790,7 @@ document.addEventListener('click', (e) => {
     save(); return;
   }
   const hd = t.closest('[data-hide]'); if (hd) { st.hide = hd.dataset.hide === '1'; if (!st.hide) Object.keys(st.notes).forEach((k) => k.startsWith('rev:') && delete st.notes[k]); save(); render(); return; }
-  const gp = t.closest('[data-grp]'); if (gp) { const tb = TESTS.find((x) => 't-' + x.k === st.view); st.grp[tb.k] = gp.dataset.grp; save(); round = null; render(); return; }
+  const gp = t.closest('[data-grp]'); if (gp) { const tb = TESTS.find((x) => 't-' + x.k === st.view); st.grp[tb.k] = gp.dataset.grp; delete st.notes['mode:' + tb.k]; save(); round = null; render(); return; }
   const nt = t.closest('[data-notes]'); if (nt) { const tb = TESTS.find((x) => 't-' + x.k === st.view); if (nt.dataset.notes === '1') st.notes['mode:' + tb.k] = 1; else delete st.notes['mode:' + tb.k]; save(); render(); return; }
   const pl = t.closest('.pill[data-k]');
   if (pl && !pl.disabled) {
@@ -1801,14 +1813,14 @@ document.addEventListener('click', (e) => {
   } else if (a === 'selfok') {   // 정의 서술: 핵심어와 다르게 썼지만 뜻이 맞을 때
     round.res.ok = true; round.right++; st.res[round.ids[round.i]] = true; save(); render();
   } else if (a === 'next') {
-    if (round.i + 1 < round.ids.length) { round.i++; round.ans = {}; round.res = null; round.cur = 0; render(); toRound(); }
+    if (round.i + 1 < round.ids.length) { round.i++; round.ans = {}; round.res = null; round.cur = undefined; render(); toRound(); }
     else { round.done = true; render(); toTop(); }
   } else if (a === 'finish') { round.done = true; render(); }
   else if (a === 'again') { round = null; render(); }
   else if (a === 'examsubmit') {
     MOCK_IDS.forEach((id) => { const q = byId(id), into = (exam.ans[id] ||= {}); readInputs(document.querySelector(`[data-q="${id}"]`), into); const r = gradeQ(q, into); st.res[id] = r.ok; st.mine[id] = Object.assign({}, into); });
     exam.done = true; save(); render(); toTop();
-  } else if (a === 'examreset') { exam = { ans: {}, done: false }; render(); toTop(); }
+  } else if (a === 'examreset') { exam = newExam(); render(); toTop(); }
   else if (a === 'chkreset') { st.chk = {}; save(); render(); }
 });
 document.addEventListener('change', (e) => { const c = e.target.closest('[data-chk]'); if (c) { if (c.checked) st.chk[c.dataset.chk] = 1; else delete st.chk[c.dataset.chk]; save(); const n = EXAM.checklist.filter((_, i) => st.chk[i]).length; const el = $('.chk-count'); if (el) el.textContent = `${n} / ${EXAM.checklist.length}`; } });
@@ -1834,12 +1846,12 @@ document.addEventListener('keydown', (e) => {
 });
 document.addEventListener('compositionend', (e) => { const ta = enterWait; enterWait = null; if (ta && ta === e.target) setTimeout(() => enterSubmit(ta), 0); });
 /* 문제 풀기: 숫자 키로 고르기 · Enter 로 확인 / 다음 · ⌫ 로 한 칸 되돌리기 */
-function kbFields() { const q = round && byId(round.ids[round.i]); return q ? q.f.map((f, k) => (f.t === 'c' ? k : -1)).filter((k) => k >= 0) : []; }
+function kbFields() { const q = round && byId(round.ids[round.i]); return q ? ordOf(q, round).filter((k) => q.f[k].t === 'c') : []; }
 // 지금 숫자 키가 들어갈 칸 (고르기 칸이 하나뿐이면 표시하지 않음: -1)
 function kbCur() { const cs = kbFields(); if (cs.length < 2) return cs.length ? -1 : undefined; return cs.includes(round.cur) ? round.cur : cs[0]; }
 function kbPaint() {
   const cur = kbCur();
-  document.querySelectorAll('#main .qcard .step').forEach((el, k) => el.classList.toggle('cur', k === cur));
+  document.querySelectorAll('#main .qcard .step').forEach((el) => el.classList.toggle('cur', +el.dataset.f === cur));
 }
 function kbMove(k, d) {   // k 칸을 고른 뒤(d = 1) 다음 고르기 칸으로
   const cs = kbFields(), i = cs.indexOf(k);
