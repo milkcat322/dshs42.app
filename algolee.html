@@ -629,10 +629,12 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
   el.addEventListener('change', (e) => { const i = e.target.closest('[data-v]'); if (!i) return; vals[i.dataset.v] = Math.max(0, Math.min(+i.max, Math.round(+i.value || 0))); stop(); build(); });
   range.oninput = () => { stop(); go(+range.value); };
   build();
-  $('#p-count').insertAdjacentHTML('beforeend', `<div class="card"><h3>rsum 은 2n + 2 <span class="tag">정리 노트와 다른 점</span></h3><ul>
-    <li>정리 노트에는 rsum 이 <code>count = 2*n + 3</code> 이고 “PPT 에 count++ 하나 누락돼 있는 듯” 이라고 적혀 있어요</li>
-    <li>PPT 의 Step count table 은 <b>2n + 2</b> — if 검사 n+1 번 · return rsum n 번 · return list[0] 1 번 (위 실행도 2n + 2)</li>
-    <li>마지막 <code>return list[0]</code> 앞의 <code>count++</code> 하나가 그 return 을 센 것이라, return 을 따로 한 번 더 세면 2n + 3 이 됨 — 표 채우기는 2n + 2 로</li>
+  $('#p-count').insertAdjacentHTML('beforeend', `<div class="card"><h3>rsum 은 왜 2n + 2 일까 <span class="tag">PPT 의 2n + 3 은 잘못</span></h3><ul>
+    <li><b>n 이 0 이 아닌 호출</b> (n, n-1, …, 1 → n 번): if 검사 1 + <code>return rsum(…) + list[n-1]</code> 1 = 2 번씩 → <b>2n</b></li>
+    <li><b>n 이 0 인 마지막 호출</b> (1 번): if 검사 1 + <code>return list[0]</code> 1 → <b>2</b></li>
+    <li>합치면 <b>2n + 2</b>. 예를 들어 n = 3 이면 2 + 2 + 2 + 2 = 8 번 (위에서 실행해 봐도 8)</li>
+    <li>맨 아래 <code>count++; return list[0];</code> 은 n = 0 일 때 <b>딱 한 번만</b> 실행돼요. n 이 0 이 아니면 if 안에서 이미 return 해서 여기까지 오지 않아요</li>
+    <li>PPT 의 count++ 코드 쪽에는 2n + 3 steps 라고 적혀 있지만, 그 코드의 count++ 를 그대로 세어도 2n + 2 이고 PPT 의 Step count table 도 2n + 2 예요. 2n + 3 은 반복문으로 더하는 sum 의 연산 수예요</li>
   </ul></div>`);
 }
 
