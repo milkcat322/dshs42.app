@@ -1389,7 +1389,7 @@ function qcard(q, ans, res, cur) {
   const v = res && verdictHtml(q, ans, res);
   return `<div class="qcard ${unitOf(q)}">${badges(q)}<div class="ctx">${esc(q.q)}</div>${q.ctx ? `<div class="box">${q.ctx}</div>` : ''}<div class="together">${q.f.map((f, k) => fieldHtml(q, f, k, ans[k], g && g[k], numbered, cur)).join('')}</div>` +
     (res ? `<div class="fb ${v.c}">${v.h}${q.x ? `<span class="why">${esc(q.x)}</span>` : ''}${typeof q.un === 'string' ? `<span class="pen">${esc(q.un)}</span>` : ''}</div>`
-      : `<div class="btn-row"><button type="button" class="btn primary" data-act="check">확인</button>${hasC ? `<span class="kbhint">숫자 키로 고르고 <kbd>Enter</kbd> 로 확인 · <kbd>⌫</kbd> 로 한 칸 되돌리기</span>` : q.f.some((f) => f.t === 'e') ? `<span class="kbhint"><kbd>Enter</kbd> 로 제출 · <kbd>Shift</kbd>+<kbd>Enter</kbd> 로 줄바꿈</span>` : ''}</div>`) + '</div>';
+      : `<div class="btn-row"><button type="button" class="btn primary" data-act="check">확인</button>${hasC ? `<span class="kbhint">숫자 키로 고르고 <kbd>Enter</kbd> 로 확인 · <kbd>⌫</kbd> 로 한 칸 되돌리기</span>` : `<span class="kbhint"><kbd>Enter</kbd> 로 ${q.f.length > 1 ? '다음 칸 · 제출' : '제출'}${q.f.some((f) => f.t === 'e') ? ' · <kbd>Shift</kbd>+<kbd>Enter</kbd> 로 줄바꿈' : ''}</span>`}</div>`) + '</div>';
 }
 
 /* ---------- 테스트: 라운드 ---------- */
@@ -1439,7 +1439,7 @@ function mock() {
   }).join('');
   return `<header class="phead"><div class="kicker mix">Ⅱ · Ⅲ · 실제 시험처럼</div><h1>서술형 모의고사</h1><p>12문항 — 1~6쪽에서 11문항, 문장 성분에서 1문항. 서술형은 모범 답안의 핵심어로 채점해요 (부분 점수는 참고용).</p></header>` +
     (exam.done ? `<div class="card result"><div class="score">${right}<span> / ${qs.length} 정답 · 일부 맞음 ${part}</span></div><div class="btn-row" style="margin-top:8px"><button type="button" class="btn primary" data-act="examreset">다시 풀기</button></div></div>` : '') +
-    `<div class="exam">${items}</div>` + (exam.done ? '' : `<div class="submitbar"><span class="small muted">다 풀었으면 제출하세요</span><button type="button" class="btn primary" data-act="examsubmit">제출하고 채점</button></div>`);
+    `<div class="exam">${items}</div>` + (exam.done ? '' : `<div class="submitbar"><span class="small muted">다 풀었으면 제출하세요</span><span class="kbhint"><kbd>Enter</kbd> 로 다음 칸</span><button type="button" class="btn primary" data-act="examsubmit">제출하고 채점</button></div>`);
 }
 
 /* ---------- 시험 전 체크리스트 ---------- */
@@ -1528,22 +1528,22 @@ document.addEventListener('click', (e) => {
   else if (a === 'chkreset') { st.chk = {}; save(); render(); }
 });
 document.addEventListener('change', (e) => { const c = e.target.closest('[data-chk]'); if (c) { if (c.checked) st.chk[c.dataset.chk] = 1; else delete st.chk[c.dataset.chk]; save(); const n = EXAM.checklist.filter((_, i) => st.chk[i]).length; const el = $('.chk-count'); if (el) el.textContent = `${n} / ${EXAM.checklist.length}`; } });
-document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('.qcard input.ans') && round && !round.res) { e.preventDefault(); $('[data-act="check"]')?.click(); } });
-/* 서술 칸: Enter 로 제출 (뒤에 쓸 칸이 남았으면 그 칸으로) · Shift+Enter 는 줄바꿈.
+/* 쓰는 칸(서술 · 짧은 답): Enter 로 제출 (뒤에 쓸 칸이 남았으면 그 칸으로, 모의고사는 마지막 칸에서 제출 버튼으로) · Shift+Enter 는 줄바꿈.
    한글은 마지막 글자를 조합하는 중에 Enter 를 누르면 isComposing 으로 들어오므로 조합이 끝난 뒤(compositionend) 제출하고,
    브라우저에 따라 그 Enter 가 한 번 더 들어와 다음 문제로 넘어가 버리지 않게 잠깐(250ms) 막는다 */
 let enterAt = 0, enterWait = null;
 const enterBusy = () => performance.now() - enterAt < 250;
 function enterSubmit(ta) {
-  if (!round || round.res || !ta.isConnected) return;
+  const ex = ta.closest('.exam');
+  if (!ta.isConnected || (ex ? exam.done : !round || round.res)) return;
   enterAt = performance.now();
   ta.value = ta.value.replace(/\n+$/, '');
-  const fs = [...document.querySelectorAll('#main .qcard .ans')], nx = fs[fs.indexOf(ta) + 1];
-  if (nx) nx.focus(); else $('[data-act="check"]')?.click();
+  const fs = [...(ex || $('#main .qcard')).querySelectorAll('.ans')], nx = fs[fs.indexOf(ta) + 1];
+  if (nx) nx.focus(); else if (ex) $('[data-act="examsubmit"]')?.focus(); else $('[data-act="check"]')?.click();
 }
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' && e.code !== 'Enter' && e.code !== 'NumpadEnter') { enterWait = null; return; }
-  if (!e.target.matches('#main .qcard textarea.ans:not([readonly])') || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!e.target.matches('#main .qcard .ans:not([readonly]), #main .examq .ans:not([readonly])') || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.isComposing || e.keyCode === 229) { enterWait = e.target; return; }
   e.preventDefault(); enterWait = null;
   if (!e.repeat && !enterBusy()) enterSubmit(e.target);
