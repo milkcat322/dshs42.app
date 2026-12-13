@@ -621,6 +621,22 @@ table.wb.hide td[data-wb] { cursor: pointer; }
 table.wb.hide td[data-wb] .lb { visibility: hidden; }
 table.wb.hide td[data-wb].show .lb { visibility: visible; }
 @media (max-width: 520px) { table.wb td { padding: 6px 6px; } table.wb .w { font-size: 14px; display: block; } }
+/* 정의 암기 */
+.dmbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.dmg { font-size: 15px; margin: 8px 0 -4px; color: var(--ink-2); }
+.dml { display: grid; gap: 10px; }
+.dmc { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 13px 16px; }
+.dmc.done { border-color: var(--ok); }
+.dmh { display: flex; align-items: center; gap: 9px; width: 100%; }
+.dmh h3 { margin: 0; font-size: 17.5px; }
+.dmh .dmok { margin-left: auto; white-space: nowrap; }
+.dmok[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); }
+.dmbody p { margin: 0; word-break: keep-all; }
+.dmbody .dmd { font-size: 16.5px; line-height: 1.95; }
+.dmbody .dmx { margin-top: 4px; font-size: 13.5px; line-height: 1.6; color: var(--ink-3); }
+.dmb { border: 0; border-bottom: 2px solid var(--u1); border-radius: 5px 5px 0 0; background: var(--sunk); color: transparent; font: inherit; line-height: 1.5; padding: 0 5px; margin: 0 1px; cursor: pointer; user-select: none; }
+.dmb.show { color: var(--ink); background: none; font-weight: 700; }
+.dmhide { width: 100%; border: 1px dashed var(--rule); border-radius: 10px; background: var(--sunk); color: var(--ink-2); padding: 12px; font: inherit; font-size: 14.5px; cursor: pointer; }
 .fb .why { color: var(--ink); }
 .psg { border: 1px solid var(--rule); border-radius: 11px; background: var(--sunk); padding: 9px 14px; font-size: 15px; line-height: 1.75; }
 .psg summary { cursor: pointer; font-weight: 600; font-size: 14px; }
@@ -1304,10 +1320,46 @@ function head() {
   if (m === 'home') { sub.hidden = true; sub.innerHTML = ''; return; }
   sub.hidden = false;
   const items = m === 'study' ? [['study-word', 'u1', 'Ⅱ. 단어 구조도'], ['study-sent', 'u2', 'Ⅲ. 문장 구조도']]
-    : [['words', 'u1', '단어 모음']].concat(TESTS.map((t) => ['t-' + t.k, t.u, t.l])).concat([['mock', 'mix', '서술형 모의고사'], ['check', 'mix', '시험 전 체크리스트']]);
+    : [['words', 'u1', '단어 모음'], ['defmemo', 'mix', '정의 암기']].concat(TESTS.map((t) => ['t-' + t.k, t.u, t.l])).concat([['mock', 'mix', '서술형 모의고사'], ['check', 'mix', '시험 전 체크리스트']]);
   sub.innerHTML = items.map(([v, u, l]) => `<button type="button" data-view="${v}" aria-current="${st.view === v ? 'page' : 'false'}"><span class="dot ${u}"></span>${l}</button>`).join('');
 }
 function go(v) { st.view = v; save(); round = null; render(); toTop(); }
+
+/* ---------- 테스트: 정의 암기 (정의 서술의 용어 · 모범 답안을 그대로 씀 — 문제를 더하면 저절로 늘어남) ----------
+   세 단계: 다 보기 → 핵심어 빈칸(누르면 보임) → 모두 가리기. 단계 · 묶음 · 외운 표시는 이 기기에만 (st.dmStep · dmGrp · dmOk · dmOnly) */
+const DMSTEP = [[1, '① 정의 보기'], [2, '② 핵심어 빈칸'], [3, '③ 모두 가리기']];
+const dmTab = () => TESTS.find((t) => t.k === 'def');
+const dmTerm = (q) => (q.q.match(/‘([^’]+)’/) || [])[1] || q.q;
+// 모범 답안에서 채점 핵심어가 든 어절을 빈칸으로 (띄어쓰기 차이는 무시하고 찾음)
+function dmCloze(q) {
+  const m = q.f[0].m, idx = [...m].map((c, i) => (/\s/.test(c) ? -1 : i)).filter((i) => i >= 0), flat = idx.map((i) => m[i]).join(''), on = new Array(m.length).fill(false);
+  q.f[0].k.flat().forEach((w0) => { const w = w0.replace(/\s/g, ''); for (let p = flat.indexOf(w); p >= 0; p = flat.indexOf(w, p + 1)) {
+    let a = idx[p], b = idx[p + w.length - 1];
+    while (a > 0 && !/[\s(‘]/.test(m[a - 1])) a--;
+    while (b < m.length - 1 && !/[\s.,()’]/.test(m[b + 1])) b++;
+    for (let i = a; i <= b; i++) on[i] = true;
+  } });
+  let h = '';
+  for (let i = 0; i < m.length;) { let j = i; while (j < m.length && on[j] === on[i]) j++; const x = esc(m.slice(i, j)); h += on[i] ? `<button type="button" class="dmb" data-dmb aria-label="빈칸 — 누르면 보여요">${x}</button>` : x; i = j; }
+  return h;
+}
+function defmemo() {
+  const t = dmTab(), step = st.dmStep || 1, ok = st.dmOk || (st.dmOk = {}), only = !!st.dmOnly, gk = t.groups.some((g) => g[0] === st.dmGrp) ? st.dmGrp : 'all';
+  const all = listOf(t, 'all'), cnt = (qs) => qs.filter((q) => ok[q.id]).length;
+  const pill = (k, l) => { const qs = listOf(t, k); return `<button type="button" class="pill" data-dmg="${k}" aria-pressed="${gk === k}">${esc(l)}<span class="n">${cnt(qs)}/${qs.length}</span></button>`; };
+  const card = (q) => { const done = !!ok[q.id];
+    return `<div class="card dmc${done ? ' done' : ''}" data-dmc="${q.id}"><div class="dmh"><h3>${esc(dmTerm(q))}</h3><span class="bdg print">프린트 ${q.pg}쪽</span><button type="button" class="btn small dmok" data-dmok="${q.id}" aria-pressed="${done}">${done ? '✓ 외웠어요' : '외웠어요'}</button></div>
+      ${step === 3 ? `<button type="button" class="dmhide" data-dmall>정의를 떠올린 뒤 눌러서 확인</button>` : ''}
+      <div class="dmbody"${step === 3 ? ' hidden' : ''}><p class="dmd">${step === 2 ? dmCloze(q) : esc(q.f[0].m)}</p>${q.x ? `<p class="dmx">${esc(q.x)}</p>` : ''}</div>
+      ${step === 2 ? '<button type="button" class="linkbtn" data-dmall>빈칸 모두 보기</button>' : ''}</div>`; };
+  const secs = t.groups.filter((g) => gk === 'all' || g[0] === gk).map((g) => { const qs = listOf(t, g[0]).filter((q) => !only || !ok[q.id]); return qs.length ? `<h2 class="dmg">${esc(g[1])}</h2><div class="dml">${qs.map(card).join('')}</div>` : ''; }).join('');
+  return `<header class="phead"><div class="kicker mix">${t.un} · 프린트 ${t.pg}쪽</div><h1>정의 암기</h1><p>‘정의 서술’에서 써야 하는 정의 ${all.length}개를 외우는 곳이에요. ① 읽고 → ② 빈칸의 핵심어를 떠올리고 → ③ 정의 전체를 떠올려 보세요. 다 외웠으면 ‘정의 서술’에서 직접 써 봐요.</p></header>
+    <div class="stage"><div class="toolbar col"><div class="pills groupbar" role="group" aria-label="범위 고르기">${pill('all', '전체')}${t.groups.map((g) => pill(g[0], g[1])).join('')}</div>
+      <div class="dmbar"><div class="seg small" role="group" aria-label="외우는 단계">${DMSTEP.map(([n, l]) => `<button type="button" data-dmstep="${n}" aria-pressed="${step === n}">${l}</button>`).join('')}</div>
+        <button type="button" class="btn small" data-act="dmonly" aria-pressed="${only}">${only ? '모두 보기' : '안 외운 것만'}</button></div></div>
+      ${secs || '<div class="card empty">이 범위의 정의를 모두 외웠어요. ‘정의 서술’에서 직접 써 보세요.</div>'}
+      <div class="next-row"><button type="button" class="btn primary" data-act="dmwrite">${gk === 'all' ? '' : '이 범위 '}정의 서술에서 써 보기 →</button></div></div>`;
+}
 
 /* ---------- 홈 ---------- */
 function home() {
@@ -1479,6 +1531,7 @@ function render() {
   else if (v === 'mock') m.innerHTML = mock();
   else if (v === 'check') m.innerHTML = check();
   else if (v === 'words') m.innerHTML = words();
+  else if (v === 'defmemo') m.innerHTML = defmemo();
   else { const t = TESTS.find((x) => 't-' + x.k === v) || TESTS[0]; m.innerHTML = test(t); }
 }
 function countMasked() {
@@ -1492,6 +1545,19 @@ document.addEventListener('click', (e) => {
   const t = e.target;
   if (t.closest('[data-act="wbhide"]')) { st.wbHide = !st.wbHide; save(); render(); return; }
   if (t.closest('[data-act="wbonly"]')) { st.wbOnly = !st.wbOnly; save(); render(); return; }
+  const ds = t.closest('[data-dmstep]'); if (ds) { st.dmStep = +ds.dataset.dmstep; save(); render(); return; }
+  const dg = t.closest('[data-dmg]'); if (dg) { st.dmGrp = dg.dataset.dmg; save(); render(); return; }
+  if (t.closest('[data-act="dmonly"]')) { st.dmOnly = !st.dmOnly; save(); render(); return; }
+  if (t.closest('[data-act="dmwrite"]')) { st.grp.def = st.dmGrp || 'all'; delete st.notes['mode:def']; go('t-def'); return; }
+  const db = t.closest('[data-dmb]'); if (db) { db.classList.toggle('show'); return; }
+  const da = t.closest('[data-dmall]'); if (da) { const c = da.closest('.dmc'), b = c.querySelector('.dmbody'), bs = [...c.querySelectorAll('[data-dmb]')];
+    if (bs.length) { const show = bs.some((x) => !x.classList.contains('show')); bs.forEach((x) => x.classList.toggle('show', show)); da.textContent = show ? '빈칸 다시 가리기' : '빈칸 모두 보기'; }
+    else { b.hidden = !b.hidden; da.textContent = b.hidden ? '정의를 떠올린 뒤 눌러서 확인' : '다시 가리기'; }
+    return; }
+  const dk = t.closest('[data-dmok]'); if (dk) { const ok = st.dmOk || (st.dmOk = {}), id = dk.dataset.dmok, on = !ok[id]; if (on) ok[id] = 1; else delete ok[id]; save();
+    if (st.dmOnly) { render(); return; }   // 안 외운 것만 볼 때는 목록에서 빠짐. 아니면 펼쳐 둔 칸이 닫히지 않게 그 칸만 고침
+    dk.textContent = on ? '✓ 외웠어요' : '외웠어요'; dk.setAttribute('aria-pressed', on); dk.closest('.dmc').classList.toggle('done', on);
+    document.querySelectorAll('[data-dmg]').forEach((p) => { const qs = listOf(dmTab(), p.dataset.dmg); p.querySelector('.n').textContent = qs.filter((q) => ok[q.id]).length + '/' + qs.length; }); return; }
   const wm = t.closest('[data-wbm]'); if (wm) { const bm = st.wbBm || (st.wbBm = {}), k = wm.dataset.wbm; if (bm[k]) delete bm[k]; else bm[k] = 1; save();
     if (st.wbOnly) { render(); return; }
     const on = !!bm[k]; wm.classList.toggle('on', on); wm.textContent = on ? '★' : '☆'; wm.setAttribute('aria-pressed', on);
