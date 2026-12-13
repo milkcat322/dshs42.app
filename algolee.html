@@ -190,12 +190,16 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
 .cplayer .msg{min-height:44px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .res{font-size:14px;font-weight:700}
+table.steps{--ind:.6em;width:100%;max-width:760px;table-layout:fixed}
+table.steps col.c1{width:60px}table.steps col.c2{width:124px}table.steps col.c3{width:166px}
 table.steps td{text-align:left}
-table.steps td.mono{font:12.5px/1.5 "JetBrains Mono",Menlo,Consolas,monospace;white-space:nowrap}
-table.steps input{width:100%;min-width:74px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:13px "JetBrains Mono",Menlo,monospace}
-table.steps input.ok{border-color:var(--ok);background:var(--ok-bg)}
-table.steps input.bad{border-color:var(--bad);background:var(--bad-bg)}
-table.steps input.shown{border-style:dashed}
+table.steps td.mono{font:12.5px/1.5 "JetBrains Mono",Menlo,Consolas,monospace;overflow-wrap:anywhere}
+table.steps td.h{padding:3px}
+.hc{display:block;width:100%;min-height:28px;padding:4px 3px;border:1px dashed var(--line);border-radius:7px;background:var(--soft);color:var(--ink);font:13px/1.4 "JetBrains Mono",Menlo,monospace;text-align:center;cursor:pointer}
+.hc span{visibility:hidden}
+.hc.on{border-style:solid;border-color:var(--acc);background:var(--acc-bg)}
+.hc.on span{visibility:visible}
+@media(max-width:560px){table.steps{--ind:.3em}table.steps col.c1{width:38px}table.steps col.c2{width:78px}table.steps col.c3{width:92px}table.steps th{padding:3px 2px;font-size:11.5px}table.steps td.mono,.hc{font-size:11.5px}}
 table.steps tr.tot td{font-weight:800}
 .tilebox{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
 .tg{display:grid;gap:3px}
@@ -430,7 +434,7 @@ html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
   <div class="card"><ul>
     <li><b>s/e</b> (Step per Execution): 그 줄을 한 번 실행할 때의 단계 수 · <b>Frequency</b>: 그 줄이 실행되는 횟수 · <b>Total steps</b> = s/e × Frequency</li>
     <li>여는 · 닫는 중괄호, 함수 머리, 선언만 하는 줄은 0</li>
-    <li>칸에 <code>n+1</code>, <code>rows*cols</code>, <code>rows(cols+1)</code> 처럼 쓰면 돼요 (곱하기는 * · × · 붙여 쓰기 모두 됨)</li>
+    <li>답을 먼저 떠올린 뒤 <b>칸을 누르면</b> 가려진 답이 보여요 (다시 누르면 가려짐)</li>
   </ul></div>
   <div id="tables"></div>
 </div>
@@ -638,39 +642,32 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
   </ul></div>`);
 }
 
-// ───────── 표 채우기: 칸마다 식을 써서 채점 (n · rows · cols 에 값을 넣어 비교) ─────────
+// ───────── 표 채우기: 칸을 누르면 가려 둔 답이 보임 (다시 누르면 가림) ─────────
+// 카드 이름은 stepc — st 는 시뮬레이션 표의 높이 제한(.st)이라 쓰면 표가 잘림
 {
   const T = [
     { name: 'Step count table for summing numbers', rows: [['float sum(float list[ ], int n)', '0', '0', '0'], ['{', '0', '0', '0'], ['    float tempsum = 0;', '1', '1', '1'], ['    int i;', '0', '0', '0'], ['    for(i=0; i&lt;n; i++)', '1', 'n+1', 'n+1'], ['        tempsum += list[i];', '1', 'n', 'n'], ['    return tempsum;', '1', '1', '1'], ['}', '0', '0', '0']], total: '2n+3' },
-    { name: 'Step count table for recursive summing function', rows: [['float rsum(float list[ ], int n)', '0', '0', '0'], ['{', '0', '0', '0'], ['    if (n)', '1', 'n+1', 'n+1'], ['    return rsum(list, n-1)+list[n-1];', '1', 'n', 'n'], ['        return list[0];', '1', '1', '1'], ['}', '0', '0', '0']], total: '2n+2' },
+    { name: 'Step count table for recursive summing function', rows: [['float rsum(float list[ ], int n)', '0', '0', '0'], ['{', '0', '0', '0'], ['    if (n)', '1', 'n+1', 'n+1'], ['        return rsum(list, n-1)+list[n-1];', '1', 'n', 'n'], ['    return list[0];', '1', '1', '1'], ['}', '0', '0', '0']], total: '2n+2' },
     { name: 'Step count table for matrix addition', rows: [['void add(int a[ ][MAX_SIZE] · · · )', '0', '0', '0'], ['{', '0', '0', '0'], ['    int i, j;', '0', '0', '0'], ['    for (i = 0; i &lt; rows; i++)', '1', 'rows+1', 'rows+1'], ['        for (j=0; j&lt; cols; j++)', '1', 'rows(cols+1)', 'rows*cols+rows'], ['            c[i][j] = a[i][j] + b[i][j];', '1', 'rows*cols', 'rows*cols'], ['}', '0', '0', '0']], total: '2rows*cols+2rows+1' },
   ];
-  // 식 → 값: n · rows · cols 를 숫자로 바꾸고, 붙여 쓴 곱하기(2n, rows(cols+1))를 * 로
-  const evalAt = (s, v) => {
-    let t = String(s).toLowerCase().replace(/\s+/g, '').replace(/[×·x∙•]/g, (c, i, str) => (c === 'x' && /[a-z]/.test(str[i - 1] || '') ? c : '*'));
-    if (!t) return NaN;
-    t = t.replace(/rows/g, '(R)').replace(/row/g, '(R)').replace(/cols/g, '(C)').replace(/col/g, '(C)').replace(/n/g, '(N)');
-    t = t.replace(/(\d|\))\(/g, '$1*(').replace(/\)(\d)/g, ')*$1');
-    t = t.replace(/R/g, v.r).replace(/C/g, v.c).replace(/N/g, v.n);
-    if (!/^[\d+\-*/().]+$/.test(t)) return NaN;
-    try { return Function('return (' + t + ')')(); } catch (e) { return NaN; }
-  };
-  const same = (a, b) => [{ n: 3, r: 2, c: 5 }, { n: 7, r: 4, c: 3 }].every((v) => { const x = evalAt(a, v), y = evalAt(b, v); return Number.isFinite(x) && Math.abs(x - y) < 1e-9; });
+  const fmt = (x) => x.replace(/\*/g, '·').replace(/\+/g, '+<wbr>');
+  const cell = (a, what) => `<button type="button" class="hc" aria-pressed="false" aria-label="${what} — 누르면 답이 보여요"><span>${fmt(a)}</span></button>`;
+  const stmt = (x) => { const k = x.match(/^ */)[0].length; return `<td class="mono" style="padding-left:calc(8px + ${k} * var(--ind))">${x.trim()}</td>`; };
   const box = $('#tables');
-  box.innerHTML = T.map((t, ti) => `<div class="card st" data-t="${ti}"><h3>${t.name}</h3><div class="tw"><table class="t steps"><tr><th>Statement</th><th>s/e</th><th>Frequency</th><th>Total steps</th></tr>
-    ${t.rows.map((r, ri) => `<tr><td class="mono">${r[0].replace(/ /g, '&nbsp;')}</td>${[1, 2, 3].map((k) => `<td><input data-r="${ri}" data-k="${k}" autocomplete="off" spellcheck="false"></td>`).join('')}</tr>`).join('')}
-    <tr class="tot"><td>Total</td><td colspan="2"></td><td><input data-r="total" autocomplete="off" spellcheck="false"></td></tr></table></div>
-    <div class="row"><button class="btn pri" data-act="grade">채점</button><button class="btn" data-act="show">답 보기</button><button class="btn" data-act="clear">지우기</button><span class="res"></span></div></div>`).join('');
+  box.innerHTML = T.map((t) => `<div class="card stepc"><h3>${t.name}</h3><table class="t steps"><colgroup><col><col class="c1"><col class="c2"><col class="c3"></colgroup><tr><th>Statement</th><th>s/e</th><th>Frequency</th><th>Total steps</th></tr>
+    ${t.rows.map((r) => `<tr>${stmt(r[0])}${['s/e', 'Frequency', 'Total steps'].map((w, k) => `<td class="h">${cell(r[k + 1], w)}</td>`).join('')}</tr>`).join('')}
+    <tr class="tot"><td colspan="3">Total</td><td class="h">${cell(t.total, 'Total')}</td></tr></table>
+    <div class="row"><button class="btn" data-act="all">답 모두 보기</button><span class="res"></span></div></div>`).join('');
+  const paint = (card) => { const hs = [...card.querySelectorAll('.hc')], n = hs.filter((h) => h.classList.contains('on')).length;
+    $('[data-act=all]', card).textContent = n === hs.length ? '모두 가리기' : '답 모두 보기'; $('.res', card).textContent = n ? `${n} / ${hs.length} 칸 확인` : ''; };
+  const set = (h, on) => { h.classList.toggle('on', on); h.setAttribute('aria-pressed', on); };
   box.onclick = (e) => {
-    const b = e.target.closest('[data-act]'); if (!b) return;
-    const card = b.closest('[data-t]'), t = T[+card.dataset.t];
-    const ans = (inp) => (inp.dataset.r === 'total' ? t.total : t.rows[+inp.dataset.r][+inp.dataset.k]);
-    const inps = [...card.querySelectorAll('input')];
-    if (b.dataset.act === 'clear') { inps.forEach((i) => { i.value = ''; i.className = ''; }); $('.res', card).textContent = ''; return; }
-    if (b.dataset.act === 'show') { inps.forEach((i) => { i.value = ans(i).replace(/\*/g, '·'); i.className = 'shown'; }); $('.res', card).textContent = '답을 채웠어요 (다시 해 보려면 지우기)'; return; }
-    let ok = 0;
-    inps.forEach((i) => { const good = i.value.trim() !== '' && same(i.value, ans(i)); i.className = good ? 'ok' : 'bad'; if (good) ok++; });
-    $('.res', card).innerHTML = `${ok} / ${inps.length} 칸 맞음${ok === inps.length ? ' — 다 맞았어요!' : ' · 빨간 칸을 다시 보세요'}`;
+    const card = e.target.closest('.stepc'); if (!card) return;
+    const h = e.target.closest('.hc');
+    if (h) set(h, !h.classList.contains('on'));
+    else if (e.target.closest('[data-act=all]')) { const hs = [...card.querySelectorAll('.hc')], on = hs.some((x) => !x.classList.contains('on')); hs.forEach((x) => set(x, on)); }
+    else return;
+    paint(card);
   };
 }
 
