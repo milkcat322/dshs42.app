@@ -166,6 +166,8 @@ pre.lns input:focus { background: rgba(255,255,255,.12); outline: 2px solid var(
 html.showmin .minans { display: block; } html.showmin .ansbox > .ans, html.showmin .qfull { display: none; }
 .minans .hd { font-weight: 700; color: var(--ok); margin-bottom: 4px; font-size: 13px; } .minans small { color: var(--dim); font-weight: 400; }
 #v-note { overflow-anchor: none; }
+.bm { border: 0; background: none; padding: 2px 6px; font-size: 20px; line-height: 1; color: var(--dim); } .bm.on { color: var(--warn); }
+.bm:focus-visible { outline: 2px solid var(--ac); }
 .part + .part { margin-top: 12px; }
 .part .ansbox { margin: 6px 0 4px; } .part .ansbox .ans, .part .ansbox .minans { margin: 0; border-left: 4px solid var(--t, var(--ac)); border-radius: 4px 10px 10px 4px; } .part .ansbox .minans { border-color: var(--ok); }
 .basis { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 0 0 14px; }
@@ -410,7 +412,7 @@ const COLS = [['RID', '경로ID'], ['Time_Departure', '출발시각'], ['Time_Ar
 const KEY = 'ai.v1';
 let st = {};
 try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-st.note = st.note || {}; st.memo = st.memo || {}; st.aice = st.aice || {}; st.ok = st.ok || {};
+st.note = st.note || {}; st.memo = st.memo || {}; st.aice = st.aice || {}; st.ok = st.ok || {}; st.bm = st.bm || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const $ = (s, r = document) => r.querySelector(s);
@@ -461,10 +463,10 @@ function partsHtml(q) {
 function renderNotes() {
   const box = $('#v-note');
   box.innerHTML = `<div class="bar"><span class="prog" id="noteProg"></span><span class="sp"></span>
-    <button id="nOnly" class="${st.nOnly ? 'on' : ''}">안 외운 것만</button><button id="nOpen">답안 모두 펼치기</button><button id="nClose">모두 접기</button></div>
+    <button id="nBm" class="${st.nBm ? 'on' : ''}" aria-pressed="${!!st.nBm}"></button><button id="nOnly" class="${st.nOnly ? 'on' : ''}">안 외운 것만</button><button id="nOpen">답안 모두 펼치기</button><button id="nClose">모두 접기</button></div>
     <p class="lead">답을 먼저 써 보고 <b>핵심어 확인</b>을 누르면 답안의 핵심어 중 무엇을 썼는지 보여 줘요 (글자로만 맞춰 보는 거라 참고만). 쓴 답은 이 기기에만 남아요.</p>` +
-    NOTES.map((q) => `<article class="card t${q.t}${st.memo[q.n] ? ' done' : ''}" data-n="${q.n}">
-      <p class="qh"><span class="no">${q.n}</span><span class="ch">${q.ch}</span><span>${q.title}</span><span class="sp"></span><label><input type="checkbox" class="memo" ${st.memo[q.n] ? 'checked' : ''}> 외웠어요</label></p>
+    '<p class="lead hide" id="nNone"></p>' + NOTES.map((q) => `<article class="card t${q.t}${st.memo[q.n] ? ' done' : ''}" data-n="${q.n}">
+      <p class="qh"><span class="no">${q.n}</span><span class="ch">${q.ch}</span><span>${q.title}</span><span class="sp"></span><button class="bm${st.bm[q.n] ? ' on' : ''}" title="북마크" aria-label="${q.n}번 북마크" aria-pressed="${!!st.bm[q.n]}">${st.bm[q.n] ? '★' : '☆'}</button><label><input type="checkbox" class="memo" ${st.memo[q.n] ? 'checked' : ''}> 외웠어요</label></p>
       <div class="qt">${partsHtml(q)}</div>
       <textarea class="mine" placeholder="내 답 쓰기">${esc(st.note[q.n] || '')}</textarea>
       <div class="acts"><button class="chk">핵심어 확인</button><button class="see">모범 답안 보기</button></div>
@@ -472,7 +474,14 @@ function renderNotes() {
     </article>`).join('');
   noteProg(); applyOnly();
 }
-function applyOnly() { $$('#v-note .card').forEach((c) => c.classList.toggle('hide', !!st.nOnly && !!st.memo[c.dataset.n])); }
+// 거르기: 북마크만 · 안 외운 것만 (둘 다 켜면 둘 다 맞는 것만)
+function applyOnly() {
+  let n = 0;
+  $$('#v-note .card').forEach((c) => { const k = c.dataset.n, off = (!!st.nOnly && !!st.memo[k]) || (!!st.nBm && !st.bm[k]); c.classList.toggle('hide', off); if (!off) n++; });
+  $('#nBm').textContent = '★ 북마크만 ' + NOTES.filter((q) => st.bm[q.n]).length;
+  $('#nNone').classList.toggle('hide', n > 0);
+  $('#nNone').textContent = !st.nBm ? '모든 문제를 외웠어요.' : st.nOnly ? '북마크한 문제 중에 안 외운 것이 없어요.' : '북마크한 문제가 없어요. 문제 오른쪽 위의 ☆ 를 눌러 북마크해요.';
+}
 function paintKeys(card) {
   const n = +card.dataset.n, ks = keyHits(n, $('.mine', card).value), got = ks.filter((k) => k.hit).length;
   const el = $('.keys', card);
@@ -483,7 +492,13 @@ $('#v-note').addEventListener('click', (e) => {
   const t = e.target, card = t.closest('.card');
   if (t.id === 'nOpen' || t.id === 'nClose') { $$('#v-note .ansbox').forEach((a) => a.classList.toggle('hide', t.id === 'nClose')); paintSee(); return; }
   if (t.id === 'nOnly') { st.nOnly = !st.nOnly; save(); t.classList.toggle('on', st.nOnly); applyOnly(); return; }
+  if (t.id === 'nBm') { st.nBm = !st.nBm; save(); t.classList.toggle('on', st.nBm); t.setAttribute('aria-pressed', String(st.nBm)); applyOnly(); return; }
   if (!card) return;
+  if (t.classList.contains('bm')) {
+    const n = card.dataset.n, on = !st.bm[n];
+    if (on) st.bm[n] = 1; else delete st.bm[n];
+    save(); t.classList.toggle('on', on); t.textContent = on ? '★' : '☆'; t.setAttribute('aria-pressed', String(on)); applyOnly(); return;
+  }
   if (t.classList.contains('chk')) { const k = $('.keys', card); if (k.classList.contains('hide')) { paintKeys(card); t.textContent = '핵심어 접기'; } else { k.classList.add('hide'); t.textContent = '핵심어 확인'; } }
   if (t.classList.contains('see')) { const off = !$('.ansbox', card).classList.contains('hide'); $$('.ansbox', card).forEach((a) => a.classList.toggle('hide', off)); paintSee(); }
 });
