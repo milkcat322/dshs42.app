@@ -133,7 +133,16 @@ pre.lns input:focus { background: rgba(255,255,255,.12); outline: 2px solid var(
 .ujump button { min-width: 40px; padding: 6px 8px; font-weight: 700; border-radius: 9px; }
 .ujump button.on { background: var(--ac); border-color: var(--ac); color: #fff; }
 .ucard h4 { margin: 16px 0 8px; font-size: 14.5px; color: var(--t, var(--ac)); }
-/* 문제마다 맨 위 마인드맵 */
+.ucard > .qt { margin: 0 0 12px; }
+.ujump button.did::after { content: " ✓"; color: var(--ok); } .ujump button.on.did::after { color: #fff; }
+.mmbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; } .mmbar .sp { flex: 1; }
+.mmbar button { font-size: 12.5px; padding: 5px 11px; } .mmbar button.on { border-color: var(--ac); color: var(--ac); font-weight: 700; }
+.mmtip { display: none; margin: 0 0 8px; } .m-key .mmtip, .m-all .mmtip { display: block; }
+.m-key .ubody, .m-all .ubody { display: none; }
+.m-key .lf, .m-all .lf, .m-key .mm-h, .m-all .mm-h { cursor: pointer; }
+.m-key .lf:not(.seen) b, .m-all .lf:not(.seen), .m-key .mm-h:not(.seen) b, .m-all .mm-h:not(.seen) b { color: transparent; background: color-mix(in srgb, var(--m) 32%, var(--card)); border-radius: 5px; user-select: none; -webkit-user-select: none; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.m-all .lf:not(.seen) * { color: transparent; }
+/* 문제 바로 아래 마인드맵 */
 .mm { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0 42px; margin: 4px 0 14px; padding: 12px; background: color-mix(in srgb, var(--t, var(--ac)) 5%, var(--card)); border: 1px solid var(--border); border-radius: 14px; }
 .mm svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .mm path { fill: none; stroke-width: 2.5; stroke-linecap: round; opacity: .75; }
@@ -153,8 +162,6 @@ pre.lns input:focus { background: rgba(255,255,255,.12); outline: 2px solid var(
   .mm-c { order: -1; justify-self: start; padding: 8px 18px; } .mm-c br { display: none; }
   .mm-s { padding-left: 22px; }
 }
-.ask { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
-.ask span { background: var(--card); border-radius: 8px; padding: 4px 10px; font-size: 13.5px; font-weight: 600; }
 details.qfull { margin: 6px 0; font-size: 13.5px; }
 details.qfull > summary { cursor: pointer; color: var(--dim); font-weight: 600; }
 details.qfull .qt { margin: 6px 0 0; }
@@ -430,6 +437,8 @@ $('#v-note').addEventListener('change', (e) => {
   const card = e.target.closest('.card'), n = card.dataset.n;
   if (e.target.checked) st.memo[n] = 1; else delete st.memo[n];
   save(); card.classList.toggle('done', e.target.checked); noteProg();
+  const u = $(`#u${n} .memo`); if (u) u.checked = e.target.checked;
+  underProg();
   if (st.nOnly && e.target.checked) setTimeout(applyOnly, 400);
 });
 
@@ -569,7 +578,7 @@ const tip = (t) => `<p class="tip">💡 ${t}</p>`;
 const sub = (t) => `<h4>${t}</h4>`;
 
 const UNDER = [
-  { n: 1, ask: ['(1) 규칙을 누가 만드나 — 세 방식 + 지식 베이스 · 추론 엔진', '(2) 딥블루와 알파고를 다른 AI로 보는 까닭'], body: () =>
+  { n: 1, body: () =>
     sub('(1) 판단 기준(규칙)을 누가 만드는가') +
     cmp(['', '일반 소프트웨어', '전문가 시스템', '기계학습'], [
       ['규칙을 만드는 주체', '<mark>사람</mark>', '<mark>사람</mark> (전문가의 지식)', '<mark>데이터를 학습한 컴퓨터</mark>'],
@@ -584,7 +593,7 @@ const UNDER = [
       ['구분', '<b>규칙 기반</b>', '<b>기계학습</b>']
     ]) + fig(1) + tip('"알파고는 탐색을 안 했다"고 쓰면 틀려요. 둘 다 탐색했고, 기준을 만든 주체가 다르다는 것이 핵심이에요.') },
 
-  { n: 2, ask: ['(1) 반례 A · 반례 B', '(2) 역설의 이름과 뜻'], body: () =>
+  { n: 2, body: () =>
     sub('(1) 규칙 "귀가 뾰족 + 온몸에 털 → 고양이"의 반례') +
     `<div class="tw"><table class="cmp mat"><tr><th></th><th>규칙을 만족 O</th><th>규칙을 만족 ✕</th></tr>
       <tr><th>고양이 O</th><td class="okc">규칙이 맞힘</td><td class="hl"><b>반례 A</b><br>귀가 접힌 스코티시폴드 · 털이 거의 없는 스핑크스 · 귀를 접고 웅크려 자는 고양이</td></tr>
@@ -593,7 +602,7 @@ const UNDER = [
     flow(['"우리는 <b>말할 수 있는 것보다 더 많이 안다</b>"', '고양이는 쉽게 알아보지만 그 방법을 규칙으로 다 적지 못함 = <b>암묵지</b>', '규칙을 고칠수록 조건이 길어지고 새 반례가 계속 나옴', '데이터에서 기준을 학습하는 <b>기계학습</b>이 알맞다']) +
     tip('이름(폴라니의 역설) + 뜻(말로 다 못 하는 지식, 암묵지) + 그래서 기계학습이 알맞다까지 이어서 쓰면 완성이에요.') },
 
-  { n: 3, ask: ['(1) 조합 폭발 · 모라벡의 역설 (예와 함께)', '(2) 지금도 규칙 기반이 알맞은 문제와 까닭'], body: () =>
+  { n: 3, body: () =>
     sub('(1) 규칙 방식의 두 한계') +
     tiles([
       ['조합 폭발', '선택지가 늘수록 경우의 수가 급격히 늘어 끝까지 탐색할 수 없음<div class="bars"><div><span style="width:47%"></span>우주의 원자 수 ≈ 10<sup>80</sup></div><div><span style="width:100%"></span>바둑 판 상태 ≈ 10<sup>170</sup></div></div>→ 모든 경우를 규칙으로 정하거나 끝까지 계산할 수 없다'],
@@ -602,7 +611,7 @@ const UNDER = [
     sub('(2) 세금 계산 (이자 계산도 같은 까닭)') +
     flow(['세율 · 공제 조건이 <b>법으로 정해져</b> 절차가 명확', '<b>한 치의 오차 없이</b> 정확해야 함', '계산 <b>근거를 설명</b>할 수 있어야 함', '새 판단 기준을 학습할 필요 없음 → <b>규칙 기반</b>']) },
 
-  { n: 4, ask: ['(1) 기계학습 네 단계', '(2) 일반화의 뜻과 중요한 까닭', '(3) 분류 / 회귀 구분과 기준'], body: () =>
+  { n: 4, body: () =>
     sub('(1) 네 단계') + flow(['① <b>데이터 준비</b><br><small>입력 x와 정답 y</small>', '② <b>학습</b><br><small>관계를 분석하며 모델 조정</small>', '③ <b>규칙 도출</b><br><small>예측에 쓸 관계(모델) 완성</small>', '④ <b>예측</b><br><small>새 입력 → 결과</small>'], 'steps') + fig(9) +
     sub('(2) 일반화') +
     `<div class="def"><b>일반화</b> = 학습에 쓰지 않은 <mark>새 데이터</mark>에도 학습한 관계를 적용해 알맞은 결과를 내는 능력</div>` +
@@ -614,12 +623,12 @@ const UNDER = [
       ['(다) 밤 12시 전에 잠들었나', '12시 전 / 이후 두 범주', '<b class="c-a">분류</b>']
     ]) + tip('같은 수면 데이터라도 "잠드는 데 걸린 시간"을 예측하면 회귀, "12시 전에 잠들었나"를 예측하면 분류 — 이 예를 덧붙이면 기준이 분명해져요.') + fig(10, 11) },
 
-  { n: 5, ask: ['y = ax + b 를 찾는 과정 (숫자 대입)', 'x = 10 의 예측값'], body: () =>
+  { n: 5, body: () =>
     `<div class="tw"><table class="cmp pts"><tr><th>x</th><td>1</td><td>2</td><td>3</td><td>4</td></tr><tr><th>y</th><td>4</td><td>7</td><td>10</td><td>13</td></tr><tr><th>차이</th><td></td><td class="hl">+3</td><td class="hl">+3</td><td class="hl">+3</td></tr></table></div>` +
     calc(['<b>기울기</b> x가 1 늘 때 y가 7 − 4 = 3, 10 − 7 = 3, 13 − 10 = 3 → <mark>a = 3</mark>', '<b>절편</b> (1, 4)를 대입: 4 = 3 × 1 + b → b = 4 − 3 = <mark>1</mark>', '<b>규칙</b> <mark>y = 3x + 1</mark>', '<b>검산</b> (4, 13): 3 × 4 + 1 = 12 + 1 = 13 ✓', '<b>예측</b> x = 10: 3 × 10 + 1 = 30 + 1 = <mark>31</mark>']) +
     tip('검산 한 줄과 "학습에 쓰지 않은 x = 10에서도 예측했다 = 회귀의 예측"까지 쓰면 좋아요.') + fig(11) },
 
-  { n: 6, ask: ['변인 통제로 y = ax₁ + bx₂ + c 구하기', '영상 25개 · 카페인 2잔일 때 y'], body: () =>
+  { n: 6, body: () =>
     `<div class="def"><b>변인 통제</b> = 한 변수만 다르고 나머지는 같은 행끼리 비교해 그 변수의 효과만 구한다</div>` +
     `<div class="tw"><table class="cmp pts vc"><tr><th>x₁ 영상</th><th>x₂ 카페인</th><th>y 분</th><th>쓰는 곳</th></tr>
       <tr><td class="ca">0</td><td class="cc">0</td><td>15</td><td><span class="tg a">a</span><span class="tg c">c</span></td></tr>
@@ -629,7 +638,7 @@ const UNDER = [
       <tr><td>20</td><td>1</td><td>75</td><td>검산</td></tr></table></div>` +
     calc(['<span class="tg a">a</span> 카페인 0잔으로 같은 세 행: 35 − 15 = 20, 55 − 35 = 20 (영상 10개마다) → a = 20 ÷ 10 = <mark>2</mark> (영상 1개당 2분)', '<span class="tg b">b</span> 영상 10개로 같은 두 행: 55 − 35 = 20 (카페인 1잔) → b = 20 ÷ 1 = <mark>20</mark> (1잔당 20분)', '<span class="tg c">c</span> x₁ = 0, x₂ = 0 일 때 y = 15 → c = <mark>15</mark>', '<b>규칙</b> <mark>y = 2x₁ + 20x₂ + 15</mark>', '<b>검산</b> (20, 1): 2 × 20 + 20 × 1 + 15 = 40 + 20 + 15 = 75 ✓', '<b>예측</b> 2 × 25 + 20 × 2 + 15 = 50 + 40 + 15 = <mark>105분</mark>']) },
 
-  { n: 7, ask: ['튜링 테스트와 중국어 방의 판단 기준 비교', '중국어 방 논증에 대한 반론 하나'], body: () =>
+  { n: 7, body: () =>
     cmp(['', '튜링 테스트', '중국어 방 논증 (존 설)'], [
       ['판단 기준', '<mark>겉으로 드러나는 행동</mark> = 대화 능력', '<mark>의미의 이해</mark>'],
       ['방법', '심사위원이 문자로만 대화 → 사람인지 기계인지 <b>구별 못 하면</b> 지능적으로 행동한다고 판단', '중국어를 모르는 사람이 <b>규칙집</b>만 보고 알맞은 답을 내보냄 → 밖에서는 이해하는 것처럼 보이지만 뜻은 모름'],
@@ -639,7 +648,7 @@ const UNDER = [
     `<div class="two big"><div><small>방 안의 사람 한 명</small><br>중국어를 모름</div><div><small>사람 + 규칙집 + 방 = 시스템 전체</small><br><b>중국어를 이해한다</b>고 볼 수 있음</div></div>` +
     `<p class="mut">비유: 뉴런 하나는 언어를 이해하지 못해도 뇌 전체는 이해한다.</p>` },
 
-  { n: 8, ask: ['기계가 개념을 만들었다고 말할 세 조건', '알파고 37수가 조건을 충족한 사례로 보기 어려운 까닭'], body: () =>
+  { n: 8, body: () =>
     sub('세 조건과 37수 판정') +
     cmp(['조건', '알파고 37수'], [
       ['① 사람이 <b>미리 알려 주지 않은 기준</b>으로 데이터를 묶는다', '<span class="tri">△</span> 학습 · 탐색으로 사람이 예상 못 한 수(새 전략)를 찾음 — 비슷해 보임'],
@@ -648,7 +657,7 @@ const UNDER = [
     ]) + fig(18) +
     flow(['37수 = <b>새로운 전략을 찾은</b> 사례', '≠ 기계가 <b>개념을 만든</b> 사례', '아직 확인되지 않았을 뿐, 앞으로도 불가능하다는 뜻은 아님']) },
 
-  { n: 9, ask: ['(1) 포함 관계 · "모든 AI는 딥러닝" 이 틀린 까닭', '(2) 판별 vs 생성 — 목적 · 학습하는 것 · 출력', '(3) 네 사례 분류'], body: () =>
+  { n: 9, body: () =>
     sub('(1) 포함 관계') +
     `<div class="nest"><div class="n1"><span>인공지능</span><div class="n2"><span>머신러닝 — 데이터에서 패턴 학습</span><div class="n3"><span>딥러닝 — 여러 층의 인공 신경망</span><div class="n4">생성형 AI 대부분</div></div><em>결정트리 (신경망 ✕)</em></div><em>규칙 기반 AI · 전문가 시스템</em></div></div>` +
     tip('바깥 칸에만 있는 것(규칙 기반 AI, 결정트리)이 "모든 AI가 딥러닝을 쓰는 것은 아니다"의 근거예요.') + fig(19) +
@@ -661,7 +670,7 @@ const UNDER = [
     sub('(3) 나누기') +
     `<div class="two big"><div><small>판별</small><br>스팸 메일 필터 (스팸인지)<br>얼굴 인식 잠금 해제 (본인인지)</div><div><small>생성</small><br>ChatGPT 글쓰기 (새 문장)<br>그림 생성 프로그램 (새 이미지)</div></div>` + fig(21) },
 
-  { n: 11, ask: ['(1) 지도 vs 비지도 — 데이터 구성 · 평가 방법', '(2) 네 상황에 알맞은 구조', '(3) 비지도학습에서도 사람이 정하는 기준'], body: () =>
+  { n: 11, body: () =>
     sub('(1) 두 측면 비교') +
     cmp(['', '지도학습', '비지도학습'], [
       ['데이터의 구성', '입력 X + <mark>정답 y</mark> 짝 (과일 사진 + "딸기")', '정답 없이 <mark>입력 X만</mark> (정답 붙이기엔 시간 · 비용이 들어 실제 데이터는 대부분 정답 없음)'],
@@ -672,7 +681,7 @@ const UNDER = [
     sub('(3) 사람이 정하는 것') +
     flow(['① <b>분석 목적</b>', '② 쓸 <b>특징</b><br><small>운동 · 수면 대신 독서 · 과목이면 전혀 다른 군집</small>', '③ 군집 개수 <b>k</b>', '④ 결과에 <b>의미 붙이기 · 해석</b>'], 'steps') },
 
-  { n: 12, ask: ['(1) B에서 두 중심점까지 거리 · 배정', '(2) 새 중심점 두 개', '(3) 2회차에 C가 군집1로 바뀌는 까닭'], body: () =>
+  { n: 12, body: () =>
     `<div class="def">유클리드 거리 = √((x₁ − x₂)² + (y₁ − y₂)²) · 새 중심점 = 군집 점들의 x 평균, y 평균</div>` +
     sub('(1) 점 B(1, 3)') +
     calc(['B–c1(0, 2) = √((1 − 0)² + (3 − 2)²) = √(1 + 1) = √2 ≈ <mark>1.41</mark>', 'B–c2(4, 1) = √((1 − 4)² + (3 − 1)²) = √(9 + 4) = √13 ≈ <mark>3.61</mark>', '1.41 < 3.61 → c1이 더 가까움 → <b>군집1</b>']) + fig(30) +
@@ -684,7 +693,7 @@ const UNDER = [
       ['2회차', '√((3 − 1)² + 0²) = <mark>2</mark>', '√((3 − 6.75)² + 0²) = √14.0625 = <mark>3.75</mark>', '<b>군집1</b>']
     ]) + tip('C는 그대로이고, <b>c2가 오른쪽 D · E · F 쪽으로 크게 옮겨 가서</b> C에서 가장 가까운 중심점이 바뀐 것 — 이 문장이 까닭의 핵심이에요.') + fig(32) },
 
-  { n: 13, ask: ['(1) k와 means의 뜻', '(2) 네 단계와 멈추는 조건', '(3) 결과가 달라질 수 있는 까닭과 보완', '(4) 실행한 뒤 사람이 할 일'], body: () =>
+  { n: 13, body: () =>
     sub('(1) 이름 풀기') +
     `<div class="two big"><div><small>k</small><br>만들 <b>군집의 개수</b> — 사람이 정함</div><div><small>means (평균)</small><br>중심점 = 그 군집 데이터의 <b>평균 위치</b></div></div>` +
     sub('(2) 네 단계') +
@@ -694,7 +703,7 @@ const UNDER = [
     sub('(4) 사람의 몫') +
     flow(['k-평균은 거리로 묶기만 함', '군집 데이터의 특징을 보고 <b>의미 해석 · 이름</b> ("겨울옷", "운동 시간이 적은 집단")', '어디에 <b>활용</b>할지 판단']) },
 
-  { n: 15, ask: ['블랙박스의 뜻 ("전혀 볼 수 없다"와 구별)', '위험한 세 가지 이유와 사례'], body: () =>
+  { n: 15, body: () =>
     sub('뜻') +
     `<div class="two big"><div class="bad"><small>오해 ✕</small><br>내부를 전혀 볼 수 없다</div><div class="good"><small>정확한 뜻 ✓</small><br>가중치 같은 내부 값은 <b>모두 볼 수 있지만</b>, 값이 복잡하게 얽혀 특정 판단에 어떻게 작용했는지 <b>판단 근거로 해석하기 어렵다</b> (예: 딥러닝)</div></div>` + fig(38) +
     sub('세 가지 위험') +
@@ -704,7 +713,7 @@ const UNDER = [
       ['③ 맞혀도 엉뚱한 단서를 쓴다', '늑대 / 허스키를 배경의 <b>눈</b>으로 구분 · 피부 질환 사진의 <b>자 표시</b>를 단서로<br><small>정확도가 높아도 잘못 배웠을 수 있다 → 근거 확인 필요</small>']
     ]) + fig(34, 35, 36) },
 
-  { n: 18, ask: ['(1) 세 상황에 알맞은 설명 기법과 까닭', '(2) LIME이 "지역적 설명"인 까닭', '(3) Grad-CAM 열지도만으로 진단이 옳다고 못 하는 까닭'], body: () =>
+  { n: 18, body: () =>
     sub('(1) 상황 → 기법') +
     cmp(['상황', '기법', '까닭'], [
       ['(가) 대출 거절 사유를 항목별 점수로 소명', '<b>SHAP</b>', '기준값 → 최종 예측의 차이를 항목별 <mark>기여도</mark>로 나누고, 다 더하면 최종 예측값과 정확히 맞음'],
@@ -718,7 +727,7 @@ const UNDER = [
     `<div class="two big"><div class="good"><small>알 수 있는 것 ✓</small><br>모델이 주목한 <b>위치</b></div><div class="bad"><small>알 수 없는 것 ✕</small><br>그 위치의 <b>어떤 특징</b>을 <b>왜</b> 근거로 삼았나</div></div>` +
     tip('폐 영역을 봤어도 잘못된 특징을 근거로 했을 수 있으므로 → 의사의 판단 · 다른 검사와 함께 <b>참고 자료</b>로 쓴다.') },
 
-  { n: 19, ask: ['(1) 오류를 찾고 영향을 확인하는 과정', '(2) 단점 두 가지', '(3) LIME · SHAP과 설명을 얻는 시점 비교'], body: () =>
+  { n: 19, body: () =>
     `<div class="cbm"><div class="b">그늘진 얼룩말 사진</div><div class="ar">→</div><div class="b concept"><small>개념 층</small><div>줄무늬 있음 <s>0.20</s> <mark>0.95</mark></div><div>다리 4개 …</div></div><div class="ar">→</div><div class="b"><s>말</s> → <mark>얼룩말?</mark></div></div>` + fig(45) +
     sub('(1) 과정') +
     flow(['① 사진엔 줄무늬가 분명한데 <b>"줄무늬 있음" 0.20</b>으로 낮음을 찾음 (그늘 때문에 인식 못 함)', '② 사진은 그대로, 개념 점수만 사진에 맞게 <b>고침</b> (예: 0.95)', '③ 고친 점수로 최종 판단을 <b>다시 계산</b> → 얼룩말로 바뀌면 이 개념 오류가 원인'], 'steps') +
@@ -778,7 +787,7 @@ const MIND = {
     ['(1) 지도학습', '데이터: 입력 X + <b>정답 y</b>', ['평가: 예측값을 정답과 비교', '분류 → 정확도', '회귀 → MSE']],
     ['(1) 비지도학습', '데이터: 정답 없이 <b>입력 X만</b>', ['평가: 찾은 구조가', '특징을 잘 나타내나', '목적에 쓸모 있나']],
     ['(2) 네 가지 구조', '(가) <b>이상 탐지</b> — 평소와 다른 카드 사용', '(나) <b>연관 규칙</b> — 빵과 우유', '(다) <b>군집화</b> — 비슷한 고객', '(라) <b>차원 축소</b> — 수십 항목 → 두세 축'],
-    ['(3) 사람이 정하는 것', '분석 목적', '쓸 특징', '군집 개수 k', '군집의 의미 해석']],
+    ['(3) 사람이 정하는 것', '<b>분석 목적</b>', '쓸 <b>특징</b>', '군집 개수 <b>k</b>', '군집의 <b>의미 해석</b>']],
   12: ['k-평균<br>계산 (k = 2)',
     ['(1) 배정', '점에서 두 중심점까지 <b>유클리드 거리</b>', 'B–c1 = √2 ≈ 1.41 · B–c2 = √13 ≈ 3.61', '더 가까운 c1 → <b>군집1</b>'],
     ['(2) 새 중심점', '군집 점들의 <b>x 평균, y 평균</b>', 'c1 → <b>(1, 2)</b>', 'c2 → <b>(6.75, 2)</b>'],
@@ -794,9 +803,9 @@ const MIND = {
     ['위험 2', '뻔한 것도 <b>높은 확신으로 틀린다</b>', '잡음 더한 판다 → 긴팔원숭이 (99% 넘게)', '3D 거북이 모형 → 소총'],
     ['위험 3', '맞혀도 <b>엉뚱한 단서</b>를 쓴다', '늑대 / 허스키 → 배경의 눈', '피부 질환 사진 → 자 표시']],
   18: ['설명 기법<br>고르기',
-    ['(가) SHAP', '대출 거절을 항목별 점수로', '기준값과 예측의 차이를 <b>항목별 기여도</b>로 나눔', '모두 더하면 최종 예측값과 맞음'],
-    ['(나) Grad-CAM', 'X-ray의 어느 부분을 봤나', '특징 맵 + 기울기 → <b>열지도</b>'],
-    ['(다) LIME', '내부를 모르는 모델의 예측 하나', '입력을 조금씩 바꿔 출력만 봄 = <b>모델 불문</b>'],
+    ['(가) <b>SHAP</b>', '대출 거절을 항목별 점수로', '기준값과 예측의 차이를 <b>항목별 기여도</b>로 나눔', '모두 더하면 최종 예측값과 맞음'],
+    ['(나) <b>Grad-CAM</b>', 'X-ray의 어느 부분을 봤나', '특징 맵 + 기울기 → <b>열지도</b>'],
+    ['(다) <b>LIME</b>', '내부를 모르는 모델의 예측 하나', '입력을 조금씩 바꿔 출력만 봄 = <b>모델 불문</b>'],
     ['(2) LIME = 지역적 설명', '입력 <b>주변</b> 데이터 · 가까울수록 큰 가중치', '단순한 모델로 근사', '그 예측 <b>주변에서만</b> 유효'],
     ['(3) Grad-CAM의 한계', '주목한 <b>위치만</b> 표시', '어떤 특징을 <b>왜</b> 근거로 썼는지는 모름', '의사 · 다른 검사와 함께 참고 자료로']],
   19: ['개념 병목<br>모델',
@@ -806,7 +815,7 @@ const MIND = {
     ['(3) 설명을 얻는 시점', '개념 병목: <b>설계 · 학습</b> 때부터 구조 안에', 'LIME · SHAP: <b>예측이 나온 뒤</b> (사후 설명)']]
 };
 const MIND_C = ['#3b6fe0', '#e0702b', '#17a398', '#c2479b', '#8a63d2'];
-const mindLeaf = (l) => Array.isArray(l) ? `<li>${l[0]}<ul>${l.slice(1).map((x) => `<li>${x}</li>`).join('')}</ul></li>` : `<li>${l}</li>`;
+const mindLeaf = (l) => Array.isArray(l) ? `<li><span class="lf">${l[0]}</span><ul>${l.slice(1).map((x) => `<li><span class="lf">${x}</span></li>`).join('')}</ul></li>` : `<li><span class="lf">${l}</span></li>`;
 function mindHtml(n) {
   const [c, ...bs] = MIND[n];
   // 한 가지의 높이(줄 수)를 어림해 왼쪽 · 오른쪽 길이가 비슷한 곳에서 나눈다
@@ -836,37 +845,72 @@ function mindLines(mm) {
 }
 
 function renderUnder() {
-  $('#v-under').innerHTML = `<p class="lead">학습노트 서술형 15문항의 모범 답안을 <b>마인드맵 → 무엇을 묻는지 → 답의 뼈대 → 그림</b> 순서로 나눴어요. 그림은 학습노트에 있는 것이고, 누르면 크게 열려요. 아래 번호를 눌러 문제를 골라요.</p>
-    <div class="ujump" id="ujump">${UNDER.map((u) => `<button data-u="${u.n}">${u.n}</button>`).join('')}</div>` +
+  $('#v-under').innerHTML = `<p class="lead">학습노트 서술형 15문항의 모범 답안을 <b>문제 → 마인드맵 → 답 풀이와 그림</b> 순서로 볼 수 있어요. 이해했으면 마인드맵을 <b>가리고</b> 떠올려 보세요. 그림은 학습노트에 있는 것이고, 누르면 크게 열려요. 아래 번호를 눌러 문제를 골라요.</p>
+    <div class="ujump" id="ujump">${UNDER.map((u) => `<button data-u="${u.n}">${u.n}</button>`).join('')}</div>
+    <p class="lead" id="uProg"></p>` +
     UNDER.map((u) => {
       const q = NOTES.find((x) => x.n === u.n);
       return `<article class="card ucard t${q.t} hide" id="u${u.n}">
-        <p class="qh"><span class="no">${u.n}</span><span class="ch">${q.ch}</span><span>${q.title}</span></p>
+        <p class="qh"><span class="no">${u.n}</span><span class="ch">${q.ch}</span><span>${q.title}</span><span class="sp"></span><label><input type="checkbox" class="memo" ${st.memo[u.n] ? 'checked' : ''}> 외웠어요</label></p>
+        <div class="qt">${q.q}${q.tb ? `<div class="tw"><table class="small">${q.tb}</table></div>` : ''}</div>
+        <div class="mmbar"><button data-m="">모두 보기</button><button data-m="key">핵심어 가리기</button><button data-m="all">내용 가리기</button><span class="sp"></span><button class="towrite">직접 써 보기 →</button></div>
+        <p class="mut mmtip">가린 곳을 누르면 하나씩 보여요. 아래 답 풀이도 함께 숨겼어요.</p>
         ${mindHtml(u.n)}
-        <div class="ask">${u.ask.map((a) => `<span>${a}</span>`).join('')}</div>
-        <details class="qfull"><summary>문제 전문</summary><div class="qt">${q.q}${q.tb ? `<div class="tw"><table class="small">${q.tb}</table></div>` : ''}</div></details>
-        ${u.body()}
-        <details class="qfull"><summary>모범 답안 전문</summary><div class="ans">${q.a}</div></details>
+        <div class="ubody">${u.body()}
+        <details class="qfull"><summary>모범 답안 전문</summary><div class="ans">${q.a}</div></details></div>
       </article>`;
     }).join('');
   const ro = new ResizeObserver((es) => es.forEach((e) => mindLines(e.target)));
   $$('#v-under .mm').forEach((m) => ro.observe(m));
+  underProg();
+}
+// 암기: 마인드맵의 핵심어(굵은 말) 또는 내용을 가리고, 누른 곳만 연다. 문제를 옮겨도 고른 방식은 그대로, 연 곳은 다시 가린다.
+let uMask = '';
+function setMask(m) {
+  uMask = m;
+  $$('#v-under .ucard').forEach((c) => { c.classList.toggle('m-key', m === 'key'); c.classList.toggle('m-all', m === 'all'); });
+  $$('#v-under .mmbar button[data-m]').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+  $$('#v-under .seen').forEach((x) => x.classList.remove('seen'));
+}
+function underProg() {
+  $('#uProg').textContent = `외운 문제 ${NOTES.filter((q) => st.memo[q.n]).length} / ${NOTES.length}`;
+  $$('#ujump button').forEach((b) => b.classList.toggle('did', !!st.memo[b.dataset.u]));
 }
 function showU(n, jump) {
   if (!UNDER.some((u) => u.n === +n)) n = UNDER[0].n;
+  setMask(uMask);
   st.uq = +n; save();
   $$('#ujump button').forEach((b) => b.classList.toggle('on', +b.dataset.u === +n));
   $$('#v-under .ucard').forEach((c) => c.classList.toggle('hide', c.id !== 'u' + n));
   if (!jump) return;
-  const bar = $('#ujump');
+  toView($('#ujump'));
+}
+// 공부 탭 안에서는 사이트가 스크롤하므로 사이트 쪽을 움직인다 (always 가 아니면 위로 지나쳤을 때만)
+function toView(el, always) {
   try {
     if (window.AI_EMBED && window.frameElement) {
-      const top = window.frameElement.getBoundingClientRect().top + bar.getBoundingClientRect().top;
-      if (top < 0) window.parent.scrollTo({ top: window.parent.scrollY + top - 70 });
-    } else if (bar.getBoundingClientRect().top < 0) bar.scrollIntoView();
+      const top = window.frameElement.getBoundingClientRect().top + el.getBoundingClientRect().top;
+      if (always || top < 0) window.parent.scrollTo({ top: window.parent.scrollY + top - 70 });
+    } else if (always || el.getBoundingClientRect().top < 0) el.scrollIntoView();
   } catch (err) {}
 }
-$('#v-under').addEventListener('click', (e) => { const b = e.target.closest('#ujump button'); if (b) showU(b.dataset.u, true); });
+$('#v-under').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (b) {
+    if (b.dataset.u) showU(b.dataset.u, true);
+    else if (b.dataset.m !== undefined) setMask(b.dataset.m);
+    else if (b.classList.contains('towrite')) { const c = $(`#v-note .card[data-n="${st.uq}"]`); show('note'); c.classList.remove('hide'); setTimeout(() => toView(c, true), 60); }
+    return;
+  }
+  const x = uMask && e.target.closest('.mm .lf, .mm-h');
+  if (x) x.classList.toggle('seen');
+});
+$('#v-under').addEventListener('change', (e) => {
+  if (!e.target.classList.contains('memo')) return;
+  // 학습노트 서술형 탭의 '외웠어요'와 같은 기록이라 그쪽 칸을 눌러 함께 바꾼다
+  const c = $(`#v-note .card[data-n="${st.uq}"] .memo`);
+  if (c.checked !== e.target.checked) c.click();
+});
 
 // ---------- 코드 · 함수 정리 ----------
 function renderFunc() {
