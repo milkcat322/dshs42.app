@@ -1,7 +1,9 @@
 <!-- 문세현T '증명 암기' 카드 (2026-12-06). scripts/calc1/pages.mjs 의 memoView 가 읽어 calc.html 의 #v-memo 로 만든다.
      카드 하나 = 머리 한 줄 + 몸.   머리:  id | 제목 | 노트 화면(v-a2) | 노트 안의 자리(없으면 -) | ★(선택)
      몸: .claim = 증명할 것(늘 보임, .cnd = 조건) · .st = 한 줄(가려짐) · .st.c = 앞 줄에서 이어지는 줄 · .mk = 옆의 짧은 까닭
-     필기에 있는 식만 나열한다 — 풀이 문장을 덧붙이지 않는다. 수식은 $…$ 안의 TeX (KaTeX 0.19.1 로 미리 그림). -->
+     필기에 있는 식만 나열한다 — 풀이 문장을 덧붙이지 않는다. 수식은 $…$ 안의 TeX (KaTeX 0.19.1 로 미리 그림).
+     cov(변수변환 공식)만은 2026-12-14 사용자 요청으로 강의록(Yong-Jung Kim, Undergraduate Calculus II 적분 4강 4.1~4.3)의 증명 순서를 따른다:
+     Riemann 합 → 분할 B_i = g⁻¹(A_i) → 배율 ΔA_i/ΔB_i → q(u) → 선형근사 → |det Dg| → 1차원과 비교. -->
 
 <!--=== chain | Chain rule 증명 | v-a2 | - | ★ ===-->
 <p class="claim">$g$ : $\mathbf x$ 에서 미분가능 $(Dg=A)$, &nbsp;$f$ : $g(\mathbf x)$ 에서 미분가능 $(Df=B)$ &nbsp;⇒&nbsp; $(f\circ g)'=BA$
@@ -85,10 +87,19 @@
 <div class="st">결론 : &nbsp;$\dfrac{\Delta T(B)}{\Delta B}=|\det T|$ &nbsp;⇒&nbsp; $q(\mathbf c)=|\det Dg(\mathbf c)|$<span class="mk">(선형변환의 팽창률)</span></div>
 
 <!--=== cov | 변수변환 공식 | v-b6 | - ===-->
-<p class="claim">$\displaystyle\int_D f(\mathbf x)\,d\mathbf x=\int_{G=g^{-1}(D)}f(g(\mathbf u))\ |\det Dg(\mathbf u)|\ d\mathbf u$<span class="cnd">$g:G\to D$ 전단사 &amp; 미분가능 &amp; $g'$ 연속 ($C^1$ 조건)</span></p>
-<div class="st">$\displaystyle\sum_{i=1}^{N}f(\mathbf x_i)\,\Delta A_i\ \ne\ \sum_{i=1}^{N}f(g(\mathbf u_i))\,\Delta B_i$</div>
-<div class="st">$\displaystyle\sum_{i=1}^{N}f(\mathbf x_i)\,\Delta A_i=\sum_{i=1}^{N}f(g(\mathbf u_i))\,\dfrac{\Delta A_i}{\Delta B_i}\,\Delta B_i=\sum_{i=1}^{N}f(g(\mathbf u_i))\,\dfrac{\Delta g(B_i)}{\Delta B_i}\,\Delta B_i$</div>
-<div class="st">$\dfrac{\Delta g(B_i)}{\Delta B_i}$ : 팽창률 (넓이를 보정하는 배율) $=|\det Dg|$<span class="mk">(by 팽창률 정리)</span></div>
-<div class="st">c.f. 1차원 ($a<b$, $x=g(t)$) : &nbsp;$\displaystyle\int_a^b f(x)\,dx=\int_{g^{-1}(a)}^{g^{-1}(b)}f(g(t))\,g'(t)\,dt$</div>
-<div class="st c">$g'(t)<0$ 이면 $g^{-1}(a)>g^{-1}(b)$ 이므로 마이너스가 두 번 등장 ⇒ 양수</div>
-<div class="st c">$=\displaystyle\int_{g^{-1}([a,b])}f(g(t))\,|g'(t)|\,dt$</div>
+<p class="claim">$\displaystyle\int_D f(\mathbf x)\,d\mathbf x=\int_{G}f(g(\mathbf u))\ |\det Dg(\mathbf u)|\ d\mathbf u$, &nbsp;&nbsp;$g(G)=D$<span class="cnd">$g:G\to D$ 전단사 &amp; 미분가능 &amp; $g'$ 연속 ($C^1$ 조건)</span></p>
+<div class="st">$\pi=\{A_i\mid i=1,\cdots,N\}$ : $D$ 의 분할, &nbsp;$\mathbf x_i\in A_i$</div>
+<div class="st">$\displaystyle\int_D f(\mathbf x)\,d\mathbf x=\lim_{\|\pi\|\to0}\sum_{i=1}^{N}f(\mathbf x_i)\,\Delta A_i$<span class="mk">(Riemann 적분의 정의)</span></div>
+<div class="st">$B_i=g^{-1}(A_i)$ : $G$ 의 분할, &nbsp;$\mathbf u_i=g^{-1}(\mathbf x_i)$ &nbsp;⇒&nbsp; $f(g(\mathbf u_i))=f(\mathbf x_i)$<span class="mk">($g$ : 일대일)</span></div>
+<div class="st">일반적으로 $\Delta A_i\ne\Delta B_i$ &nbsp;⇒&nbsp; $\displaystyle\sum_{i=1}^{N}f(\mathbf x_i)\,\Delta A_i\ \ne\ \sum_{i=1}^{N}f(g(\mathbf u_i))\,\Delta B_i$</div>
+<div class="st">$\displaystyle\sum_{i=1}^{N}f(\mathbf x_i)\,\Delta A_i=\sum_{i=1}^{N}f(g(\mathbf u_i))\,\Delta A_i$</div>
+<div class="st c">$\displaystyle=\sum_{i=1}^{N}f(g(\mathbf u_i))\,\dfrac{\Delta A_i}{\Delta B_i}\,\Delta B_i=\sum_{i=1}^{N}f(g(\mathbf u_i))\,\dfrac{\Delta g(B_i)}{\Delta B_i}\,\Delta B_i$<span class="mk">($A_i=g(B_i)$)</span></div>
+<div class="st">$q(\mathbf u)=\displaystyle\lim_{\Delta B\to0}\dfrac{\Delta g(B)}{\Delta B}$, &nbsp;$\mathbf u\in B$<span class="mk">(팽창률 : 넓이를 보정하는 배율)</span></div>
+<div class="st">$\|\pi\|\to0$ : &nbsp;$\displaystyle\int_D f(\mathbf x)\,d\mathbf x=\int_G f(g(\mathbf u))\,q(\mathbf u)\,d\mathbf u$</div>
+<div class="st">$q(\mathbf u)=\displaystyle\lim_{\Delta B\to0}\dfrac{\Delta\big(Dg|_{\mathbf u}(B)\big)}{\Delta B}$<span class="mk">(by 팽창률 정리)</span></div>
+<div class="st c">$=\dfrac{\Delta T(B)}{\Delta B}$, &nbsp;$T=Dg(\mathbf u)$<span class="mk">(선형함수는 팽창률이 일정)</span></div>
+<div class="st">$Q=[0,1]^n$, &nbsp;$\Delta Q=1$ : &nbsp;$q(\mathbf u)=\Delta T(Q)=|\det T|=|\det Dg(\mathbf u)|$<span class="mk">($T(Q)$ : $Dg(\mathbf u)$ 의 열이 모서리인 평행체)</span></div>
+<div class="st">$\therefore\ \displaystyle\int_D f(\mathbf x)\,d\mathbf x=\int_G f(g(\mathbf u))\ |\det Dg(\mathbf u)|\ d\mathbf u$</div>
+<div class="st">c.f. 1차원 ($a<b$, $x=g(t)$) : &nbsp;$\displaystyle\int_a^b f(x)\,dx=\int_{g^{-1}(a)}^{g^{-1}(b)}f(g(t))\,g'(t)\,dt$<span class="mk">(절댓값 없음)</span></div>
+<div class="st c">$g$ 감소 ($g'(t)<0$) &nbsp;⇒&nbsp; $g^{-1}(a)>g^{-1}(b)$<span class="mk">(마이너스가 두 번 등장 ⇒ 양수)</span></div>
+<div class="st c">$=\displaystyle\int_{g^{-1}(b)}^{g^{-1}(a)}f(g(t))\,|g'(t)|\,dt=\int_{g^{-1}([a,b])}f(g(t))\,|g'(t)|\,dt$</div>
