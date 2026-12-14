@@ -133,6 +133,26 @@ pre.lns input:focus { background: rgba(255,255,255,.12); outline: 2px solid var(
 .ujump button { min-width: 40px; padding: 6px 8px; font-weight: 700; border-radius: 9px; }
 .ujump button.on { background: var(--ac); border-color: var(--ac); color: #fff; }
 .ucard h4 { margin: 16px 0 8px; font-size: 14.5px; color: var(--t, var(--ac)); }
+/* 문제마다 맨 위 마인드맵 */
+.mm { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0 42px; margin: 4px 0 14px; padding: 12px; background: color-mix(in srgb, var(--t, var(--ac)) 5%, var(--card)); border: 1px solid var(--border); border-radius: 14px; }
+.mm svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mm path { fill: none; stroke-width: 2.5; stroke-linecap: round; opacity: .75; }
+.mm-c { position: relative; background: var(--t, var(--ac)); color: #fff; font-weight: 800; font-size: 15px; line-height: 1.4; text-align: center; border-radius: 999px; padding: 14px 18px; }
+.mm-s { position: relative; display: flex; flex-direction: column; gap: 14px; }
+.mm-h { border: 2px solid var(--m); background: color-mix(in srgb, var(--m) 15%, var(--surface)); border-radius: 10px; padding: 4px 11px; font-weight: 800; font-size: 14px; }
+.mm ul { list-style: none; margin: 0; padding: 0; }
+.mm-b > ul { margin-left: 13px; }
+.mm li { position: relative; padding: 4px 0 0 15px; font-size: 13px; line-height: 1.5; }
+.mm li::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 2px solid color-mix(in srgb, var(--m) 55%, transparent); }
+.mm li:last-child::before { bottom: auto; height: 14px; }
+.mm li::after { content: ""; position: absolute; left: 0; top: 13px; width: 10px; border-top: 2px solid color-mix(in srgb, var(--m) 55%, transparent); }
+.mm li li { padding-top: 2px; color: var(--dim); font-size: 12.5px; }
+.mm li li:last-child::before { height: 12px; } .mm li li::after { top: 11px; width: 8px; }
+@media (max-width: 700px) {
+  .mm { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 10px; }
+  .mm-c { order: -1; justify-self: start; padding: 8px 18px; } .mm-c br { display: none; }
+  .mm-s { padding-left: 22px; }
+}
 .ask { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
 .ask span { background: var(--card); border-radius: 8px; padding: 4px 10px; font-size: 13.5px; font-weight: 600; }
 details.qfull { margin: 6px 0; font-size: 13.5px; }
@@ -709,19 +729,128 @@ const UNDER = [
     `<div class="tline"><div class="seg a"><b>설계 · 학습</b><small>개념 병목 모델 — 판단이 개념 층을 거치도록 만들어짐 (설명이 구조 안에)</small></div><div class="seg b"><b>예측이 나온 뒤</b><small>LIME · SHAP — 학습이 끝난 블랙박스는 그대로 두고 근거를 분석하는 <mark>사후 설명</mark></small></div></div>` }
 ];
 
+// ---------- 문제마다 맨 위 마인드맵 ----------
+// 문제 번호: [가운데 말, 가지…]. 가지 = [제목, 잎…], 잎 = 글 또는 [글, 작은 잎…]. 모범 답안(NOTES)에 있는 것만 짧게 적는다.
+// 앞 가지부터 왼쪽에 놓이고 나머지가 오른쪽으로 간다(길이를 보고 나눔). 폰에서는 한 줄로 쌓인다.
+const MIND = {
+  1: ['규칙을<br>누가 만드나',
+    ['일반 소프트웨어', '규칙을 만드는 주체 = <b>사람</b>', '사람이 쓴 절차 · 조건을 그대로 실행'],
+    ['전문가 시스템', '규칙을 만드는 주체 = <b>사람</b>', ['<b>지식 베이스</b>', '전문가 지식을 IF-THEN 규칙으로 저장'], ['<b>추론 엔진</b>', '상황에 맞는 규칙을 찾아 적용', '여러 규칙을 이어 결론'], '예: 마이신(MYCIN)'],
+    ['기계학습', '주체 = <b>데이터를 학습한 컴퓨터</b>', '패턴 · 관계를 찾아 기준을 스스로 학습'],
+    ['딥블루 vs 알파고', '둘 다 탐색을 씀 → 차이는 <b>기준을 만든 주체</b>', ['<b>딥블루</b> = 규칙 기반', '사람이 설계한 평가 기준'], ['<b>알파고</b> = 기계학습', '기보 · 자기 대국 데이터를 학습 + 탐색']]],
+  2: ['폴라니의<br>역설',
+    ['반례 A', '고양이인데 규칙 <b>불만족</b>', '스코티시폴드 · 스핑크스 · 귀 접고 자는 고양이'],
+    ['반례 B', '고양이가 아닌데 규칙 <b>만족</b>', '여우 · 스라소니 · 고양이 인형'],
+    ['뜻', '"말할 수 있는 것보다 <b>더 많이 안다</b>"', '알아보지만 규칙으로 다 적지 못함', '<b>암묵지</b> = 말 · 규칙으로 표현하기 어려운 지식'],
+    ['그래서', '규칙을 고칠수록 조건이 길어지고 새 반례가 나옴', '데이터에서 기준을 배우는 <b>기계학습</b>이 알맞다']],
+  3: ['규칙 방식의<br>한계와 쓸모',
+    ['조합 폭발', '선택지가 늘수록 경우의 수가 급격히 늘어남', '모든 경우를 <b>끝까지 탐색할 수 없다</b>', '예: 바둑 10<sup>170</sup> > 우주의 원자 10<sup>80</sup>'],
+    ['모라벡의 역설', '사람에게 어려운 일 → 컴퓨터엔 <b>쉽다</b> (체스 · 미분)', '사람에게 쉬운 일 → 컴퓨터엔 <b>어렵다</b> (걷기 · 얼굴 알아보기 · 컵 집기)'],
+    ['규칙 기반이 알맞은 문제', '예: <b>세금 계산</b> (이자 계산)', ['까닭', '법으로 정해져 절차가 명확', '오차 없이 정확해야 함', '계산 근거를 설명할 수 있어야 함', '새 기준을 학습할 필요 없음']]],
+  4: ['기계학습',
+    ['(1) 네 단계', '① <b>데이터 준비</b> — 입력 x · 정답 y', '② <b>학습</b> — 관계를 분석하며 모델 조정', '③ <b>규칙 도출</b> — 관계(모델) 완성', '④ <b>예측</b> — 새 입력 → 결과'],
+    ['(2) 일반화', '<b>학습에 쓰지 않은 새 데이터</b>에도 알맞은 결과를 내는 능력', '중요한 까닭: 목적이 새 데이터 예측', '평가는 학습에 쓰지 않은 별도 데이터로'],
+    ['(3) 분류 / 회귀', '기준 = 예측하려는 <b>y의 종류</b>', ['<b>회귀</b> — y가 연속된 숫자', '(가) 시험 점수'], ['<b>분류</b> — y가 범주', '(나) 스팸 / 정상', '(다) 12시 전 / 이후']]],
+  5: ['y = ax + b<br>찾기',
+    ['① 기울기 a', 'x가 1 늘 때 y는 3씩 는다', '<b>a = 3</b>'],
+    ['② 절편 b', '(1, 4) 대입: 4 = 3 × 1 + b', '<b>b = 1</b>'],
+    ['③ 규칙 · 검산', '<b>y = 3x + 1</b>', '(4, 13): 3 × 4 + 1 = 13 ✓'],
+    ['④ 예측', 'x = 10: 3 × 10 + 1 = <b>31</b>', '학습에 쓰지 않은 x에도 적용 = 회귀의 예측']],
+  6: ['변인 통제',
+    ['뜻', '한 변수만 다르고 <b>나머지는 같은 행끼리</b> 비교', '그 변수의 효과만 따로 구한다'],
+    ['a (영상)', '카페인 0잔으로 같은 세 행', '20 ÷ 10 → <b>a = 2</b> (1개당 2분)'],
+    ['b (카페인)', '영상 10개로 같은 두 행', '20 ÷ 1 → <b>b = 20</b> (1잔당 20분)'],
+    ['c', 'x₁ = 0, x₂ = 0 일 때 y', '<b>c = 15</b>'],
+    ['규칙 → 예측', '<b>y = 2x₁ + 20x₂ + 15</b>', '검산 (20, 1): 40 + 20 + 15 = 75 ✓', '(25, 2): 50 + 40 + 15 = <b>105분</b>']],
+  7: ['기계의 지능,<br>무엇으로 판단?',
+    ['튜링 테스트', '기준 = <b>겉으로 드러나는 행동</b> (대화 능력)', '문자 대화로 사람인지 기계인지 구별 못 하면 지능적', '내부 · 의식 · 이해는 측정하지 않음'],
+    ['중국어 방 논증 (존 설)', '기준 = <b>의미의 이해</b>', '규칙집만 보고 알맞은 답 → 뜻은 전혀 모름', '알맞은 답 ≠ 이해'],
+    ['반론', '사람 + 규칙집 + 방 = <b>시스템 전체</b>는 이해한다', '비유: 뉴런 하나는 몰라도 뇌 전체는 이해']],
+  8: ['기계가<br>개념을 만든다',
+    ['세 조건', '① 사람이 <b>알려 주지 않은 기준</b>으로 묶는다', '② <b>이름 · 신호</b>를 붙이고 다른 기계도 같은 의미로 쓴다', '③ <b>처음 보는 데이터</b>에도 같은 기준을 적용'],
+    ['알파고 37수', '① 새 전략을 찾음 → 비슷해 보임', '② 이름 · 신호로 공유하지 않음 → <b>충족 못 함</b>', '의미를 해석 · 정리한 주체도 <b>사람</b>'],
+    ['결론', '새로운 전략을 찾은 사례 ○', '개념을 만든 사례로 보기는 <b>어렵다</b>', '앞으로도 불가능하다는 뜻은 아님']],
+  9: ['판별 모델과<br>생성 모델',
+    ['(1) 포함 관계', '<b>인공지능 ⊃ 머신러닝 ⊃ 딥러닝</b>', '생성형 AI는 대부분 딥러닝 기반', ['"모든 AI는 딥러닝" ✕', '규칙 기반 AI (전문가 시스템)', '결정트리 (신경망을 쓰지 않음)']],
+    ['(2) 판별 모델', '목적: 분류 · 예측', '학습: <b>특징과 레이블의 관계</b>', '출력: 레이블 · 숫자 · 확률', '(3) 스팸 필터 · 얼굴 인식 잠금 해제'],
+    ['(2) 생성 모델', '목적: 새로운 콘텐츠', '학습: 데이터의 <b>확률 분포</b>', '출력: 텍스트 · 이미지 · 음성 · 코드 · 영상', '(3) ChatGPT 글쓰기 · 그림 생성']],
+  11: ['지도 · 비지도<br>학습',
+    ['(1) 지도학습', '데이터: 입력 X + <b>정답 y</b>', ['평가: 예측값을 정답과 비교', '분류 → 정확도', '회귀 → MSE']],
+    ['(1) 비지도학습', '데이터: 정답 없이 <b>입력 X만</b>', ['평가: 찾은 구조가', '특징을 잘 나타내나', '목적에 쓸모 있나']],
+    ['(2) 네 가지 구조', '(가) <b>이상 탐지</b> — 평소와 다른 카드 사용', '(나) <b>연관 규칙</b> — 빵과 우유', '(다) <b>군집화</b> — 비슷한 고객', '(라) <b>차원 축소</b> — 수십 항목 → 두세 축'],
+    ['(3) 사람이 정하는 것', '분석 목적', '쓸 특징', '군집 개수 k', '군집의 의미 해석']],
+  12: ['k-평균<br>계산 (k = 2)',
+    ['(1) 배정', '점에서 두 중심점까지 <b>유클리드 거리</b>', 'B–c1 = √2 ≈ 1.41 · B–c2 = √13 ≈ 3.61', '더 가까운 c1 → <b>군집1</b>'],
+    ['(2) 새 중심점', '군집 점들의 <b>x 평균, y 평균</b>', 'c1 → <b>(1, 2)</b>', 'c2 → <b>(6.75, 2)</b>'],
+    ['(3) C가 바뀐 까닭', '1회차: c1까지 3 > c2까지 1.41 → 군집2', '2회차: c1까지 2 < c2까지 3.75 → <b>군집1</b>', 'C는 그대로, <b>c2가 오른쪽으로 크게 이동</b>']],
+  13: ['k-평균<br>(k-means)',
+    ['(1) 이름', '<b>k</b> = 군집의 개수 (사람이 정함)', '<b>means</b> = 중심점은 데이터의 평균 위치'],
+    ['(2) 네 단계', '① <b>준비</b> — k, 초기 중심점', '② <b>배정</b> — 가장 가까운 중심점으로', '③ <b>이동</b> — 중심점만 평균 위치로', '④ <b>반복</b> — ② · ③ 되풀이', '멈춤: 배정이 안 바뀌거나 중심점이 안 움직이면 (<b>수렴</b>)'],
+    ['(3) 결과가 달라짐', '까닭: <b>초기 중심점</b>의 위치', '보완: 바꿔 여러 번 실행 → <b>J가 가장 작은</b> 결과'],
+    ['(4) 사람이 할 일', '군집의 <b>의미 해석 · 이름</b> 붙이기', '어디에 활용할지 판단']],
+  15: ['블랙박스<br>모델',
+    ['뜻', '오해 ✕ 내부를 전혀 볼 수 없다', '내부 값(가중치)은 <b>볼 수 있다</b>', '<b>판단 근거로 해석하기 어렵다</b>', '예: 딥러닝'],
+    ['위험 1', '<b>이유를 알 수 없다</b>', '3초 만의 대출 거절 → 오류 수정 · 이의 제기가 어려움'],
+    ['위험 2', '뻔한 것도 <b>높은 확신으로 틀린다</b>', '잡음 더한 판다 → 긴팔원숭이 (99% 넘게)', '3D 거북이 모형 → 소총'],
+    ['위험 3', '맞혀도 <b>엉뚱한 단서</b>를 쓴다', '늑대 / 허스키 → 배경의 눈', '피부 질환 사진 → 자 표시']],
+  18: ['설명 기법<br>고르기',
+    ['(가) SHAP', '대출 거절을 항목별 점수로', '기준값과 예측의 차이를 <b>항목별 기여도</b>로 나눔', '모두 더하면 최종 예측값과 맞음'],
+    ['(나) Grad-CAM', 'X-ray의 어느 부분을 봤나', '특징 맵 + 기울기 → <b>열지도</b>'],
+    ['(다) LIME', '내부를 모르는 모델의 예측 하나', '입력을 조금씩 바꿔 출력만 봄 = <b>모델 불문</b>'],
+    ['(2) LIME = 지역적 설명', '입력 <b>주변</b> 데이터 · 가까울수록 큰 가중치', '단순한 모델로 근사', '그 예측 <b>주변에서만</b> 유효'],
+    ['(3) Grad-CAM의 한계', '주목한 <b>위치만</b> 표시', '어떤 특징을 <b>왜</b> 근거로 썼는지는 모름', '의사 · 다른 검사와 함께 참고 자료로']],
+  19: ['개념 병목<br>모델',
+    ['구조', '사진 → <b>개념 점수</b> → 최종 판단', '사람이 중간 과정을 확인할 수 있다'],
+    ['(1) 오류 찾기', '① "줄무늬 있음" <b>0.20</b>이 낮은 것을 찾음', '② 사진은 그대로, <b>점수만 고침</b> (예: 0.95)', '③ <b>다시 계산</b> → 얼룩말로 바뀌면 이 개념이 원인'],
+    ['(2) 단점', '개념 정하기 · 정답 표시에 <b>시간과 비용</b>', '개념을 빠뜨리면 <b>성능이 떨어질</b> 수 있음'],
+    ['(3) 설명을 얻는 시점', '개념 병목: <b>설계 · 학습</b> 때부터 구조 안에', 'LIME · SHAP: <b>예측이 나온 뒤</b> (사후 설명)']]
+};
+const MIND_C = ['#3b6fe0', '#e0702b', '#17a398', '#c2479b', '#8a63d2'];
+const mindLeaf = (l) => Array.isArray(l) ? `<li>${l[0]}<ul>${l.slice(1).map((x) => `<li>${x}</li>`).join('')}</ul></li>` : `<li>${l}</li>`;
+function mindHtml(n) {
+  const [c, ...bs] = MIND[n];
+  // 한 가지의 높이(줄 수)를 어림해 왼쪽 · 오른쪽 길이가 비슷한 곳에서 나눈다
+  const rows = (b) => 2 + b.slice(1).flat().reduce((s, x) => s + Math.ceil(x.replace(/<[^>]+>/g, '').length / 24), 0);
+  const h = bs.map(rows), sum = (a) => a.reduce((x, y) => x + y, 0);
+  let k = 1;
+  for (let i = 1; i < bs.length; i++) if (Math.abs(sum(h.slice(0, i)) - sum(h.slice(i))) < Math.abs(sum(h.slice(0, k)) - sum(h.slice(k)))) k = i;
+  const side = (a, from, cls) => `<div class="mm-s ${cls}">${a.map((b, i) => `<div class="mm-b" style="--m:${MIND_C[from + i]}"><div class="mm-h">${b[0]}</div><ul>${b.slice(1).map(mindLeaf).join('')}</ul></div>`).join('')}</div>`;
+  return `<div class="mm"><svg aria-hidden="true"></svg>${side(bs.slice(0, k), 0, 'l')}<div class="mm-c">${c.replace('<br>', ' <br>')}</div>${side(bs.slice(k), k, 'r')}</div>`;
+}
+// 가운데 말에서 가지 제목까지 선을 긋는다 (보이게 될 때 · 폭이 바뀔 때 다시)
+function mindLines(mm) {
+  const o = mm.getBoundingClientRect();
+  if (!o.width) return;
+  const c = $('.mm-c', mm).getBoundingClientRect(), cx = c.left - o.left, cy = c.top - o.top + c.height / 2;
+  const tall = c.bottom <= $('.mm-s.l', mm).getBoundingClientRect().top;
+  $('svg', mm).innerHTML = $$('.mm-b', mm).map((b) => {
+    const r = $('.mm-h', b).getBoundingClientRect(), y = r.top - o.top + r.height / 2;
+    let d;
+    if (tall) { const x = 8, x2 = r.left - o.left, y0 = cy + c.height / 2 - 2; d = `M${cx + 24},${y0} C${cx + 24},${y0 + 14} ${x},${y0} ${x},${y0 + 22} L${x},${y - 10} Q${x},${y} ${x2},${y}`; }
+    else {
+      const left = b.parentNode.classList.contains('l'), x1 = left ? cx + 4 : cx + c.width - 4, x2 = (left ? r.right : r.left) - o.left, m = (x1 + x2) / 2;
+      d = `M${x1},${cy} C${m},${cy} ${m},${y} ${x2},${y}`;
+    }
+    return `<path d="${d}" style="stroke:${b.style.getPropertyValue('--m')}"/>`;
+  }).reverse().join('');
+}
+
 function renderUnder() {
-  $('#v-under').innerHTML = `<p class="lead">학습노트 서술형 15문항의 모범 답안을 <b>무엇을 묻는지 → 답의 뼈대 → 그림</b> 순서로 나눴어요. 그림은 학습노트에 있는 것이고, 누르면 크게 열려요. 아래 번호를 눌러 문제를 골라요.</p>
+  $('#v-under').innerHTML = `<p class="lead">학습노트 서술형 15문항의 모범 답안을 <b>마인드맵 → 무엇을 묻는지 → 답의 뼈대 → 그림</b> 순서로 나눴어요. 그림은 학습노트에 있는 것이고, 누르면 크게 열려요. 아래 번호를 눌러 문제를 골라요.</p>
     <div class="ujump" id="ujump">${UNDER.map((u) => `<button data-u="${u.n}">${u.n}</button>`).join('')}</div>` +
     UNDER.map((u) => {
       const q = NOTES.find((x) => x.n === u.n);
       return `<article class="card ucard t${q.t} hide" id="u${u.n}">
         <p class="qh"><span class="no">${u.n}</span><span class="ch">${q.ch}</span><span>${q.title}</span></p>
+        ${mindHtml(u.n)}
         <div class="ask">${u.ask.map((a) => `<span>${a}</span>`).join('')}</div>
         <details class="qfull"><summary>문제 전문</summary><div class="qt">${q.q}${q.tb ? `<div class="tw"><table class="small">${q.tb}</table></div>` : ''}</div></details>
         ${u.body()}
         <details class="qfull"><summary>모범 답안 전문</summary><div class="ans">${q.a}</div></details>
       </article>`;
     }).join('');
+  const ro = new ResizeObserver((es) => es.forEach((e) => mindLines(e.target)));
+  $$('#v-under .mm').forEach((m) => ro.observe(m));
 }
 function showU(n, jump) {
   if (!UNDER.some((u) => u.n === +n)) n = UNDER[0].n;
