@@ -1578,6 +1578,7 @@ function openExam() {
 //   fill: 높이를 내용에 맞추지 않고 화면 높이의 테두리 틀 안에서 스크롤 (과목 또는 파트에 줌. 지금은 자료구조와 알고리즘 '코드 빈칸' — 목록 · 편집기가 있는 앱이라)
 //   href: '새 창에서 크게 보기'가 page 대신 열 주소 (지금 쓰는 파트 없음)
 //   course: 시간표(SCHOOL_DATA classes)의 과목 이름. 학생에게는 듣는 과목만 보입니다 (learnList, 관리자 계정 · 명단에 없는 학생은 모두)
+//   done: true 면 시험이 끝난 과목 → 공부 탭(다른 과목 구경 포함)과 미리 받기에서 숨김. 지우면 다시 보임 (페이지 · 기기 기록은 그대로)
 // 파트 id 는 기기에 기억되므로(dshs-learn-subject) 바꾸지 않습니다. 새 페이지는 sw.js 의 PAGES 에도 넣습니다.
 const LEARN_SUBJECTS = [
   // 영어(단어장 vocab.html, 파트 atc · crit)는 2026-11-25 에 공부 탭에서 뺐다. vocab.html · learnBookmarks 는 남아 있어 이 줄을 되살리면 다시 보인다.
@@ -1595,13 +1596,13 @@ const LEARN_SUBJECTS = [
     { id: "phys2", name: "윤석민T", sub: "기하광학 · 파동광학 노트", page: "phys2.html" },
   ] },
   // 자료구조와 알고리즘: 선생님별 정리(박지훈T = algograph · 이가연T = algolee, id 는 그대로) + 두 선생님 코드를 함께 푸는 코드 빈칸
-  { id: "algo", name: "자료구조와 알고리즘", course: "자료구조와 알고리즘", wide: true, parts: [
+  { id: "algo", name: "자료구조와 알고리즘", course: "자료구조와 알고리즘", done: true, wide: true, parts: [
     { id: "algograph", name: "박지훈T", sub: "힙 · Union-Find · 트리 · MST · 위상정렬 · 최단거리 · 백트래킹을 프린트 예제로 한 단계씩", page: "algograph.html" },
     { id: "algolee", name: "이가연T", sub: "알고리즘 평가 · 복잡도 · 연산 수 세기 · 표 채우기 · 코드 정리", page: "algolee.html" },
     { id: "algo", name: "코드 빈칸", sub: "두 선생님 기말 코드를 빈칸으로 · 직접 쓰고 컴파일 채점", page: "algo.html", fill: true },
   ] },
   // 매체와 언어생활 탐구: 기말 문법 프린트 1~10쪽 + 수업 녹음 (구성은 중간고사 언어매체 웹을 따름)
-  { id: "lang", name: "매체언어", course: "매체언어", parts: [
+  { id: "lang", name: "매체언어", course: "매체언어", done: true, parts: [
     { id: "lang", name: "문법", sub: "단어의 형성 · 직접 구성 요소 · 단어의 의미 · 문장 성분 — 기말 프린트 1~10쪽", page: "lang.html" },
   ] },
   // 일반화학: 학번(학년 x · 반 y · 번호 z)이 숫자로 들어가는 퀴즈의 답 확인 (chem.html). course 는 배열이면 그중 하나라도 들으면 보임
@@ -1612,7 +1613,7 @@ const LEARN_SUBJECTS = [
   { id: "ai", name: "인공지능정보", course: "인공지능정보", parts: [
     { id: "ai", name: "기말 문제", sub: "학습노트 서술형 15문항 (핵심어 확인 · 답안 이해) · AICE 모의고사 2회 14문항 (빈칸 · 코드 채점) · 함수 정리", page: "ai.html" },
   ] },
-];
+].filter((s) => !s.done);
 const LEARN_KEY = "dshs-learn-subject";   // 마지막으로 본 파트 id. 과목마다 마지막 파트는 dshs-learn-subject-<과목 id>
 // 이 학생이 듣는 과목만 (시간표에 수강 과목이 없으면 — 명단에 없는 계정 — 모두 보여 줌)
 // '다른 과목 구경'(learnPeek)을 누르면 이 화면을 여는 동안만 모든 과목을 보여 줍니다 (기기에 기억하지 않음)
