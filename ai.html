@@ -163,15 +163,13 @@ pre.lns input:focus { background: rgba(255,255,255,.12); outline: 2px solid var(
   .mm-s { padding-left: 22px; }
 }
 .minans { display: none; background: color-mix(in srgb, var(--ok) 10%, var(--card)); border-left: 4px solid var(--ok); border-radius: 4px 10px 10px 4px; padding: 11px 14px; margin: 8px 0; font-size: 14.5px; }
-html.showmin .minans:not(.hide) { display: block; }
-html:not(.showmin) .seemin { display: none; } .seemin { border-color: var(--ok); color: var(--ok); }
+html.showmin .minans { display: block; } html.showmin .ansbox > .ans, html.showmin .qfull { display: none; }
 .minans .hd { font-weight: 700; color: var(--ok); margin-bottom: 4px; font-size: 13px; } .minans small { color: var(--dim); font-weight: 400; }
-.tabs .mintog { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13.5px; padding: 7px 4px; }
-.mintog input { appearance: none; -webkit-appearance: none; flex: none; position: relative; width: 38px; height: 22px; margin: 0; border-radius: 999px; background: var(--border); cursor: pointer; transition: background .15s; }
-.mintog input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
-.mintog input:checked { background: var(--ok); } .mintog input:checked::after { transform: translateX(16px); }
-.mintog input:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px; }
-html[data-sec=aice] .mintog, html[data-sec=func] .mintog { display: none; }
+.basis { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 0 0 14px; }
+.basis button { border: 0; border-radius: 0; background: var(--card); color: var(--dim); padding: 7px 13px; }
+.basis button.on { background: color-mix(in srgb, var(--ac) 20%, var(--card)); color: var(--text); font-weight: 700; }
+.basis button:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; }
+html[data-sec=aice] .basis, html[data-sec=func] .basis { display: none; }
 details.qfull { margin: 6px 0; font-size: 13.5px; }
 details.qfull > summary { cursor: pointer; color: var(--dim); font-weight: 600; }
 details.qfull .qt { margin: 6px 0 0; }
@@ -250,7 +248,9 @@ table.cmp.pts td.hl { background: color-mix(in srgb, var(--ok) 18%, transparent)
     <button data-v="under">서술형 답안 이해</button>
     <button data-v="aice">AICE 모의고사 2회</button>
     <button data-v="func">코드 · 함수 정리</button>
-    <label class="mintog" title="문제에서 요구하는 내용만 짧게 쓴 답. 켜면 문제마다 최소답안 보기 버튼이 생기고, 서술형 답안 이해에서는 마인드맵 아래에 나와요">최소답안<input type="checkbox" role="switch" id="setMin"></label>
+  </div>
+  <div class="basis" id="basis" role="group" aria-label="서술형 답안 기준">
+    <button data-min="">모범답안 기준으로 보기</button><button data-min="1">최소답안 기준으로 보기</button>
   </div>
   <div id="v-note"></div>
   <div id="v-under"></div>
@@ -280,7 +280,7 @@ const KEYS = {
   19: [['줄무늬 점수 0.20 이 낮음', '0.20', '줄무늬'], ['개념 점수를 고친다 (0.95)', '고친', '고쳐', '수정', '0.95'], ['다시 계산', '다시'], ['얼룩말로 바뀌는지', '얼룩말'], ['단점 ① 개념 정하기 · 표시 비용', '비용', '미리 정', '일일이'], ['단점 ② 개념 빠뜨리면 성능 ↓', '빠뜨', '누락', '성능'], ['설계 · 학습 단계부터', '설계', '학습 단계'], ['LIME · SHAP = 사후 설명', '사후']]
 };
 
-// 최소답안: 문제에서 요구하는 내용만 남긴 답 (탭 줄의 '최소답안 보기'를 켰을 때만 보임, 기본 꺼짐). 모범 답안(NOTES)에 있는 내용만 쓰고,
+// 최소답안: 문제에서 요구하는 내용만 남긴 답 ('최소답안 기준으로 보기'를 골랐을 때 모범 답안 대신 보임). 모범 답안(NOTES)에 있는 내용만 쓰고,
 // 문제가 묻지 않은 배경 · 추가 예 · 검산은 뺀다. 문제가 '예를 들어' · '사례와 함께' · '과정을' 이라고 하면 그것도 요구한 내용이라 남긴다.
 const MIN = {
   1: `(1) 일반 소프트웨어와 전문가 시스템은 사람이 규칙을 만들고, 기계학습은 컴퓨터가 데이터에서 판단 기준을 스스로 학습한다. 전문가 시스템의 지식 베이스는 전문가의 지식을 IF-THEN 규칙으로 저장하고, 추론 엔진은 입력된 상황에 맞는 규칙을 찾아 적용해 결론을 낸다.<br>(2) 좋은 수를 판단하는 기준을 만든 주체가 다르기 때문이다. 딥블루는 사람이 설계한 평가 기준을 쓴 규칙 기반 방식이고, 알파고는 기보와 자기 대국 데이터를 학습해 판단 기준을 얻은 기계학습 방식이다.`,
@@ -299,7 +299,7 @@ const MIN = {
   18: `(1) (가) SHAP: 예측값을 항목별 기여도로 나누어 보여 주기 때문이다.<br>(나) Grad-CAM: 예측에 중요하게 쓰인 이미지 영역을 열지도로 표시하기 때문이다.<br>(다) LIME: 입력을 조금씩 바꾸며 출력의 변화만 관찰하므로, 내부 구조를 몰라도 특정 예측 하나를 설명할 수 있기 때문이다.<br>(2) 설명하려는 입력 주변의 데이터로 단순한 모델을 만들어 근사하므로, 그 설명이 해당 예측 주변에서만 유효하기 때문이다.<br>(3) Grad-CAM은 모델이 주목한 위치만 표시할 뿐, 그 위치의 어떤 특징을 왜 폐렴의 근거로 삼았는지는 알려 주지 않는다. 폐 영역을 보고도 잘못된 특징으로 판단했을 수 있기 때문이다.`,
   19: `(1) ① 사진에 줄무늬가 분명히 있는데 '줄무늬 있음' 점수가 0.20으로 낮은 것을 찾는다. ② 이 개념 점수를 사진에 맞게(예: 0.95) 고친다. ③ 최종 판단을 다시 계산해 '얼룩말'로 바뀌는지 확인한다.<br>(2) 첫째, 개념을 미리 정하고 학습 자료마다 개념별 정답을 표시해야 해서 시간과 비용이 많이 든다. 둘째, 필요한 개념을 빠뜨리면 성능이 떨어질 수 있다.<br>(3) 개념 병목 모델은 설계와 학습 단계부터 설명이 모델 구조 안에 들어 있고, LIME과 SHAP은 예측이 나온 뒤에 근거를 분석하는 사후 설명이다.`
 };
-const minHtml = (n, off) => `<div class="minans${off ? ' hide' : ''}"><div class="hd">최소답안 <small>문제에서 요구하는 내용만</small></div>${MIN[n]}</div>`;
+const minHtml = (n) => `<div class="minans"><div class="hd">최소답안 <small>문제에서 요구하는 내용만</small></div>${MIN[n]}</div>`;
 
 // AICE 모의고사 2회 (PDF 그대로). code 의 {{3-1}} 은 빈칸, given 은 문제에 주어진 코드, ans 는 정답 코드.
 // need: 코드 작성 자동 확인 — 띄어쓰기를 빼고 " 를 ' 로 바꾼 뒤 [이름, 들어 있어야 할 글자(하나만 있으면 됨)…]
@@ -419,16 +419,23 @@ function show(v) {
   ['note', 'under', 'aice', 'func'].forEach((k) => $('#v-' + k).classList.toggle('hide', k !== v));
   document.documentElement.dataset.sec = v;
 }
-// 탭 줄의 최소답안 보기 토글 (서술형 두 탭에서만 보임, 기본 꺼짐, 기기에 st.min)
-const applyMin = () => document.documentElement.classList.toggle('showmin', !!st.min);
-$('#setMin').checked = !!st.min; applyMin();
-$('#setMin').addEventListener('change', (e) => { st.min = e.target.checked; save(); applyMin(); });
+// 서술형 답안 기준: 모범답안(기본) / 최소답안 (기기에 st.min). 고른 기준의 답만 보이고, 핵심어 확인도 그 답에 든 핵심어로 한다
+const ansName = () => st.min ? '최소답안' : '모범 답안';
+const paintSee = () => $$('#v-note .card').forEach((c) => { $('.see', c).textContent = ansName() + ($('.ansbox', c).classList.contains('hide') ? ' 보기' : ' 접기'); });
+function applyMin() {
+  document.documentElement.classList.toggle('showmin', !!st.min);
+  $$('#basis button').forEach((b) => { const on = !!b.dataset.min === !!st.min; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  paintSee();
+  $$('#v-note .card').forEach((c) => { if (!$('.keys', c).classList.contains('hide')) paintKeys(c); });
+}
+$('#basis').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { st.min = !!b.dataset.min; save(); applyMin(); } });
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-v]'); if (b) { show(b.dataset.v); window.scrollTo(0, 0); } });
 
 // ---------- 학습노트 서술형 ----------
 function keyHits(n, text) {
   const t = plain(text);
-  return (KEYS[n] || []).map((k) => ({ name: k[0], hit: k.some((w) => t.includes(plain(w))) }));
+  const m = st.min ? plain(MIN[n]) : '';   // 최소답안 기준이면 최소답안에 있는 핵심어만
+  return (KEYS[n] || []).filter((k) => !m || k.some((w) => m.includes(plain(w)))).map((k) => ({ name: k[0], hit: k.some((w) => t.includes(plain(w))) }));
 }
 function noteProg() {
   const d = NOTES.filter((q) => st.memo[q.n]).length;
@@ -438,15 +445,14 @@ function renderNotes() {
   const box = $('#v-note');
   box.innerHTML = `<div class="bar"><span class="prog" id="noteProg"></span><span class="sp"></span>
     <button id="nOnly" class="${st.nOnly ? 'on' : ''}">안 외운 것만</button><button id="nOpen">답안 모두 펼치기</button><button id="nClose">모두 접기</button></div>
-    <p class="lead">답을 먼저 써 보고 <b>핵심어 확인</b>을 누르면 모범 답안의 핵심어 중 무엇을 썼는지 보여 줘요 (글자로만 맞춰 보는 거라 참고만). 쓴 답은 이 기기에만 남아요.</p>` +
+    <p class="lead">답을 먼저 써 보고 <b>핵심어 확인</b>을 누르면 답안의 핵심어 중 무엇을 썼는지 보여 줘요 (글자로만 맞춰 보는 거라 참고만). 쓴 답은 이 기기에만 남아요.</p>` +
     NOTES.map((q) => `<article class="card t${q.t}${st.memo[q.n] ? ' done' : ''}" data-n="${q.n}">
       <p class="qh"><span class="no">${q.n}</span><span class="ch">${q.ch}</span><span>${q.title}</span><span class="sp"></span><label><input type="checkbox" class="memo" ${st.memo[q.n] ? 'checked' : ''}> 외웠어요</label></p>
       <div class="qt">${q.q}${q.tb ? `<div style="overflow-x:auto"><table class="small">${q.tb}</table></div>` : ''}</div>
       <textarea class="mine" placeholder="내 답 쓰기">${esc(st.note[q.n] || '')}</textarea>
-      <div class="acts"><button class="chk">핵심어 확인</button><button class="seemin">최소답안 보기</button><button class="see">모범 답안 보기</button></div>
+      <div class="acts"><button class="chk">핵심어 확인</button><button class="see">모범 답안 보기</button></div>
       <div class="keys hide"></div>
-      ${minHtml(q.n, true)}
-      <div class="ans hide"><div class="hd">모범 답안</div>${q.a}</div>
+      <div class="ansbox hide">${minHtml(q.n)}<div class="ans"><div class="hd">모범 답안</div>${q.a}</div></div>
     </article>`).join('');
   noteProg(); applyOnly();
 }
@@ -459,13 +465,11 @@ function paintKeys(card) {
 }
 $('#v-note').addEventListener('click', (e) => {
   const t = e.target, card = t.closest('.card');
-  if (t.id === 'nOpen' || t.id === 'nClose') { $$('#v-note .ans').forEach((a) => a.classList.toggle('hide', t.id === 'nClose')); $$('#v-note .see').forEach((b) => b.textContent = t.id === 'nOpen' ? '모범 답안 접기' : '모범 답안 보기');
-    $$('#v-note .minans').forEach((a) => a.classList.toggle('hide', t.id === 'nClose')); $$('#v-note .seemin').forEach((b) => b.textContent = t.id === 'nOpen' ? '최소답안 접기' : '최소답안 보기'); return; }
+  if (t.id === 'nOpen' || t.id === 'nClose') { $$('#v-note .ansbox').forEach((a) => a.classList.toggle('hide', t.id === 'nClose')); paintSee(); return; }
   if (t.id === 'nOnly') { st.nOnly = !st.nOnly; save(); t.classList.toggle('on', st.nOnly); applyOnly(); return; }
   if (!card) return;
   if (t.classList.contains('chk')) { const k = $('.keys', card); if (k.classList.contains('hide')) { paintKeys(card); t.textContent = '핵심어 접기'; } else { k.classList.add('hide'); t.textContent = '핵심어 확인'; } }
-  if (t.classList.contains('see')) { const a = $('.ans', card), open = a.classList.toggle('hide'); t.textContent = open ? '모범 답안 보기' : '모범 답안 접기'; }
-  if (t.classList.contains('seemin')) t.textContent = $('.minans', card).classList.toggle('hide') ? '최소답안 보기' : '최소답안 접기';
+  if (t.classList.contains('see')) { $('.ansbox', card).classList.toggle('hide'); paintSee(); }
 });
 $('#v-note').addEventListener('input', (e) => {
   const card = e.target.closest('.card');
@@ -957,7 +961,7 @@ function renderFunc() {
     FUNCS.map(([h, rows]) => `<div class="sec">${h}</div><div class="box" style="padding:4px 8px"><table class="fn">${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${r[2]}번</td></tr>`).join('')}</table></div>`).join('');
 }
 
-renderNotes(); renderUnder(); showU(st.uq); renderAice(); renderFunc(); show(st.view);
+renderNotes(); applyMin(); renderUnder(); showU(st.uq); renderAice(); renderFunc(); show(st.view);
 </script>
 <script>
 // 공부 탭 안에서: 높이를 내용에 맞춰 부모의 iframe 을 늘립니다 (chem.html 과 같음)
