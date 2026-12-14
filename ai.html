@@ -165,6 +165,9 @@ pre.lns input:focus { background: rgba(255,255,255,.12); outline: 2px solid var(
 .minans { display: none; background: color-mix(in srgb, var(--ok) 10%, var(--card)); border-left: 4px solid var(--ok); border-radius: 4px 10px 10px 4px; padding: 11px 14px; margin: 8px 0; font-size: 14.5px; }
 html.showmin .minans { display: block; } html.showmin .ansbox > .ans, html.showmin .qfull { display: none; }
 .minans .hd { font-weight: 700; color: var(--ok); margin-bottom: 4px; font-size: 13px; } .minans small { color: var(--dim); font-weight: 400; }
+#v-note { overflow-anchor: none; }
+.part + .part { margin-top: 12px; }
+.part .ansbox { margin: 6px 0 4px; } .part .ansbox .ans, .part .ansbox .minans { margin: 0; border-left: 4px solid var(--t, var(--ac)); border-radius: 4px 10px 10px 4px; } .part .ansbox .minans { border-color: var(--ok); }
 .basis { display: inline-flex; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: 0 0 14px; }
 .basis button { border: 0; border-radius: 0; background: var(--card); color: var(--dim); padding: 7px 13px; }
 .basis button.on { background: color-mix(in srgb, var(--ac) 20%, var(--card)); color: var(--text); font-weight: 700; }
@@ -441,6 +444,17 @@ function noteProg() {
   const d = NOTES.filter((q) => st.memo[q.n]).length;
   $('#noteProg').textContent = `외운 문제 ${d} / ${NOTES.length}`;
 }
+// 문제 · 답을 소문항 (1) (2) …로 나눠, 답안을 펼치면 각 소문항 바로 아래에 그 답이 나오게 한다 (소문항이 없으면 문제 전체가 하나)
+const cutParts = (s) => s.split(/<br>(?=\(\d\) )/);
+function partsHtml(q) {
+  const tb = q.tb ? `<div style="overflow-x:auto"><table class="small">${q.tb}</table></div>` : '';
+  let qs = cutParts(q.q), as = cutParts(q.a), ms = cutParts(MIN[q.n]), intro = '';
+  if (qs.length > 1 && !/^\(1\) /.test(qs[0])) intro = qs.shift();
+  if (qs.length < 2 || as.length !== qs.length || ms.length !== qs.length) { intro = ''; qs = [q.q]; as = [q.a]; ms = [MIN[q.n]]; }
+  const cut = (s) => qs.length > 1 ? s.replace(/^\(\d\) /, '') : s;
+  return (intro ? `<div class="part">${intro}</div>` : '') + qs.map((x, i) => `<div class="part">${x}${i ? '' : tb}
+        <div class="ansbox hide"><div class="minans"><div class="hd">최소답안${qs.length > 1 ? ` (${i + 1})` : ''}</div>${cut(ms[i])}</div><div class="ans"><div class="hd">모범 답안${qs.length > 1 ? ` (${i + 1})` : ''}</div>${cut(as[i])}</div></div></div>`).join('');
+}
 function renderNotes() {
   const box = $('#v-note');
   box.innerHTML = `<div class="bar"><span class="prog" id="noteProg"></span><span class="sp"></span>
@@ -448,11 +462,10 @@ function renderNotes() {
     <p class="lead">답을 먼저 써 보고 <b>핵심어 확인</b>을 누르면 답안의 핵심어 중 무엇을 썼는지 보여 줘요 (글자로만 맞춰 보는 거라 참고만). 쓴 답은 이 기기에만 남아요.</p>` +
     NOTES.map((q) => `<article class="card t${q.t}${st.memo[q.n] ? ' done' : ''}" data-n="${q.n}">
       <p class="qh"><span class="no">${q.n}</span><span class="ch">${q.ch}</span><span>${q.title}</span><span class="sp"></span><label><input type="checkbox" class="memo" ${st.memo[q.n] ? 'checked' : ''}> 외웠어요</label></p>
-      <div class="qt">${q.q}${q.tb ? `<div style="overflow-x:auto"><table class="small">${q.tb}</table></div>` : ''}</div>
+      <div class="qt">${partsHtml(q)}</div>
       <textarea class="mine" placeholder="내 답 쓰기">${esc(st.note[q.n] || '')}</textarea>
       <div class="acts"><button class="chk">핵심어 확인</button><button class="see">모범 답안 보기</button></div>
       <div class="keys hide"></div>
-      <div class="ansbox hide">${minHtml(q.n)}<div class="ans"><div class="hd">모범 답안</div>${q.a}</div></div>
     </article>`).join('');
   noteProg(); applyOnly();
 }
@@ -469,7 +482,7 @@ $('#v-note').addEventListener('click', (e) => {
   if (t.id === 'nOnly') { st.nOnly = !st.nOnly; save(); t.classList.toggle('on', st.nOnly); applyOnly(); return; }
   if (!card) return;
   if (t.classList.contains('chk')) { const k = $('.keys', card); if (k.classList.contains('hide')) { paintKeys(card); t.textContent = '핵심어 접기'; } else { k.classList.add('hide'); t.textContent = '핵심어 확인'; } }
-  if (t.classList.contains('see')) { $('.ansbox', card).classList.toggle('hide'); paintSee(); }
+  if (t.classList.contains('see')) { const off = !$('.ansbox', card).classList.contains('hide'); $$('.ansbox', card).forEach((a) => a.classList.toggle('hide', off)); paintSee(); }
 });
 $('#v-note').addEventListener('input', (e) => {
   const card = e.target.closest('.card');
