@@ -23,6 +23,11 @@ const words = pick('words'), defs = pick('defs'), loc = pick('loc');
 for (const k of Object.keys(loc)) { delete loc[k].p; if (!loc[k].c?.length && !loc[k].s?.length) delete loc[k]; }
 const pn = s.match(/const PN=(\{[^}]*\});/);
 if (!pn) throw new Error('PN 을 못 찾음');
+// Ch22(계통발생) 단어는 원본의 영어 캠벨에 Ch26 이 없어 위치가 비어 있다 → 캠벨 22단원 PDF 에서 찾아 둔 위치 · 예문
+// (scripts/bio/vocab-c22.json, 쪽 그림은 원본과 같은 e-54 ~ e-71, 468쪽 e-54.jpg 만 PDF 에서 새로 그림)을 원본에 위치가 없는 단어에만 더한다.
+const c22 = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/bio/vocab-c22.json'), 'utf8'));
+for (const [id, v] of Object.entries(c22.loc)) if (!loc[id]) loc[id] = v;
+pn[1] = JSON.stringify({ ...JSON.parse(pn[1]), ...c22.pn });
 const J = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
 let tpl = fs.readFileSync(path.join(ROOT, 'scripts/bio/vocab-tpl.html'), 'utf8');
 for (const [k, v] of [['/*WORDS*/', J(words)], ['/*DEFS*/', J(defs)], ['/*LOC*/', J(loc)], ['/*PN*/', `const PN=${pn[1]};`]]) {

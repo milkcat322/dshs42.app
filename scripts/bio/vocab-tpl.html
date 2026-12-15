@@ -308,7 +308,7 @@ const LOC=JSON.parse($('#loc').textContent),DEFS=JSON.parse($('#defs').textConte
 const SRCN=p=>'영어 캠벨 '+(PN[p]||p)+'쪽';
 let VW=0,openId=null;
 function blk(id){const L=LOC[id]?.c||[];
- if(!L.length){const w=ALL.find(x=>x.id===id);return `<div class="src"><h4><b>영어 캠벨</b></h4><p class="none">${w.ch==='22'?'영어 캠벨 파일에 계통발생 단원(Ch26)이 없어서 보여 줄 수 없어요.':'캠벨에서 찾지 못했어요.'}</p></div>`}
+ if(!L.length){const w=ALL.find(x=>x.id===id);return `<div class="src"><h4><b>영어 캠벨</b></h4><p class="none">${w.ch==='22'?'캠벨 22단원에는 나오지 않는 단어예요. (계통발생 단어라 캠벨 26단원에 나와요.)':'캠벨에서 찾지 못했어요.'}</p></div>`}
  const i=Math.min(VW,L.length-1),m=L[i];
  const pills=L.length>1?`<div class="pills">${L.map((x,j)=>`<button data-vw="${j}" aria-pressed="${j===i}">${PN[x.p]||x.p}쪽</button>`).join('')}</div>`:'';
  return `<div class="src" id="src-c"><h4><b>영어 캠벨</b><span>${SRCN(m.p)}</span>${pills}</h4><div class="pic"><img src="bio-vocab/e-${m.p}.jpg" alt="${SRCN(m.p)}" loading="lazy">${m.b.map(b=>`<div class="hl" style="left:${b[0]*100}%;top:${b[1]*100}%;width:${b[2]*100}%;height:${b[3]*100}%"></div>`).join('')}</div></div>`}
