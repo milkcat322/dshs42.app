@@ -412,7 +412,7 @@ const COLS = [['RID', '경로ID'], ['Time_Departure', '출발시각'], ['Time_Ar
 const KEY = 'ai.v1';
 let st = {};
 try { st = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-st.note = st.note || {}; st.memo = st.memo || {}; st.aice = st.aice || {}; st.ok = st.ok || {}; st.bm = st.bm || {};
+st.note = st.note || {}; st.memo = st.memo || {}; st.aice = st.aice || {}; st.ok = st.ok || {}; st.bm = st.bm || {}; st.abm = st.abm || {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const $ = (s, r = document) => r.querySelector(s);
@@ -534,8 +534,9 @@ function renderAice() {
   box.innerHTML = `<div class="box"><b>내비게이션 주행데이터를 이용한 실주행시간 예측</b> <span style="color:var(--dim);font-size:13px">· 도메인 운송 · 총 14문항 100점</span>
       <p class="lead" style="margin:6px 0 8px">A사 서비스개발팀은 내비게이션 이용자의 주행데이터를 활용해 목적지까지의 실주행시간(Time_Driving)을 예측하는 모델을 만들려고 합니다. 모든 답안은 1~3줄의 짧은 코드로 작성합니다. 문항에 변수명이 제시된 경우 반드시 그 변수명을 쓰세요.</p>
       <details><summary style="cursor:pointer;font-size:13.5px;font-weight:700">데이터 컬럼 설명 (signal_data.csv)</summary><table class="cols">${COLS.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td></tr>`).join('')}</table></details></div>
-    <div class="bar"><span class="prog" id="aiceProg"></span><span class="sp"></span><button id="aReset">모두 지우기</button></div>
-    <p class="lead"><b>▶ 실행</b>을 누르면 코드 · 빈칸이 맞을 때 실행 결과(출력 · 그래프)가 나와요 — 문제의 데이터(signal_data.csv)가 공개되어 있지 않아 선생님 ipynb 에 저장된 결과를 보여 주는 거예요. 그 결과를 보고 답안 값을 채우세요. 빈칸 · 답안 값은 글자로 채점해요. 코드 작성은 띄어쓰기 · 따옴표 종류를 빼고 꼭 들어가야 할 코드가 있는지만 봐요 — 다르게 써도 맞는 코드면 정답과 비교한 뒤 <b>맞게 썼어요</b>를 누르세요.</p>` +
+    <div class="bar"><span class="prog" id="aiceProg"></span><span class="sp"></span><button id="aBm" class="${st.aBmOnly ? 'on' : ''}" aria-pressed="${!!st.aBmOnly}"></button><button id="aReset">모두 지우기</button></div>
+    <p class="lead"><b>▶ 실행</b>을 누르면 코드 · 빈칸이 맞을 때 실행 결과(출력 · 그래프)가 나와요 — 문제의 데이터(signal_data.csv)가 공개되어 있지 않아 선생님 ipynb 에 저장된 결과를 보여 주는 거예요. 그 결과를 보고 답안 값을 채우세요. 빈칸 · 답안 값은 글자로 채점해요. 코드 작성은 띄어쓰기 · 따옴표 종류를 빼고 꼭 들어가야 할 코드가 있는지만 봐요 — 다르게 써도 맞는 코드면 정답과 비교한 뒤 <b>맞게 썼어요</b>를 누르세요.</p>
+    <p class="lead hide" id="aNone">북마크한 문제가 없어요. 문제 오른쪽 위의 ☆ 를 눌러 북마크해요.</p>` +
     AICE.map((q) => {
       if (q.sec) return `<div class="sec">${q.sec}</div>`;
       const rec = st.aice[q.n] || {};
@@ -549,7 +550,7 @@ function renderAice() {
       }
       if (q.vals) work += `<div class="vals">${Object.keys(q.vals).map((k) => `<label>${k} = <input data-v="${k}" value="${esc((rec.v || {})[k] || '')}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`).join('')}</div>`;
       return `<article class="card" data-n="${q.n}">
-        <p class="qh"><span class="no">${String(q.n).padStart(2, '0')}</span><span class="chip">${q.type}</span><span class="pt">${q.pts}점</span><span>${q.title}</span><span class="sp"></span><span class="st"></span></p>
+        <p class="qh"><span class="no">${String(q.n).padStart(2, '0')}</span><span class="chip">${q.type}</span><span class="pt">${q.pts}점</span><span>${q.title}</span><span class="sp"></span><span class="st"></span><button class="bm${st.abm[q.n] ? ' on' : ''}" title="북마크" aria-label="${q.n}번 북마크" aria-pressed="${!!st.abm[q.n]}">${st.abm[q.n] ? '★' : '☆'}</button></p>
         <div class="qt"><b>${esc(q.p)}</b>${q.ul.length ? `<ul>${q.ul.map((u) => `<li>${esc(u)}</li>`).join('')}</ul>` : ''}</div>
         ${work}
         <div class="acts"><button class="run">▶ 실행</button><button class="pri go">확인</button><button class="see">정답 보기</button>${q.code ? '' : '<button class="own hide">맞게 썼어요</button>'}${q.fix ? '<button class="rs">처음 코드로</button>' : ''}</div>
@@ -559,7 +560,21 @@ function renderAice() {
       </article>`;
     }).join('');
   $$('#v-aice .card').forEach((c) => { const n = +c.dataset.n; if (st.ok[n]) markCard(c, true); });
-  aiceScore();
+  aiceScore(); applyAiceBm();
+}
+// 북마크만: 북마크한 문제만 남기고, 남은 문제가 없는 묶음 제목(.sec)도 숨긴다
+function applyAiceBm() {
+  let n = 0, sec = null, secN = 0;
+  const endSec = () => { if (sec) sec.classList.toggle('hide', !!st.aBmOnly && !secN); };
+  [...$('#v-aice').children].forEach((el) => {
+    if (el.classList.contains('sec')) { endSec(); sec = el; secN = 0; return; }
+    if (!el.matches('article.card')) return;
+    const off = !!st.aBmOnly && !st.abm[el.dataset.n];
+    el.classList.toggle('hide', off); if (!off) { n++; secN++; }
+  });
+  endSec();
+  $('#aBm').textContent = '★ 북마크만 ' + AICE.filter((q) => q.n && st.abm[q.n]).length;
+  $('#aNone').classList.toggle('hide', n > 0);
 }
 function markCard(card, ok) { $('.qh .st', card).innerHTML = ok ? '<span style="color:var(--ok)">✓ 맞힘</span>' : ''; }
 function codeOf(card) {
@@ -625,8 +640,14 @@ $('#v-aice').addEventListener('keydown', (e) => {
 $('#v-aice').addEventListener('click', (e) => {
   const t = e.target, card = t.closest('.card');
   if (t.id === 'aReset') { if (!confirm('AICE 모의고사에 쓴 답과 맞힌 기록을 모두 지울까요?')) return; st.aice = {}; st.ok = {}; save(); renderAice(); return; }
+  if (t.id === 'aBm') { st.aBmOnly = !st.aBmOnly; save(); t.classList.toggle('on', st.aBmOnly); t.setAttribute('aria-pressed', String(st.aBmOnly)); applyAiceBm(); window.scrollTo(0, 0); return; }
   if (!card) return;
   const n = +card.dataset.n;
+  if (t.classList.contains('bm')) {
+    const on = !st.abm[n];
+    if (on) st.abm[n] = 1; else delete st.abm[n];
+    save(); t.classList.toggle('on', on); t.textContent = on ? '★' : '☆'; t.setAttribute('aria-pressed', String(on)); applyAiceBm(); return;
+  }
   if (t.classList.contains('go')) gradeAice(card);
   if (t.classList.contains('run')) runAice(card);
   if (t.classList.contains('see')) { const a = $('.ans', card), open = a.classList.toggle('hide'); t.textContent = open ? '정답 보기' : '정답 접기'; }
