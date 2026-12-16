@@ -145,3 +145,34 @@ begin
 end $$;
 revoke execute on function public.admin_learn_uses(int, int) from public, anon;
 grant  execute on function public.admin_learn_uses(int, int) to authenticated;
+
+-- 지금 공부 중 (관리자, 2026-12-16): 최근 p_secs초(기본 90) 안에 본 시간이 더해진 사람 = 지금 공부 페이지를 보고 있는 사람.
+-- learn-track.js 가 화면이 보이고 조작이 있는 동안 30초쯤마다 보내므로 90초면 지금 보는 사람만 남습니다.
+-- 한 사람(로그인 계정, 없으면 기기)마다 가장 최근 줄의 파트 · 안쪽 화면 하나만. 로그인한 학생은 학번 · 이름도 (관리자 사이트 '학생' 칸 '지금 공부 중').
+create or replace function public.admin_learn_live(p_cohort int default null, p_secs int default 90)
+returns jsonb language plpgsql stable security definer set search_path = public as $$
+declare
+  win int := greatest(30, least(coalesce(p_secs, 90), 600));
+begin
+  if not public.is_admin_user(auth.uid()) then raise exception 'not admin'; end if;
+  return (
+    with u as (
+      select distinct on (coalesce(l.user_id::text, l.device)) l.user_id, l.part, l.section, l.kind, l.last_at
+        from learn_uses l
+       where l.day >= (now() at time zone 'Asia/Seoul')::date - 1
+         and l.last_at > now() - make_interval(secs => win)
+         and (p_cohort is null or coalesce(l.cohort, 42) = p_cohort)
+       order by coalesce(l.user_id::text, l.device), l.last_at desc
+    )
+    select jsonb_build_object(
+      'at', now(), 'secs', win,
+      'people', coalesce((
+        select jsonb_agg(jsonb_build_object('part', u.part, 'section', u.section, 'kind', u.kind, 'last_at', u.last_at,
+                                            'student_id', p.student_id, 'name', p.name)
+                         order by u.part, p.student_id nulls last)
+          from u left join profiles p on p.id = u.user_id), '[]'::jsonb)
+    )
+  );
+end $$;
+revoke execute on function public.admin_learn_live(int, int) from public, anon;
+grant  execute on function public.admin_learn_live(int, int) to authenticated;

@@ -775,6 +775,57 @@ function learnByUserHtml(lu) {
   return `<details class="vz-fold"><summary>학생별 공부 시간<span>${list.length}명</span></summary><div class="vz-rows">${list.map(row).join("")}</div></details>`;
 }
 
+// 지금 공부 중 (learnuse.sql 의 admin_learn_live): 최근 90초 안에 공부 페이지에서 본 시간이 더해진 사람 = 지금 보고 있는 사람
+// (learn-track.js 가 화면이 보이고 조작이 있는 동안 30초쯤마다 보냄). 페이지마다 몇 명 · 누가 · 어느 탭(안쪽 화면)을 보는지.
+// 학생 칸이 보이는 동안 30초마다 이 칸만 다시 받아 그립니다 (다른 칸은 그대로라 펼쳐 둔 줄이 접히지 않아요).
+let liveLast = null, liveTimer = null;
+const LIVE_EVERY = 30000;
+function learnLiveHtml(d) {
+  const ppl = (d.people || []).filter((p) => sidInCohort(p.student_id));
+  const head = `<div class="vz-live-top"><span class="vz-live-dot"></span><b>${ppl.length}</b>명 공부 중<small>${hm(new Date(d.at))} 기준 · 30초마다 새로</small></div>`;
+  if (!ppl.length) return `${head}<div class="vz-live-none">지금 공부 페이지를 보는 학생이 없어요.</div>`;
+  const byPart = new Map();
+  ppl.forEach((p) => { if (!byPart.has(p.part)) byPart.set(p.part, []); byPart.get(p.part).push(p); });
+  const max = Math.max(...[...byPart.values()].map((l) => l.length));
+  const KIND = { phone: "폰", tablet: "태블릿", pc: "PC" };
+  return head + [...byPart].sort((a, b) => b[1].length - a[1].length).map(([part, list]) => {
+    // 그 페이지 안에서 탭(안쪽 화면)마다: 탭 이름 · 몇 명 · 누가 (로그인 안 한 기기는 흐리게)
+    const bySec = new Map();
+    list.forEach((p) => { if (!bySec.has(p.section)) bySec.set(p.section, []); bySec.get(p.section).push(p); });
+    const secs = [...bySec].sort((a, b) => b[1].length - a[1].length).map(([sec, who]) => `<div class="vz-live-sec">
+        <span class="vz-live-tab">${esc(learnSecName(part, sec))} <small>${who.length}명</small></span>
+        ${who.sort((a, b) => (a.student_id ?? 1e9) - (b.student_id ?? 1e9)).map((p) =>
+          `<span class="adm-chip${p.student_id ? "" : " dim"}" title="${esc(KIND[p.kind] || "")}">${p.student_id ? ovWho(p) : "로그인 안 한 기기"}</span>`).join("")}
+      </div>`).join("");
+    return `<div class="vz-live-row">
+      <div class="vz-live-h"><span class="vz-l">${esc(LEARN_PARTS[part] || part)}</span><span class="vz-track"><i style="width:${(list.length / max * 100).toFixed(1)}%;background:${learnSubjOf(part).c}"></i></span><span class="vz-n">${list.length}명</span></div>
+      ${secs}
+    </div>`;
+  }).join("");
+}
+async function paintLearnLive() {
+  if (!$("learnLive")) return;
+  if (liveLast) $("learnLive").innerHTML = learnLiveHtml(liveLast);   // 받는 동안은 지난 것을 먼저
+  const { data, error } = await cohortRpc("admin_learn_live", {});
+  const box = $("learnLive");
+  if (!box) return;
+  if (error || !data) {
+    if (!liveLast) box.innerHTML = '<div class="vz-live-none">불러오지 못했어요. learnuse.sql 을 다시 실행했는지 확인해 주세요.</div>';
+    return;
+  }
+  liveLast = data;
+  box.innerHTML = learnLiveHtml(data);
+}
+function startLearnLive() {
+  paintLearnLive();
+  if (liveTimer) return;
+  const due = () => page === "admin" && ovPane === "stu" && document.visibilityState === "visible";
+  liveTimer = setInterval(() => { if (due()) paintLearnLive(); }, LIVE_EVERY);
+  document.addEventListener("visibilitychange", () => {
+    if (due() && (!liveLast || Date.now() - Date.parse(liveLast.at) > LIVE_EVERY)) paintLearnLive();
+  });
+}
+
 const usedFeature = (s, k) => k === "location" ? !!s.location : s[k] > 0;
 // 기능별 써 본 학생 (남아 있는 자료로 센 기능 + 화면 기능을 한 목록에, 많이 쓴 것부터). 막대 끝은 가입한 학생 전체
 function featureUseHtml(data) {
@@ -847,13 +898,13 @@ function visitsHtml(v) {
   }));
   const table = tableView(["날짜", "방문", "로그인", "비로그인", "폰", "PC", "태블릿"],
     [...v.days].reverse().map((d) => [md(parseDay(d.day)), d.total, d.logged_in, d.total - d.logged_in, d.phone, d.pc, d.tablet]));
-  return `<div class="adm-tiles">
+  return `<div class="adm-label">방문 기기 <small>최근 ${n}일</small></div>
+    <div class="adm-tiles">
       <div class="adm-tile"><b>${t.total}</b>오늘 방문 기기</div>
       <div class="adm-tile"><b>${t.logged_in}</b>오늘 로그인</div>
       <div class="adm-tile"><b>${v.week_devices}</b>최근 7일 기기</div>
     </div>
-    <div class="adm-label">방문 기기 <small>최근 ${n}일</small></div>
-    <div class="vz">${vzLegend([["로그인", "var(--accent1)"], ["비로그인", "var(--vz-rest)"]])}${colChart(cols, (x) => String(Math.round(x)))}</div>
+    <div class="vz vz-gap">${vzLegend([["로그인", "var(--accent1)"], ["비로그인", "var(--vz-rest)"]])}${colChart(cols, (x) => String(Math.round(x)))}</div>
     ${table}
     ${visitUsersHtml(v)}
     <div class="adm-foot">한 학생이 폰과 노트북을 쓰면 2대로 세요. 관리자 기기는 세지 않아요. ${cohortSplit ? `${COHORT.label} 사이트 방문만 셌어요.` : `기기 수는 모든 기수 사이트(42기 · 43기)를 합친 수예요.`}</div>`;
@@ -1319,7 +1370,8 @@ function manageHtml(pending, fb, fbSeen, overview, ovSeenAt, pane, visits, log, 
         : fresh.length ? fbHtml(fresh, true) : '<div class="adm-empty">새 피드백이 없어요.</div>')
       + reviewLogHtml(log)
       + (old.length ? `<details class="adm-acc"><summary>지난 피드백<span>${old.length}</span></summary>${fbHtml(old, false)}</details>` : ""))}
-    ${box("stu", visitsHtml(visits)
+    ${box("stu", (COHORT.id === 42 ? '<div class="adm-label">지금 공부 중 <small>공부 페이지 · 누가 어느 탭을 보는지</small></div><div class="vz-live" id="learnLive"><div class="vz-live-none">불러오는 중…</div></div>' : "")
+      + visitsHtml(visits)
       + (overview ? (COHORT.id === 42 ? learnUsesHtml(overview.learn_uses) : "") + featureUseHtml(overview) + rosterHtml(overview, ovSeenAt)
         : '<div class="adm-none">학생 현황을 불러오지 못했어요.</div>')
       + (COHORT.id === 43 ? '<div id="ttEdBox"></div>' : ""))}
@@ -1381,10 +1433,12 @@ function paintOverview(res) {
     ovPane = k;
     $("studyNav").querySelectorAll("[data-nav]").forEach((x) => x.classList.toggle("on", x.dataset.nav === k));
     body.querySelectorAll("[data-pane]").forEach((x) => { x.hidden = x.dataset.pane !== k; });
+    if (k === "stu" && (!liveLast || Date.now() - Date.parse(liveLast.at) > LIVE_EVERY)) paintLearnLive();
   };
   body.querySelectorAll("[data-ovpane]").forEach((b) => b.onclick = () => showPane(b.dataset.ovpane));
   ovShow = showPane;
   bindVizTips();
+  if (COHORT.id === 42) startLearnLive();
   // 학생을 누르면 학교 일정 달력을 그 학생 기준으로
   body.querySelectorAll("[data-stucal]").forEach((r) => r.onclick = () => {
     calStudent = +r.dataset.stucal;
