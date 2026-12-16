@@ -112,20 +112,74 @@
   .adm-use summary { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 5.5em; align-items: center; gap: 10px; padding: 9px 0; font-size: 13px; cursor: pointer; list-style: none; }
   .adm-use summary::-webkit-details-marker { display: none; }
   .adm-use-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .adm-use-bar { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--text-dim) 18%, transparent); overflow: hidden; }
-  .adm-use-bar i { display: block; height: 100%; border-radius: 4px; background: var(--accent1); }
   .adm-use-n { text-align: right; font-weight: 700; white-space: nowrap; }
   .adm-use-n small { font-weight: 500; color: var(--text-dim); }
   .adm-use p { margin: 0 0 10px; font-size: 12px; line-height: 1.6; }
   .adm-use p.dim { color: var(--text-dim); }
   .adm-use p span.dim { color: var(--text-dim); }
-  .adm-use-more { border-top: 1px solid var(--border); }
-  .adm-use-more > summary { padding: 10px 0; font-size: 12.5px; font-weight: 600; color: var(--text-dim); cursor: pointer; list-style: none; }
-  .adm-use-more > summary::-webkit-details-marker { display: none; }
-  .adm-use-more > summary::after { content: ' ›'; }
-  .adm-use-more[open] > summary::after { content: ' ⌄'; }
-  .adm-use-more > .adm-use { border-top: 1px solid var(--border); }
   @media (max-width: 480px) { .adm-use summary { grid-template-columns: 8em minmax(0, 1fr) 4.8em; gap: 8px; font-size: 12px; } }
+  /* 학생 칸 그래프 (admin.js 의 colChart · vz-row). 과목 색 --vz1~8 은 순서를 바꾸지 않는다 (이웃한 색끼리 색약 검사를 통과한 순서).
+     밝은 테마는 같은 색을 밝은 바탕에 맞춘 값이고, 연한 색이 바탕과 덜 구분되는 대신 '표로 보기'가 있다 */
+  :root { --vz1: #338ced; --vz2: #e76624; --vz3: #00a888; --vz4: #d28e05; --vz5: #e24d8b; --vz6: #0aac23; --vz7: #9887ef; --vz8: #eb6263;
+    --vz-rest: color-mix(in srgb, var(--text-dim) 42%, transparent); --vz-line: color-mix(in srgb, var(--text-dim) 16%, transparent); }
+  :root[data-tone="light"] { --vz1: #257de0; --vz2: #f47230; --vz3: #00b894; --vz4: #f2a600; --vz5: #ee7fac; --vz6: #008a17; --vz7: #6a4ce2; --vz8: #ec4647; }
+  .vz { padding: 12px 14px 8px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+  .vz-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-bottom: 4px; font-size: 12px; color: var(--text-dim); }
+  .vz-legend span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .vz-legend i { width: 10px; height: 10px; border-radius: 3px; }
+  .vz-plot { position: relative; height: 176px; }
+  .vz-grid { position: absolute; inset: 18px 0 20px 40px; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
+  .vz-grid div { position: relative; height: 0; border-top: 1px solid var(--vz-line); }
+  .vz-grid div:last-child { border-top-color: color-mix(in srgb, var(--text-dim) 40%, transparent); }
+  .vz-grid span { position: absolute; right: calc(100% + 6px); top: -7px; font-size: 10.5px; line-height: 14px; color: var(--text-dim); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vz-cols { position: absolute; inset: 18px 0 0 40px; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 2px; }
+  .vz-col { display: grid; grid-template-rows: minmax(0, 1fr) 20px; min-width: 0; border-radius: 4px; outline: none; cursor: default; }
+  .vz-col:hover, .vz-col:focus-visible { background: color-mix(in srgb, var(--text-dim) 10%, transparent); }
+  .vz-stack { position: relative; align-self: end; justify-self: center; width: min(24px, 72%); }
+  .vz-fill { position: absolute; inset: 0; display: flex; flex-direction: column-reverse; border-radius: 4px 4px 0 0; overflow: hidden; }   /* 위만 둥글게, 바닥은 반듯하게 */
+  .vz-fill i { display: block; flex: none; box-sizing: border-box; }
+  .vz-fill i.g { border-bottom: 2px solid var(--card); }   /* 쌓인 칸 사이 틈 */
+  .vz-stack em { position: absolute; bottom: calc(100% + 3px); left: 50%; transform: translateX(-50%); font-style: normal; font-size: 11px; font-weight: 700; color: var(--text); white-space: nowrap; }
+  .vz-col small { align-self: center; justify-self: center; font-size: 10.5px; color: var(--text-dim); white-space: nowrap; }
+  .vz-tip { position: fixed; z-index: 1000; max-width: 260px; padding: 8px 11px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 6px 22px rgba(0,0,0,0.35); font-size: 12px; line-height: 1.6; color: var(--text-dim); pointer-events: none; }
+  .vz-tip b { display: block; margin-bottom: 2px; color: var(--text); }
+  .vz-tip b + div { color: var(--text); font-weight: 600; }
+  .vz-table { margin: 4px 2px 0; }
+  .vz-table > summary { display: inline-block; padding: 4px 0; font-size: 12px; color: var(--text-dim); cursor: pointer; list-style: none; }
+  .vz-table > summary::-webkit-details-marker { display: none; }
+  .vz-table > summary::after { content: ' ›'; }
+  .vz-table[open] > summary::after { content: ' ⌄'; }
+  .vz-tw { max-height: 320px; overflow: auto; margin-top: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+  .vz-tw table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .vz-tw th, .vz-tw td { padding: 6px 9px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+  .vz-tw th:first-child, .vz-tw td:first-child { position: sticky; left: 0; text-align: left; background: var(--card); }
+  .vz-tw thead th { position: sticky; top: 0; z-index: 1; background: var(--card); color: var(--text-dim); font-weight: 600; }
+  .vz-tw thead th:first-child { z-index: 2; }
+  .vz-rows { padding: 2px 14px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+  .vz-row + .vz-row { border-top: 1px solid var(--border); }
+  .vz-row > summary { display: grid; grid-template-columns: minmax(0, 12em) minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; font-size: 13px; cursor: pointer; list-style: none; }
+  .vz-row > summary::-webkit-details-marker { display: none; }
+  .vz-l { line-height: 1.35; word-break: keep-all; overflow-wrap: anywhere; }
+  .vz-track { display: block; height: 8px; border-radius: 0 4px 4px 0; background: color-mix(in srgb, var(--text-dim) 13%, transparent); overflow: hidden; }
+  .vz-track > i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--accent1); }
+  .vz-seg { display: flex; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; overflow: hidden; }
+  .vz-seg > i { display: block; flex: none; box-sizing: border-box; height: 100%; }
+  .vz-seg > i.g { border-left: 2px solid var(--card); }
+  .vz-n { min-width: 3.4em; text-align: right; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .vz-row p { margin: 0 0 10px; font-size: 12px; line-height: 1.6; }
+  .vz-row .dim { color: var(--text-dim); }
+  .vz-fold { margin-top: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; }
+  .vz-fold > summary { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 16px; font-size: 14.5px; font-weight: 600; cursor: pointer; list-style: none; }
+  .vz-fold > summary::-webkit-details-marker { display: none; }
+  .vz-fold > summary::after { content: '›'; margin-left: 4px; font-size: 18px; color: var(--text-dim); transition: transform 0.15s; }
+  .vz-fold[open] > summary::after { transform: rotate(90deg); }
+  .vz-fold > summary span { margin-left: auto; font-size: 13px; font-weight: 500; color: var(--text-dim); }
+  .vz-fold > .vz-rows { border: 0; border-top: 1px solid var(--border); border-radius: 0 0 14px 14px; background: none; }
+  .adm-acc .adm-visit-users { padding: 0 16px 16px; }
+  @media (max-width: 480px) {
+    .vz { padding: 10px 10px 6px; }
+    .vz-row > summary { grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) auto; gap: 8px; font-size: 12.5px; }
+  }
   .acal-more { font-size: 10.5px; color: var(--text-dim); padding-left: 4px; }
   .acal-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 10px 2px 0; font-size: 12px; color: var(--text-dim); }
   .acal-legend span::before, .acal-dot { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: var(--c); vertical-align: middle; }

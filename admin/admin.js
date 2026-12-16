@@ -51,7 +51,7 @@ async function userInCohort(ids) {
   }
   return (id) => sidInCohort(sidOfUser.get(id));   // 프로필을 못 찾으면 보이게 둡니다
 }
-// 방문 · 로그인 이탈은 서버에 기수를 넘겨 이 기수 사이트 것만 받습니다 (visits.sql · loginsteps.sql 의 p_cohort).
+// 방문 · 공부 페이지 · 화면 기능은 서버에 기수를 넘겨 이 기수 사이트 것만 받습니다 (visits.sql 등의 p_cohort).
 // DB 에 아직 기수 칸을 넣지 않았으면(함수 없음) 예전처럼 두 기수 합계를 받습니다.
 let cohortSplit = true;
 async function cohortRpc(fn, args) {
@@ -548,16 +548,16 @@ function overviewTips(data) {
   return tips;
 }
 
-// 이용 통계: 가입한 학생 가운데 기능마다 한 번이라도 쓴 학생 수 · 로그인 최근성 · 쓴 기능 수 · 반별 가입.
-// admin_overview 의 수만 씁니다 (내용은 받지 않음). 줄을 누르면 쓴 학생 / 안 쓴 학생 이름이 나와요.
+// 기능별 써 본 학생: 가입한 학생 가운데 기능마다 한 번이라도 쓴 학생 수 (admin_overview 의 수만 씀, 내용은 받지 않음). 줄을 누르면 쓴 / 안 쓴 학생 이름.
+// 가입 · 로그인 이탈 · 마지막 로그인 · 쓴 기능 수 · 개인 일정 나눠 보기 · 반별 가입 통계는 2026-12-16 에 뺐어요 (사용자 수를 늘리는 목표를 이뤄서)
 const USE_FEATURES = [
-  ["events", "개인 일정 직접 만듦"], ["invited", "친구가 넣은 일정 있음"], ["todos", "할 일 추가"], ["done", "수행평가 완료 표시"], ["assignments", "수행평가 올림"],
+  ["events", "개인 일정 직접 만듦"], ["todos", "할 일 추가"], ["done", "수행평가 완료 표시"], ["assignments", "수행평가 올림"],
   ["personal", "수행평가 개인 수정"], ["location", "내 위치 남김"], ["push", "알림 켠 기기 있음"], ["groups", "그룹 만듦"], ["feedback", "피드백 보냄"],
-  ["comments", "수행평가 댓글 씀"], ["bookmarks", "공부 탭 단어 북마크"],
+  ["comments", "수행평가 댓글 씀"],
 ];
 // 서버에 자료가 남지 않는 화면 기능 (학생 사이트 logFeature 의 이름). 시간표 탭은 tt_ 로 시작
 const SCREEN_FEATURES = [
-  ["exam", "기말고사 탭"], ["meal", "급식 탭"], ["learn", "공부 탭"], ["notice", "수행평가 탭"], ["todo", "할 일 탭"],
+  ["exam", "기말고사 시간표"], ["meal", "급식 탭"], ["learn", "공부 탭"], ["notice", "수행평가 탭"], ["todo", "할 일"],
   ["tt_gpa", "시간표 · 학점 계산"], ["tt_classes", "시간표 · 분반 목록"], ["tt_overlap", "시간표 · 겹치는 수업"],
   ["tt_compare", "시간표 · 비교"], ["tt_wallpaper", "시간표 · 배경화면"],
 ];
@@ -603,133 +603,212 @@ const learnSecName = (part, k) => {
   return LEARN_SECTIONS[`${part}:${k}`] || LEARN_SECTIONS[k] || (/^[ab]\d$/.test(k) ? k.toUpperCase() : k);
 };
 const learnDur = (sec) => { sec = Math.round(sec || 0); const m = Math.round(sec / 60); return sec < 60 ? `${sec}초` : m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ""}`; };
+// ---------- 그래프 (학생 칸) ----------
+// CSS 로 그립니다 (모양은 admin/index.html 의 .vz-*). 색: 과목 = --vz1 ~ --vz8 (순서 고정 · 색약 검사를 통과한 순서 · 밝기마다 따로 고른 값),
+// 값이 하나뿐인 막대 = --accent1, 나머지 · 비로그인 = --vz-rest. 세로 막대에 마우스를 올리거나 누르면 data-tip 의 글(첫 줄 굵게)이 풍선으로 떠요 (bindVizTips).
+// 눈금 꼭대기: 가장 큰 값보다 조금 큰 깔끔한 수 (가운데 눈금도 깔끔하게 반으로 나뉘는 수)
+function niceMax(v) {
+  if (!(v > 0)) return 1;
+  const p = 10 ** Math.floor(Math.log10(v));
+  return [1, 1.2, 1.6, 2, 3, 4, 5, 6, 8, 10].map((m) => m * p).find((m) => m >= v - 1e-9);
+}
+const VZ_PLOT_PX = 138;   // 세로 막대가 자랄 수 있는 높이 (CSS .vz-plot 176px − 위 18 − 아래 20)
+// 날짜 축 글자: 오늘부터 거꾸로 n칸마다 (14일 이하면 이틀마다, 그보다 길면 이레마다)
+const xLab = (day, i, n) => ((n - 1 - i) % (n > 14 ? 7 : 2) === 0 ? md(parseDay(day)) : "");
+const vzLegend = (items) => `<div class="vz-legend">${items.map(([name, c]) => `<span><i style="background:${c}"></i>${esc(name)}</span>`).join("")}</div>`;
+// cols: [{ label, segs: [{ v, c }], tip, mark }] (왼쪽이 오래된 날, segs 는 아래부터). fmt: 눈금 · 값 글. mark: 꼭대기에 값을 적을 막대 (가장 높은 날 등 몇 개만)
+// 칸 사이 2px 틈(.g)은 4px 넘는 칸에만 넣어요 (아주 작은 칸이 많으면 틈만 쌓여 막대가 줄무늬처럼 보여서). 높이는 값 그대로
+function colChart(cols, fmt) {
+  const sum = (c) => c.segs.reduce((a, s) => a + s.v, 0);
+  const max = niceMax(Math.max(0, ...cols.map(sum)));
+  const fill = (c, tot) => c.segs.filter((s) => s.v > 0).map((s, i) =>
+    `<i${i && s.v / max * VZ_PLOT_PX >= 4 ? ' class="g"' : ""} style="height:${(s.v / tot * 100).toFixed(2)}%;background:${s.c}"></i>`).join("");
+  return `<div class="vz-plot" style="--n:${cols.length}">
+    <div class="vz-grid">${[max, max / 2, 0].map((t) => `<div><span>${esc(fmt(t))}</span></div>`).join("")}</div>
+    <div class="vz-cols">${cols.map((c) => {
+      const tot = sum(c);
+      return `<div class="vz-col" tabindex="0" data-tip="${esc(c.tip)}" aria-label="${esc(c.tip.replace(/\n/g, ", "))}">
+        <div class="vz-stack" style="height:${(tot / max * 100).toFixed(2)}%">${c.mark && tot ? `<em>${esc(fmt(tot))}</em>` : ""}<div class="vz-fill">${tot ? fill(c, tot) : ""}</div></div>
+        <small>${esc(c.label)}</small>
+      </div>`;
+    }).join("")}</div>
+  </div>`;
+}
+// 그래프 숫자를 표로 (밝은 테마에서 연한 색 막대가 잘 안 보일 때도 읽을 수 있게)
+const tableView = (head, rows) => `<details class="vz-table"><summary>표로 보기</summary><div class="vz-tw"><table>
+  <thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+  <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+// 풍선: 마우스는 올리면, 터치는 누르면 뜨고 다른 곳을 누르거나 스크롤하면 사라져요
+let vzTip = null;
+function bindVizTips() {
+  if (vzTip) return;
+  vzTip = document.createElement("div");
+  vzTip.className = "vz-tip";
+  vzTip.hidden = true;
+  document.body.appendChild(vzTip);
+  const show = (el, x, y) => {
+    vzTip.replaceChildren(...el.dataset.tip.split("\n").map((t, i) => {
+      const d = document.createElement(i ? "div" : "b");
+      d.textContent = t;
+      return d;
+    }));
+    vzTip.hidden = false;
+    const r = vzTip.getBoundingClientRect();
+    vzTip.style.left = `${Math.min(Math.max(8, x - r.width / 2), innerWidth - r.width - 8)}px`;
+    vzTip.style.top = `${y - r.height - 12 < 8 ? y + 18 : y - r.height - 12}px`;
+  };
+  const at = (el) => { const r = el.getBoundingClientRect(); show(el, r.left + r.width / 2, r.top + 8); };
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest?.("[data-tip]");
+    if (el) show(el, e.clientX, e.clientY); else vzTip.hidden = true;
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") return;
+    const el = e.target.closest?.("[data-tip]");
+    if (el) at(el); else vzTip.hidden = true;
+  });
+  document.addEventListener("focusin", (e) => { const el = e.target.closest?.("[data-tip]"); if (el) at(el); });
+  document.addEventListener("focusout", () => { vzTip.hidden = true; });
+  addEventListener("scroll", () => { vzTip.hidden = true; }, { passive: true });
+}
+
+// 공부 페이지 과목: 순서가 곧 색(--vz1 ~ --vz8). 여기에 없는 파트는 '기타'(회색)로 묶여요 — 9번째 색을 만들지 말고, 과목이 늘면 끝난 과목과 자리를 바꿉니다
+const LEARN_SUBJ = [
+  ["자료구조와 알고리즘", "자구알", ["algo", "algograph", "algolee", "algonotion"]],
+  ["미적분학Ⅱ", "미적Ⅱ", ["calc", "calc2"]],
+  ["일반물리학Ⅱ", "물리Ⅱ", ["phys", "phys2"]],
+  ["일반생물학", "생물", ["bio", "bio2", "biovocab"]],
+  ["매체언어", "매체", ["lang"]],
+  ["인공지능정보", "인공지능", ["ai"]],
+  ["일반화학", "화학", ["chem"]],
+  ["영어", "영어", ["atc", "crit"]],
+].map(([name, short, parts], i) => ({ name, short, parts, c: `var(--vz${i + 1})` }));
+const LEARN_ETC = { name: "기타", short: "기타", parts: [], c: "var(--vz-rest)" };
+const learnSubjOf = (part) => LEARN_SUBJ.find((s) => s.parts.includes(part)) || LEARN_ETC;
+// 짧은 시간 글: 45분 · 1.5시간 · 83시간
+const hrs = (sec) => { const m = Math.round((sec || 0) / 60); return m < 60 ? `${m}분` : `${+(m / 60).toFixed(m < 600 ? 1 : 0)}시간`; };
+
+// 공부 페이지 (admin_learn_uses): 날마다 과목별로 본 시간(쌓은 막대) → 페이지별 본 시간 → 학생별
 function learnUsesHtml(lu) {
   if (!lu) return "";
-  const label = `<div class="adm-label">공부 페이지 <small>본 사람 · 본 시간 · 최근 ${lu.days}일${lu.since ? ` · ${esc(lu.since.slice(5).replace("-", "/"))}부터 기록` : ""}</small></div>`;
   const parts = lu.parts || [];
-  if (!parts.length) return `${label}<div class="adm-none">아직 기록이 없어요. (2026-11-23부터 기록)</div>`;
+  if (!parts.length) return `<div class="adm-label">공부 페이지</div><div class="adm-none">아직 기록이 없어요. (2026-11-23부터 기록)</div>`;
+  const today = dayKey(new Date());
+  let start = dayKey(new Date(Date.now() - (lu.days - 1) * 86400000));
+  if (lu.since && lu.since > start) start = lu.since;
+  const days = [];
+  for (let d = parseDay(start); dayKey(d) <= today; d.setDate(d.getDate() + 1)) days.push(dayKey(d));
+  const per = new Map(days.map((k) => [k, new Map()]));   // 날짜 → 과목 → 초
+  parts.forEach((p) => {
+    const s = learnSubjOf(p.part);
+    (p.by_day || []).forEach((d) => { const m = per.get(d.day); if (m) m.set(s, (m.get(s) || 0) + d.secs); });
+  });
+  const used = [...LEARN_SUBJ, LEARN_ETC].filter((s) => days.some((k) => per.get(k).get(s) > 0));
+  const totOf = (k) => [...per.get(k).values()].reduce((a, b) => a + b, 0);
+  const peak = days.reduce((b, k) => (totOf(k) > totOf(b) ? k : b), days[0]);
+  const cols = days.map((k, i) => {
+    const m = per.get(k);
+    const lines = used.filter((s) => m.get(s) > 0).sort((a, b) => m.get(b) - m.get(a)).map((s) => `${s.name} ${hrs(m.get(s))}`);
+    return {
+      label: xLab(k, i, days.length), mark: k === peak,
+      segs: used.map((s) => ({ v: (m.get(s) || 0) / 3600, c: s.c })),
+      tip: `${dayTitle(k)}\n합계 ${hrs(totOf(k))}${lines.length ? `\n${lines.join("\n")}` : ""}`,
+    };
+  });
+  const hFmt = (h) => (h ? hrs(h * 3600) : "0");
+  const total = parts.reduce((a, p) => a + (p.secs || 0), 0);
+  const nUsers = Array.isArray(lu.by_user) ? lu.by_user.filter((u) => sidInCohort(u.student_id) && u.secs > 0).length : null;
+  const table = tableView(["날짜", ...used.map((s) => s.short), "합계"],
+    [...days].reverse().map((k) => [md(parseDay(k)), ...used.map((s) => (per.get(k).get(s) ? hrs(per.get(k).get(s)) : "–")), hrs(totOf(k))]));
+  // 페이지(선생님 · 교재)별 합계: 막대 색은 그 과목 색
   const max = Math.max(1, ...parts.map((p) => p.secs));
-  const share = (obj, names) => {
-    const tot = Object.values(obj || {}).reduce((a, b) => a + b, 0) || 1;
-    return names.map(([k, n]) => [n, Math.round((obj?.[k] || 0) / tot * 100)]).filter(([, v]) => v > 0).map(([n, v]) => `${n} ${v}%`).join(" · ");
-  };
-  const rows = parts.map((p) => {
-    const secs = Object.entries(p.sections || {}).sort((a, b) => b[1].secs - a[1].secs)
-      .map(([k, v]) => `${esc(learnSecName(p.part, k))} ${learnDur(v.secs)} <small class="dim">${v.people}명</small>`).join(" · ");
-    // 시간대: 새벽 0~6 · 오전 6~12 · 오후 12~18 · 저녁 18~22 · 밤 22~24
-    const band = { a: 0, b: 0, c: 0, d: 0, e: 0 };
-    Object.entries(p.hours || {}).forEach(([h, v]) => { h = +h; band[h < 6 ? "a" : h < 12 ? "b" : h < 18 ? "c" : h < 22 ? "d" : "e"] += v; });
-    const who = (lu.users?.[p.part] || []).filter((u) => sidInCohort(u.student_id)).sort((a, b) => (b.secs || 0) - (a.secs || 0));   // 많이 본 학생부터
-    const whoTime = (u) => `${ovWho(u)}${u.secs != null ? ` <small>${learnDur(u.secs)}</small>` : ""}`;
+  const rows = [...parts].sort((a, b) => b.secs - a.secs).map((p) => {
+    const where = Object.entries(p.sections || {}).sort((a, b) => b[1].secs - a[1].secs).slice(0, 6)
+      .map(([k, v]) => `${esc(learnSecName(p.part, k))} ${hrs(v.secs)}`).join(" · ");
+    const who = (lu.users?.[p.part] || []).filter((u) => sidInCohort(u.student_id)).sort((a, b) => (b.secs || 0) - (a.secs || 0));
     const guests = p.people - p.users;
-    return `<details class="adm-use">
-      <summary><span class="adm-use-l">${esc(LEARN_PARTS[p.part] || p.part)}</span><span class="adm-use-bar"><i style="width:${Math.round(p.secs / max * 100)}%"></i></span><span class="adm-use-n">${p.people}명 <small>${learnDur(p.secs)}</small></span></summary>
-      <p><b>한 사람이 본 시간</b> 평균 ${learnDur(p.avg_secs)} · 중앙값 ${learnDur(p.median_secs)} · 이틀 넘게 본 사람 ${p.back}명 · 연 횟수 ${p.opens}</p>
-      <p><b>어디를</b> ${secs || "기록 없음"}</p>
-      <p><b>언제</b> ${share(band, [["a", "새벽(0~6시)"], ["b", "오전"], ["c", "오후"], ["d", "저녁(18~22시)"], ["e", "밤(22시~)"]]) || "기록 없음"}</p>
-      <p><b>어떻게</b> ${share(p.kinds, [["phone", "폰"], ["tablet", "태블릿"], ["pc", "노트북·PC"]])} · 새 창으로 본 시간 ${Math.round((p.secs_win || 0) / Math.max(1, p.secs) * 100)}%</p>
-      <p class="dim"><b>본 학생 ${who.length}</b> ${who.length ? who.map(whoTime).join(" · ") : "없음"}${guests > 0 ? ` · 로그인 기록 없이 본 기기 ${guests}` : ""}</p>
+    return `<details class="vz-row">
+      <summary><span class="vz-l">${esc(LEARN_PARTS[p.part] || p.part)}</span><span class="vz-track"><i style="width:${(p.secs / max * 100).toFixed(1)}%;background:${learnSubjOf(p.part).c}"></i></span><span class="vz-n">${hrs(p.secs)}</span></summary>
+      <p>본 사람 ${p.people}명 · 한 사람 평균 ${learnDur(p.avg_secs)} · 중앙값 ${learnDur(p.median_secs)} · 이틀 넘게 본 사람 ${p.back}명</p>
+      ${where ? `<p><b>많이 본 곳</b> ${where}</p>` : ""}
+      <p class="dim"><b>본 학생 ${who.length}</b> ${who.length ? who.map((u) => `${ovWho(u)} <small>${hrs(u.secs)}</small>`).join(" · ") : "없음"}${guests > 0 ? ` · 로그인 없이 본 기기 ${guests}` : ""}</p>
     </details>`;
   }).join("");
-  return `${label}<div class="adm-uses">${rows}</div>
+  return `<div class="adm-label">공부 페이지 <small>최근 ${days.length}일 · 합계 ${hrs(total)}${nUsers != null ? ` · 로그인해서 본 학생 ${nUsers}명` : ""}</small></div>
+    <div class="vz">${vzLegend(used.map((s) => [s.name, s.c]))}${colChart(cols, hFmt)}</div>
+    ${table}
+    <div class="adm-label">페이지별 <small>누르면 많이 본 곳 · 본 학생</small></div>
+    <div class="vz-rows">${rows}</div>
     ${learnByUserHtml(lu)}
-    <div class="adm-foot">화면이 보이고 2분 안에 조작이 있던 시간만 세요. 한 학생이 폰과 노트북으로 보면 로그인돼 있을 때 한 사람으로 세요. 학생별 시간은 로그인한 상태로 본 것만 들어가요.</div>`;
+    <div class="adm-foot">화면이 보이고 2분 안에 조작이 있던 시간만 세요. 학생 이름은 로그인한 상태로 본 것만 나와요.</div>`;
 }
-// 학생별: 한 학생이 어느 파트 · 안쪽 화면을 얼마나 봤는지 (admin_learn_uses 의 by_user, 많이 본 학생부터). 줄을 누르면 파트별로 펼쳐집니다.
-const LEARN_USER_TOP = 10;   // 처음에 보이는 학생 수 (나머지는 '나머지 n명' 안에)
+// 학생별: 한 학생이 어느 파트 · 안쪽 화면을 얼마나 봤는지 (admin_learn_uses 의 by_user, 많이 본 학생부터). 막대는 과목 색으로 나눠 칠해요
 function learnByUserHtml(lu) {
   if (!Array.isArray(lu.by_user)) return "";   // 서버 함수가 예전 것이면 칸을 숨깁니다
   const list = lu.by_user.filter((u) => sidInCohort(u.student_id) && u.secs > 0);
-  const label = `<div class="adm-label">공부 페이지 · 학생별 <small>누가 무엇을 얼마나 · 최근 ${lu.days}일 · ${list.length}명</small></div>`;
-  if (!list.length) return `${label}<div class="adm-none">아직 로그인한 상태로 본 학생이 없어요.</div>`;
+  if (!list.length) return "";
   const max = Math.max(1, ...list.map((u) => u.secs));
-  // 1분이 안 되는 것(잠깐 열어 본 파트 · 화면)은 줄이 길어지지 않게 한데 모읍니다
-  const SHORT = 60;
+  const SHORT = 60;   // 1분이 안 되는 것(잠깐 열어 본 파트 · 화면)은 줄이 길어지지 않게 한데 모읍니다
   const row = (u) => {
     const all = Object.entries(u.parts || {}).filter(([, v]) => v.secs > 0).sort((a, b) => b[1].secs - a[1].secs);
+    const bySubj = new Map();
+    all.forEach(([part, v]) => { const s = learnSubjOf(part); bySubj.set(s, (bySubj.get(s) || 0) + v.secs); });
+    // 과목 색으로 나눈 막대 (틈은 6px 넘는 칸에만 — 막대 칸 폭을 대략 150px 로 봄)
+    const segs = [...LEARN_SUBJ, LEARN_ETC].filter((s) => bySubj.get(s) > 0).map((s, i) =>
+      `<i${i && bySubj.get(s) / max * 150 >= 6 ? ' class="g"' : ""} style="width:${(bySubj.get(s) / u.secs * 100).toFixed(2)}%;background:${s.c}"></i>`).join("");
     const parts = all.filter(([, v]) => v.secs >= SHORT).map(([part, v]) => {
       const secs = Object.entries(v.sections || {}).sort((a, b) => b[1] - a[1]);
-      const big = secs.filter(([, t]) => t >= SHORT).map(([k, t]) => `${esc(learnSecName(part, k))} ${learnDur(t)}`);
+      const big = secs.filter(([, t]) => t >= SHORT).map(([k, t]) => `${esc(learnSecName(part, k))} ${hrs(t)}`);
       const small = secs.filter(([, t]) => t > 0 && t < SHORT);
-      if (small.length) big.push(`그 밖 ${small.length}곳 ${learnDur(small.reduce((a, [, t]) => a + t, 0))}`);
-      return `<p><b>${esc(LEARN_PARTS[part] || part)}</b> ${learnDur(v.secs)}${big.length ? `<br><span class="dim">${big.join(" · ")}</span>` : ""}</p>`;
+      if (small.length) big.push(`그 밖 ${small.length}곳 ${hrs(small.reduce((a, [, t]) => a + t, 0))}`);
+      return `<p><b>${esc(LEARN_PARTS[part] || part)}</b> ${hrs(v.secs)}${big.length ? `<br><span class="dim">${big.join(" · ")}</span>` : ""}</p>`;
     }).join("");
     const brief = all.filter(([, v]) => v.secs < SHORT).map(([part, v]) => `${esc(LEARN_PARTS[part] || part)} ${learnDur(v.secs)}`);
-    return `<details class="adm-use">
-      <summary><span class="adm-use-l">${ovWho(u)}</span><span class="adm-use-bar"><i style="width:${Math.round(u.secs / max * 100)}%"></i></span><span class="adm-use-n">${learnDur(u.secs)}</span></summary>
+    return `<details class="vz-row">
+      <summary><span class="vz-l">${ovWho(u)}</span><span class="vz-track"><span class="vz-seg" style="width:${(u.secs / max * 100).toFixed(1)}%">${segs}</span></span><span class="vz-n">${hrs(u.secs)}</span></summary>
       ${parts}
       ${brief.length ? `<p class="dim"><b>1분 미만</b> ${brief.join(" · ")}</p>` : ""}
       <p class="dim">본 날 ${u.days}일 · 마지막으로 본 때 ${esc(ovTime(u.last_at))}</p>
     </details>`;
   };
-  const rest = list.slice(LEARN_USER_TOP);
-  return `${label}<div class="adm-uses">${list.slice(0, LEARN_USER_TOP).map(row).join("")}${rest.length
-    ? `<details class="adm-use-more"><summary>나머지 ${rest.length}명</summary>${rest.map(row).join("")}</details>` : ""}</div>`;
+  return `<details class="vz-fold"><summary>학생별 공부 시간<span>${list.length}명</span></summary><div class="vz-rows">${list.map(row).join("")}</div></details>`;
 }
+
 const usedFeature = (s, k) => k === "location" ? !!s.location : s[k] > 0;
-function usageStatsHtml(data) {
+// 기능별 써 본 학생 (남아 있는 자료로 센 기능 + 화면 기능을 한 목록에, 많이 쓴 것부터). 막대 끝은 가입한 학생 전체
+function featureUseHtml(data) {
   const all = data.students.filter((s) => s.student_id);
   const n = all.length;
   if (!n) return "";
-  const pct = (x) => Math.round(x / n * 100);
-  const names = (list) => list.length ? list.map(ovWho).join(" · ") : "없음";
-  const bar = (label, yes, no, extra = "") => `<details class="adm-use">
-      <summary><span class="adm-use-l">${label}</span><span class="adm-use-bar"><i style="width:${pct(yes.length)}%"></i></span><span class="adm-use-n">${yes.length}명 <small>${pct(yes.length)}%</small></span></summary>
-      <p><b>${extra || "쓴 학생"} ${yes.length}</b> ${names(yes)}</p>
-      ${no ? `<p class="dim"><b>안 쓴 학생 ${no.length}</b> ${names(no)}</p>` : ""}
-    </details>`;
-  const features = USE_FEATURES.map(([k, label]) => bar(label, all.filter((s) => usedFeature(s, k)), all.filter((s) => !usedFeature(s, k)))).join("");
-  // 마지막 로그인 (토큰이 살아 있으면 다시 로그인하지 않으므로 '오래됨'이 꼭 안 쓴다는 뜻은 아님)
-  const age = (s) => s.last_login ? (Date.now() - Date.parse(s.last_login)) / 86400000 : Infinity;
-  const login = [["오늘", (a) => a < 1], ["1~3일 전", (a) => a >= 1 && a < 3], ["3~7일 전", (a) => a >= 3 && a < 7], ["7일보다 전", (a) => a >= 7]]
-    .map(([label, f]) => bar(label, all.filter((s) => f(age(s))), null, "해당 학생")).join("");
-  // 쓴 기능 수 (알림 · 피드백은 빼고 일정 · 할 일 · 수행평가 · 위치 · 그룹)
-  const core = ["events", "todos", "done", "assignments", "personal", "location", "groups", "comments", "bookmarks"];
-  const depth = (s) => core.filter((k) => usedFeature(s, k)).length;
-  const depthRows = [["가입만 함 (0개)", (d) => d === 0], ["1~2개", (d) => d >= 1 && d <= 2], ["3~4개", (d) => d >= 3 && d <= 4], ["5개 이상", (d) => d >= 5]]
-    .map(([label, f]) => bar(label, all.filter((s) => f(depth(s))), null, "해당 학생")).join("");
-  // 반별 가입 (학번 둘째 자리 = 반)
-  const cls = new Map();
-  const add = (sid, joined) => { const c = Math.floor(sid / 100) % 10; const x = cls.get(c) || { j: 0, t: 0 }; x.t++; if (joined) x.j++; cls.set(c, x); };
-  all.forEach((s) => add(s.student_id, true));
-  data.not_joined.forEach((s) => add(s.student_id, false));
-  const classes = [...cls].sort((a, b) => a[0] - b[0]).map(([c, x]) => `<div class="adm-tile"><b>${x.j}<small>/${x.t}</small></b>${c}반</div>`).join("");
-  // 개인 일정: 직접 만든 학생과 친구가 넣어 줘서만 있는 학생을 나눠 봅니다
-  const own = (s) => s.events > 0, got = (s) => s.invited > 0;
-  const evRows = [["직접 만들고 친구가 넣은 것도 있음", (s) => own(s) && got(s)], ["직접 만들기만 함", (s) => own(s) && !got(s)],
-    ["친구가 넣어 준 일정만 있음", (s) => !own(s) && got(s)], ["개인 일정 없음", (s) => !own(s) && !got(s)]]
-    .map(([label, f]) => bar(label, all.filter(f), null, "해당 학생")).join("");
-  const weekAgo = Date.now() - 7 * 86400000;
-  const fresh = all.filter((s) => Date.parse(s.joined_at) > weekAgo).length;
-  // 화면 기능 사용 (features.sql): 서버에 자료가 남지 않는 탭 · 기능을 연 학생 수. 잘 안 쓰는 기능을 정리하는 근거
-  // 43기 사이트는 아직 기록을 남기지 않아 42기 관리자 사이트에서만 보여 줍니다
+  const rows = USE_FEATURES.map(([k, label]) => ({ label, yes: all.filter((s) => usedFeature(s, k)) }));
+  // 화면 기능 사용 (features.sql): 43기 사이트는 아직 기록을 남기지 않아 42기 관리자 사이트에서만
   const fu = COHORT.id === 42 ? data.feature_uses : null;
-  const fuMap = new Map((fu?.features || []).map((f) => [f.feature, f]));
-  const screens = fu ? SCREEN_FEATURES.map(([k, label]) => {
-    const f = fuMap.get(k);
-    const yes = (f?.users || []).filter((u) => sidInCohort(u.student_id));
-    const ids = new Set(yes.map((u) => u.student_id));
-    const extra = f ? ` <small class="dim">기기 ${f.devices} · 최근 7일 ${f.devices_7d}</small>` : "";
-    return bar(label + extra, yes, all.filter((s) => !ids.has(s.student_id)));
-  }).join("") : "";
-  return `<div class="adm-label">이용 통계 <small>가입한 ${n}명 기준 · 누르면 이름</small></div>
-    <div class="adm-uses">${features}</div>
-    ${fu ? `<div class="adm-label">화면 기능 사용 <small>열어 본 학생 · ${fu.since ? `${esc(fu.since.slice(5).replace("-", "/"))}부터` : "2026-11-16부터 기록"}</small></div>
-    <div class="adm-uses">${screens}</div>` : ""}
-    ${COHORT.id === 42 ? learnUsesHtml(data.learn_uses) : ""}
-    <div class="adm-label">개인 일정 <small>직접 만듦 · 친구가 넣어 줌</small></div>
-    <div class="adm-uses">${evRows}</div>
-    <div class="adm-label">쓴 기능 수 <small>일정 · 할 일 · 완료 표시 · 수행평가 올림 · 개인 수정 · 위치 · 그룹 · 댓글 · 북마크 중</small></div>
-    <div class="adm-uses">${depthRows}</div>
-    <div class="adm-label">마지막 로그인</div>
-    <div class="adm-uses">${login}</div>
-    <div class="adm-foot">로그인을 유지한 채 쓰면 다시 로그인하지 않아서, 오래전으로 보여도 쓰고 있을 수 있어요.</div>
-    <div class="adm-label">반별 가입 <small>최근 7일 새로 가입 ${fresh}명</small></div>
-    <div class="adm-tiles">${classes}</div>`;
+  if (fu) {
+    const fuMap = new Map((fu.features || []).map((f) => [f.feature, f]));
+    SCREEN_FEATURES.forEach(([k, label]) => {
+      const f = fuMap.get(k);
+      const ids = new Set((f?.users || []).filter((u) => sidInCohort(u.student_id)).map((u) => u.student_id));
+      rows.push({ label, yes: all.filter((s) => ids.has(s.student_id)), extra: f ? `연 기기 ${f.devices}대 · 최근 7일 ${f.devices_7d}대` : "" });
+    });
+  }
+  const names = (list) => (list.length ? list.map(ovWho).join(" · ") : "없음");
+  const html = rows.sort((a, b) => b.yes.length - a.yes.length).map((r) => {
+    const no = all.filter((s) => !r.yes.includes(s));
+    return `<details class="vz-row">
+      <summary><span class="vz-l">${esc(r.label)}</span><span class="vz-track"><i style="width:${(r.yes.length / n * 100).toFixed(1)}%"></i></span><span class="vz-n">${r.yes.length}명</span></summary>
+      <p><b>쓴 학생 ${r.yes.length} (${Math.round(r.yes.length / n * 100)}%)</b> ${names(r.yes)}</p>
+      <p class="dim"><b>안 쓴 학생 ${no.length}</b> ${names(no)}</p>
+      ${r.extra ? `<p class="dim">${esc(r.extra)}</p>` : ""}
+    </details>`;
+  }).join("");
+  return `<div class="adm-label">기능별 써 본 학생 <small>가입한 ${n}명 중 · 누르면 이름</small></div>
+    <div class="vz-rows">${html}</div>
+    <div class="adm-foot">탭 · 시간표 기능은 연 적이 있는 학생이에요${fu?.since ? ` (${esc(fu.since.slice(5).replace("-", "/"))}부터 기록)` : ""}. 나머지는 지금 남아 있는 자료로 세요.</div>`;
 }
 
-// 학생 칸은 있는 그대로만 보여 줍니다. (overviewTips 는 2026-11-27 에 제안 칸에서 뺐고 지금은 쓰지 않아요)
-function studentsHtml(data, seen) {
+// 명단: 최근 활동 · 가입한 학생(누르면 그 학생 달력) · 아직 가입 안 한 학생
+function rosterHtml(data, seen) {
   const first = seen === Infinity;   // 처음 열면 강조하지 않습니다
   const nNew = first ? 0 : data.activity.filter((a) => Date.parse(a.at) > seen).length;
   const activity = data.activity.map((a) => {
@@ -747,100 +826,37 @@ function studentsHtml(data, seen) {
       <div class="adm-row-sub dim">마지막 로그인 ${esc(ovTime(s.last_login))}</div>
     </div>`;
   }).join("");
-  return `<div class="adm-tiles">
-      <div class="adm-tile"><b>${data.students.length}<small>/${data.roster}</small></b>가입</div>
-      <div class="adm-tile"><b>${data.not_joined.length}</b>아직 가입 안 함</div>
-    </div>
-    ${usageStatsHtml(data)}
-    <div class="adm-label">명단</div>
+  return `<div class="adm-label">명단 <small>가입 ${data.students.length} / ${data.roster}명</small></div>
     <details class="adm-acc"><summary>최근 활동<span>${nNew ? `새 ${nNew} · ` : ""}${data.activity.length}</span></summary>${activity || '<div class="adm-none">아직 활동이 없어요.</div>'}</details>
     <details class="adm-acc"><summary>가입한 학생<span>${data.students.length}</span></summary>${students || '<div class="adm-none">아직 가입한 학생이 없어요.</div>'}</details>
     <details class="adm-acc"><summary>아직 가입 안 한 학생<span>${data.not_joined.length}</span></summary><p>${data.not_joined.map(ovWho).join(" · ")}</p></details>
-    <div class="adm-foot">지금 남아 있는 내용만 보여요. 지운 항목과 고치기 전 내용은 나오지 않아요. 할 일 · 개인 일정 · 개인 수정 · 학생 그룹의 내용은 본인만 볼 수 있어 수와 시각만 보여요.</div>`;
+    <div class="adm-foot">지금 남아 있는 내용만 보여요. 할 일 · 개인 일정 · 개인 수정 · 학생 그룹의 내용은 본인만 볼 수 있어 수와 시각만 보여요.</div>`;
 }
 
-// 방문 기기 수 (admin_visits, visits.sql): 오늘 숫자와 최근 7일 막대
+// 방문 기기 수 (admin_visits, visits.sql): 오늘 숫자 + 최근 14일 막대 (로그인 / 비로그인)
 function visitsHtml(v) {
   if (!v?.days?.length) return '<div class="adm-none">방문 기록을 불러오지 못했어요.</div>';
   const t = v.days[v.days.length - 1];
-  const guest = t.total - t.logged_in;
-  const max = Math.max(1, ...v.days.map((d) => d.total));
-  const wd = (d) => parseDay(d.day).toLocaleDateString("ko-KR", { weekday: "short" });
-  return `<div class="adm-label">방문 기기</div>
-    <div class="adm-tiles">
+  const n = v.days.length;
+  const peak = v.days.reduce((b, d, i) => (d.total > v.days[b].total ? i : b), 0);
+  const cols = v.days.map((d, i) => ({
+    label: xLab(d.day, i, n),
+    mark: i === peak || (i === n - 1 && n - 1 - peak >= 3),   // 가장 많은 날과 오늘 (붙어 있으면 가장 많은 날만)
+    segs: [{ v: d.logged_in, c: "var(--accent1)" }, { v: d.total - d.logged_in, c: "var(--vz-rest)" }],
+    tip: `${dayTitle(d.day)}\n방문 기기 ${d.total}대\n로그인 ${d.logged_in} · 비로그인 ${d.total - d.logged_in}\n폰 ${d.phone} · 노트북·PC ${d.pc} · 태블릿 ${d.tablet}${d.standalone ? `\n설치한 앱 ${d.standalone}` : ""}`,
+  }));
+  const table = tableView(["날짜", "방문", "로그인", "비로그인", "폰", "PC", "태블릿"],
+    [...v.days].reverse().map((d) => [md(parseDay(d.day)), d.total, d.logged_in, d.total - d.logged_in, d.phone, d.pc, d.tablet]));
+  return `<div class="adm-tiles">
       <div class="adm-tile"><b>${t.total}</b>오늘 방문 기기</div>
-      <div class="adm-tile"><b>${t.logged_in}</b>로그인</div>
-      <div class="adm-tile"><b>${guest}</b>비로그인</div>
+      <div class="adm-tile"><b>${t.logged_in}</b>오늘 로그인</div>
+      <div class="adm-tile"><b>${v.week_devices}</b>최근 7일 기기</div>
     </div>
-    <div class="adm-sum">폰 ${t.phone} · 노트북·PC ${t.pc} · 태블릿 ${t.tablet}${guest ? ` (비로그인 ${guest}대 중 폰 ${t.guest_phone})` : ""}${t.standalone ? ` · 설치한 앱 ${t.standalone}` : ""}<br>최근 7일 서로 다른 기기 ${v.week_devices}대</div>
-    <div class="adm-visits">${v.days.map((d) => `<div title="${esc(dayTitle(d.day))} · ${d.total}대 (로그인 ${d.logged_in})">
-      <span>${d.total}</span>
-      <i style="height:${Math.round(d.total / max * 100)}%"><em style="height:${d.total ? Math.round(d.logged_in / d.total * 100) : 0}%"></em></i>
-      <small>${wd(d)}</small>
-    </div>`).join("")}</div>
-    <div class="adm-foot">학생 사이트의 방문 기기 수예요. 한 학생이 폰과 노트북을 쓰면 2대로 세요. 진한 부분이 로그인한 기기예요. 관리자 기기는 세지 않아요. ${cohortSplit ? `${COHORT.label} 사이트 방문만 셌어요.` : `기기 수는 모든 기수 사이트(42기 · 43기)를 합친 수이고, 아래 학생 이름만 ${COHORT.label}예요.`}</div>
-    ${visitUsersHtml(v)}`;
-}
-
-// ---------- 로그인 이탈 (loginsteps.sql 의 admin_login_funnel) ----------
-// 학생 사이트에서 'dshs.app 계정으로 시작하기'를 누른 시도마다 어디서 멈췄는지 묶어 보고, 숫자로 원인과 고칠 방향을 짚습니다.
-const LOGIN_OUTCOME = {
-  done: ["로그인 성공", ""],
-  abandon: ["dshs.app 로그인 화면에서 돌아오지 않음", "Google 로그인 · 동의 화면에서 그만뒀거나, 로그인 뒤 다른 브라우저 · 앱에서 열렸어요"],
-  "fail:denied": ["dshs.app 동의 화면에서 취소", "동의 화면에서 '취소'를 눌렀어요. 무엇을 읽어 가는지(학번 · 이름) 미리 알려 주면 줄어요"],
-  "fail:notstudent": [`${COHORT.label} 명단에 없는 계정`, "다른 기수 · 선생님 계정이거나, 명단(SCHOOL_DATA)에 학번이 없어요"],
-  "fail:expired": ["시간 초과 (10분)", "로그인 화면을 오래 열어 두었거나 같은 링크로 다시 들어왔어요"],
-  "fail:failed": ["dshs.app 쪽 오류", "dshs.app 이 오류를 돌려줬어요. 몰려 있으면 dshs-oauth 함수 기록을 확인해요"],
-  "fail:verify": ["돌아온 뒤 로그인 처리 실패", "일회용 토큰을 쓰지 못했어요 (이미 쓴 토큰 · 다른 브라우저). 몰려 있으면 버그예요"],
-  "fail:profile": ["계정 정보(프로필) 없음", "계정은 만들어졌는데 프로필을 읽지 못했어요. 버그일 가능성이 커요"],
-  "fail:mismatch": ["학번이 다른 계정", ""],
-  start_fail: ["로그인을 시작하지 못함", "로그인 주소를 받지 못했어요 (인터넷 · 서버 문제)"],
-  click_only: ["누르고 바로 멈춤", "로그인 화면으로 넘어가기 전에 멈췄어요 (팝업 차단 · 느린 연결)"],
-  pending: ["진행 중 (15분 안)", ""],
-};
-const LOGIN_ENV = {
-  "ios-safari": "아이폰 Safari", "ios-chrome": "아이폰 크롬", "ios-app": "아이폰 홈 화면 앱", "android-chrome": "안드로이드 크롬",
-  "android-samsung": "삼성 인터넷", "android-app": "안드로이드 앱", kakao: "카카오톡 안 브라우저", inapp: "다른 앱 안 브라우저", pc: "PC 브라우저", "pc-app": "PC 앱",
-};
-function loginFunnelHtml(f) {
-  if (!f) return `<div class="adm-label">로그인 이탈</div><div class="adm-none">기록을 불러오지 못했어요. loginsteps.sql 을 실행했는지 확인해 주세요.</div>`;
-  const pct = (a, b) => (b ? Math.round(a / b * 100) : 0);
-  const outs = Object.entries(f.outcomes || {}).filter(([k]) => k !== "pending");
-  const tried = outs.reduce((s, [, n]) => s + n, 0);   // 끝난 시도 (진행 중 제외)
-  const done = f.done || 0;
-  const label = (k) => (LOGIN_OUTCOME[k] || [k.replace(/^fail:/, "실패: ")])[0];
-  // 분석: 숫자에서 바로 읽히는 것만 짧게
-  const notes = [];
-  if (f.gate_seen) {
-    const r = pct(f.gate_click, f.gate_seen);
-    notes.push(`시작 화면을 본 ${f.gate_seen}대 중 <b>${f.gate_click}대(${r}%)</b>만 시작하기를 눌렀어요.${r < 40 ? " 버튼을 누르기 전 이탈이 가장 커요 — 화면에서 무엇을 쓸 수 있는지 더 보여 주는 게 먼저예요." : ""}`);
-  }
-  if (tried) {
-    notes.push(`끝난 시도 ${tried}번 중 <b>${done}번(${pct(done, tried)}%)</b> 로그인에 성공했어요${f.median_sec ? ` · 성공까지 보통 ${f.median_sec < 90 ? `${f.median_sec}초` : `${Math.round(f.median_sec / 60)}분`}` : ""}.`);
-    const worst = outs.filter(([k]) => k !== "done").sort((a, b) => b[1] - a[1])[0];
-    if (worst && worst[1] >= 2) notes.push(`가장 많이 멈춘 곳: <b>${label(worst[0])}</b> ${worst[1]}번(${pct(worst[1], tried)}%). ${LOGIN_OUTCOME[worst[0]]?.[1] || ""}`);
-    const total = pct(done, tried);
-    const bad = (f.envs || []).filter((e) => e.attempts >= 3).map((e) => ({ ...e, r: pct(e.done, e.attempts) }))
-      .filter((e) => e.r <= total - 20).sort((a, b) => a.r - b.r)[0];
-    if (bad) notes.push(`<b>${LOGIN_ENV[bad.env] || bad.env}</b>에서 성공률이 ${bad.r}%로 낮아요 (전체 ${total}%)${bad.env === "kakao" || bad.env === "inapp" ? ". 앱 안 브라우저는 Google 로그인이 막혀 기본 브라우저로 넘겨요 — 넘어간 뒤 돌아오지 않는 경우예요" : bad.env === "ios-app" ? ". 홈 화면 앱은 로그인 창이 따로 열려, 로그인 뒤 앱으로 돌아오지 않으면 끊겨요" : ""}.`);
-  } else notes.push("아직 끝난 로그인 시도가 없어요.");
-  const bar = (name, n, of, extra = "") => `<details class="adm-use"><summary><span class="adm-use-l">${name}</span><span class="adm-use-bar"><i style="width:${pct(n, of)}%"></i></span><span class="adm-use-n">${n}번 <small>${pct(n, of)}%</small></span></summary>${extra ? `<p>${extra}</p>` : ""}</details>`;
-  const outRows = outs.sort((a, b) => b[1] - a[1]).map(([k, n]) => bar(label(k), n, tried, LOGIN_OUTCOME[k]?.[1] || "")).join("");
-  const envRows = (f.envs || []).map((e) => bar(`${LOGIN_ENV[e.env] || e.env} <small>${e.attempts}번 시도</small>`, e.done, e.attempts,
-    `성공 ${e.done}번${e.abandon ? ` · 돌아오지 않음 ${e.abandon}번` : ""}`)).join("");
-  const KIND = { gate: "막힘 화면", sheet: "시작하기 · 설정 창" };
-  const recent = (f.recent || []).map((r) => `<span class="adm-chip">${esc(ovTime(r.at))} · ${esc(LOGIN_ENV[r.env] || r.env)} · ${esc(label(r.outcome))}${r.src ? ` · ${KIND[r.src] || esc(r.src)}` : ""}</span>`).join(" ");
-  return `<div class="adm-label">로그인 이탈 <small>최근 ${f.days}일</small></div>
-    <div class="adm-tiles">
-      <div class="adm-tile"><b>${f.gate_seen}</b>시작 화면 본 기기</div>
-      <div class="adm-tile"><b>${f.attempts}</b>시작하기 누름</div>
-      <div class="adm-tile"><b>${done}</b>로그인 성공</div>
-    </div>
-    <div class="adm-sum">${notes.join("<br>")}</div>
-    ${outRows ? `<div class="adm-label">시도 결과 <small>누르면 원인</small></div><div class="adm-uses">${outRows}</div>` : ""}
-    ${envRows ? `<div class="adm-label">브라우저별 성공</div><div class="adm-uses">${envRows}</div>` : ""}
-    ${recent ? `<details class="adm-acc"><summary>최근 멈춘 시도<span>${f.recent.length}</span></summary><div class="adm-visit-users">${recent}</div></details>` : ""}
-    <div class="adm-foot">시작 화면 본 기기는 기기 × 날짜로 세요. 시도는 '시작하기'를 누른 횟수예요. 다른 브라우저에서 돌아와 성공한 경우는 새 시도로 세요. 이름 · 학번은 기록하지 않아요. ${cohortSplit ? `${COHORT.label} 사이트에서 시작한 시도만 셌어요.` : "모든 기수 사이트(42기 · 43기)를 합친 수예요."}</div>`;
+    <div class="adm-label">방문 기기 <small>최근 ${n}일</small></div>
+    <div class="vz">${vzLegend([["로그인", "var(--accent1)"], ["비로그인", "var(--vz-rest)"]])}${colChart(cols, (x) => String(Math.round(x)))}</div>
+    ${table}
+    ${visitUsersHtml(v)}
+    <div class="adm-foot">한 학생이 폰과 노트북을 쓰면 2대로 세요. 관리자 기기는 세지 않아요. ${cohortSplit ? `${COHORT.label} 사이트 방문만 셌어요.` : `기기 수는 모든 기수 사이트(42기 · 43기)를 합친 수예요.`}</div>`;
 }
 
 // 오늘 로그인한 상태로 연 학생 (visits.sql 의 today_users). '전환'은 그전엔 이 기기에서 비로그인으로만 썼던 학생
@@ -849,9 +865,9 @@ function visitUsersHtml(v) {
   if (!users.length && !v.today_unknown) return "";
   const KIND = { phone: "폰", tablet: "태블릿", pc: "PC" };
   const at = (s) => new Date(s).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false });
-  return `<div class="adm-label">오늘 로그인한 학생 ${users.length}명</div>
+  return `<details class="adm-acc"><summary>오늘 로그인한 학생<span>${users.length}명</span></summary>
     <div class="adm-visit-users">${users.map((u) => `<span class="adm-chip${u.was_guest ? " hot" : ""}" title="${u.was_guest ? "그전엔 이 기기에서 비로그인으로만 썼어요" : ""}">${esc(u.student_id ? `${u.student_id} ${u.name}` : u.name)} · ${KIND[u.kind] || ""} ${at(u.at)}${u.was_guest ? " · 전환" : ""}</span>`).join("")}</div>
-    ${v.today_unknown ? `<div class="adm-foot">이름 기록을 시작하기 전에 로그인한 기기 ${v.today_unknown}대는 이름 없이 셌어요.</div>` : ""}`;
+    ${v.today_unknown ? `<p>이름 기록을 시작하기 전에 로그인한 기기 ${v.today_unknown}대는 이름 없이 셌어요.</p>` : ""}</details>`;
 }
 
 // replies: 이 피드백에 오간 답장들 (feedbackreply.sql). from_admin 이 false 면 학생이 다시 쓴 답글.
@@ -1279,7 +1295,7 @@ async function paintTtEditors() {
   $("ttEdIn").onkeydown = (e) => { if (e.key === "Enter") add(); };
 }
 
-function manageHtml(pending, fb, fbSeen, overview, ovSeenAt, pane, visits, log, usage, tasks, plans, news, funnel, tshares) {
+function manageHtml(pending, fb, fbSeen, overview, ovSeenAt, pane, visits, log, usage, tasks, plans, news, tshares) {
   const rows = fb.rows || [];
   // 새로 온 피드백 + 지난 피드백에 학생이 새로 단 답글
   const isFresh = (f) => Date.parse(f.created_at) > fbSeen
@@ -1303,7 +1319,9 @@ function manageHtml(pending, fb, fbSeen, overview, ovSeenAt, pane, visits, log, 
         : fresh.length ? fbHtml(fresh, true) : '<div class="adm-empty">새 피드백이 없어요.</div>')
       + reviewLogHtml(log)
       + (old.length ? `<details class="adm-acc"><summary>지난 피드백<span>${old.length}</span></summary>${fbHtml(old, false)}</details>` : ""))}
-    ${box("stu", visitsHtml(visits) + loginFunnelHtml(funnel) + '<div class="adm-label">학생 현황</div>' + (overview ? studentsHtml(overview, ovSeenAt) : '<div class="adm-none">학생 현황을 불러오지 못했어요.</div>')
+    ${box("stu", visitsHtml(visits)
+      + (overview ? (COHORT.id === 42 ? learnUsesHtml(overview.learn_uses) : "") + featureUseHtml(overview) + rosterHtml(overview, ovSeenAt)
+        : '<div class="adm-none">학생 현황을 불러오지 못했어요.</div>')
       + (COHORT.id === 43 ? '<div id="ttEdBox"></div>' : ""))}
     ${box("dev", devNewsHtml(news) + devHtml(tasks, usage, plans, overview))}`;
 }
@@ -1327,20 +1345,19 @@ async function renderOverview(cached = false) {
   }
   if (cached && ovLast) paintOverview(ovLast);
   const [res] = await Promise.all([Promise.all([sb.rpc("admin_overview"), loadFeedback(),
-    cohortRpc("admin_visits", { p_days: 7 }), loadReviewLog(),
+    cohortRpc("admin_visits", { p_days: 14 }), loadReviewLog(),
     sb.from("usage_reports").select("id, created_at, report").order("created_at", { ascending: false }).limit(1),
     sb.from("agent_tasks").select("*").order("created_at", { ascending: false }).limit(60),
     sb.from("admin_plans").select("*").order("created_at", { ascending: true }),
     sb.from("dev_news").select("*").order("updated_at", { ascending: false }).limit(15),
-    cohortRpc("admin_login_funnel", { p_days: 14 }),
     sb.rpc("admin_todo_shares"),
     cohortRpc("admin_feature_uses", {}),
     cohortRpc("admin_learn_uses", { p_days: 30 })]), loadPending()]);   // 화면 기능 사용 (features.sql) · 할 일 공유 승인 대기 (todoshare.sql)
-  // 학생 현황 · 오늘 로그인한 학생은 이 기수 학생만. 방문 기기 수 · 로그인 이탈은 서버가 기수(p_cohort)로 나눠 줍니다
+  // 학생 현황 · 오늘 로그인한 학생은 이 기수 학생만. 방문 기기 수는 서버가 기수(p_cohort)로 나눠 줍니다
   if (res[0]?.data) res[0] = { ...res[0], data: cohortOverview(res[0].data) };
   if (res[2]?.data?.today_users) res[2] = { ...res[2], data: { ...res[2].data, today_users: res[2].data.today_users.filter((u) => sidInCohort(u.student_id)) } };
-  if (res[0]?.data && res[10]?.data) res[0] = { ...res[0], data: { ...res[0].data, feature_uses: res[10].data } };
-  if (res[0]?.data && res[11]?.data) res[0] = { ...res[0], data: { ...res[0].data, learn_uses: res[11].data } };   // 공부 페이지 (learnuse.sql)
+  if (res[0]?.data && res[9]?.data) res[0] = { ...res[0], data: { ...res[0].data, feature_uses: res[9].data } };
+  if (res[0]?.data && res[10]?.data) res[0] = { ...res[0], data: { ...res[0].data, learn_uses: res[10].data } };   // 공부 페이지 (learnuse.sql)
   setDbRoster(res[0]?.data);
   const sig = JSON.stringify([res, cache.pending]);
   if (cached && ovLast && sig === ovLast.sig) return;   // 먼저 그린 것과 같으면 그대로
@@ -1348,7 +1365,7 @@ async function renderOverview(cached = false) {
   paintOverview(res);
 }
 function paintOverview(res) {
-  const [{ data, error }, fb, visits, log, usage, tasks, plans, news, funnel, tshare] = res;
+  const [{ data, error }, fb, visits, log, usage, tasks, plans, news, tshare] = res;
   // 이 기수 학생이 요청한 것만. 표가 아직 없으면(error) 칸을 숨깁니다
   const tshares = !tshare || tshare.error ? null : (tshare.data || []).filter((r) => !r.owner_sid || sidInCohort(r.owner_sid));
   const body = $("studyBody");
@@ -1357,7 +1374,7 @@ function paintOverview(res) {
   logRows = log?.reviewed || [];
   // 처음에는 처리할 일이 있는 칸을 엽니다
   if (!OV_GROUP[ovPane]) ovPane = "asg";
-  body.innerHTML = manageHtml(pending, fb, fbSeen, error ? null : data, ovSeen, ovPane, visits.error ? null : visits.data, log, usage.error ? null : usage.data, tasks.error ? null : tasks.data, plans.error ? null : plans.data, !news || news.error ? null : news.data, !funnel || funnel.error ? null : funnel.data, tshares);
+  body.innerHTML = manageHtml(pending, fb, fbSeen, error ? null : data, ovSeen, ovPane, visits.error ? null : visits.data, log, usage.error ? null : usage.data, tasks.error ? null : tasks.data, plans.error ? null : plans.data, !news || news.error ? null : news.data, tshares);
   const showPane = (k) => {
     if (k === "fb") { showPane("asg"); return $("fbSec")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
     k = OV_GROUP[k] ? k : PANE_ALIAS[k] || "asg";
@@ -1367,6 +1384,7 @@ function paintOverview(res) {
   };
   body.querySelectorAll("[data-ovpane]").forEach((b) => b.onclick = () => showPane(b.dataset.ovpane));
   ovShow = showPane;
+  bindVizTips();
   // 학생을 누르면 학교 일정 달력을 그 학생 기준으로
   body.querySelectorAll("[data-stucal]").forEach((r) => r.onclick = () => {
     calStudent = +r.dataset.stucal;
