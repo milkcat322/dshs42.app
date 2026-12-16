@@ -3,7 +3,7 @@
 <title>인공지능정보 기말 대비</title>
 <script>
 // dshs42.app '공부' 탭 → 인공지능정보 → '기말 문제' (ai.html?embed=1).
-// 기말 10문항 = AI 기초 학습노트 [문제 20] 중 13문항(6 · 8 · 10 · 14 · 16 · 18 · 20 과 일부 소문항은 시험 범위 밖 — 2026-12-16 선생님 안내) + AICE 모의고사 2회(14문항).
+// 기말 10문항 = AI 기초 학습노트 [문제 20] 중 13문항(6 · 8 · 10 · 14 · 16 · 18 · 20 과 일부 소문항은 시험 범위 밖 — 2026-12-16 선생님 안내) + AICE 모의고사 2회(14문항 중 1 · 2 · 4 · 5 · 14 와 실행 결과 값 · 데이터 컬럼 설명은 범위 밖 — 2026-12-16).
 // 학습노트 문제 · 모범 답안(NOTES)은 'AI 기초 학습 노트' HTML 에서 그대로 옮겼고, 핵심어(KEYS)만 덧붙였다.
 // AICE 문제 · 정답 · 해설(AICE)은 'AICE_모의고사_2회_정답포함_1.pdf' 그대로. 기록은 기기에만(ai.v1).
 // 색은 chem.html 과 같은 방식으로 사이트 테마를 따른다.
@@ -312,67 +312,46 @@ const minHtml = (n) => `<div class="minans"><div class="hd">최소답안 <small>
 const RUN_OUT = {"1":{"note":"출력 없음 — pandas(pd) · numpy(np)를 불러왔어요."},"2":{"html":"<div> <table border=\"1\" class=\"dataframe\"> <thead> <tr style=\"text-align: right;\"> <th></th> <th>RID</th> <th>Time_Departure</th> <th>Time_Arrival</th> <th>Distance</th> <th>Time_Driving</th> <th>Speed_Per_Hour</th> <th>Address1</th> <th>Address2</th> <th>Weekday</th> <th>Hour</th> <th>Day</th> <th>Signaltype</th> </tr> </thead> <tbody> <tr> <th>9995</th> <td>router-84875df7fc-scxcj-7-54933587-0</td> <td>05:38:47</td> <td>05:51:42.160000</td> <td>10807.0</td> <td>774.018982</td> <td>50.263884</td> <td>경기도</td> <td>평택시</td> <td>3</td> <td>5</td> <td>23</td> <td>4.0</td> </tr> <tr> <th>9996</th> <td>router-84875df7fc-scxcj-7-68273662-0</td> <td>16:08:39</td> <td>16:33:52.275000</td> <td>6270.0</td> <td>1511.703003</td> <td>14.931504</td> <td>서울특별시</td> <td>서초구</td> <td>1</td> <td>16</td> <td>28</td> <td>17.0</td> </tr> <tr> <th>9997</th> <td>router-84875df7fc-b5nxc-5-8232889-0</td> <td>08:25:22</td> <td>08:40:26.182000</td> <td>10484.0</td> <td>890.312988</td> <td>42.392283</td> <td>경기도</td> <td>안산시 단원구</td> <td>1</td> <td>8</td> <td>21</td> <td>21.0</td> </tr> <tr> <th>9998</th> <td>router-84875df7fc-52vz8-6-53906748-0</td> <td>06:49:59</td> <td>06:55:01.087000</td> <td>6529.0</td> <td>300.302002</td> <td>78.269208</td> <td>경기도</td> <td>성남시 분당구</td> <td>4</td> <td>6</td> <td>24</td> <td>10.0</td> </tr> <tr> <th>9999</th> <td>router-84875df7fc-scxcj-3-24830357-0</td> <td>23:09:24</td> <td>23:25:32.432000</td> <td>7976.0</td> <td>969.362000</td> <td>29.621132</td> <td>서울특별시</td> <td>마포구</td> <td>4</td> <td>23</td> <td>24</td> <td>6.0</td> </tr> </tbody> </table> </div>"},"3":{"text":"<class 'pandas.DataFrame'>\nRangeIndex: 10000 entries, 0 to 9999\nData columns (total 12 columns):\n #   Column          Non-Null Count  Dtype  \n---  ------          --------------  -----  \n 0   RID             10000 non-null  str    \n 1   Time_Departure  10000 non-null  str    \n 2   Time_Arrival    10000 non-null  str    \n 3   Distance        9998 non-null   float64\n 4   Time_Driving    10000 non-null  float64\n 5   Speed_Per_Hour  10000 non-null  float64\n 6   Address1        10000 non-null  str    \n 7   Address2        10000 non-null  str    \n 8   Weekday         10000 non-null  int64  \n 9   Hour            10000 non-null  int64  \n 10  Day             10000 non-null  int64  \n 11  Signaltype      10000 non-null  float64\ndtypes: float64(4), int64(3), str(5)\nmemory usage: 937.6 KB\nRID               0\nTime_Departure    0\nTime_Arrival      0\nDistance          2\nTime_Driving      0\nSpeed_Per_Hour    0\nAddress1          0\nAddress2          0\nWeekday           0\nHour              0\nDay               0\nSignaltype        0\ndtype: int64"},"4":{"img":"aice-q4.webp"},"5":{"img":"aice-q5.webp"},"6":{"text":"9999"},"7":{"text":"0"},"8":{"text":"80"},"9":{"note":"출력 없음 — X_train · X_valid · y_train · y_valid 네 변수가 만들어졌어요."},"10":{"text":"52"},"11":{"text":"RandomForestRegressor(max_depth=5, random_state=42)","note":"두 모델을 학습했어요. 셀 마지막 줄(rf.fit)의 결과가 이렇게 나와요."},"12":{"img":"aice-q12.webp"},"13":{"text":"150.86725512656415 59.95043971382165"},"14":{"note":"tensorflow 가 필요한 문항이라 선생님 ipynb 에도 실행 결과가 없어요. 빈칸이 맞는지만 확인했어요."}};
 const AICE = [
   { sec: '데이터 분석 (30점)' },
-  { n: 1, type: '코드 작성', pts: 6, title: '라이브러리 불러오기', p: 'pandas를 별칭 pd로, numpy를 별칭 np로 불러오세요.', ul: [],
-    need: [['import pandas as pd', 'importpandasaspd'], ['import numpy as np', 'importnumpyasnp']],
-    ans: "import pandas as pd\nimport numpy as np", ex: 'import 라이브러리 as 별칭 형식으로 씁니다.' },
-  { n: 2, type: '코드 작성', pts: 6, title: '데이터 불러오기', p: 'signal_data.csv를 읽어 df에 저장하고, 마지막 5개 행을 출력하세요.', ul: ['데이터프레임 변수명 : df', 'csv 파일은 문제지와 같은 경로에 있습니다', '마지막 행은 tail() 함수로 확인합니다'],
-    need: [["df = pd.read_csv('signal_data.csv')", "df=pd.read_csv('signal_data.csv')", "df=pd.read_csv('./signal_data.csv')"], ['df.tail()', 'df.tail()', 'df.tail(5)']],
-    ans: "df = pd.read_csv('signal_data.csv')\ndf.tail()", ex: 'head()는 앞 5행, tail()은 뒤 5행을 보여 줍니다.' },
   { n: 3, type: '빈칸 채우기', pts: 6, title: '데이터 요약과 결측치 확인', p: 'df의 기본 정보를 출력하고, 컬럼별 결측치 개수를 확인하도록 빈칸을 채우세요.', ul: ["빈칸 3-1, 3-2, 3-3에 들어갈 내용을 '답안3_1', '답안3_2', '답안3_3' 변수에 저장하세요", "예시) 답안3_0 = 'data'"],
     code: "df.{{3-1}}()\nprint(df.{{3-2}}().{{3-3}}())", blanks: { '3-1': ['info'], '3-2': ['isnull', 'isna'], '3-3': ['sum'] },
     ans: "df.info()\nprint(df.isnull().sum())\n\n답안3_1 = 'info'\n답안3_2 = 'isnull'\n답안3_3 = 'sum'", ex: 'isnull()은 결측치 위치를 True로 표시하고, sum()이 True의 개수를 컬럼별로 셉니다. Distance 컬럼에 결측치 2개가 있습니다.' },
-  { n: 4, type: '코드 작성', pts: 6, title: '요일별 이용 건수 시각화', p: 'seaborn의 countplot으로 출발 요일(Weekday)의 분포를 그리세요.', ul: ['대상 데이터프레임 : df', 'x축에 Weekday를 지정하세요', "가장 많이 이용한 요일의 값(숫자)을 '답안4' 변수에 저장하세요", '예시) 답안4 = 0'],
-    need: [['sns.countplot(', 'sns.countplot('], ["x='Weekday'", "x='Weekday'"], ['data=df', 'data=df', 'countplot(df']],
-    vals: { '답안4': ['3'] }, ans: "sns.countplot(data=df, x='Weekday')\n\n답안4 = 3", ex: '막대가 가장 높은 값이 3입니다 (목요일, 2,510건). 0=월요일이므로 3은 목요일입니다.' },
-  { n: 5, type: '코드 작성', pts: 6, title: '이동 거리와 평균시속의 관계', p: 'seaborn의 jointplot으로 이동 거리(Distance)와 평균시속(Speed_Per_Hour)의 관계를 그리세요.', ul: ['대상 데이터프레임 : df', 'X축에는 Distance, Y축에는 Speed_Per_Hour를 표시하세요', '그래프에서 평균시속이 비정상적으로 큰 점이 있는지 확인하세요'],
-    need: [['sns.jointplot(', 'sns.jointplot('], ["x='Distance'", "x='Distance'"], ["y='Speed_Per_Hour'", "y='Speed_Per_Hour'"], ['data=df', 'data=df', 'jointplot(df']],
-    ans: "sns.jointplot(data=df, x='Distance', y='Speed_Per_Hour')", ex: '평균시속이 300 근처인 점이 있습니다. 6번에서 이 이상치를 지웁니다.' },
   { sec: '데이터 전처리 (30점)' },
-  { n: 6, type: '코드 작성', pts: 6, title: '이상치와 불필요한 컬럼 삭제', p: '평균시속 이상치를 지우고, 모델링에 쓰지 않을 컬럼을 삭제하세요.', ul: ['대상 데이터프레임 : df', 'Speed_Per_Hour가 300 이상인 행을 삭제하세요', "'RID', 'Time_Departure', 'Time_Arrival' 컬럼을 삭제하세요", '결과를 df_temp에 저장하세요', "df_temp의 행 개수를 '답안6' 변수에 저장하세요", '예시) 답안6 = 1234'],
+  { n: 6, type: '코드 작성', pts: 6, title: '이상치와 불필요한 컬럼 삭제', p: '평균시속 이상치를 지우고, 모델링에 쓰지 않을 컬럼을 삭제하세요.', ul: ['대상 데이터프레임 : df', 'Speed_Per_Hour가 300 이상인 행을 삭제하세요', "'RID', 'Time_Departure', 'Time_Arrival' 컬럼을 삭제하세요", '결과를 df_temp에 저장하세요'],
     need: [["Speed_Per_Hour < 300 (또는 >= 300 인 행 drop)", "['Speed_Per_Hour']<300", "['Speed_Per_Hour']>=300", '.Speed_Per_Hour<300', '.Speed_Per_Hour>=300'], ['df_temp =', 'df_temp='], ["'RID'", "'RID'"], ["'Time_Departure'", "'Time_Departure'"], ["'Time_Arrival'", "'Time_Arrival'"], ['axis=1 (또는 columns=)', 'axis=1', 'columns=', "axis='columns'"]],
-    vals: { '답안6': ['9999'] }, ans: "df_temp = df[df['Speed_Per_Hour'] < 300]\ndf_temp = df_temp.drop(['RID', 'Time_Departure', 'Time_Arrival'], axis=1)\nprint(len(df_temp))\n\n답안6 = 9999", ex: '300 이상인 행이 1개뿐이므로 10000행에서 9999행이 남습니다. 컬럼 삭제는 axis=1입니다.' },
+    ans: "df_temp = df[df['Speed_Per_Hour'] < 300]\ndf_temp = df_temp.drop(['RID', 'Time_Departure', 'Time_Arrival'], axis=1)\nprint(len(df_temp))", ex: '300 이상인 행이 1개뿐이므로 10000행에서 9999행이 남습니다. 컬럼 삭제는 axis=1입니다.' },
   { n: 7, type: '빈칸 채우기', pts: 6, title: '결측치 대체', p: 'Distance 컬럼의 결측치를 중앙값으로 채우도록 빈칸을 채우세요.', ul: ['대상 데이터프레임 : df_temp', "빈칸 7-1, 7-2에 들어갈 내용을 '답안7_1', '답안7_2' 변수에 저장하세요"],
     code: "dist_median = df_temp['Distance'].{{7-1}}()\ndf_temp['Distance'] = df_temp['Distance'].{{7-2}}(dist_median)\nprint(df_temp.isnull().sum().sum())", blanks: { '7-1': ['median'], '7-2': ['fillna'] },
     ans: "dist_median = df_temp['Distance'].median()\ndf_temp['Distance'] = df_temp['Distance'].fillna(dist_median)\nprint(df_temp.isnull().sum().sum())\n\n답안7_1 = 'median'\n답안7_2 = 'fillna'", ex: '결측치를 지우는 함수는 dropna(), 다른 값으로 채우는 함수는 fillna()입니다. 실행하면 0이 출력됩니다.' },
-  { n: 8, type: '빈칸 채우기', pts: 6, title: '원-핫 인코딩', p: 'Address1, Address2를 원-핫 인코딩하도록 빈칸을 채우세요. 첫 범주는 제거합니다.', ul: ['대상 데이터프레임 : df_temp, 결과 : df_preset', "빈칸 8-1, 8-2에 들어갈 내용을 '답안8_1', '답안8_2' 변수에 저장하세요", "df_preset의 컬럼 수를 '답안8_3' 변수에 저장하세요"],
-    code: "df_preset = pd.{{8-1}}(df_temp, {{8-2}}=['Address1', 'Address2'], drop_first=True)\nprint(df_preset.shape[1])", blanks: { '8-1': ['get_dummies'], '8-2': ['columns'] }, vals: { '답안8_3': ['80'] },
-    ans: "df_preset = pd.get_dummies(df_temp, columns=['Address1', 'Address2'],\n                           drop_first=True)\nprint(df_preset.shape[1])\n\n답안8_1 = 'get_dummies'\n답안8_2 = 'columns'\n답안8_3 = 80", ex: '숫자 컬럼 7개 + Address1 범주 4개에서 1개 제거한 3개 + Address2 범주 71개에서 1개 제거한 70개 = 80개입니다.' },
+  { n: 8, type: '빈칸 채우기', pts: 6, title: '원-핫 인코딩', p: 'Address1, Address2를 원-핫 인코딩하도록 빈칸을 채우세요. 첫 범주는 제거합니다.', ul: ['대상 데이터프레임 : df_temp, 결과 : df_preset', "빈칸 8-1, 8-2에 들어갈 내용을 '답안8_1', '답안8_2' 변수에 저장하세요"],
+    code: "df_preset = pd.{{8-1}}(df_temp, {{8-2}}=['Address1', 'Address2'], drop_first=True)\nprint(df_preset.shape[1])", blanks: { '8-1': ['get_dummies'], '8-2': ['columns'] },
+    ans: "df_preset = pd.get_dummies(df_temp, columns=['Address1', 'Address2'],\n                           drop_first=True)\nprint(df_preset.shape[1])\n\n답안8_1 = 'get_dummies'\n답안8_2 = 'columns'", ex: '숫자 컬럼 7개 + Address1 범주 4개에서 1개 제거한 3개 + Address2 범주 71개에서 1개 제거한 70개 = 80개입니다.' },
   { n: 9, type: '코드 작성', pts: 6, title: '학습/검증 데이터 분리', p: '학습:검증 = 8:2로 데이터를 나누세요. X와 y는 제공됩니다.', ul: ['train_test_split()을 사용하세요', '결과는 X_train, X_valid, y_train, y_valid 순서로 저장하세요', 'test_size=0.2, random_state=42'],
     given: "from sklearn.model_selection import train_test_split\nX = df_preset.drop('Time_Driving', axis=1)\ny = df_preset['Time_Driving']",
     need: [['X_train, X_valid, y_train, y_valid = train_test_split(X, y, …)', 'X_train,X_valid,y_train,y_valid=train_test_split(X,y'], ['test_size=0.2', 'test_size=0.2', 'test_size=.2'], ['random_state=42', 'random_state=42']],
     ans: "from sklearn.model_selection import train_test_split\nX = df_preset.drop('Time_Driving', axis=1)\ny = df_preset['Time_Driving']\nX_train, X_valid, y_train, y_valid = train_test_split(X, y, test_size=0.2,\n                                                      random_state=42)", ex: '반환 순서는 X_train, X_valid(=X_test), y_train, y_valid입니다.' },
-  { n: 10, type: '오류 정정', pts: 6, title: '스케일링', p: '검증 데이터에 fit_transform을 쓰면 데이터 누수가 생깁니다. 아래 코드의 오류를 정정하세요.', ul: ["스케일링된 검증 데이터의 최댓값을 반올림한 결과를 '답안10' 변수에 저장하세요", '예시) 답안10 = 12'],
+  { n: 10, type: '오류 정정', pts: 6, title: '스케일링', p: '검증 데이터에 fit_transform을 쓰면 데이터 누수가 생깁니다. 아래 코드의 오류를 정정하세요.', ul: [],
     fix: "from sklearn.preprocessing import StandardScaler\nscaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_valid = scaler.fit_transform(X_valid)\nprint(round(np.max(X_valid)))",
     need: [['X_train = scaler.fit_transform(X_train)', 'X_train=scaler.fit_transform(X_train)'], ['X_valid = scaler.transform(X_valid)', 'X_valid=scaler.transform(X_valid)']], bad: [['검증 데이터에 fit_transform 이 남아 있어요', 'X_valid=scaler.fit_transform(X_valid)']],
-    vals: { '답안10': ['52'] }, ans: "from sklearn.preprocessing import StandardScaler\nscaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_valid = scaler.transform(X_valid)\nprint(round(np.max(X_valid)))\n\n답안10 = 52", ex: '학습 데이터로 구한 평균과 표준편차를 검증 데이터에 그대로 써야 하므로 transform()만 씁니다. 학습 데이터에 드물게 나온 지역 컬럼은 표준편차가 작아서 최댓값이 약 51.6이 되고, 반올림하면 52입니다.' },
+    ans: "from sklearn.preprocessing import StandardScaler\nscaler = StandardScaler()\nX_train = scaler.fit_transform(X_train)\nX_valid = scaler.transform(X_valid)\nprint(round(np.max(X_valid)))", ex: '학습 데이터로 구한 평균과 표준편차를 검증 데이터에 그대로 써야 하므로 transform()만 씁니다. 학습 데이터에 드물게 나온 지역 컬럼은 표준편차가 작아서 최댓값이 약 51.6이 되고, 반올림하면 52입니다.' },
   { sec: 'AI 모델링 (40점)' },
   { n: 11, type: '코드 작성', pts: 10, title: '머신러닝 모델 학습', p: 'LinearRegression과 RandomForestRegressor 모델을 만들고 학습하세요.', ul: ['LinearRegression 모델은 lr 변수에 저장하세요 (하이퍼파라미터 없음)', 'RandomForestRegressor(max_depth=5, random_state=42) 모델은 rf 변수에 저장하세요', '두 모델 모두 X_train, y_train으로 fit 하세요'],
     given: "from sklearn.linear_model import LinearRegression\nfrom sklearn.ensemble import RandomForestRegressor",
     need: [['lr = LinearRegression()', 'lr=LinearRegression()'], ['lr.fit(X_train, y_train)', 'lr.fit(X_train,y_train)'], ['rf = RandomForestRegressor(', 'rf=RandomForestRegressor('], ['max_depth=5', 'max_depth=5'], ['random_state=42', 'random_state=42'], ['rf.fit(X_train, y_train)', 'rf.fit(X_train,y_train)']],
     ans: "from sklearn.linear_model import LinearRegression\nfrom sklearn.ensemble import RandomForestRegressor\nlr = LinearRegression()\nlr.fit(X_train, y_train)\nrf = RandomForestRegressor(max_depth=5, random_state=42)\nrf.fit(X_train, y_train)", ex: '모델 생성 → fit(학습 피처, 학습 레이블) 순서입니다.' },
-  { n: 12, type: '빈칸 채우기', pts: 10, title: '변수 중요도', p: '랜덤포레스트의 변수 중요도 상위 5개를 막대그래프로 그리도록 빈칸을 채우세요.', ul: ["빈칸 12-1, 12-2에 들어갈 내용을 '답안12_1', '답안12_2' 변수에 저장하세요", "가장 중요도가 높은 feature명을 '답안12_3' 변수에 저장하세요"],
-    code: "fi = pd.DataFrame({'feature': X.columns, 'importance': rf.{{12-1}}})\nfi = fi.{{12-2}}('importance', ascending=False)[:5]\nsns.barplot(x='importance', y='feature', data=fi)", blanks: { '12-1': ['feature_importances_'], '12-2': ['sort_values'] }, vals: { '답안12_3': ['Speed_Per_Hour'] },
-    ans: "fi = pd.DataFrame({'feature': X.columns, 'importance': rf.feature_importances_})\nfi = fi.sort_values('importance', ascending=False)[:5]\nsns.barplot(x='importance', y='feature', data=fi)\n\n답안12_1 = 'feature_importances_'\n답안12_2 = 'sort_values'\n답안12_3 = 'Speed_Per_Hour'", ex: 'Speed_Per_Hour(약 0.578), Distance(약 0.421) 순입니다. 실주행시간 = 거리 ÷ 속도 관계이므로 두 변수가 거의 전부를 설명합니다.' },
-  { n: 13, type: '코드 작성', pts: 10, title: '모델 성능 평가 (MAE)', p: '검증 데이터로 두 모델의 MAE를 구하고 출력하세요.', ul: ['lr의 MAE는 lr_mae, rf의 MAE는 rf_mae 변수에 저장하세요', 'mean_absolute_error(정답, 예측값) 형식으로 쓰세요', "MAE가 더 작은 모델 이름을 '답안13' 변수에 저장하세요", "예시) 답안13 = 'model'"],
+  { n: 12, type: '빈칸 채우기', pts: 10, title: '변수 중요도', p: '랜덤포레스트의 변수 중요도 상위 5개를 막대그래프로 그리도록 빈칸을 채우세요.', ul: ["빈칸 12-1, 12-2에 들어갈 내용을 '답안12_1', '답안12_2' 변수에 저장하세요"],
+    code: "fi = pd.DataFrame({'feature': X.columns, 'importance': rf.{{12-1}}})\nfi = fi.{{12-2}}('importance', ascending=False)[:5]\nsns.barplot(x='importance', y='feature', data=fi)", blanks: { '12-1': ['feature_importances_'], '12-2': ['sort_values'] },
+    ans: "fi = pd.DataFrame({'feature': X.columns, 'importance': rf.feature_importances_})\nfi = fi.sort_values('importance', ascending=False)[:5]\nsns.barplot(x='importance', y='feature', data=fi)\n\n답안12_1 = 'feature_importances_'\n답안12_2 = 'sort_values'", ex: 'Speed_Per_Hour(약 0.578), Distance(약 0.421) 순입니다. 실주행시간 = 거리 ÷ 속도 관계이므로 두 변수가 거의 전부를 설명합니다.' },
+  { n: 13, type: '코드 작성', pts: 10, title: '모델 성능 평가 (MAE)', p: '검증 데이터로 두 모델의 MAE를 구하고 출력하세요.', ul: ['lr의 MAE는 lr_mae, rf의 MAE는 rf_mae 변수에 저장하세요', 'mean_absolute_error(정답, 예측값) 형식으로 쓰세요'],
     given: "from sklearn.metrics import mean_absolute_error",
     need: [['lr_mae = mean_absolute_error(y_valid, lr.predict(X_valid))', 'lr_mae=mean_absolute_error(y_valid,lr.predict(X_valid))'], ['rf_mae = mean_absolute_error(y_valid, rf.predict(X_valid))', 'rf_mae=mean_absolute_error(y_valid,rf.predict(X_valid))'], ['print(lr_mae, rf_mae)', 'print(']],
-    vals: { '답안13': ['RandomForest'] }, ans: "from sklearn.metrics import mean_absolute_error\nlr_mae = mean_absolute_error(y_valid, lr.predict(X_valid))\nrf_mae = mean_absolute_error(y_valid, rf.predict(X_valid))\nprint(lr_mae, rf_mae)\n\n답안13 = 'RandomForest'", ex: 'MAE는 오차의 절댓값 평균이므로 작을수록 좋습니다. lr 약 150.87 > rf 약 59.95이므로 RandomForest가 더 우수합니다.' },
-  { n: 14, type: '빈칸 채우기', pts: 10, title: '딥러닝 모델 학습과 학습 곡선', p: 'Sequential로 회귀 신경망을 만들고 EarlyStopping을 적용해 학습한 뒤, 학습 Loss와 검증 Loss를 그리도록 빈칸을 채우세요.', ul: ["빈칸 14-1 ~ 14-4에 들어갈 내용을 '답안14_1' ~ '답안14_4' 변수에 저장하세요", '이 문항은 tensorflow가 필요합니다. 실행 환경이 없으면 빈칸만 정확히 쓰세요'],
-    code: "from tensorflow.keras.models import Sequential\nfrom tensorflow.keras.layers import Dense\nfrom tensorflow.keras.callbacks import EarlyStopping\n\nmodel = {{14-1}}([\n    Dense(64, activation='relu', input_shape=(X_train.shape[1],)),\n    Dense(32, activation='relu'),\n    Dense(1, activation='linear')])\nestop = {{14-2}}(monitor='val_loss', patience=5)\nmodel.compile(optimizer='adam', loss='mse')\nhistory = model.fit(X_train, y_train, epochs=30, batch_size=128,\n                    validation_data=(X_valid, y_valid), callbacks=[estop])\n\nplt.plot(history.history['{{14-3}}'], label='loss')\nplt.plot(history.history['{{14-4}}'], label='val_loss')\nplt.legend()\nplt.show()",
-    blanks: { '14-1': ['Sequential'], '14-2': ['EarlyStopping'], '14-3': ['loss'], '14-4': ['val_loss'] },
-    ans: "model = Sequential([\n    Dense(64, activation='relu', input_shape=(X_train.shape[1],)),\n    Dense(32, activation='relu'),\n    Dense(1, activation='linear')])\nestop = EarlyStopping(monitor='val_loss', patience=5)\n…\nplt.plot(history.history['loss'], label='loss')\nplt.plot(history.history['val_loss'], label='val_loss')\n\n답안14_1 = 'Sequential'\n답안14_2 = 'EarlyStopping'\n답안14_3 = 'loss'\n답안14_4 = 'val_loss'", ex: "history.history는 에포크별 지표를 담은 딕셔너리입니다. 학습 손실의 키는 'loss', 검증 손실의 키는 'val_loss'입니다." }
+    ans: "from sklearn.metrics import mean_absolute_error\nlr_mae = mean_absolute_error(y_valid, lr.predict(X_valid))\nrf_mae = mean_absolute_error(y_valid, rf.predict(X_valid))\nprint(lr_mae, rf_mae)", ex: 'MAE는 오차의 절댓값 평균이므로 작을수록 좋습니다. lr 약 150.87 > rf 약 59.95이므로 RandomForest가 더 우수합니다.' },
 ];
 
 // 코드 · 함수 정리: 모의고사 문항에 나온 것만
 const FUNCS = [
   ['데이터 분석', [
-    ['import pandas as pd', 'pandas 를 pd 로 불러오기 (numpy 는 np)', '1'],
-    ["pd.read_csv('파일.csv')", 'csv 파일을 데이터프레임으로 읽기', '2'],
-    ['df.head() / df.tail()', '앞 5행 / 뒤 5행 보기', '2'],
     ['df.info()', '컬럼 이름 · 개수 · 자료형 · 결측 아닌 개수 요약', '3'],
-    ['df.isnull().sum()', '컬럼별 결측치 개수 (isnull 이 True/False, sum 이 True 개수)', '3'],
-    ["sns.countplot(data=df, x='열')", '범주별 개수 막대그래프', '4'],
-    ["sns.jointplot(data=df, x='열', y='열')", '두 변수의 산점도 + 각 분포 (이상치 찾기)', '5']
+    ['df.isnull().sum()', '컬럼별 결측치 개수 (isnull 이 True/False, sum 이 True 개수)', '3']
   ]],
   ['데이터 전처리', [
     ["df[df['열'] < 300]", '조건에 맞는 행만 남기기 (이상치 지우기)', '6'],
@@ -393,12 +372,7 @@ const FUNCS = [
     ['rf.feature_importances_', '변수 중요도 (끝에 _ 가 붙음)', '12'],
     ["df.sort_values('열', ascending=False)", '내림차순 정렬', '12'],
     ['model.predict(X_valid)', '예측값', '13'],
-    ['mean_absolute_error(정답, 예측값)', 'MAE — 오차 절댓값의 평균, 작을수록 좋음', '13'],
-    ['Sequential([Dense(…), …])', '층을 차례로 쌓는 신경망', '14'],
-    ["Dense(1, activation='linear')", '회귀의 출력층 (뉴런 1개)', '14'],
-    ["EarlyStopping(monitor='val_loss', patience=5)", '검증 손실이 5번 연속 좋아지지 않으면 멈춤', '14'],
-    ["model.compile(optimizer='adam', loss='mse')", '학습 방법 · 손실 함수 정하기', '14'],
-    ["history.history['loss'] / ['val_loss']", '에포크별 학습 손실 / 검증 손실', '14']
+    ['mean_absolute_error(정답, 예측값)', 'MAE — 오차 절댓값의 평균, 작을수록 좋음', '13']
   ]]
 ];
 
@@ -523,15 +497,14 @@ function codeHtml(q, rec) {
 function aiceScore() {
   let s = 0, d = 0; const all = AICE.filter((q) => q.n);
   all.forEach((q) => { if (st.ok[q.n]) { s += q.pts; d++; } });
-  $('#aiceProg').textContent = `맞힌 문제 ${d} / ${all.length} · ${s}점 / 100점`;
+  $('#aiceProg').textContent = `맞힌 문제 ${d} / ${all.length} · ${s}점 / ${all.reduce((t, q) => t + q.pts, 0)}점`;
 }
 function renderAice() {
   const box = $('#v-aice');
-  box.innerHTML = `<div class="box"><b>내비게이션 주행데이터를 이용한 실주행시간 예측</b> <span style="color:var(--dim);font-size:13px">· 도메인 운송 · 총 14문항 100점</span>
-      <p class="lead" style="margin:6px 0 8px">A사 서비스개발팀은 내비게이션 이용자의 주행데이터를 활용해 목적지까지의 실주행시간(Time_Driving)을 예측하는 모델을 만들려고 합니다. 모든 답안은 1~3줄의 짧은 코드로 작성합니다. 문항에 변수명이 제시된 경우 반드시 그 변수명을 쓰세요.</p>
-      <details><summary style="cursor:pointer;font-size:13.5px;font-weight:700">데이터 컬럼 설명 (signal_data.csv)</summary><table class="cols">${COLS.map((c) => `<tr><td>${c[0]}</td><td>${c[1]}</td></tr>`).join('')}</table></details></div>
+  box.innerHTML = `<div class="box"><b>내비게이션 주행데이터를 이용한 실주행시간 예측</b> <span style="color:var(--dim);font-size:13px">· 도메인 운송 · 총 14문항 100점 중 시험 범위 9문항</span>
+      <p class="lead" style="margin:6px 0 8px">A사 서비스개발팀은 내비게이션 이용자의 주행데이터를 활용해 목적지까지의 실주행시간(Time_Driving)을 예측하는 모델을 만들려고 합니다. 모든 답안은 1~3줄의 짧은 코드로 작성합니다. 문항에 변수명이 제시된 경우 반드시 그 변수명을 쓰세요.</p><p class="lead" style="margin:0">시험 범위: 1 · 2 · 4 · 5 · 14번, 실행해서 얻는 답안 값(답안6 · 답안10 · 답안13 등), 데이터 컬럼 설명은 몰라도 된다고 하셔서 뺐어요. <b>빈칸은 외워요.</b></p></div>
     <div class="bar"><span class="prog" id="aiceProg"></span><span class="sp"></span><button id="aBm" class="${st.aBmOnly ? 'on' : ''}" aria-pressed="${!!st.aBmOnly}"></button><button id="aReset">모두 지우기</button></div>
-    <p class="lead"><b>▶ 실행</b>을 누르면 코드 · 빈칸이 맞을 때 실행 결과(출력 · 그래프)가 나와요 — 문제의 데이터(signal_data.csv)가 공개되어 있지 않아 선생님 ipynb 에 저장된 결과를 보여 주는 거예요. 그 결과를 보고 답안 값을 채우세요. 빈칸 · 답안 값은 글자로 채점해요. 코드 작성은 띄어쓰기 · 따옴표 종류를 빼고 꼭 들어가야 할 코드가 있는지만 봐요 — 다르게 써도 맞는 코드면 정답과 비교한 뒤 <b>맞게 썼어요</b>를 누르세요.</p>
+    <p class="lead"><b>▶ 실행</b>을 누르면 코드 · 빈칸이 맞을 때 실행 결과(출력 · 그래프)가 나와요 — 문제의 데이터(signal_data.csv)가 공개되어 있지 않아 선생님 ipynb 에 저장된 결과를 보여 주는 거예요. 빈칸은 글자로 채점해요. 코드 작성은 띄어쓰기 · 따옴표 종류를 빼고 꼭 들어가야 할 코드가 있는지만 봐요 — 다르게 써도 맞는 코드면 정답과 비교한 뒤 <b>맞게 썼어요</b>를 누르세요.</p>
     <p class="lead hide" id="aNone">북마크한 문제가 없어요. 문제 오른쪽 위의 ☆ 를 눌러 북마크해요.</p>` +
     AICE.map((q) => {
       if (q.sec) return `<div class="sec">${q.sec}</div>`;
